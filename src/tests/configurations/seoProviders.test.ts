@@ -34,6 +34,14 @@ describe('idiom SEO', () => {
     expect(detailPage.canonicalUrl).toBe(addresses.entry(idiom).canonicalUrl);
   });
 
+  it('should link the term to the term set declared on the list page', () => {
+    const termSet = findNode(listPage, 'DefinedTermSet');
+    const term = findNode(detailPage, 'DefinedTerm');
+
+    expect(termSet['@id']).toBeTruthy();
+    expect(term.inDefinedTermSet).toEqual({ '@id': termSet['@id'] });
+  });
+
   it('should list the canonical address of every breadcrumb', () => {
     const breadcrumb = findNode(detailPage, 'BreadcrumbList');
     const items = breadcrumb.itemListElement.map(

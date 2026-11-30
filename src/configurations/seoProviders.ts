@@ -155,7 +155,9 @@ export const seoProviders: SeoProviders = {
                 '@id': defineTermId,
                 name: contentData.term,
                 description,
-                inDefinedTermSet: listPageAddress.canonicalUrl,
+                inDefinedTermSet: {
+                  '@id': listPageAddress.jsonLdId('defined_term_set'),
+                },
                 url: canonicalUrl,
               },
               {
