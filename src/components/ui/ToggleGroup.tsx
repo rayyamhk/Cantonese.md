@@ -20,7 +20,7 @@ export const ToggleGroup = ({
   className,
   variant,
   size,
-  spacing = 0,
+  spacing = 2,
   orientation = 'horizontal',
   children,
   style,
