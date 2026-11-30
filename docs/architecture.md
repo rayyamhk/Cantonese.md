@@ -29,7 +29,7 @@ src/
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useQuery)
-├── lib/             # Shared utilities (cn, site addresses, api fetchers)
+├── lib/             # Shared utilities (cn, site addresses, entries, api fetchers)
 ├── pages/           # Next.js routes using the Page Router (SSG)
 ├── scripts/         # Developer tooling (e.g., content generator, API generator)
 ├── styles/          # Global CSS and Tailwind 4 configuration
@@ -40,14 +40,15 @@ src/
 
 The project leverages an extensible registry pattern for content management. Primary data is organized into directories at `src/contents/<type>`, where each entry is stored as a markdown (`.md`) file containing strictly typed frontmatter.
 
-- **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, and configuration metadata.
+- **Entries (`src/lib/entries.ts`)**: The only place that reads the markdown files. It validates every entry, adds its Git history and search text, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
+- **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.
 - **Route Handlers (`src/configurations/routeHandlers.ts`)**: Manages Next.js SSG requirements by providing modular `getStaticPaths` and `getStaticProps` generators for dynamic content routes.
 - **Renderers (`src/configurations/renderers.tsx`)**: Injects content-specific UI components (e.g., standard cards, search result items) for both aggregate and detailed views.
 - **Search Providers (`src/configurations/searchProviders.ts`)**: Transforms entry frontmatter into `SearchEntry` objects for the global search, mapping each entry's text and Jyutping into searchable fields.
 - **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
-- **Validation (`src/tests/contents.test.ts`)**: A comprehensive build-time test suite that guarantees all markdown files are well-formed, strictly adhere to their assigned schemas, and are free of ID collisions.
+- **Validation (`src/lib/entries.ts`, `src/tests/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test` fail and list every problem. The test suite also checks that each content type is fully registered.
 - **Management**: A developer CLI tool (`pnpm gen:content <type> <term>`) that automates the generation of compliant `.md` files using predefined template providers.
 
 ### Routing

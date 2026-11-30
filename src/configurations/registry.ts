@@ -11,6 +11,7 @@ export type ContentRegistry = typeof contentRegistry;
 type ContentRegistryConfig<T extends ContentType> = {
   contentType: T;
   schema: z.ZodType;
+  fileNameField: string; // The frontmatter field that the file name must equal
   label: string;
 };
 
@@ -18,6 +19,7 @@ export const contentRegistry = {
   idioms: {
     contentType: 'idioms', // This should match the key name and the content directory name
     schema: IdiomFrontmatterSchema,
+    fileNameField: 'term',
     label: '歇後語',
   },
 } as const satisfies { [K in ContentType]: ContentRegistryConfig<K> };

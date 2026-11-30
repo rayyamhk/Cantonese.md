@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addresses, staticPageAddresses } from '@/lib/addresses';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
-import { getEntrySummaries } from '@/configurations/utils';
+import { entries as siteEntries, type Entries } from '@/lib/entries';
 
 type SitemapEntry = {
   loc: string;
@@ -12,10 +12,15 @@ type SitemapEntry = {
   lastmod?: string;
 };
 
+type Options = {
+  entries?: Entries;
+  outputDirectory?: string;
+};
+
 const indent = (str: string, level: number) => '  '.repeat(level) + str;
 
-const generateSitemap = () => {
-  const outputPath = path.join(process.cwd(), 'public', 'sitemap.xml');
+const generateSitemap = (entries: Entries, outputDirectory: string) => {
+  const outputPath = path.join(outputDirectory, 'sitemap.xml');
   const urls: SitemapEntry[] = [];
 
   staticPageAddresses.forEach((address) => {
@@ -30,7 +35,7 @@ const generateSitemap = () => {
   // Content list + detail pages
   Object.values(contentRegistry).forEach(({ contentType }) => {
     // Detail pages
-    const summaries = getEntrySummaries(contentType);
+    const summaries = entries.list(contentType);
     const mostRecentUpdatedAtInMilliseconds = Math.max(
       ...summaries.map((summary) => new Date(summary.updatedAt).getTime()),
     );
@@ -77,9 +82,9 @@ const generateSitemap = () => {
   );
 };
 
-const generateCloudflareHeaders = () => {
-  const outputPath = path.join(process.cwd(), 'public', '_headers');
-  const entries = [
+const generateCloudflareHeaders = (outputDirectory: string) => {
+  const outputPath = path.join(outputDirectory, '_headers');
+  const paths = [
     ...staticPageAddresses.map(({ path }) => path),
     ...contentTypes.flatMap((contentType) => {
       const { path } = addresses.list(contentType);
@@ -87,7 +92,7 @@ const generateCloudflareHeaders = () => {
     }),
     '/api/*',
   ];
-  const lines = entries.flatMap((path) => [
+  const lines = paths.flatMap((path) => [
     `${path}`,
     '  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0',
     '  Cloudflare-CDN-Cache-Control: max-age=604800',
@@ -105,13 +110,16 @@ ${lines.join('\n')}`;
 
   fs.writeFileSync(outputPath, content, 'utf8');
   console.log(
-    `✅ Generated Cloudflare _headers file to public/_headers (${entries.length} entries)`,
+    `✅ Generated Cloudflare _headers file to public/_headers (${paths.length} entries)`,
   );
 };
 
-export const main = () => {
-  generateSitemap();
-  generateCloudflareHeaders();
+export const main = ({
+  entries = siteEntries,
+  outputDirectory = path.join(process.cwd(), 'public'),
+}: Options = {}) => {
+  generateSitemap(entries, outputDirectory);
+  generateCloudflareHeaders(outputDirectory);
   return 0;
 };
 

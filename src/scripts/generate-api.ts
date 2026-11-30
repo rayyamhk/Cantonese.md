@@ -1,148 +1,38 @@
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { z } from 'zod';
-import { contentRegistry } from '@/configurations/registry';
-import type {
-  EntrySummary,
-  Frontmatter,
-  GitMetadata,
-} from '@/configurations/types';
+import { contentTypes } from '@/configurations/registry';
 import {
-  getContentFileNames,
-  readContentFile,
-  getContentFilePath,
-  getEntrySummariesDirectory,
-  getEntrySummariesFilePath,
-} from '@/configurations/utils';
-import { searchProviders } from '@/configurations/searchProviders';
+  entries as siteEntries,
+  formatProblems,
+  type Entries,
+} from '@/lib/entries';
 
-const fallbackGitMetadata = (): GitMetadata => {
-  const today = new Date().toISOString();
-  return {
-    contributors: ['Development'],
-    createdAt: today,
-    updatedAt: today,
-  };
+type Options = {
+  entries?: Entries;
+  outputDirectory?: string;
 };
 
-const getBatchedGitMetadata = (): Map<string, GitMetadata> => {
-  const result = new Map<string, GitMetadata>();
+export const main = ({
+  entries = siteEntries,
+  outputDirectory = path.join(process.cwd(), 'public', 'api'),
+}: Options = {}) => {
+  const problems = entries.problems();
 
-  try {
-    const output = execFileSync(
-      'git',
-      [
-        '-c',
-        'core.quotePath=false',
-        'log',
-        '--format=COMMIT_START|%aN|%aI',
-        '--name-only',
-        '--',
-        'src/contents/',
-      ],
-      { cwd: process.cwd(), encoding: 'utf8' },
-    );
-
-    /**
-     * Sample output format:
-     *
-     * COMMIT_START|Alice|2024-01-02T12:34:56+00:00
-     *
-     * src/contents/test1.md
-     * src/contents/test2.md
-     * COMMIT_START|Bob|2024-01-01T12:34:56+00:00
-     *
-     * src/contents/test1.md
-     */
-
-    let currentAuthor = '';
-    let currentTimestamp = '';
-
-    // Commits arrive newest-first: first seen date = updatedAt, last = createdAt
-    const lines = output.split('\n').map((line) => line.trim());
-    for (const line of lines) {
-      if (line.startsWith('COMMIT_START|')) {
-        const parts = line.split('|');
-        currentAuthor = parts[1] ?? '';
-        currentTimestamp = parts[2] ?? '';
-      } else if (!!line && !!currentAuthor && !!currentTimestamp) {
-        const existing = result.get(line);
-        if (existing) {
-          existing.createdAt = currentTimestamp;
-          if (!existing.contributors.includes(currentAuthor)) {
-            existing.contributors.push(currentAuthor);
-          }
-        } else {
-          result.set(line, {
-            contributors: [currentAuthor],
-            createdAt: currentTimestamp,
-            updatedAt: currentTimestamp,
-          });
-        }
-      }
-    }
-  } catch (error) {
-    throw new Error('Unable to retrieve batched git metadata', {
-      cause: error,
-    });
+  if (problems.length > 0) {
+    console.error(formatProblems(problems));
+    return 1;
   }
 
-  return result;
-};
+  fs.mkdirSync(outputDirectory, { recursive: true });
 
-export const main = () => {
-  const directory = getEntrySummariesDirectory();
-  fs.mkdirSync(directory, { recursive: true });
-
-  const gitMetadataMap = getBatchedGitMetadata();
-
-  Object.values(contentRegistry).forEach((config) => {
-    const outputPath = getEntrySummariesFilePath(config.contentType);
-    const fileNames = getContentFileNames(config.contentType);
-
-    const summaries = fileNames
-      .map((fileName) => {
-        const { frontmatter } = readContentFile(config.contentType, fileName);
-        const schema = contentRegistry[config.contentType].schema;
-        const validationResult = schema.safeParse(frontmatter);
-
-        const absolutePath = getContentFilePath(config.contentType, fileName);
-        const relativePath = path.relative(process.cwd(), absolutePath);
-
-        if (!validationResult.success) {
-          throw new Error(
-            `Invalid frontmatter in "${relativePath}": ${z.prettifyError(validationResult.error)}`,
-          );
-        }
-
-        const gitMetadata =
-          gitMetadataMap.get(relativePath) ?? fallbackGitMetadata();
-        const safeFrontmatter = validationResult.data as Frontmatter<
-          typeof config.contentType
-        >;
-        const searchMetadata =
-          searchProviders[config.contentType].toSearchEntry(safeFrontmatter);
-
-        const summary: EntrySummary<typeof config.contentType> = {
-          ...safeFrontmatter,
-          ...gitMetadata,
-          ...searchMetadata,
-          fileName,
-          contentType: config.contentType,
-        };
-
-        return summary;
-      })
-      .toSorted(
-        (a, b) =>
-          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(), // Sort by updatedAt descending
-      );
+  contentTypes.forEach((contentType) => {
+    const outputPath = path.join(outputDirectory, `${contentType}.json`);
+    const summaries = entries.list(contentType);
 
     fs.writeFileSync(outputPath, JSON.stringify(summaries), 'utf8');
     console.log(
-      `✅ Generated ${config.contentType} API at public/api/${config.contentType}.json`,
+      `✅ Generated ${contentType} API at public/api/${contentType}.json`,
     );
   });
 

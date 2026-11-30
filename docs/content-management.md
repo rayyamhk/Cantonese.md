@@ -31,7 +31,7 @@ It is mandatory for all content schemas to extend `BaseFrontmatterSchema`, which
    export const ContentTypeSchema = z.enum(['idioms', 'slangs']);
    ```
 
-2. **Add to `contentRegistry`:** Define the standard label and assign the corresponding schema inside `src/configurations/registry.ts`:
+2. **Add to `contentRegistry`:** Define the standard label, assign the corresponding schema, and name the frontmatter field that each file name must equal inside `src/configurations/registry.ts`:
 
    ```ts
    import { SlangFrontmatterSchema } from './schemas/slangs';
@@ -41,6 +41,7 @@ It is mandatory for all content schemas to extend `BaseFrontmatterSchema`, which
      slangs: {
        contentType: 'slangs',
        schema: SlangFrontmatterSchema,
+       fileNameField: 'term',
        label: '俗語',
      },
    } as const satisfies { [K in ContentType]: ContentRegistryConfig<K> };

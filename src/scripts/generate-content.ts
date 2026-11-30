@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getContentFilePath } from '@/configurations/utils';
+import { getEntryFilePath } from '@/lib/entries';
 import { contentRegistry } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
 import { templateProviders } from '@/configurations/templateProviders';
@@ -18,7 +18,7 @@ export const main = (
       'Error: You must provide a content type and a file name as arguments.',
     );
     console.error(
-      `Example: pnpm run gen:content idioms 賣魚佬沖涼, which will generate a new file at ${toRelativePath(getContentFilePath('idioms', '賣魚佬沖涼'))}.`,
+      `Example: pnpm run gen:content idioms 賣魚佬沖涼, which will generate a new file at ${toRelativePath(getEntryFilePath('idioms', '賣魚佬沖涼'))}.`,
     );
     return 1;
   }
@@ -36,7 +36,7 @@ export const main = (
   }
 
   const safeContentType = validationResult.data;
-  const destinationPath = getContentFilePath(safeContentType, fileName);
+  const destinationPath = getEntryFilePath(safeContentType, fileName);
 
   if (fs.existsSync(destinationPath)) {
     console.error(
