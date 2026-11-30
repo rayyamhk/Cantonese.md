@@ -11,24 +11,31 @@ import {
 type Options = {
   entries?: Entries;
   outputDirectory?: string;
+  skipInvalid?: boolean;
 };
 
 export const main = ({
   entries = siteEntries,
   outputDirectory = path.join(process.cwd(), 'public', 'api'),
+  skipInvalid = false,
 }: Options = {}) => {
   const problems = entries.problems();
 
   if (problems.length > 0) {
     console.error(formatProblems(problems));
-    return 1;
+
+    if (!skipInvalid) {
+      return 1;
+    }
+
+    console.error('Continuing without the entries above.');
   }
 
   fs.mkdirSync(outputDirectory, { recursive: true });
 
   contentTypes.forEach((contentType) => {
     const outputPath = path.join(outputDirectory, `${contentType}.json`);
-    const summaries = entries.list(contentType);
+    const summaries = entries.list(contentType, { skipInvalid });
 
     fs.writeFileSync(outputPath, JSON.stringify(summaries), 'utf8');
     console.log(
@@ -42,5 +49,7 @@ export const main = ({
 const entryPointPath = process.argv[1];
 
 if (entryPointPath && import.meta.url === pathToFileURL(entryPointPath).href) {
-  process.exitCode = main();
+  process.exitCode = main({
+    skipInvalid: process.argv.includes('--skip-invalid'),
+  });
 }

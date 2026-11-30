@@ -83,4 +83,23 @@ describe('main', () => {
       ].join('\n'),
     );
   });
+
+  it('should report problems but write the valid entries when asked to skip', () => {
+    const { entries, getRelativePath } = createTestEntries({
+      賣魚佬沖涼: {},
+      菠蘿雞: { content: '' },
+    });
+    const outputDirectory = createTemporaryDirectory();
+
+    expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
+
+    const outputPath = path.join(outputDirectory, 'idioms.json');
+    const summaries = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
+    expect(summaries).toEqual([
+      expect.objectContaining({ fileName: '賣魚佬沖涼' }),
+    ]);
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ ${getRelativePath('菠蘿雞')}\n   The article is empty`,
+    );
+  });
 });

@@ -8,6 +8,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "predev": "pnpm gen:api --skip-invalid",
     "dev": "next dev",
     "prebuild": "pnpm gen:api && pnpm gen:staticFiles",
     "build": "next build",

@@ -29,6 +29,11 @@
 
    The site will be available at `http://localhost:3000`.
 
+   It first generates `public/api/` from the entries. An entry with problems, such as an unfinished draft, is reported and left out, and its own page shows the problem.
+
+   - **Entry pages** show your edits when you reload. A page you have just added may need a second reload.
+   - **Cards and search** update when you restart `pnpm dev` or run `pnpm gen:api --skip-invalid`.
+
 ## Build and Test Commands
 
 | Command                              | Description                                                           |
@@ -39,7 +44,8 @@
 | `pnpm format`                        | Run Prettier to format the codebase                                   |
 | `pnpm test`                          | Run the test suite using Vitest                                       |
 | `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
-| `pnpm gen:api`                       | Generate API files to `public/api/`                                   |
+| `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
+| `pnpm gen:api --skip-invalid`        | Same, but report problems and leave those entries out                 |
 | `pnpm gen:staticFiles`               | Generate static files to `public/`, include sitemap.xml and \_headers |
 
 ## Validation Checklist
