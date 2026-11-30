@@ -4,6 +4,9 @@
   "private": false,
   "license": "MIT",
   "homepage": "https://github.com/daimaruhk/Cantonese.md",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "pnpm gen:api && pnpm gen:staticFiles",
@@ -40,7 +43,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",

@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- **Node.js:** `24.x`
+- **Node.js:** `26.x` (pinned in `.nvmrc`)
 - **pnpm:** `10.x`
 
 ## Local Setup
