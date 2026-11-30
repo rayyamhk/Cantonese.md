@@ -106,29 +106,29 @@ describe('generate-sitemap', () => {
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cantonese.md/about-us/</loc>
+    <loc>https://cantonese.md/about-us</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://cantonese.md/contribute/</loc>
+    <loc>https://cantonese.md/contribute</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://cantonese.md/idioms/${encodeURIComponent('賣魚佬沖涼')}/</loc>
+    <loc>https://cantonese.md/idioms/${encodeURIComponent('賣魚佬沖涼')}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <lastmod>2026-04-15T00:00:00.000Z</lastmod>
   </url>
   <url>
-    <loc>https://cantonese.md/idioms/${encodeURIComponent('菠蘿雞')}/</loc>
+    <loc>https://cantonese.md/idioms/${encodeURIComponent('菠蘿雞')}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <lastmod>2026-04-10T00:00:00.000Z</lastmod>
   </url>
   <url>
-    <loc>https://cantonese.md/idioms/</loc>
+    <loc>https://cantonese.md/idioms</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <lastmod>2026-04-15T00:00:00.000Z</lastmod>

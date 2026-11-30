@@ -19,6 +19,10 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 4. **Relative Imports:** `./`, `..`, etc.
 5. **Side Effects:** `"@/styles/globals.css"`
 
+## Addresses
+
+- Get every on-site page address from `@/lib/addresses`; never build one by hand.
+
 ## Exports
 
 - Use **default exports** for Next.js pages in `src/pages/`.

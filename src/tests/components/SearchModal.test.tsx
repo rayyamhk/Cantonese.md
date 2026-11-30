@@ -221,7 +221,9 @@ describe('SearchModal', () => {
       );
       await user.click(screen.getByRole('option', { name: /啞仔食黃蓮/ }));
 
-      expect(mockPush).toHaveBeenCalledWith('/idioms/啞仔食黃蓮');
+      expect(mockPush).toHaveBeenCalledWith(
+        `/idioms/${encodeURIComponent('啞仔食黃蓮')}`,
+      );
     });
 
     it('navigates to the correct path for a different result', async () => {
@@ -233,7 +235,9 @@ describe('SearchModal', () => {
       );
       await user.click(screen.getByRole('option', { name: /阿茂整餅/ }));
 
-      expect(mockPush).toHaveBeenCalledWith('/idioms/阿茂整餅');
+      expect(mockPush).toHaveBeenCalledWith(
+        `/idioms/${encodeURIComponent('阿茂整餅')}`,
+      );
     });
   });
 

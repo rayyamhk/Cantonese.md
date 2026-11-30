@@ -13,7 +13,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { ContentGrid } from '@/components/features/content/ContentGrid';
-import { normalizeUrl } from '@/lib/utils';
+import { addresses } from '@/lib/addresses';
 
 export default function Home() {
   return (
@@ -22,7 +22,7 @@ export default function Home() {
         title: '開源粵語知識庫',
         description:
           '一個開源嘅粵語知識庫，收錄歇後語、俗語同文化。所有內容用 Markdown 格式保存，為粵語保育同 AI 訓練提供高質素嘅數據。',
-        canonicalUrl: normalizeUrl(),
+        canonicalUrl: addresses.home.canonicalUrl,
         ogType: 'website',
       }}
     >
@@ -72,7 +72,7 @@ const HeroSection = () => {
         <div className="flex flex-wrap items-center gap-4">
           <Button
             size="xl"
-            render={<Link href="/idioms" />}
+            render={<Link href={addresses.list('idioms').path} />}
             nativeButton={false}
           >
             開始探索
@@ -80,7 +80,7 @@ const HeroSection = () => {
           <Button
             variant="outline"
             size="xl"
-            render={<Link href="/about-us" />}
+            render={<Link href={addresses.aboutUs.path} />}
             nativeButton={false}
           >
             暸解更多

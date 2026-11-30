@@ -1,9 +1,10 @@
 import { Link } from '@/components/ui/Link';
+import { addresses } from '@/lib/addresses';
 
 export const Logo = () => {
   return (
     <Link
-      href="/"
+      href={addresses.home.path}
       className="text-foreground text-base font-bold tracking-tight md:text-lg lg:text-xl"
     >
       Cantonese

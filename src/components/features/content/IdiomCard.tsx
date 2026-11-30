@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { Link } from '@/components/ui/Link';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
+import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import type { ContentMetadata } from '@/configurations/types';
 
@@ -105,9 +106,7 @@ export const IdiomCard = ({ metadata }: IdiomCardProps) => {
             variant="link"
             tabIndex={isFlipped ? 0 : -1} // Only focusable when card is flipped
             ref={buttonRef}
-            render={
-              <Link href={`/idioms/${encodeURIComponent(metadata.fileName)}`} />
-            }
+            render={<Link href={addresses.entry(metadata).path} />}
             className={cardButtonClassNames}
             nativeButton={false}
           >

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { normalizeUrl } from '@/lib/utils';
+import { addresses, staticPageAddresses } from '@/lib/addresses';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { getAllMetadata } from '@/configurations/utils';
 
@@ -12,20 +12,18 @@ type SitemapEntry = {
   lastmod?: string;
 };
 
-const STATIC_PATHS = ['', 'about-us', 'contribute'];
-
 const indent = (str: string, level: number) => '  '.repeat(level) + str;
 
 const generateSitemap = () => {
   const outputPath = path.join(process.cwd(), 'public', 'sitemap.xml');
   const urls: SitemapEntry[] = [];
 
-  STATIC_PATHS.forEach((path) => {
+  staticPageAddresses.forEach((address) => {
     // There is no accurate way to get the lastmod for static pages
     urls.push({
-      loc: normalizeUrl(path, true),
+      loc: address.canonicalUrl,
       changefreq: 'monthly',
-      priority: path === '' ? '1.0' : '0.7',
+      priority: address === addresses.home ? '1.0' : '0.7',
     });
   });
 
@@ -41,10 +39,7 @@ const generateSitemap = () => {
     ).toISOString();
     metadataList.forEach(({ fileName, updatedAt }) => {
       urls.push({
-        loc: normalizeUrl(
-          `${contentType}/${encodeURIComponent(fileName)}`,
-          true,
-        ),
+        loc: addresses.entry({ contentType, fileName }).canonicalUrl,
         changefreq: 'monthly',
         priority: '0.6',
         lastmod: updatedAt,
@@ -53,7 +48,7 @@ const generateSitemap = () => {
 
     // List page
     urls.push({
-      loc: normalizeUrl(contentType, true),
+      loc: addresses.list(contentType).canonicalUrl,
       changefreq: 'weekly',
       priority: '0.8',
       lastmod: mostRecentUpdatedAt,
@@ -85,11 +80,11 @@ const generateSitemap = () => {
 const generateCloudflareHeaders = () => {
   const outputPath = path.join(process.cwd(), 'public', '_headers');
   const entries = [
-    ...STATIC_PATHS.map((path) => `/${path}`),
-    ...contentTypes.flatMap((contentType) => [
-      `/${contentType}`,
-      `/${contentType}/*`,
-    ]),
+    ...staticPageAddresses.map(({ path }) => path),
+    ...contentTypes.flatMap((contentType) => {
+      const { path } = addresses.list(contentType);
+      return [path, `${path}/*`];
+    }),
     '/api/*',
   ];
   const lines = entries.flatMap((path) => [

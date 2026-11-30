@@ -1,0 +1,49 @@
+// @vitest-environment node
+
+import { describe, expect, it } from 'vitest';
+import { addresses } from '@/lib/addresses';
+import { seoProviders, type SeoMeta } from '@/configurations/seoProviders';
+import type { ContentData } from '@/configurations/types';
+
+const idiom: ContentData<'idioms'> = {
+  id: 'aaaaaaaaaaaa',
+  term: '菠蘿雞',
+  termJyutping: 'bo1 lo4 gai1',
+  answer: '靠黐',
+  answerJyutping: 'kaau3 ci1',
+  explanation: '形容人靠佔人便宜得到好處。',
+  contentType: 'idioms',
+  fileName: '菠蘿雞',
+  contributors: ['Test Author'],
+  createdAt: '2026-04-02T00:00:00.000Z',
+  updatedAt: '2026-04-10T00:00:00.000Z',
+  searchText: '菠蘿雞靠黐',
+  searchJyutping: 'bo1 lo4 gai1 kaau3 ci1',
+  content: '內容',
+};
+
+const findNode = (seo: SeoMeta, type: string) =>
+  seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
+
+describe('idiom SEO', () => {
+  const listPage = seoProviders.idioms.listPage([]);
+  const detailPage = seoProviders.idioms.detailPage(idiom);
+
+  it('should use the canonical address of each page', () => {
+    expect(listPage.canonicalUrl).toBe(addresses.list('idioms').canonicalUrl);
+    expect(detailPage.canonicalUrl).toBe(addresses.entry(idiom).canonicalUrl);
+  });
+
+  it('should list the canonical address of every breadcrumb', () => {
+    const breadcrumb = findNode(detailPage, 'BreadcrumbList');
+    const items = breadcrumb.itemListElement.map(
+      ({ item }: { item: string }) => item,
+    );
+
+    expect(items).toEqual([
+      addresses.home.canonicalUrl,
+      addresses.list('idioms').canonicalUrl,
+      addresses.entry(idiom).canonicalUrl,
+    ]);
+  });
+});

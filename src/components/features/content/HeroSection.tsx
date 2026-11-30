@@ -18,12 +18,12 @@ import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
+import { addresses } from '@/lib/addresses';
 import {
   getDateString,
   getGithubMarkdownUrl,
   getGithubProfilePicUrl,
   getGithubProfileUrl,
-  getShareUrl,
 } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
@@ -42,8 +42,8 @@ export const HeroSection = <T extends ContentType>({
       return;
     }
 
-    const url = getShareUrl(contentType, contentData.fileName);
-    await navigator.clipboard.writeText(url);
+    const { shareUrl } = addresses.entry(contentData);
+    await navigator.clipboard.writeText(shareUrl);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };

@@ -6,7 +6,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { normalizeUrl } from '@/lib/utils';
+import { addresses } from '@/lib/addresses';
 
 const mission = [
   {
@@ -39,7 +39,7 @@ export default function AboutUsPage() {
         title: '關於我哋',
         description:
           '暸解 Cantonese.md 嘅理念。我哋專注保育粵語文化，同時建立高質素嘅開源 AI 訓練語料庫。',
-        canonicalUrl: normalizeUrl('about-us'),
+        canonicalUrl: addresses.aboutUs.canonicalUrl,
         ogType: 'website',
       }}
     >

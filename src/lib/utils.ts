@@ -23,9 +23,6 @@ export const getGithubMarkdownUrl = (
     fileName,
   )}.md`;
 
-export const getShareUrl = (contentType: ContentType, fileName: string) =>
-  `${window.location.origin}/${contentType}/${fileName}`;
-
 export const getGithubProfileUrl = (username: string) =>
   `https://github.com/${username}`;
 
@@ -33,18 +30,5 @@ export const getGithubProfilePicUrl = (username: string) =>
   `https://github.com/${username}.png?size=32`;
 
 export const normalize = (text: string) => text.trim().toLowerCase();
-
-export const normalizeUrl = (path?: string, withTrailingSlash = false) => {
-  const url = `https://cantonese.md`;
-
-  if (!path || path === '/') {
-    return withTrailingSlash ? `${url}/` : url;
-  }
-
-  path = path.startsWith('/') ? path.slice(1) : path; // remove leading slash
-  path = path.endsWith('/') ? path.slice(0, -1) : path; // remove trailing slash
-
-  return `${url}/${path}${withTrailingSlash ? '/' : ''}`;
-};
 
 export const getDateString = (date: Date) => date.toISOString().slice(0, 10);

@@ -22,6 +22,7 @@ import { Container } from '@/components/Container';
 import { Logo } from '@/components/Logo';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { SearchBar } from '@/components/features/search/SearchBar';
+import { addresses } from '@/lib/addresses';
 import { contentRegistry } from '@/configurations/registry';
 
 export const Header = () => {
@@ -59,14 +60,14 @@ export const Header = () => {
 };
 
 const navItems = [
-  { label: '首頁', href: '/' },
-  { label: '關於我哋', href: '/about-us' },
-  { label: '點樣貢獻', href: '/contribute' },
+  { label: '首頁', href: addresses.home.path },
+  { label: '關於我哋', href: addresses.aboutUs.path },
+  { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;
 
 const cultureItems = Object.values(contentRegistry).map((config) => ({
   label: config.label,
-  href: `/${config.contentType}`,
+  href: addresses.list(config.contentType).path,
 }));
 
 type ResponsiveHeaderProps = {

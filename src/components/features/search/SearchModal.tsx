@@ -26,6 +26,7 @@ import {
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import { useSearch, type SearchScope } from '@/hooks/useSearch';
+import { addresses } from '@/lib/addresses';
 import { contentRegistry, type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import type { ContentMetadata } from '@/configurations/types';
@@ -64,7 +65,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
 
   const handleSelect = async (metadata: ContentMetadata) => {
     closeModal();
-    await router.push(`/${metadata.contentType}/${metadata.fileName}`);
+    await router.push(addresses.entry(metadata).path);
   };
 
   return (

@@ -1,10 +1,6 @@
 import Head from 'next/head';
-import {
-  imageUrl,
-  siteName,
-  toTitle,
-  type SeoMeta,
-} from '@/configurations/seoProviders';
+import { bannerImageUrl } from '@/lib/addresses';
+import { siteName, toTitle, type SeoMeta } from '@/configurations/seoProviders';
 
 export type SEOProps = SeoMeta;
 
@@ -31,7 +27,7 @@ export const SEO = ({
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image" content={bannerImageUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:type" content="image/png" />
@@ -55,7 +51,7 @@ export const SEO = ({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={imageUrl} />
+      <meta name="twitter:image" content={bannerImageUrl} />
 
       {/* JSON-LD */}
       {jsonLd && (

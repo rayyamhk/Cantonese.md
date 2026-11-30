@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Section } from '@/components/Section';
 import { useContentMetadataQuery } from '@/hooks/useQuery';
+import { addresses } from '@/lib/addresses';
 import type { ContentMetadata } from '@/configurations/types';
 import { type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
@@ -74,7 +75,7 @@ export const ContentGrid = <T extends ContentType>({
         <CardGrid contentType={contentType} entries={currentEntries} />
         <Button
           variant="link"
-          render={<Link href={`/${contentType}`} />}
+          render={<Link href={addresses.list(contentType).path} />}
           nativeButton={false}
         >
           睇多啲

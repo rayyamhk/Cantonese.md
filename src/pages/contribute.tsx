@@ -14,7 +14,8 @@ import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { getGithubHomepageUrl, normalizeUrl } from '@/lib/utils';
+import { addresses } from '@/lib/addresses';
+import { getGithubHomepageUrl } from '@/lib/utils';
 
 const contributions = [
   {
@@ -47,7 +48,7 @@ export default function ContributePage() {
         title: '點樣貢獻',
         description:
           '暸解點樣為 Cantonese.md 出一分力。歡迎任何人一齊參與，用開源方式保育粵語文化。',
-        canonicalUrl: normalizeUrl('contribute'),
+        canonicalUrl: addresses.contribute.canonicalUrl,
         ogType: 'website',
       }}
     >

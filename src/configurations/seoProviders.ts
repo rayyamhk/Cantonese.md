@@ -1,12 +1,11 @@
-import { getGithubProfileUrl, normalizeUrl } from '@/lib/utils';
+import { addresses } from '@/lib/addresses';
+import { getGithubProfileUrl } from '@/lib/utils';
 import { type ContentType } from './registry';
 import type { ContentData, ContentMetadata } from './types';
 
 export const siteName = 'Cantonese.md';
-export const imageUrl = normalizeUrl('assets/brand_banner.png');
 export const toTitle = (title: string) =>
   title.endsWith(`| ${siteName}`) ? title : `${title} | ${siteName}`;
-const toJsonLdId = (id: string) => normalizeUrl(`#${id}`);
 
 export type SeoMeta = {
   title: string;
@@ -40,19 +39,19 @@ const language = 'yue-Hant';
 
 export const seoProviders: SeoProviders = {
   idioms: (() => {
-    const idiomsListPageCanonicalUrl = normalizeUrl('idioms');
+    const listPageAddress = addresses.list('idioms');
     const breadcrumbList = [
       {
         '@type': 'ListItem',
         position: 1,
         name: '首頁',
-        item: normalizeUrl('/'),
+        item: addresses.home.canonicalUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: '歇後語',
-        item: idiomsListPageCanonicalUrl,
+        item: listPageAddress.canonicalUrl,
       },
     ];
     return {
@@ -60,20 +59,20 @@ export const seoProviders: SeoProviders = {
         const title = toTitle('廣東話歇後語大全：解構粵語民間智慧、意思與由來');
         const description =
           '收錄超過 200 個粵語歇後語，提供精準意思解釋、典故由來及生活化例句。暸解粵語文化必備手冊，助你探索和掌握最道地嘅粵語民間智慧。';
-        const definedTermSetId = toJsonLdId('idioms:defined_term_set');
-        const breadcrumbId = toJsonLdId('idioms:breadcrumb');
+        const definedTermSetId = listPageAddress.jsonLdId('defined_term_set');
+        const breadcrumbId = listPageAddress.jsonLdId('breadcrumb');
         return {
           title,
           description,
-          canonicalUrl: idiomsListPageCanonicalUrl,
+          canonicalUrl: listPageAddress.canonicalUrl,
           ogType: 'website',
           jsonLd: {
             '@context': 'https://schema.org',
             '@graph': [
               {
                 '@type': 'WebPage',
-                '@id': idiomsListPageCanonicalUrl,
-                url: idiomsListPageCanonicalUrl,
+                '@id': listPageAddress.canonicalUrl,
+                url: listPageAddress.canonicalUrl,
                 name: title,
                 description,
                 inLanguage: language,
@@ -94,7 +93,7 @@ export const seoProviders: SeoProviders = {
                 '@id': definedTermSetId,
                 name: title,
                 description,
-                url: idiomsListPageCanonicalUrl,
+                url: listPageAddress.canonicalUrl,
                 inLanguage: language,
               },
             ],
@@ -109,15 +108,10 @@ export const seoProviders: SeoProviders = {
           ? contentData.explanation.slice(0, -1)
           : contentData.explanation;
         const description = `粵語歇後語「${contentData.term}──${contentData.answer}」，${explanationWithoutPeriod}。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。`;
-        const canonicalUrl = normalizeUrl(
-          `${contentData.contentType}/${contentData.fileName}`,
-        );
-        const defineTermId = toJsonLdId(
-          `${contentData.contentType}:${contentData.fileName}:defined_term`,
-        );
-        const breadcrumbId = toJsonLdId(
-          `${contentData.contentType}:${contentData.fileName}:breadcrumb`,
-        );
+        const address = addresses.entry(contentData);
+        const { canonicalUrl } = address;
+        const defineTermId = address.jsonLdId('defined_term');
+        const breadcrumbId = address.jsonLdId('breadcrumb');
         return {
           title,
           description,
@@ -161,14 +155,12 @@ export const seoProviders: SeoProviders = {
                 '@id': defineTermId,
                 name: contentData.term,
                 description,
-                inDefinedTermSet: idiomsListPageCanonicalUrl,
+                inDefinedTermSet: listPageAddress.canonicalUrl,
                 url: canonicalUrl,
               },
               {
                 '@type': 'FAQPage',
-                '@id': toJsonLdId(
-                  `${contentData.contentType}:${contentData.fileName}:faq`,
-                ),
+                '@id': address.jsonLdId('faq'),
                 mainEntity: [
                   {
                     '@type': 'Question',

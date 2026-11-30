@@ -1,0 +1,49 @@
+import type { ContentType } from '@/configurations/registry';
+
+const ORIGIN = 'https://cantonese.md';
+
+export type Address = {
+  /** For links and navigation within the site. */
+  path: string;
+  /** The single permanent public location of the page. */
+  canonicalUrl: string;
+  /** The canonical URL with readable Chinese, for people to paste. */
+  shareUrl: string;
+  /** The id of a JSON-LD node that describes the page. */
+  jsonLdId: (name: string) => string;
+};
+
+// Decodes Chinese only. Escaped ASCII such as %3F (?) must stay escaped.
+const decodeNonAscii = (url: string) =>
+  url.replace(/(?:%[89A-F][0-9A-F])+/g, decodeURIComponent);
+
+const createAddress = (...segments: string[]): Address => {
+  const encodedSegments = segments.map(encodeURIComponent);
+  const path = `/${encodedSegments.join('/')}`;
+  const canonicalUrl = `${ORIGIN}${path}`;
+
+  return {
+    path,
+    canonicalUrl,
+    // Always the production origin, so links copied from a preview deploy stay valid.
+    shareUrl: decodeNonAscii(canonicalUrl),
+    jsonLdId: (name) => `${ORIGIN}/#${[...encodedSegments, name].join(':')}`,
+  };
+};
+
+export const addresses = {
+  home: createAddress(),
+  aboutUs: createAddress('about-us'),
+  contribute: createAddress('contribute'),
+  list: (contentType: ContentType) => createAddress(contentType),
+  entry: (entry: { contentType: ContentType; fileName: string }) =>
+    createAddress(entry.contentType, entry.fileName),
+};
+
+export const staticPageAddresses = [
+  addresses.home,
+  addresses.aboutUs,
+  addresses.contribute,
+];
+
+export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
