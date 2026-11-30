@@ -1,0 +1,21 @@
+# Cantonese.md
+
+An open knowledge base that preserves Cantonese language and culture as structured, public content.
+
+## Language
+
+**Content type**:
+A category of cultural content that shares one structure, such as idioms (歇後語).
+_Avoid_: Category, collection
+
+**Entry**:
+One item of a content type, such as the idiom 啞仔食黃蓮.
+_Avoid_: Post, article, content data
+
+**Canonical address**:
+The single permanent public location of a page.
+_Avoid_: Slug, path, permalink
+
+**Static page**:
+A page that exists independently of any content type, such as the home page. It does not mean statically generated, since every page on the site is.
+_Avoid_: Fixed page, standalone page
