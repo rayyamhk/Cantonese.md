@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
@@ -19,27 +19,27 @@ export const ContentGrid = <T extends ContentType>({
   excludedId,
 }: ContentGridProps<T>) => {
   const { status, data: entries } = useContentMetadataQuery({ contentType });
-  const [currentEntries, setCurrentEntries] = useState<ContentMetadata<T>[]>(
-    [],
-  );
+  const [shuffle, setShuffle] = useState<{
+    source: ContentMetadata<T>[];
+    entries: ContentMetadata<T>[];
+  } | null>(null);
+
+  // Render the most recent 4 entries until the user shuffles the current list
+  const currentEntries =
+    shuffle && shuffle.source === entries
+      ? shuffle.entries
+      : (entries?.slice(0, 4) ?? []);
 
   const isReady = status === 'success';
 
   const refreshEntries = () => {
     if (entries) {
-      setCurrentEntries(getRandomEntries(entries, 4, excludedId));
+      setShuffle({
+        source: entries,
+        entries: getRandomEntries(entries, 4, excludedId),
+      });
     }
   };
-
-  const initializeEntriesEvent = useEffectEvent(() => {
-    if (entries) {
-      setCurrentEntries(entries.slice(0, 4)); // render the most recent 4 entries initially
-    }
-  });
-
-  useEffect(() => {
-    initializeEntriesEvent();
-  }, [entries]);
 
   const renderer = renderers[contentType];
 
