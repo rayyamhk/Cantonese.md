@@ -6,7 +6,7 @@
 
 - **Runtime**: Node 26
 - **Package Manager**: pnpm 12
-- **UI Framework**: Next.js 16 (Page Router SSG), React 19, TypeScript 5, Tailwind CSS 4, Shadcn UI (using **Base UI** primitives and **Tabler** icons)
+- **UI Framework**: Next.js 16 (Page Router SSG), React 19, TypeScript 6, Tailwind CSS 4, Shadcn UI (using **Base UI** primitives and **Tabler** icons)
 - **Validation**: Zod for both runtime and build-time content validation
 - **Data Fetching**: TanStack Query 5 for data fetching and state management
 - **Testing**: Vitest for unit and integration testing
