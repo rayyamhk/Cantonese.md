@@ -12,6 +12,10 @@ _Avoid_: Category, collection
 One item of a content type, such as the idiom 啞仔食黃蓮.
 _Avoid_: Post, article, content data
 
+**Entry summary**:
+An entry without its full article, as shown on cards and in search.
+_Avoid_: Content metadata
+
 **Canonical address**:
 The single permanent public location of a page.
 _Avoid_: Slug, path, permalink
