@@ -37,9 +37,7 @@ It is mandatory for all content schemas to extend `BaseFrontmatterSchema`, which
    import { SlangFrontmatterSchema } from './schemas/slangs';
 
    export const contentRegistry = {
-     idioms: {
-       /* existing */
-     },
+     idioms: {/* existing */},
      slangs: {
        contentType: 'slangs',
        schema: SlangFrontmatterSchema,
