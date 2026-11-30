@@ -54,3 +54,6 @@ public/api/*
 public/sitemap.xml
 public/_headers
 TODO.md
+
+# local issue tracker
+/.scratch/
