@@ -3,3 +3,9 @@ allowBuilds:
   msw: true
   sharp: false
   unrs-resolver: false
+peerDependencyRules:
+  # Bundled by eslint-config-next; they work on ESLint 10 but declare support only up to 9
+  allowedVersions:
+    'eslint-plugin-import>eslint': '10'
+    'eslint-plugin-jsx-a11y>eslint': '10'
+    'eslint-plugin-react>eslint': '10'
