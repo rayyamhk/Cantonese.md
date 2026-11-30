@@ -3,7 +3,7 @@ import type { Frontmatter, SearchMetadata } from './types';
 
 export const searchProviders: {
   [K in ContentType]: {
-    toSearchEntry: (metadata: Frontmatter<K>) => SearchMetadata;
+    toSearchEntry: (frontmatter: Frontmatter<K>) => SearchMetadata;
   };
 } = {
   idioms: {

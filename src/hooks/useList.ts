@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useRouter, type NextRouter } from 'next/router';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
 
 type SortField = 'updatedAt' | 'searchJyutping';
@@ -72,8 +72,8 @@ const parseListOptionsFromQuery = (
 };
 
 const compareEntries = <T extends ContentType>(
-  a: ContentMetadata<T>,
-  b: ContentMetadata<T>,
+  a: EntrySummary<T>,
+  b: EntrySummary<T>,
   field: SortField,
   order: SortOrder,
 ) => {
@@ -88,9 +88,7 @@ const compareEntries = <T extends ContentType>(
   return order === 'asc' ? comparison : -comparison;
 };
 
-export const useList = <T extends ContentType>(
-  entries: ContentMetadata<T>[],
-) => {
+export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
   const router = useRouter();
 
   const totalPages = Math.ceil(entries.length / ITEMS_PER_PAGE);

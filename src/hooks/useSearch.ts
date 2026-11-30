@@ -1,8 +1,8 @@
 import { useDeferredValue, useState } from 'react';
 import type { ContentType } from '@/configurations/registry';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 import { normalize } from '@/lib/utils';
-import { useContentMetadataQueries } from './useQuery';
+import { useEntrySummariesQueries } from './useQuery';
 
 export type SearchScope = ContentType | 'all';
 
@@ -11,18 +11,18 @@ type UseSearchOptions = {
 };
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
-  const queryResults = useContentMetadataQueries({ enabled });
+  const queryResults = useEntrySummariesQueries({ enabled });
   const [scope, setScope] = useState<SearchScope>('all');
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
 
   const isLoading = queryResults.some((result) => result.isLoading);
   const isError = queryResults.some((result) => result.isError);
-  const metadataList =
+  const summaries =
     isLoading || isError
       ? []
       : queryResults.flatMap((result) => result.data ?? []);
-  const results = filterMetadataList(metadataList, deferredQuery, scope);
+  const results = filterSummaries(summaries, deferredQuery, scope);
 
   const reset = () => {
     setQuery('');
@@ -41,8 +41,8 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
   };
 };
 
-const filterMetadataList = <T extends ContentType>(
-  metadataList: ContentMetadata<T>[],
+const filterSummaries = <T extends ContentType>(
+  summaries: EntrySummary<T>[],
   query: string,
   scope: SearchScope,
   limit = 10,
@@ -53,13 +53,13 @@ const filterMetadataList = <T extends ContentType>(
     return [];
   }
 
-  return metadataList
-    .filter((metadata) => {
-      if (scope !== 'all' && metadata.contentType !== scope) {
+  return summaries
+    .filter((summary) => {
+      if (scope !== 'all' && summary.contentType !== scope) {
         return false;
       }
 
-      if (normalize(metadata.searchText).includes(normalizedQuery)) {
+      if (normalize(summary.searchText).includes(normalizedQuery)) {
         return true;
       }
 
@@ -68,7 +68,7 @@ const filterMetadataList = <T extends ContentType>(
       // Example: Target "nei5 hou2" -> " nei5 hou2" (note the leading space)
       // Query "hou" -> " hou" (Matches!)
       // Query "ou" -> " ou" (Does NOT match, preventing an unwanted infix match on 'h(ou)2')
-      const formattedSearchJyutping = ` ${normalize(metadata.searchJyutping)}`;
+      const formattedSearchJyutping = ` ${normalize(summary.searchJyutping)}`;
       const formattedQueryForJyutping = ` ${normalizedQuery.replace(/\s+/g, ' ')}`;
       if (formattedSearchJyutping.includes(formattedQueryForJyutping)) {
         return true;

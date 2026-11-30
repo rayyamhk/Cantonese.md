@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '@/scripts/generate-staticFiles';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 
 vi.mock('node:fs', () => ({
   default: {
@@ -13,7 +13,7 @@ vi.mock('node:fs', () => ({
 
 vi.mock(import('@/configurations/utils'), async (importOriginal) => {
   const actual = await importOriginal();
-  const mockIdioms: ContentMetadata<'idioms'>[] = [
+  const mockIdioms: EntrySummary<'idioms'>[] = [
     {
       id: 'aaaaaaaaaaaa',
       term: '賣魚佬沖涼',
@@ -47,7 +47,7 @@ vi.mock(import('@/configurations/utils'), async (importOriginal) => {
   ];
   return {
     ...actual,
-    getAllMetadata: vi.fn().mockReturnValue(mockIdioms),
+    getEntrySummaries: vi.fn().mockReturnValue(mockIdioms),
   };
 });
 

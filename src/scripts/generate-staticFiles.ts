@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addresses, staticPageAddresses } from '@/lib/addresses';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
-import { getAllMetadata } from '@/configurations/utils';
+import { getEntrySummaries } from '@/configurations/utils';
 
 type SitemapEntry = {
   loc: string;
@@ -30,14 +30,14 @@ const generateSitemap = () => {
   // Content list + detail pages
   Object.values(contentRegistry).forEach(({ contentType }) => {
     // Detail pages
-    const metadataList = getAllMetadata(contentType);
+    const summaries = getEntrySummaries(contentType);
     const mostRecentUpdatedAtInMilliseconds = Math.max(
-      ...metadataList.map((metadata) => new Date(metadata.updatedAt).getTime()),
+      ...summaries.map((summary) => new Date(summary.updatedAt).getTime()),
     );
     const mostRecentUpdatedAt = new Date(
       mostRecentUpdatedAtInMilliseconds,
     ).toISOString();
-    metadataList.forEach(({ fileName, updatedAt }) => {
+    summaries.forEach(({ fileName, updatedAt }) => {
       urls.push({
         loc: addresses.entry({ contentType, fileName }).canonicalUrl,
         changefreq: 'monthly',

@@ -11,18 +11,18 @@ import {
 import type { ContentType } from '@/configurations/registry';
 
 export default function DetailPage<T extends ContentType>({
-  contentData,
+  entry,
 }: DetailPageProps<T>) {
-  const { contentType } = contentData;
-  const seo = seoProviders[contentType].detailPage(contentData);
+  const { contentType } = entry;
+  const seo = seoProviders[contentType].detailPage(entry);
 
   return (
     <Layout seo={seo}>
-      <HeroSection contentData={contentData} />
+      <HeroSection entry={entry} />
       <Container>
-        <MarkdownRenderer content={contentData.content} />
+        <MarkdownRenderer content={entry.content} />
       </Container>
-      <ContentGrid contentType={contentType} excludedId={contentData.id} />
+      <ContentGrid contentType={contentType} excludedId={entry.id} />
     </Layout>
   );
 }

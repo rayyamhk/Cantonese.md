@@ -3,9 +3,9 @@ import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Section } from '@/components/Section';
-import { useContentMetadataQuery } from '@/hooks/useQuery';
+import { useEntrySummariesQuery } from '@/hooks/useQuery';
 import { addresses } from '@/lib/addresses';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 import { type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import { CardGrid } from './CardGrid';
@@ -19,10 +19,10 @@ export const ContentGrid = <T extends ContentType>({
   contentType,
   excludedId,
 }: ContentGridProps<T>) => {
-  const { status, data: entries } = useContentMetadataQuery({ contentType });
+  const { status, data: entries } = useEntrySummariesQuery({ contentType });
   const [shuffle, setShuffle] = useState<{
-    source: ContentMetadata<T>[];
-    entries: ContentMetadata<T>[];
+    source: EntrySummary<T>[];
+    entries: EntrySummary<T>[];
   } | null>(null);
 
   // Render the most recent 4 entries until the user shuffles the current list
@@ -88,7 +88,7 @@ export const ContentGrid = <T extends ContentType>({
 
 // TODO: when the idiom list is getting larger, refactor this function to avoid array shuffle
 const getRandomEntries = <T extends ContentType>(
-  entries: ContentMetadata<T>[],
+  entries: EntrySummary<T>[],
   count: number,
   excludedId?: string,
 ) => {

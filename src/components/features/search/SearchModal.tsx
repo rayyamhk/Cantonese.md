@@ -29,7 +29,7 @@ import { useSearch, type SearchScope } from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { contentRegistry, type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 import { normalize } from '@/lib/utils';
 
 type SearchModalProps = {
@@ -63,9 +63,9 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
     onOpenChange(false);
   };
 
-  const handleSelect = async (metadata: ContentMetadata) => {
+  const handleSelect = async (summary: EntrySummary) => {
     closeModal();
-    await router.push(addresses.entry(metadata).path);
+    await router.push(addresses.entry(summary).path);
   };
 
   return (
@@ -140,17 +140,17 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
               <CommandEmpty>揾唔到任何嘢</CommandEmpty>
             ) : (
               <CommandGroup heading="搜尋結果">
-                {results.map((metadata) => (
+                {results.map((summary) => (
                   <CommandItem
-                    key={metadata.id}
-                    value={`${metadata.searchText} ${metadata.searchJyutping}`}
+                    key={summary.id}
+                    value={`${summary.searchText} ${summary.searchJyutping}`}
                     onSelect={() => {
-                      handleSelect(metadata);
+                      handleSelect(summary);
                     }}
                   >
-                    {renderSearchResult(metadata)}
+                    {renderSearchResult(summary)}
                     <Badge variant="secondary">
-                      {contentRegistry[metadata.contentType].label}
+                      {contentRegistry[summary.contentType].label}
                     </Badge>
                   </CommandItem>
                 ))}
@@ -167,8 +167,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
   Introduce a type-safe dispatch helper to render search results based on their content type,
   to avoid 'Correlated Union' problem: TypeScript 
   cannot guarantee that the renderer for a specific contentType matches 
-  the union member of the current metadata during iteration.
+  the union member of the current summary during iteration.
 */
-const renderSearchResult = <T extends ContentType>(
-  metadata: ContentMetadata<T>,
-) => renderers[metadata.contentType].renderSearchCard(metadata);
+const renderSearchResult = <T extends ContentType>(summary: EntrySummary<T>) =>
+  renderers[summary.contentType].renderSearchCard(summary);

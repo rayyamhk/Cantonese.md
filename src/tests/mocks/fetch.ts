@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { vi } from 'vitest';
 import type { ContentType } from '@/configurations/registry';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 
 const FIXTURES_DIR = path.resolve(__dirname, './api');
 
 const loadFixture = <T extends ContentType>(
   contentType: T,
-): ContentMetadata<T>[] => {
+): EntrySummary<T>[] => {
   const filePath = path.join(FIXTURES_DIR, `${contentType}.json`);
   const raw = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(raw);
@@ -72,7 +72,7 @@ export const setupFetchMock = (config: FetchMockConfig) => {
     });
 };
 
-const resolveFixtureForUrl = (url: string): ContentMetadata[] => {
+const resolveFixtureForUrl = (url: string): EntrySummary[] => {
   for (const [contentType, data] of Object.entries(fixtures)) {
     if (url.includes(`/api/${contentType}.json`)) {
       return data;

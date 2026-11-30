@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { addresses } from '@/lib/addresses';
 import { seoProviders, type SeoMeta } from '@/configurations/seoProviders';
-import type { ContentData } from '@/configurations/types';
+import type { Entry } from '@/configurations/types';
 
-const idiom: ContentData<'idioms'> = {
+const idiom: Entry<'idioms'> = {
   id: 'aaaaaaaaaaaa',
   term: '菠蘿雞',
   termJyutping: 'bo1 lo4 gai1',

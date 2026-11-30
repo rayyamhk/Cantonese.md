@@ -27,22 +27,22 @@ import {
 } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
-import type { ContentData } from '@/configurations/types';
+import type { Entry } from '@/configurations/types';
 
 export const HeroSection = <T extends ContentType>({
-  contentData,
+  entry,
 }: {
-  contentData: ContentData<T>;
+  entry: Entry<T>;
 }) => {
   const [isCopied, setIsCopied] = useState(false);
-  const { contentType } = contentData;
+  const { contentType } = entry;
 
   const handleShare = async () => {
     if (typeof navigator === 'undefined') {
       return;
     }
 
-    const { shareUrl } = addresses.entry(contentData);
+    const { shareUrl } = addresses.entry(entry);
     await navigator.clipboard.writeText(shareUrl);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
@@ -53,7 +53,7 @@ export const HeroSection = <T extends ContentType>({
   return (
     <Section className="flex flex-col items-center gap-6 text-center">
       <Backdrop />
-      {renderer.renderDetailPageHero(contentData)}
+      {renderer.renderDetailPageHero(entry)}
       <div className="mt-2 flex items-center gap-3">
         <Button
           onClick={handleShare}
@@ -74,10 +74,7 @@ export const HeroSection = <T extends ContentType>({
           variant="outline"
           render={
             <Link
-              href={getGithubMarkdownUrl(
-                contentData.contentType,
-                contentData.fileName,
-              )}
+              href={getGithubMarkdownUrl(entry.contentType, entry.fileName)}
             />
           }
           nativeButton={false}
@@ -93,7 +90,7 @@ export const HeroSection = <T extends ContentType>({
             <Typography variant="muted">貢獻者</Typography>
           </div>
           <AvatarGroup>
-            {contentData.contributors.map((username) => (
+            {entry.contributors.map((username) => (
               <Link
                 href={getGithubProfileUrl(username)}
                 hideExternalIcon
@@ -117,12 +114,8 @@ export const HeroSection = <T extends ContentType>({
             <IconCalendar size={16} />
             <Typography variant="muted">創建日期</Typography>
           </div>
-          <Typography
-            className="text-sm"
-            as="time"
-            dateTime={contentData.createdAt}
-          >
-            {getDateString(new Date(contentData.createdAt))}
+          <Typography className="text-sm" as="time" dateTime={entry.createdAt}>
+            {getDateString(new Date(entry.createdAt))}
           </Typography>
         </div>
         <div className="flex items-center gap-4">
@@ -130,12 +123,8 @@ export const HeroSection = <T extends ContentType>({
             <IconGitCommit size={16} />
             <Typography variant="muted">最後更新</Typography>
           </div>
-          <Typography
-            className="text-sm"
-            as="time"
-            dateTime={contentData.updatedAt}
-          >
-            {getDateString(new Date(contentData.updatedAt))}
+          <Typography className="text-sm" as="time" dateTime={entry.updatedAt}>
+            {getDateString(new Date(entry.updatedAt))}
           </Typography>
         </div>
       </div>

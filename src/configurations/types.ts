@@ -16,15 +16,13 @@ export type SearchMetadata = {
   searchJyutping: string;
 };
 
-export type ContentMetadata<T extends ContentType = ContentType> =
-  Frontmatter<T> &
-    GitMetadata &
-    SearchMetadata & {
-      fileName: string;
-      contentType: T;
-    };
-
-export type ContentData<T extends ContentType = ContentType> =
-  ContentMetadata<T> & {
-    content: string;
+export type EntrySummary<T extends ContentType = ContentType> = Frontmatter<T> &
+  GitMetadata &
+  SearchMetadata & {
+    fileName: string;
+    contentType: T;
   };
+
+export type Entry<T extends ContentType = ContentType> = EntrySummary<T> & {
+  content: string;
+};

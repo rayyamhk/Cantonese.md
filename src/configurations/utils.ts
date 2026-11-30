@@ -4,7 +4,7 @@ import path, { basename } from 'node:path';
 import fs from 'node:fs';
 import matter from 'gray-matter';
 import type { ContentType } from './registry';
-import type { ContentMetadata } from './types';
+import type { EntrySummary } from './types';
 
 // ========== Markdown File Handling ==========
 
@@ -51,36 +51,34 @@ export const readContentFile = (contentType: ContentType, fileName: string) => {
 
 // ========== API File Handling ==========
 
-export const getContentMetadataDirectory = () =>
+export const getEntrySummariesDirectory = () =>
   path.join(process.cwd(), 'public', 'api');
 
-export const getContentMetadataFilePath = (contentType: ContentType) =>
-  path.join(getContentMetadataDirectory(), `${contentType}.json`);
+export const getEntrySummariesFilePath = (contentType: ContentType) =>
+  path.join(getEntrySummariesDirectory(), `${contentType}.json`);
 
-export const getAllMetadata = <T extends ContentType>(contentType: T) => {
-  const filePath = getContentMetadataFilePath(contentType);
-  const contentMetadataList = fs.readFileSync(filePath, 'utf8');
-  return JSON.parse(contentMetadataList) as ContentMetadata<T>[];
+export const getEntrySummaries = <T extends ContentType>(contentType: T) => {
+  const filePath = getEntrySummariesFilePath(contentType);
+  const fileContents = fs.readFileSync(filePath, 'utf8');
+  return JSON.parse(fileContents) as EntrySummary<T>[];
 };
 
 // ========== Full Content Aggregation ==========
 
-export const getContentData = (contentType: ContentType, fileName: string) => {
-  const metadataList = getAllMetadata(contentType);
-  const metadata = metadataList.find(
-    (metadata) => metadata.fileName === fileName,
-  );
+export const getEntry = (contentType: ContentType, fileName: string) => {
+  const summaries = getEntrySummaries(contentType);
+  const summary = summaries.find((summary) => summary.fileName === fileName);
 
-  if (!metadata) {
+  if (!summary) {
     throw new Error(
-      `Metadata entry for "${fileName}" not found in generated API file for "${contentType}"`,
+      `Summary for "${fileName}" not found in generated API file for "${contentType}"`,
     );
   }
 
   const { content } = readContentFile(contentType, fileName);
 
   return {
-    ...metadata,
+    ...summary,
     content,
   };
 };

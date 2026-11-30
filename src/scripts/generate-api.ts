@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { contentRegistry } from '@/configurations/registry';
 import type {
-  ContentMetadata,
+  EntrySummary,
   Frontmatter,
   GitMetadata,
 } from '@/configurations/types';
@@ -13,8 +13,8 @@ import {
   getContentFileNames,
   readContentFile,
   getContentFilePath,
-  getContentMetadataDirectory,
-  getContentMetadataFilePath,
+  getEntrySummariesDirectory,
+  getEntrySummariesFilePath,
 } from '@/configurations/utils';
 import { searchProviders } from '@/configurations/searchProviders';
 
@@ -93,16 +93,16 @@ const getBatchedGitMetadata = (): Map<string, GitMetadata> => {
 };
 
 export const main = () => {
-  const directory = getContentMetadataDirectory();
+  const directory = getEntrySummariesDirectory();
   fs.mkdirSync(directory, { recursive: true });
 
   const gitMetadataMap = getBatchedGitMetadata();
 
   Object.values(contentRegistry).forEach((config) => {
-    const outputPath = getContentMetadataFilePath(config.contentType);
+    const outputPath = getEntrySummariesFilePath(config.contentType);
     const fileNames = getContentFileNames(config.contentType);
 
-    const metadataList = fileNames
+    const summaries = fileNames
       .map((fileName) => {
         const { frontmatter } = readContentFile(config.contentType, fileName);
         const schema = contentRegistry[config.contentType].schema;
@@ -125,7 +125,7 @@ export const main = () => {
         const searchMetadata =
           searchProviders[config.contentType].toSearchEntry(safeFrontmatter);
 
-        const contentMetadata: ContentMetadata<typeof config.contentType> = {
+        const summary: EntrySummary<typeof config.contentType> = {
           ...safeFrontmatter,
           ...gitMetadata,
           ...searchMetadata,
@@ -133,14 +133,14 @@ export const main = () => {
           contentType: config.contentType,
         };
 
-        return contentMetadata;
+        return summary;
       })
       .toSorted(
         (a, b) =>
           new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(), // Sort by updatedAt descending
       );
 
-    fs.writeFileSync(outputPath, JSON.stringify(metadataList), 'utf8');
+    fs.writeFileSync(outputPath, JSON.stringify(summaries), 'utf8');
     console.log(
       `✅ Generated ${config.contentType} API at public/api/${config.contentType}.json`,
     );

@@ -44,7 +44,7 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.
 - **Route Handlers (`src/configurations/routeHandlers.ts`)**: Manages Next.js SSG requirements by providing modular `getStaticPaths` and `getStaticProps` generators for dynamic content routes.
 - **Renderers (`src/configurations/renderers.tsx`)**: Injects content-specific UI components (e.g., standard cards, search result items) for both aggregate and detailed views.
-- **Search Providers (`src/configurations/searchProviders.ts`)**: Transforms content metadata into `SearchEntry` objects for the global search, mapping each entry's text and Jyutping into searchable fields.
+- **Search Providers (`src/configurations/searchProviders.ts`)**: Transforms entry frontmatter into `SearchEntry` objects for the global search, mapping each entry's text and Jyutping into searchable fields.
 - **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
 - **Validation (`src/tests/contents.test.ts`)**: A comprehensive build-time test suite that guarantees all markdown files are well-formed, strictly adhere to their assigned schemas, and are free of ID collisions.

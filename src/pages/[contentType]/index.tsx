@@ -13,7 +13,7 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { CardGrid } from '@/components/features/content/CardGrid';
 import { Pagination } from '@/components/features/pagination';
-import { useContentMetadataQuery } from '@/hooks/useQuery';
+import { useEntrySummariesQuery } from '@/hooks/useQuery';
 import { useList } from '@/hooks/useList';
 import { contentRegistry, type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
@@ -27,7 +27,7 @@ export default function ListPage<T extends ContentType>({
   contentType,
 }: ListPageProps<T>) {
   const renderer = renderers[contentType];
-  const { data: entries = [] } = useContentMetadataQuery({ contentType });
+  const { data: entries = [] } = useEntrySummariesQuery({ contentType });
   const seo = seoProviders[contentType].listPage(entries);
   const {
     paginatedEntries,

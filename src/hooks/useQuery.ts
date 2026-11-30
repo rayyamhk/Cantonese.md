@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { contentTypes, type ContentType } from '@/configurations/registry';
-import { fetchContentMetadata } from '@/lib/api';
+import { fetchEntrySummaries } from '@/lib/api';
 
 type QueryOptions<T extends ContentType = ContentType> = {
   contentType: T;
@@ -12,18 +12,18 @@ const getQueryOptions = <T extends ContentType>({
   enabled,
 }: QueryOptions<T>) => ({
   queryKey: [contentType],
-  queryFn: () => fetchContentMetadata(contentType),
+  queryFn: () => fetchEntrySummaries(contentType),
   staleTime: 'static' as const,
   enabled,
 });
 
-export const useContentMetadataQuery = <T extends ContentType>(
+export const useEntrySummariesQuery = <T extends ContentType>(
   options: QueryOptions<T>,
 ) => {
   return useQuery(getQueryOptions(options));
 };
 
-export const useContentMetadataQueries = ({
+export const useEntrySummariesQueries = ({
   enabled,
 }: Pick<QueryOptions, 'enabled'>) => {
   return useQueries({

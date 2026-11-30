@@ -1,7 +1,7 @@
 import { addresses } from '@/lib/addresses';
 import { getGithubProfileUrl } from '@/lib/utils';
 import { type ContentType } from './registry';
-import type { ContentData, ContentMetadata } from './types';
+import type { Entry, EntrySummary } from './types';
 
 export const siteName = 'Cantonese.md';
 export const toTitle = (title: string) =>
@@ -30,8 +30,8 @@ export type SeoMeta = {
 
 type SeoProviders = {
   [K in ContentType]: {
-    listPage: (contentDataList: ContentMetadata<K>[]) => SeoMeta;
-    detailPage: (contentData: ContentData<K>) => SeoMeta;
+    listPage: (summaries: EntrySummary<K>[]) => SeoMeta;
+    detailPage: (entry: Entry<K>) => SeoMeta;
   };
 };
 
@@ -100,15 +100,15 @@ export const seoProviders: SeoProviders = {
           },
         };
       },
-      detailPage: (contentData) => {
+      detailPage: (entry) => {
         const title = toTitle(
-          `${contentData.term}：歇後語解釋、典故由來及生活化例句`,
+          `${entry.term}：歇後語解釋、典故由來及生活化例句`,
         );
-        const explanationWithoutPeriod = contentData.explanation.endsWith('。')
-          ? contentData.explanation.slice(0, -1)
-          : contentData.explanation;
-        const description = `粵語歇後語「${contentData.term}──${contentData.answer}」，${explanationWithoutPeriod}。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。`;
-        const address = addresses.entry(contentData);
+        const explanationWithoutPeriod = entry.explanation.endsWith('。')
+          ? entry.explanation.slice(0, -1)
+          : entry.explanation;
+        const description = `粵語歇後語「${entry.term}──${entry.answer}」，${explanationWithoutPeriod}。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。`;
+        const address = addresses.entry(entry);
         const { canonicalUrl } = address;
         const defineTermId = address.jsonLdId('defined_term');
         const breadcrumbId = address.jsonLdId('breadcrumb');
@@ -117,9 +117,9 @@ export const seoProviders: SeoProviders = {
           description,
           canonicalUrl,
           ogType: 'article',
-          publishedTime: contentData.createdAt,
-          modifiedTime: contentData.updatedAt,
-          authors: contentData.contributors.map(getGithubProfileUrl),
+          publishedTime: entry.createdAt,
+          modifiedTime: entry.updatedAt,
+          authors: entry.contributors.map(getGithubProfileUrl),
           jsonLd: {
             '@context': 'https://schema.org',
             '@graph': [
@@ -145,7 +145,7 @@ export const seoProviders: SeoProviders = {
                   {
                     '@type': 'ListItem',
                     position: breadcrumbList.length + 1,
-                    name: contentData.term,
+                    name: entry.term,
                     item: canonicalUrl,
                   },
                 ],
@@ -153,7 +153,7 @@ export const seoProviders: SeoProviders = {
               {
                 '@type': 'DefinedTerm',
                 '@id': defineTermId,
-                name: contentData.term,
+                name: entry.term,
                 description,
                 inDefinedTermSet: {
                   '@id': listPageAddress.jsonLdId('defined_term_set'),
@@ -166,10 +166,10 @@ export const seoProviders: SeoProviders = {
                 mainEntity: [
                   {
                     '@type': 'Question',
-                    name: `「${contentData.term}」呢句歇後語係咩意思？`,
+                    name: `「${entry.term}」呢句歇後語係咩意思？`,
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: `${contentData.answer}：${contentData.explanation}`,
+                      text: `${entry.answer}：${entry.explanation}`,
                     },
                   },
                 ],

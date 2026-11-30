@@ -7,13 +7,13 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 
 type IdiomCardProps = {
-  metadata: ContentMetadata<'idioms'>;
+  summary: EntrySummary<'idioms'>;
 };
 
-export const IdiomCard = ({ metadata }: IdiomCardProps) => {
+export const IdiomCard = ({ summary }: IdiomCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -65,7 +65,7 @@ export const IdiomCard = ({ metadata }: IdiomCardProps) => {
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       aria-expanded={isFlipped}
-      aria-label={`歇後語咭片: ${metadata.term}`}
+      aria-label={`歇後語咭片: ${summary.term}`}
     >
       <div
         className={cn(
@@ -76,9 +76,9 @@ export const IdiomCard = ({ metadata }: IdiomCardProps) => {
         <Card className={cardClassNames} aria-hidden={isFlipped}>
           <Watermark />
           <CardContent>
-            <Typography variant="h3">{metadata.term}</Typography>
+            <Typography variant="h3">{summary.term}</Typography>
             <Typography variant="code" as="span" className="mt-1">
-              {metadata.termJyutping}
+              {summary.termJyutping}
             </Typography>
           </CardContent>
           <span
@@ -97,16 +97,16 @@ export const IdiomCard = ({ metadata }: IdiomCardProps) => {
         >
           <Watermark />
           <CardContent>
-            <Typography variant="h3">{metadata.answer}</Typography>
+            <Typography variant="h3">{summary.answer}</Typography>
             <Typography variant="code" as="span" className="mt-1">
-              {metadata.answerJyutping}
+              {summary.answerJyutping}
             </Typography>
           </CardContent>
           <Button
             variant="link"
             tabIndex={isFlipped ? 0 : -1} // Only focusable when card is flipped
             ref={buttonRef}
-            render={<Link href={addresses.entry(metadata).path} />}
+            render={<Link href={addresses.entry(summary).path} />}
             className={cardButtonClassNames}
             nativeButton={false}
           >

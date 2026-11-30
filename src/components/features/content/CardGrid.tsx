@@ -1,11 +1,11 @@
 import { Fragment } from 'react';
-import type { ContentMetadata } from '@/configurations/types';
+import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 
 type ContentGridProps<T extends ContentType> = {
   contentType: T;
-  entries: ContentMetadata<T>[];
+  entries: EntrySummary<T>[];
 };
 
 export const CardGrid = <T extends ContentType>({

@@ -2,15 +2,15 @@
 
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import { contentTypes, type ContentType } from './registry';
-import type { ContentData } from './types';
-import { getAllMetadata, getContentData } from './utils';
+import type { Entry } from './types';
+import { getEntrySummaries, getEntry } from './utils';
 
 type DetailPagePathParams = { contentType: ContentType; fileName: string };
 
 type ListPagePathParams = { contentType: ContentType };
 
 export type DetailPageProps<T extends ContentType = ContentType> = {
-  contentData: ContentData<T>;
+  entry: Entry<T>;
 };
 
 export type ListPageProps<T extends ContentType = ContentType> = {
@@ -52,9 +52,9 @@ export const routeHandlers: RouterHandlers = {
   getDetailPageStaticPaths: () => {
     return {
       paths: contentTypes.flatMap((contentType) => {
-        const metadataList = getAllMetadata(contentType);
-        return metadataList.map((metadata) => ({
-          params: { contentType, fileName: metadata.fileName },
+        const summaries = getEntrySummaries(contentType);
+        return summaries.map((summary) => ({
+          params: { contentType, fileName: summary.fileName },
         }));
       }),
       fallback: false,
@@ -68,11 +68,11 @@ export const routeHandlers: RouterHandlers = {
       return { notFound: true };
     }
 
-    const contentData = getContentData(contentType, fileName);
+    const entry = getEntry(contentType, fileName);
 
     return {
       props: {
-        contentData,
+        entry,
       },
     };
   },
