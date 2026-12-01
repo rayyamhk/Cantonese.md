@@ -5,8 +5,11 @@ export type Frontmatter<T extends ContentType> = z.infer<
   ContentRegistry[T]['schema']
 >;
 
+// The login of a GitHub account when it is known, otherwise the name of the author
+export type Contributor = { login: string } | { name: string };
+
 export type EntryHistory = {
-  contributors: string[];
+  contributors: Contributor[]; // The most recent first
   createdAt: string;
   updatedAt: string;
 };

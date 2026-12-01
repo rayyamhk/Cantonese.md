@@ -2,7 +2,7 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { EntryHistory } from '@/configurations/types';
+import type { Contributor, EntryHistory } from '@/configurations/types';
 
 type Change = {
   path: string;
@@ -10,7 +10,8 @@ type Change = {
 };
 
 type Commit = {
-  author: string;
+  name: string;
+  email: string;
   date: string;
   changes: Change[];
 };
@@ -37,7 +38,8 @@ const readLog = (directory: string) =>
     '--find-renames',
     '--break-rewrites', // Detects files that swap names, or a name that is reused
     '-l1000', // The most files to compare in one commit when detecting renames
-    `--format=${COMMIT}%x00%aN%x00%aI`,
+    // The name and the email, both corrected by .mailmap, and the date
+    `--format=${COMMIT}%x00%aN%x00%aE%x00%aI`,
   ]);
 
 /**
@@ -45,6 +47,7 @@ const readLog = (directory: string) =>
  *
  * commit
  * Alice
+ * alice@example.com
  * 2024-01-02T12:34:56+00:00
  *
  * M
@@ -63,7 +66,12 @@ const parseLog = (log: string) => {
     const token = field.trim();
 
     if (token === COMMIT) {
-      commits.push({ author: next(), date: next(), changes: [] });
+      commits.push({
+        name: next(),
+        email: next(),
+        date: next(),
+        changes: [],
+      });
     } else if (token.startsWith('R') || token.startsWith('C')) {
       // A rename, which Git calls a copy when another file now has the old name
       const previousPath = next();
@@ -112,8 +120,32 @@ const groupByFile = (commits: Commit[]) => {
   return groups;
 };
 
+// GitHub gives every account an address that contains its login. Nothing else in a
+// commit identifies an account, since anyone can use any name.
+const GITHUB_ADDRESS =
+  /^(?:\d+\+)?(?<login>[a-z\d-]+)@users\.noreply\.github\.com$/i;
+
+const getLogin = ({ email }: Commit) =>
+  GITHUB_ADDRESS.exec(email)?.groups?.['login'];
+
+const toContributors = (commits: Commit[]): Contributor[] => {
+  const people = Map.groupBy(
+    commits.filter(({ email }) => !email.includes('[bot]@')),
+    (commit) => (getLogin(commit) ?? commit.email).toLowerCase(),
+  );
+
+  return [...people.values()].flatMap(([latestCommit]) => {
+    const login = getLogin(latestCommit!);
+    if (login) return { login };
+
+    // Some people use their email as their name, which the site must not show
+    const name = latestCommit!.name.replace(/(?<=\S)@\S+/g, '').trim();
+    return name ? { name } : [];
+  });
+};
+
 const toHistory = (commits: Commit[]): EntryHistory => ({
-  contributors: [...new Set(commits.map(({ author }) => author))],
+  contributors: toContributors(commits),
   createdAt: commits.at(-1)!.date,
   updatedAt: commits[0]!.date,
 });

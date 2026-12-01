@@ -119,7 +119,9 @@ export const seoProviders: SeoProviders = {
           ogType: 'article',
           publishedTime: entry.createdAt,
           modifiedTime: entry.updatedAt,
-          authors: entry.contributors.map(getGithubProfileUrl),
+          authors: entry.contributors
+            .filter((contributor) => 'login' in contributor)
+            .map(({ login }) => getGithubProfileUrl(login)),
           jsonLd: {
             '@context': 'https://schema.org',
             '@graph': [

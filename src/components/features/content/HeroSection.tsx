@@ -7,27 +7,17 @@ import {
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
-import {
-  getDateString,
-  getGithubMarkdownUrl,
-  getGithubProfilePicUrl,
-  getGithubProfileUrl,
-} from '@/lib/utils';
+import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import type { Entry } from '@/configurations/types';
+import { ContributorAvatars } from './ContributorAvatars';
 
 export const HeroSection = <T extends ContentType>({
   entry,
@@ -90,25 +80,7 @@ export const HeroSection = <T extends ContentType>({
               <IconUsers size={16} />
               <Typography variant="muted">貢獻者</Typography>
             </div>
-            <AvatarGroup>
-              {entry.contributors.map((username) => (
-                <Link
-                  href={getGithubProfileUrl(username)}
-                  hideExternalIcon
-                  key={username}
-                >
-                  <Avatar>
-                    <AvatarImage
-                      src={getGithubProfilePicUrl(username)}
-                      alt={username}
-                    />
-                    <AvatarFallback>
-                      {username.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </Link>
-              ))}
-            </AvatarGroup>
+            <ContributorAvatars contributors={entry.contributors} />
           </div>
         )}
         <div className="flex items-center gap-4">

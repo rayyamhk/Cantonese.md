@@ -6,6 +6,7 @@ import { createTemporaryDirectory } from './entries';
 
 type CommitOptions = {
   name?: string;
+  email?: string;
   date?: string;
 };
 
@@ -49,7 +50,11 @@ export const createTestRepository = () => {
       fs.rmSync(getPath(filePath), { recursive: true }),
 
     // Commits every change. Each commit is a day after the previous one by default.
-    commit: ({ name = 'Alice', date }: CommitOptions = {}) => {
+    commit: ({
+      name = 'Alice',
+      email = `${name}@example.com`,
+      date,
+    }: CommitOptions = {}) => {
       commitCount += 1;
       const time =
         date ?? `2026-01-${String(commitCount).padStart(2, '0')}T00:00:00Z`;
@@ -60,7 +65,7 @@ export const createTestRepository = () => {
         '--quiet',
         '--allow-empty',
         '--message=Test',
-        `--author=${name} <alice@example.com>`,
+        `--author=${name} <${email}>`,
         `--date=${time}`,
       );
     },

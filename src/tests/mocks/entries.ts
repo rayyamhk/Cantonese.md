@@ -45,7 +45,7 @@ export const createTestEntries = (idioms: Record<string, TestIdiom>) => {
 
     idiomCount += 1;
     histories.set(getFilePath(fileName), {
-      contributors: ['Alice'],
+      contributors: [{ login: 'alice' }],
       createdAt,
       updatedAt,
     });

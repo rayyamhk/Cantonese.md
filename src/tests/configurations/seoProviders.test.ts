@@ -14,7 +14,7 @@ const idiom: Entry<'idioms'> = {
   explanation: '形容人靠佔人便宜得到好處。',
   contentType: 'idioms',
   fileName: '菠蘿雞',
-  contributors: ['Test Author'],
+  contributors: [{ login: 'alice' }, { name: 'Bob' }, { login: 'carol' }],
   createdAt: '2026-04-02T00:00:00.000Z',
   updatedAt: '2026-04-10T00:00:00.000Z',
   searchText: '菠蘿雞靠黐',
@@ -53,5 +53,11 @@ describe('idiom SEO', () => {
       addresses.list('idioms').canonicalUrl,
       addresses.entry(idiom).canonicalUrl,
     ]);
+  });
+
+  it('should only name the authors with a known GitHub account', () => {
+    expect(detailPage).toMatchObject({
+      authors: ['https://github.com/alice', 'https://github.com/carol'],
+    });
   });
 });

@@ -20,7 +20,7 @@ describe('get', () => {
       answer: '答案',
       answerJyutping: 'daap3 on3',
       explanation: '解釋',
-      contributors: ['Alice'],
+      contributors: [{ login: 'alice' }],
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
       searchText: '賣魚佬沖涼答案',

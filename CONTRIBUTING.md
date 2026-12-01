@@ -68,6 +68,15 @@ For a deep dive into the project's folder structure and registry architecture, s
 
 Pull Requests that violate these requirements will be closed by a maintainer with a stated reason.
 
+### How You Are Credited
+
+Each entry page shows the people whose commits changed that entry.
+
+- **If you commit with your GitHub noreply address** (`…@users.noreply.github.com`), the page shows your GitHub picture and links to your profile. GitHub uses this address when you turn on [Keep my email addresses private](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+- **If you commit with any other address**, the page shows the name in your commit, without a link.
+
+The site never shows your email, but it is public in the Git history. To change how you are credited, for example to use another name, ask a maintainer to add a line to [`.mailmap`](https://git-scm.com/docs/gitmailmap).
+
 ## AI Contribution Policy
 
 Using AI tools (e.g., GitHub Copilot, ChatGPT, Claude) for writing code and generating content is **encouraged**. AI accelerates development velocity and helps us scale the Cantonese knowledgebase faster. That said, speed without accountability is a liability.

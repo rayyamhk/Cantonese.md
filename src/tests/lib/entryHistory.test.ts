@@ -27,6 +27,11 @@ const getDays = (repository: Repository, filePath: string) => {
   return [createdAt, updatedAt].map((date) => new Date(date).getUTCDate());
 };
 
+const getNames = (repository: Repository, filePath: string) =>
+  getHistory(repository, filePath).contributors.map((contributor) =>
+    'name' in contributor ? contributor.name : undefined,
+  );
+
 const createRepositoryWith = (...filePaths: string[]) => {
   const repository = createTestRepository();
   filePaths.forEach((filePath) => repository.write(filePath));
@@ -97,11 +102,7 @@ describe('contributors', () => {
       repository.commit({ name });
     });
 
-    expect(getHistory(repository, A).contributors).toEqual([
-      'Alice',
-      'Carol',
-      'Bob',
-    ]);
+    expect(getNames(repository, A)).toEqual(['Alice', 'Carol', 'Bob']);
   });
 
   it('should keep names that could be mistaken for something else in the log', () => {
@@ -111,12 +112,7 @@ describe('contributors', () => {
       repository.commit({ name });
     });
 
-    expect(getHistory(repository, A).contributors).toEqual([
-      'M',
-      'R100',
-      'commit',
-      'A|B',
-    ]);
+    expect(getNames(repository, A)).toEqual(['M', 'R100', 'commit', 'A|B']);
   });
 
   it('should leave out whoever only deleted the file', () => {
@@ -126,7 +122,7 @@ describe('contributors', () => {
     repository.write(A);
     repository.commit({ name: 'Carol' });
 
-    expect(getHistory(repository, A).contributors).toEqual(['Carol', 'Alice']);
+    expect(getNames(repository, A)).toEqual(['Carol', 'Alice']);
   });
 
   it('should be empty for a file that is not committed yet', () => {
@@ -137,6 +133,117 @@ describe('contributors', () => {
   });
 });
 
+describe('identity', () => {
+  const getContributors = (...people: { name?: string; email?: string }[]) => {
+    const repository = createTestRepository();
+    people.forEach((person, index) => {
+      repository.write(A, String(index));
+      repository.commit(person);
+    });
+    return getHistory(repository, A).contributors;
+  };
+
+  const GITHUB = 'users.noreply.github.com';
+
+  it.each([
+    ['with an id', `12345+alice@${GITHUB}`, 'alice'],
+    ['without an id', `old-account@${GITHUB}`, 'old-account'],
+    ['in capital letters', `12345+ALICE@${GITHUB}`, 'ALICE'],
+    ['in mixed case', `12345+Alice@Users.NoReply.GitHub.com`, 'Alice'],
+  ])('should be the login of a GitHub address %s', (_, email, login) => {
+    expect(getContributors({ name: 'Chan Tai Man', email })).toEqual([
+      { login },
+    ]);
+  });
+
+  it.each([
+    'alice@example.com',
+    `alice@${GITHUB}.example.com`,
+    `12345+alice@not-${GITHUB}`,
+    `alice@example.com+12345+alice@${GITHUB}`,
+    'noreply@github.com',
+  ])('should be the name for the address %s', (email) => {
+    expect(getContributors({ name: 'Alice', email })).toEqual([
+      { name: 'Alice' },
+    ]);
+  });
+
+  it.each([
+    [`49699333+dependabot[bot]@${GITHUB}`],
+    [`github-actions[bot]@${GITHUB}`],
+  ])('should leave out the bot %s', (email) => {
+    expect(getContributors({ name: 'Bot', email })).toEqual([]);
+  });
+
+  it.each([
+    ['alice@example.com', 'alice'],
+    ['Alice alice@example.com', 'Alice alice'],
+    ['@alice', '@alice'],
+    ['Alice @ Home', 'Alice @ Home'],
+  ])('should not show the email in the name "%s"', (name, expected) => {
+    expect(getContributors({ name, email: 'a@example.com' })).toEqual([
+      { name: expected },
+    ]);
+  });
+
+  it('should count commits with the same login as one person', () => {
+    expect(
+      getContributors(
+        { name: 'Old Name', email: `alice@${GITHUB}` },
+        { name: 'Alice', email: `12345+Alice@${GITHUB}` },
+      ),
+    ).toEqual([{ login: 'Alice' }]);
+  });
+
+  it('should count commits with the same email as one person, by the latest name', () => {
+    expect(
+      getContributors(
+        { name: 'Old Name', email: 'alice@example.com' },
+        { name: 'Alice', email: 'Alice@example.com' },
+      ),
+    ).toEqual([{ name: 'Alice' }]);
+  });
+
+  it('should keep people with the same name apart', () => {
+    expect(
+      getContributors(
+        { name: 'Alice', email: 'alice@example.com' },
+        { name: 'Alice', email: 'other@example.com' },
+      ),
+    ).toEqual([{ name: 'Alice' }, { name: 'Alice' }]);
+  });
+
+  it.each([
+    [
+      'to a login',
+      `Alice <12345+alice@${GITHUB}> <alice@example.com>`,
+      { login: 'alice' },
+    ],
+    ['to another name', '小明 <alice@example.com>', { name: '小明' }],
+  ])('should be corrected %s by .mailmap', (_, line, contributor) => {
+    const repository = createRepositoryWith(A);
+    repository.write('.mailmap', line);
+
+    expect(getHistory(repository, A).contributors).toEqual([contributor]);
+  });
+
+  it('should be merged by .mailmap', () => {
+    const repository = createRepositoryWith(A);
+    repository.write(A, TEXT);
+    repository.commit({ email: `12345+alice@${GITHUB}` });
+    expect(getHistory(repository, A).contributors).toHaveLength(2);
+
+    repository.write(
+      '.mailmap',
+      `Alice <12345+alice@${GITHUB}> <Alice@example.com>`,
+    );
+
+    expect(getHistory(repository, A).contributors).toEqual([
+      { login: 'alice' },
+    ]);
+  });
+});
+
 describe('renames', () => {
   it('should keep the history of a renamed file', () => {
     const repository = createRepositoryWith(A);
@@ -144,7 +251,7 @@ describe('renames', () => {
     repository.commit({ name: 'Bob' });
 
     expect(getDays(repository, B)).toEqual([1, 2]);
-    expect(getHistory(repository, B).contributors).toEqual(['Bob', 'Alice']);
+    expect(getNames(repository, B)).toEqual(['Bob', 'Alice']);
   });
 
   it('should keep it when the file is edited in the same commit', () => {
@@ -196,7 +303,7 @@ describe('renames', () => {
 
     expect(getDays(repository, B)).toEqual([1, 2]);
     expect(getDays(repository, A)).toEqual([3, 3]);
-    expect(getHistory(repository, A).contributors).toEqual(['Bob']);
+    expect(getNames(repository, A)).toEqual(['Bob']);
   });
 
   it('should do so when the name is reused in the same commit', () => {
@@ -239,7 +346,7 @@ describe('renames', () => {
     repository.commit();
 
     expect(getDays(repository, B)).toEqual([3, 4]);
-    expect(getHistory(repository, B).contributors).toEqual(['Alice']);
+    expect(getNames(repository, B)).toEqual(['Alice']);
   });
 
   it('should keep both histories when two files swap names', () => {
@@ -254,8 +361,8 @@ describe('renames', () => {
 
     expect(getDays(repository, A)).toEqual([2, 3]);
     expect(getDays(repository, B)).toEqual([1, 3]);
-    expect(getHistory(repository, A).contributors).toEqual(['Carol', 'Bob']);
-    expect(getHistory(repository, B).contributors).toEqual(['Carol', 'Alice']);
+    expect(getNames(repository, A)).toEqual(['Carol', 'Bob']);
+    expect(getNames(repository, B)).toEqual(['Carol', 'Alice']);
   });
 });
 
