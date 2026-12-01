@@ -44,7 +44,8 @@
 | `pnpm lint`                          | Run ESLint to check for code quality issues                           |
 | `pnpm format`                        | Run Prettier to format the codebase                                   |
 | `pnpm format:check`                  | Check the formatting without changing any file                        |
-| `pnpm test`                          | Run the test suite using Vitest                                       |
+| `pnpm test`                          | Run the unit and integration tests, before or after a build           |
+| `pnpm test:site`                     | Run the site tests, which check the last build in `out/`              |
 | `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
 | `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
 | `pnpm gen:api --skip-invalid`        | Same, but report problems and leave those entries out                 |
@@ -60,4 +61,5 @@ pnpm lint           # Ensure code quality standards are met
 pnpm format:check   # Ensure consistent code formatting
 pnpm test           # Ensure unit tests and data validation pass
 pnpm build          # Ensure the static build succeeds without errors
+pnpm test:site      # Ensure the built pages are there and lead to each other
 ```

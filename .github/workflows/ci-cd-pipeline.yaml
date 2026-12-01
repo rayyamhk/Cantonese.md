@@ -51,6 +51,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Test Built Site
+        run: pnpm test:site
+
       # PR-only: placeholder for additional PR validation (e.g., bundle-size diff, visual regression)
       - name: PR Validation
         if: github.event_name == 'pull_request'

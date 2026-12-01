@@ -28,6 +28,7 @@ pnpm lint
 pnpm format:check   # `pnpm format` fixes what it reports
 pnpm test
 pnpm build
+pnpm test:site      # Checks what `pnpm build` produced
 ```
 
 ## Agent skills
