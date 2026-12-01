@@ -1,7 +1,8 @@
 import { useRouter, type NextRouter } from 'next/router';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
-import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
+import type { ListPageProps } from '@/configurations/routeHandlers';
+import { useEntrySummariesQuery } from './useQuery';
 
 type SortOption = {
   label: string;
@@ -32,15 +33,32 @@ const parseListOptionsFromQuery = (
   };
 };
 
-export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
+export const useList = <T extends ContentType>({
+  contentType,
+  firstPage,
+  entryCount,
+}: ListPageProps<T>) => {
   const router = useRouter();
+  const {
+    data: summaries,
+    errorUpdateCount,
+    isFetching,
+    refetch,
+  } = useEntrySummariesQuery({ contentType });
 
-  const totalPages = getTotalPages(entries.length);
+  const totalPages = getTotalPages(summaries?.length ?? entryCount);
 
   const { order, page } = parseListOptionsFromQuery(
     router.isReady ? router.query : {},
     totalPages,
   );
+
+  // The page already holds these entries, so they never wait for the query
+  const isFirstPage = order === DEFAULT_ORDER && page === DEFAULT_PAGE;
+
+  const paginatedEntries = isFirstPage
+    ? firstPage
+    : summaries && getPage(summaries, { order, page });
 
   const handleSortOptionChange = (value: EntryOrder | null) => {
     if (value === null) return;
@@ -81,7 +99,10 @@ export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
   };
 
   return {
-    paginatedEntries: getPage(entries, { order, page }),
+    paginatedEntries, // Undefined until they are loaded
+    hasLoadFailed: !paginatedEntries && errorUpdateCount > 0,
+    isRetrying: isFetching,
+    retry: () => void refetch(),
     sortOptions: SORT_OPTIONS,
     currentSortOption: order,
     handleSortOptionChange,

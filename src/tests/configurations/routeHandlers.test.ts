@@ -64,3 +64,33 @@ describe('entry page', () => {
     expect(getEntryPage('丙')).toEqual({ notFound: true });
   });
 });
+
+describe('list page', () => {
+  it('should hold the newest 8 entries and the count, and leave out a draft', () => {
+    const names = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    site.entries = createTestEntries({
+      ...Object.fromEntries(
+        names.map((name) => [
+          `甲${name}`,
+          { updatedAt: `2026-01-0${name}T00:00:00.000Z` },
+        ]),
+      ),
+      草稿: { content: '', updatedAt: '2026-02-01T00:00:00.000Z' },
+    }).entries;
+
+    expect(
+      routeHandlers.getListPageStaticProps({
+        params: { contentType: 'idioms' },
+      }),
+    ).toEqual({
+      props: {
+        contentType: 'idioms',
+        firstPage: names
+          .toReversed()
+          .slice(0, 8)
+          .map((name) => expect.objectContaining({ fileName: `甲${name}` })),
+        entryCount: 9,
+      },
+    });
+  });
+});

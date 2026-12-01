@@ -26,7 +26,7 @@ const findNode = (seo: SeoMeta, type: string) =>
   seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
 
 describe('idiom SEO', () => {
-  const listPage = seoProviders.idioms.listPage([]);
+  const listPage = seoProviders.idioms.listPage();
   const detailPage = seoProviders.idioms.detailPage(idiom);
 
   it('should use the canonical address of each page', () => {

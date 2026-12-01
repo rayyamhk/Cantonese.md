@@ -1,9 +1,10 @@
+import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ListPage from '@/pages/[contentType]';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummary } from '../mocks/summaries';
-import { render, screen, within } from '../components/test-utils';
+import { render, screen, waitFor, within } from '../components/test-utils';
 
 const router = vi.hoisted(() => ({
   isReady: true,
@@ -31,13 +32,24 @@ const getCardNames = () =>
 const waitForCards = () =>
   screen.findAllByRole('button', { name: /^歇後語咭片/ });
 
+const firstPage = summaries.slice(0, 8);
+
 const renderListPage = (query: Record<string, string> = {}) => {
   router.query = { contentType: 'idioms', ...query };
-  render(<ListPage contentType="idioms" />);
+  render(
+    <ListPage
+      contentType="idioms"
+      firstPage={firstPage}
+      entryCount={summaries.length}
+    />,
+  );
 };
+
+const getSkeletons = () => document.querySelectorAll('[data-slot=skeleton]');
 
 beforeEach(() => {
   router.replace.mockReset();
+  router.isReady = true;
   setupFetchMock({ scenario: 'success', summaries });
 });
 
@@ -96,5 +108,87 @@ describe('Address', () => {
       undefined,
       { shallow: true },
     );
+  });
+});
+
+describe('First page, newest first', () => {
+  it.each(['loading', 'error', 'network-error'] as const)(
+    'should show its cards whatever happens to the request (%s)',
+    async (scenario) => {
+      setupFetchMock({ scenario });
+      renderListPage();
+      await waitFor(() => expect(fetch).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(getCardNames()).toEqual(firstPage.map(({ term }) => term));
+      expect(getSkeletons()).toHaveLength(0);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('should show the pagination before the request finishes', () => {
+    setupFetchMock({ scenario: 'loading' });
+    renderListPage();
+    expect(screen.getByRole('button', { name: '3' })).toBeInTheDocument();
+  });
+
+  it('should show before the address is known', () => {
+    router.isReady = false;
+    renderListPage({ page: '2' });
+    expect(getCardNames()[0]).toBe('001');
+  });
+});
+
+describe.each([
+  ['another page', { page: '2' }],
+  ['another order', { sort: 'jyutping-asc' }],
+])('%s', (_, query) => {
+  it('should show 8 skeletons while loading', () => {
+    setupFetchMock({ scenario: 'loading' });
+    renderListPage(query);
+
+    expect(getSkeletons()).toHaveLength(8);
+    expect(document.querySelector('[aria-busy=true]')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('should report a failure and try again', async () => {
+    const user = userEvent.setup();
+    setupFetchMock({ scenario: 'error' });
+    renderListPage(query);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '載入失敗，遲啲再試下。',
+    );
+    expect(getSkeletons()).toHaveLength(0);
+
+    setupFetchMock({ scenario: 'success', summaries });
+    await user.click(screen.getByRole('button', { name: '再試' }));
+
+    expect(await waitForCards()).toHaveLength(8);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('should keep the message and the focus while trying again', async () => {
+    const user = userEvent.setup();
+    setupFetchMock({ scenario: 'error' });
+    renderListPage(query);
+    const button = await screen.findByRole('button', { name: '再試' });
+
+    setupFetchMock({ scenario: 'loading' });
+    await user.click(button);
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should fail instead of waiting when offline', async () => {
+    setupFetchMock({ scenario: 'network-error' });
+    onlineManager.setOnline(false);
+    onTestFinished(() => onlineManager.setOnline(true));
+    renderListPage(query);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 });

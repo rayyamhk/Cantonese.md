@@ -1,7 +1,7 @@
 import { addresses } from '@/lib/addresses';
 import { getGithubProfileUrl } from '@/lib/utils';
 import { type ContentType } from './registry';
-import type { Entry, EntrySummary } from './types';
+import type { Entry } from './types';
 
 export const siteName = 'Cantonese.md';
 export const toTitle = (title: string) =>
@@ -30,7 +30,7 @@ export type SeoMeta = {
 
 type SeoProviders = {
   [K in ContentType]: {
-    listPage: (summaries: EntrySummary<K>[]) => SeoMeta;
+    listPage: () => SeoMeta;
     detailPage: (entry: Entry<K>) => SeoMeta;
   };
 };

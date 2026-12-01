@@ -1,4 +1,5 @@
 import { IconArrowsSort } from '@tabler/icons-react';
+import { Button } from '@/components/ui/Button';
 import {
   Select,
   SelectContent,
@@ -12,8 +13,8 @@ import { Container } from '@/components/Container';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { CardGrid } from '@/components/features/content/CardGrid';
+import { LoadError } from '@/components/features/content/LoadError';
 import { Pagination } from '@/components/features/pagination';
-import { useEntrySummariesQuery } from '@/hooks/useQuery';
 import { useList } from '@/hooks/useList';
 import { contentRegistry, type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
@@ -25,19 +26,23 @@ import { seoProviders } from '@/configurations/seoProviders';
 
 export default function ListPage<T extends ContentType>({
   contentType,
+  firstPage,
+  entryCount,
 }: ListPageProps<T>) {
   const renderer = renderers[contentType];
-  const { data: entries = [] } = useEntrySummariesQuery({ contentType });
-  const seo = seoProviders[contentType].listPage(entries);
+  const seo = seoProviders[contentType].listPage();
   const {
     paginatedEntries,
+    hasLoadFailed,
+    isRetrying,
+    retry,
     sortOptions,
     currentSortOption,
     handleSortOptionChange,
     currentPage,
     totalPages,
     handlePageChange,
-  } = useList(entries);
+  } = useList({ contentType, firstPage, entryCount });
 
   return (
     <Layout seo={seo}>
@@ -73,7 +78,21 @@ export default function ListPage<T extends ContentType>({
             </SelectContent>
           </Select>
         </div>
-        <CardGrid contentType={contentType} entries={paginatedEntries} />
+        {hasLoadFailed ? (
+          <div className="flex flex-col items-center gap-4 py-12">
+            <LoadError />
+            <Button
+              variant="outline"
+              onClick={retry}
+              disabled={isRetrying}
+              focusableWhenDisabled
+            >
+              再試
+            </Button>
+          </div>
+        ) : (
+          <CardGrid contentType={contentType} entries={paginatedEntries} />
+        )}
         {totalPages > 1 && (
           <div className="mt-12">
             <Pagination

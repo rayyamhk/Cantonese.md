@@ -2,7 +2,7 @@
 
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import { entries } from '@/lib/entries';
-import { getSuggestions } from '@/lib/entrySelection';
+import { getPage, getSuggestions } from '@/lib/entrySelection';
 import { contentTypes, type ContentType } from './registry';
 import type { Entry, EntrySummary } from './types';
 
@@ -21,6 +21,8 @@ export type HomePageProps = {
 
 export type ListPageProps<T extends ContentType = ContentType> = {
   contentType: T;
+  firstPage: EntrySummary<T>[];
+  entryCount: number;
 };
 
 type RouterHandlers = {
@@ -60,9 +62,13 @@ export const routeHandlers: RouterHandlers = {
       return { notFound: true };
     }
 
+    const summaries = listValidEntries(contentType);
+
     return {
       props: {
         contentType,
+        firstPage: getPage(summaries, { order: 'newest', page: 1 }),
+        entryCount: summaries.length,
       },
     };
   },
