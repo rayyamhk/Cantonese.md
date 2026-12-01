@@ -48,6 +48,9 @@ next-env.d.ts
 
 skills-lock.json
 
+# Claude settings, which each person keeps for themselves
+/.claude/
+
 !public/api
 public/api/*
 !public/api/dictionary.json
