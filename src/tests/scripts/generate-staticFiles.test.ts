@@ -11,8 +11,14 @@ import {
 
 const createOptions = () => ({
   entries: createTestEntries({
-    賣魚佬沖涼: { updatedAt: '2026-04-15T00:00:00.000Z' },
-    菠蘿雞: { updatedAt: '2026-04-10T00:00:00.000Z' },
+    賣魚佬沖涼: {
+      createdAt: '2026-04-02T00:00:00.000Z',
+      updatedAt: '2026-04-15T00:00:00.000Z',
+    },
+    菠蘿雞: {
+      createdAt: '2026-04-01T00:00:00.000Z',
+      updatedAt: '2026-04-10T00:00:00.000Z',
+    },
   }).entries,
   outputDirectory: createTemporaryDirectory(),
 });

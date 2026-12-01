@@ -3,12 +3,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
 import { createEntries } from '@/lib/entries';
+import type { EntryHistory } from '@/configurations/types';
 
 type TestIdiom = {
   id?: string;
   term?: string;
   termJyutping?: string;
   content?: string;
+  createdAt?: string;
   updatedAt?: string;
 };
 
@@ -22,7 +24,7 @@ export const createTemporaryDirectory = () => {
 // An idiom is valid unless the test overrides one of its fields.
 export const createTestEntries = (idioms: Record<string, TestIdiom>) => {
   const directory = createTemporaryDirectory();
-  const updatedAtByPath = new Map<string, string>();
+  const histories = new Map<string, EntryHistory>();
   let idiomCount = 0;
 
   const getFilePath = (fileName: string) =>
@@ -37,11 +39,16 @@ export const createTestEntries = (idioms: Record<string, TestIdiom>) => {
       term = fileName,
       termJyutping = 'jat1 ji6',
       content = '內容',
-      updatedAt = '2026-01-01T00:00:00.000Z',
+      createdAt = '2026-01-01T00:00:00.000Z',
+      updatedAt = createdAt,
     } = idiom;
 
     idiomCount += 1;
-    updatedAtByPath.set(getFilePath(fileName), updatedAt);
+    histories.set(getFilePath(fileName), {
+      contributors: ['Alice'],
+      createdAt,
+      updatedAt,
+    });
     writeFile(
       `${fileName}.md`,
       `---
@@ -63,11 +70,7 @@ ${content}`,
 
   const entries = createEntries({
     directory,
-    getHistory: (filePath) => ({
-      contributors: ['Alice'],
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: updatedAtByPath.get(filePath) ?? '2026-01-01T00:00:00.000Z',
-    }),
+    getHistory: (filePath) => histories.get(filePath)!,
   });
 
   return {

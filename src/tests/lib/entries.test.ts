@@ -80,10 +80,10 @@ describe('get', () => {
 describe('list', () => {
   it('should return summaries without articles, newest first', () => {
     const { entries } = createTestEntries({
-      甲: { updatedAt: '2026-01-02T00:00:00.000Z' },
-      乙: { updatedAt: '2026-01-03T00:00:00.000Z' },
+      甲: { createdAt: '2026-01-02T00:00:00.000Z' },
+      乙: { createdAt: '2026-01-03T00:00:00.000Z' },
       // Later than 乙 as text, but earlier as a point in time
-      丙: { updatedAt: '2026-01-03T01:00:00.000+08:00' },
+      丙: { createdAt: '2026-01-03T01:00:00.000+08:00' },
     });
     const summaries = entries.list('idioms');
 

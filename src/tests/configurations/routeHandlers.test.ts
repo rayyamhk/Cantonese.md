@@ -16,9 +16,9 @@ vi.mock(import('@/lib/entries'), async (importOriginal) => ({
 
 const createSite = () => {
   site.entries = createTestEntries({
-    甲: { updatedAt: '2026-01-03T00:00:00.000Z' },
-    乙: { updatedAt: '2026-01-02T00:00:00.000Z' },
-    草稿: { content: '', updatedAt: '2026-01-01T00:00:00.000Z' },
+    甲: { createdAt: '2026-01-03T00:00:00.000Z' },
+    乙: { createdAt: '2026-01-02T00:00:00.000Z' },
+    草稿: { content: '', createdAt: '2026-01-01T00:00:00.000Z' },
   }).entries;
 };
 
@@ -72,10 +72,10 @@ describe('list page', () => {
       ...Object.fromEntries(
         names.map((name) => [
           `甲${name}`,
-          { updatedAt: `2026-01-0${name}T00:00:00.000Z` },
+          { createdAt: `2026-01-0${name}T00:00:00.000Z` },
         ]),
       ),
-      草稿: { content: '', updatedAt: '2026-02-01T00:00:00.000Z' },
+      草稿: { content: '', createdAt: '2026-02-01T00:00:00.000Z' },
     }).entries;
 
     expect(

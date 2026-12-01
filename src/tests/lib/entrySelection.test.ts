@@ -16,18 +16,18 @@ const getFileNames = (summaries: EntrySummary[]) =>
 describe('sortEntries', () => {
   const entries = [
     createSummary('b', {
-      updatedAt: '2026-01-02T00:00:00.000Z',
+      createdAt: '2026-01-02T00:00:00.000Z',
       termJyutping: 'zi6',
       searchJyutping: 'aa3',
     }),
     createSummary('c', {
       // Later than b as text, but earlier as a point in time
-      updatedAt: '2026-01-02T07:00:00.000+08:00',
+      createdAt: '2026-01-02T07:00:00.000+08:00',
       termJyutping: 'aa3',
       searchJyutping: 'zi6',
     }),
     createSummary('a', {
-      updatedAt: '2026-01-03T00:00:00.000Z',
+      createdAt: '2026-01-03T00:00:00.000Z',
       termJyutping: 'mou5',
       searchJyutping: 'mou5',
     }),
@@ -49,6 +49,27 @@ describe('sortEntries', () => {
       expect(getFileNames(sortEntries(tied, order))).toEqual(['a', 'b', 'c']);
     },
   );
+
+  it('should ignore later updates', () => {
+    const entries = [
+      createSummary('old', {
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-03T00:00:00.000Z',
+      }),
+      createSummary('new', {
+        createdAt: '2026-01-02T00:00:00.000Z',
+        updatedAt: '2026-01-02T00:00:00.000Z',
+      }),
+    ];
+    expect(getFileNames(sortEntries(entries, 'newest'))).toEqual([
+      'new',
+      'old',
+    ]);
+    expect(getFileNames(sortEntries(entries, 'oldest'))).toEqual([
+      'old',
+      'new',
+    ]);
+  });
 
   it('should sort Jyutping by plain character order', () => {
     // A language-aware comparison puts "a" before "B"

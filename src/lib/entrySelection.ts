@@ -10,20 +10,20 @@ const PAGE_SIZE = 8;
 // Plain character order, so that every browser language gives the same result
 const compareText = (a: string, b: string) => Number(a > b) - Number(a < b);
 
-const compareUpdatedAt: Comparator = (a, b) =>
-  new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+const compareCreatedAt: Comparator = (a, b) =>
+  new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
 
 const compareJyutping: Comparator = (a, b) =>
   compareText(a.termJyutping, b.termJyutping);
 
 const comparators: Record<EntryOrder, Comparator> = {
-  newest: (a, b) => compareUpdatedAt(b, a),
-  oldest: compareUpdatedAt,
+  newest: (a, b) => compareCreatedAt(b, a),
+  oldest: compareCreatedAt,
   'jyutping-asc': compareJyutping,
   'jyutping-desc': (a, b) => compareJyutping(b, a),
 };
 
-// Many entries share an update time, so ties are settled by file name
+// Many entries were added at the same time, so ties are settled by file name
 export const sortEntries = <T extends ContentType>(
   entries: EntrySummary<T>[],
   order: EntryOrder,

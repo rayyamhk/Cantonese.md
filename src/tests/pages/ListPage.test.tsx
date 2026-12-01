@@ -19,7 +19,7 @@ vi.mock('next/router', () => ({ useRouter: () => router }));
 // 20 entries, newest first, whose Jyutping order is the reverse
 const summaries = Array.from({ length: 20 }, (_, index) =>
   createSummary(String(index + 1).padStart(3, '0'), {
-    updatedAt: new Date(Date.UTC(2026, 0, 20 - index)).toISOString(),
+    createdAt: new Date(Date.UTC(2026, 0, 20 - index)).toISOString(),
     termJyutping: `zi${String.fromCharCode(122 - index)}1`,
   }),
 );
