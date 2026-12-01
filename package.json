@@ -19,7 +19,7 @@
     "dev": "next dev",
     "prebuild": "pnpm gen:api && pnpm gen:staticFiles",
     "build": "next build",
-    "start": "next start",
+    "start": "tsx ./src/scripts/serve.ts",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -31,7 +31,7 @@ src/
 ├── hooks/           # Custom React hooks (e.g., useSearch, useQuery)
 ├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, api fetchers)
 ├── pages/           # Next.js routes using the Page Router (SSG)
-├── scripts/         # Developer tooling (e.g., content generator, API generator)
+├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
 └── tests/           # Tests, grouped by what they need in order to run
     ├── unit/        # Unit and integration tests, which need only the code

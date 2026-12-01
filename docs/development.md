@@ -40,6 +40,7 @@
 | :----------------------------------- | :-------------------------------------------------------------------- |
 | `pnpm dev`                           | Start development server at `http://localhost:3000`                   |
 | `pnpm build`                         | Build the static export into `out/`                                   |
+| `pnpm start`                         | Serve the last build in `out/` at `http://localhost:4000`             |
 | `pnpm check`                         | Run the same checks as CI, including the build, in the same order     |
 | `pnpm typecheck`                     | Check the types of all TypeScript code, including tests               |
 | `pnpm lint`                          | Run ESLint to check for code quality issues                           |
