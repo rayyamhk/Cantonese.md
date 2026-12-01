@@ -8,7 +8,7 @@ import { createTestEntries } from '@/tests/mocks/entries';
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
 
 describe('get', () => {
-  it('should return an entry with its history, search text and article', () => {
+  it('should return an entry with its history and article', () => {
     const { entries } = createTestEntries({
       賣魚佬沖涼: { content: '# 賣魚佬沖涼' },
     });
@@ -23,8 +23,6 @@ describe('get', () => {
       contributors: [{ login: 'alice' }],
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
-      searchText: '賣魚佬沖涼答案',
-      searchJyutping: 'jat1 ji6 daap3 on3',
       fileName: '賣魚佬沖涼',
       contentType: 'idioms',
       content: '# 賣魚佬沖涼',

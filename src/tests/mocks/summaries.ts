@@ -13,8 +13,6 @@ export const createSummary = (
   contributors: [{ login: 'alice' }],
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
-  searchText: fileName,
-  searchJyutping: 'jat1',
   fileName,
   contentType: 'idioms',
   ...overrides,

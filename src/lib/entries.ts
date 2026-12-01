@@ -8,7 +8,6 @@ import {
   contentTypes,
   type ContentType,
 } from '@/configurations/registry';
-import { searchProviders } from '@/configurations/searchProviders';
 import type {
   Entry,
   EntryHistory,
@@ -163,7 +162,6 @@ export const createEntries = ({ directory, getHistory }: EntriesConfig) => {
     return {
       ...frontmatter,
       ...getHistory(file.path),
-      ...searchProviders[contentType].toSearchEntry(frontmatter),
       fileName: file.fileName,
       contentType,
     } as EntrySummary<T>;

@@ -60,8 +60,6 @@ describe('main', () => {
           contributors: [{ login: 'alice' }],
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-01T00:00:00.000Z',
-          searchText: '賣魚佬沖涼答案',
-          searchJyutping: 'jat1 ji6 daap3 on3',
           fileName: '賣魚佬沖涼',
           contentType: 'idioms',
         },

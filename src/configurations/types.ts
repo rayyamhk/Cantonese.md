@@ -14,14 +14,8 @@ export type EntryHistory = {
   updatedAt: string;
 };
 
-export type SearchMetadata = {
-  searchText: string;
-  searchJyutping: string;
-};
-
 export type EntrySummary<T extends ContentType = ContentType> = Frontmatter<T> &
-  EntryHistory &
-  SearchMetadata & {
+  EntryHistory & {
     fileName: string;
     contentType: T;
   };

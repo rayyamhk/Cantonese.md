@@ -40,7 +40,7 @@ src/
 
 The project leverages an extensible registry pattern for content management. Primary data is organized into directories at `src/contents/<type>`, where each entry is stored as a markdown (`.md`) file containing strictly typed frontmatter.
 
-- **Entries (`src/lib/entries.ts`)**: The only place that reads the markdown files. It validates every entry, adds its Git history and search text, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
+- **Entries (`src/lib/entries.ts`)**: The only place that reads the markdown files. It validates every entry, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
 - **Entry history (`src/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
 - **Entry selection (`src/lib/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
 - **Entry search (`src/lib/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON.

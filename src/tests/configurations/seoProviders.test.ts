@@ -17,8 +17,6 @@ const idiom: Entry<'idioms'> = {
   contributors: [{ login: 'alice' }, { name: 'Bob' }, { login: 'carol' }],
   createdAt: '2026-04-02T00:00:00.000Z',
   updatedAt: '2026-04-10T00:00:00.000Z',
-  searchText: '菠蘿雞靠黐',
-  searchJyutping: 'bo1 lo4 gai1 kaau3 ci1',
   content: '內容',
 };
 

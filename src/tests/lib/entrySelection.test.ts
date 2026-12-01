@@ -18,18 +18,15 @@ describe('sortEntries', () => {
     createSummary('b', {
       createdAt: '2026-01-02T00:00:00.000Z',
       termJyutping: 'zi6',
-      searchJyutping: 'aa3',
     }),
     createSummary('c', {
       // Later than b as text, but earlier as a point in time
       createdAt: '2026-01-02T07:00:00.000+08:00',
       termJyutping: 'aa3',
-      searchJyutping: 'zi6',
     }),
     createSummary('a', {
       createdAt: '2026-01-03T00:00:00.000Z',
       termJyutping: 'mou5',
-      searchJyutping: 'mou5',
     }),
   ];
 
