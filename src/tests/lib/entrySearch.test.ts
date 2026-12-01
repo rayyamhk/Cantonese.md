@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findMatches } from '@/lib/entrySearch';
+import type { EntrySummary } from '@/configurations/types';
 import { createSummary } from '../mocks/summaries';
 
 const 啞仔 = createSummary('啞仔食黃蓮', {
@@ -24,8 +25,16 @@ const 卡拉OK = createSummary('卡拉OK，唱歌', {
   answerJyutping: 'daai6 seng1',
 });
 
+const 牡丹 = createSummary('牛𡁻牡丹', {
+  termJyutping: 'ngau4 ziu6 maau5 daan1',
+  answer: '唔知花定草',
+  answerJyutping: 'm4 zi1 faa1 ding6 cou2',
+});
+
 const search = (query: string) =>
-  findMatches([啞仔, 賣魚佬, 石罅米, 卡拉OK], query)?.map(({ term }) => term);
+  findMatches([啞仔, 賣魚佬, 石罅米, 卡拉OK, 牡丹], query)?.map(
+    ({ term }) => term,
+  );
 
 describe('query', () => {
   it.each(['', ' ', '　', '，', '──', '...'])(
@@ -51,6 +60,7 @@ describe('text', () => {
     ['with a comma', '石罅米，畀雞啄', '石罅米'],
     ['with spaces', '  石罅 米  ', '石罅米'],
     ['in quotation marks', '「石罅米」', '石罅米'],
+    ['after a character that takes two code units', '草', '牛𡁻牡丹'],
     ['with a full-width letter', '卡拉ＯＫ', '卡拉OK，唱歌'],
     ['with a small letter', '卡拉ok', '卡拉OK，唱歌'],
     ['without the punctuation of the entry', 'OK唱歌', '卡拉OK，唱歌'],
@@ -106,5 +116,141 @@ describe('Jyutping', () => {
     ['only a tone', '2'],
   ])('should not match %s', (_, query) => {
     expect(search(query)).toEqual([]);
+  });
+});
+
+describe('order', () => {
+  const rank = (query: string, ...idioms: Partial<EntrySummary<'idioms'>>[]) =>
+    findMatches(
+      idioms.map((idiom, index) =>
+        createSummary(String(index + 1), {
+          term: '天地',
+          termJyutping: 'tin1 dei6',
+          answer: '日月',
+          answerJyutping: 'jat6 jyut6',
+          ...idiom,
+        }),
+      ),
+      query,
+    )?.map(({ fileName }) => fileName);
+
+  // From the worst to the best, each newer than the next one
+  const dates = (index: number) => ({
+    createdAt: `2026-01-0${9 - index}T00:00:00.000Z`,
+  });
+
+  it('should go from the exact term to a match across both parts, whatever their age', () => {
+    expect(
+      rank(
+        '水火',
+        { term: '山水', answer: '火石', ...dates(0) },
+        { answer: '風水火', ...dates(1) },
+        { term: '風水火', ...dates(2) },
+        { answer: '水火', ...dates(3) },
+        { term: '水火山', ...dates(4) },
+        { term: '水火', ...dates(5) },
+      ),
+    ).toEqual(['6', '5', '4', '3', '2', '1']);
+  });
+
+  it('should be the same for Jyutping', () => {
+    expect(
+      rank(
+        'seoi2 fo2',
+        {
+          termJyutping: 'saan1 seoi2',
+          answerJyutping: 'fo2 sek6',
+          ...dates(0),
+        },
+        { answerJyutping: 'fung1 seoi2 fo2', ...dates(1) },
+        { termJyutping: 'fung1 seoi2 fo2', ...dates(2) },
+        { answerJyutping: 'seoi2 fo2', ...dates(3) },
+        { termJyutping: 'seoi2 fo2 saan1', ...dates(4) },
+        { termJyutping: 'seoi2 fo2', ...dates(5) },
+      ),
+    ).toEqual(['6', '5', '4', '3', '2', '1']);
+  });
+
+  it.each(['seoi fo', 'seoi2 fo', 'seoifo', 'seoi2fo2'])(
+    'should treat "%s" as the exact term',
+    (query) => {
+      expect(
+        rank(
+          query,
+          { termJyutping: 'seoi2 fo2 saan1', ...dates(0) },
+          { termJyutping: 'seoi2 fo2', ...dates(1) },
+        ),
+      ).toEqual(['2', '1']);
+    },
+  );
+
+  it('should not treat an incomplete syllable as the exact term', () => {
+    expect(
+      rank(
+        'seoi2 f',
+        { termJyutping: 'seoi2 fo2 saan1', ...dates(0) },
+        { termJyutping: 'seoi2 fo2', ...dates(1) },
+      ),
+    ).toEqual(['1', '2']);
+  });
+
+  it('should count the best place when a query matches several times', () => {
+    expect(
+      rank(
+        '水',
+        { term: '山水', ...dates(0) },
+        { term: '水山', answer: '水', ...dates(1) },
+        { answer: '山水水', term: '風水水', ...dates(2) },
+      ),
+    ).toEqual(['2', '1', '3']);
+  });
+
+  it('should ignore punctuation', () => {
+    expect(
+      rank(
+        '水火',
+        { term: '「水火」山', ...dates(0) },
+        { term: '「水」，火', ...dates(1) },
+      ),
+    ).toEqual(['2', '1']);
+  });
+
+  it('should put a match that splits typed letters after any other', () => {
+    expect(
+      rank(
+        'sing',
+        { termJyutping: 'si1 ngo5', ...dates(0) },
+        { answerJyutping: 'jat6 sing1', ...dates(1) },
+      ),
+    ).toEqual(['2', '1']);
+  });
+
+  it('should use the same order among matches that split typed letters', () => {
+    expect(
+      rank(
+        'seoifo',
+        {
+          termJyutping: 'saan1 seoi2',
+          answerJyutping: 'fo2 sek6',
+          ...dates(0),
+        },
+        { answerJyutping: 'fung1 seoi2 fo2', ...dates(1) },
+        { termJyutping: 'fung1 seoi2 fo2', ...dates(2) },
+        { answerJyutping: 'seoi2 fo2', ...dates(3) },
+        { termJyutping: 'seoi2 fo2 saan1', ...dates(4) },
+      ),
+    ).toEqual(['5', '4', '3', '2', '1']);
+  });
+
+  it('should put the newest first among equally good matches', () => {
+    expect(
+      rank('水', { term: '水火', ...dates(2) }, { term: '水山', ...dates(0) }),
+    ).toEqual(['2', '1']);
+  });
+
+  it('should leave the original list alone', () => {
+    const entries = [石罅米, 卡拉OK, 啞仔];
+    findMatches(entries, '石');
+    expect(entries).toEqual([石罅米, 卡拉OK, 啞仔]);
   });
 });

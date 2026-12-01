@@ -52,7 +52,8 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
     setQuery,
     scope,
     setScope,
-    results,
+    matches,
+    total,
     isLoading,
     isError,
     reset,
@@ -136,11 +137,17 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
               <CommandEmpty className="text-destructive">
                 搜尋失敗，遲啲再試下。
               </CommandEmpty>
-            ) : results.length === 0 ? (
+            ) : total === 0 ? (
               <CommandEmpty>揾唔到任何嘢</CommandEmpty>
             ) : (
-              <CommandGroup heading="搜尋結果">
-                {results.map((summary) => (
+              <CommandGroup
+                heading={
+                  matches.length < total
+                    ? `搜尋結果（${total}，顯示首 ${matches.length} 個）`
+                    : `搜尋結果（${total}）`
+                }
+              >
+                {matches.map((summary) => (
                   <CommandItem
                     key={summary.id}
                     value={`${summary.searchText} ${summary.searchJyutping}`}

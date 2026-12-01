@@ -49,6 +49,16 @@ describe('Search', () => {
     );
     expect(missing.map(({ term }) => term)).toEqual([]);
   });
+
+  it('should list first a term that starts with the query', () => {
+    const queries = summaries.flatMap(({ term }) =>
+      [...term].map((_, index, all) => all.slice(0, index + 1).join('')),
+    );
+    const misplaced = queries.filter(
+      (query) => !findMatches(summaries, query)![0]!.term.startsWith(query),
+    );
+    expect(misplaced).toEqual([]);
+  });
 });
 
 describe('Content type registration completeness', () => {

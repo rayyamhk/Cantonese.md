@@ -3,7 +3,7 @@ import type { ContentType } from '@/configurations/registry';
 import { findMatches } from '@/lib/entrySearch';
 import { useEntrySummariesQueries } from './useQuery';
 
-const LIMIT = 10;
+const LIMIT = 50;
 
 export type SearchScope = ContentType | 'all';
 
@@ -26,8 +26,7 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
   const summariesInScope = summaries.filter(
     ({ contentType }) => scope === 'all' || contentType === scope,
   );
-  const results =
-    findMatches(summariesInScope, deferredQuery)?.slice(0, LIMIT) ?? [];
+  const matches = findMatches(summariesInScope, deferredQuery) ?? [];
 
   const reset = () => {
     setQuery('');
@@ -39,7 +38,8 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
     setQuery,
     scope,
     setScope,
-    results,
+    matches: matches.slice(0, LIMIT),
+    total: matches.length,
     reset,
     isLoading,
     isError,

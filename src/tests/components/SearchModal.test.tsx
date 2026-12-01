@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { contentRegistry } from '@/configurations/registry';
 import { setupFetchMock } from '../mocks/fetch';
+import { createSummaries } from '../mocks/summaries';
 import { render, screen } from './test-utils';
 
 const mockPush = vi.fn();
@@ -208,6 +209,39 @@ describe('SearchModal', () => {
           await screen.findByRole('option', { name: label }),
         ).toBeInTheDocument();
       }
+    });
+  });
+
+  describe('Number of results', () => {
+    const searchFor = async (count: number) => {
+      setupFetchMock({
+        scenario: 'success',
+        summaries: createSummaries(count).map((summary) => ({
+          ...summary,
+          term: `水${summary.fileName}`,
+        })),
+      });
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), '水');
+    };
+
+    it.each([1, 50])('shows all of %i results and their number', async (n) => {
+      await searchFor(n);
+
+      expect(screen.getAllByRole('option')).toHaveLength(n);
+      expect(screen.getByText(`搜尋結果（${n}）`)).toBeInTheDocument();
+    });
+
+    it('shows the first 50 of more results', async () => {
+      await searchFor(51);
+
+      const options = screen.getAllByRole('option');
+      expect(options).toHaveLength(50);
+      expect(options[0]).toHaveTextContent('水001');
+      expect(options[49]).toHaveTextContent('水050');
+      expect(
+        screen.getByText('搜尋結果（51，顯示首 50 個）'),
+      ).toBeInTheDocument();
     });
   });
 
