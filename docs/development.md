@@ -61,5 +61,5 @@ pnpm lint           # Ensure code quality standards are met
 pnpm format:check   # Ensure consistent code formatting
 pnpm test:unit      # Ensure unit tests and data validation pass
 pnpm build          # Ensure the static build succeeds without errors
-pnpm test:site      # Ensure the built pages are there and lead to each other
+pnpm test:site      # Ensure the built pages and their metadata are correct
 ```

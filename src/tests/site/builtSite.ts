@@ -3,6 +3,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import type { ContentType } from '@/configurations/registry';
+import type { EntrySummary } from '@/configurations/types';
 
 const DIRECTORY = path.join(process.cwd(), 'out');
 const HOST = 'cantonese.md';
@@ -23,11 +25,11 @@ const listFiles = () => {
     .filter((file) => fs.statSync(path.join(DIRECTORY, file)).isFile());
 };
 
+const read = (file: string) =>
+  fs.readFileSync(path.join(DIRECTORY, file), 'utf8');
+
 const parse = (file: string, type: DOMParserSupportedType) =>
-  new DOMParser().parseFromString(
-    fs.readFileSync(path.join(DIRECTORY, file), 'utf8'),
-    type,
-  );
+  new DOMParser().parseFromString(read(file), type);
 
 const toPage = (file: string): Page => {
   const pagePath = `/${file.replace(/\.html$/, '').replace(/^index$/, '')}`;
@@ -47,15 +49,34 @@ export const pages = files
   .filter((file) => file.endsWith('.html') && file !== '404.html')
   .map(toPage);
 
+const otherFiles = files.filter((file) => !file.endsWith('.html'));
+
+export const fileUrls = new Set(
+  otherFiles.map((file) => `https://${HOST}/${file}`),
+);
+
 // Everything a link can lead to
 export const linkTargets = new Set([
   ...pages.map((page) => page.path),
-  ...files.filter((file) => !file.endsWith('.html')).map((file) => `/${file}`),
+  ...otherFiles.map((file) => `/${file}`),
 ]);
 
 export const sitemapUrls = [
   ...parse('sitemap.xml', 'application/xml').querySelectorAll('loc'),
 ].map((loc) => loc.textContent);
+
+// The public JSON file of a content type
+export const getSummaries = (contentType: ContentType): EntrySummary[] =>
+  JSON.parse(read(`api/${contentType}.json`));
+
+// The values of a meta tag, which a page can have any number of
+export const getMeta = ({ document }: Page, name: string) => {
+  const attribute = /^(og|article):/.test(name) ? 'property' : 'name';
+
+  return [
+    ...document.head.querySelectorAll(`meta[${attribute}="${name}"]`),
+  ].map((meta) => meta.getAttribute('content'));
+};
 
 const decode = (text: string) => {
   try {
