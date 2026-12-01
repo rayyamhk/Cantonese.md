@@ -29,7 +29,7 @@ src/
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useQuery)
-├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, api fetchers)
+├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, api fetchers)
 ├── pages/           # Next.js routes using the Page Router (SSG)
 ├── scripts/         # Developer tooling (e.g., content generator, API generator)
 ├── styles/          # Global CSS and Tailwind 4 configuration
@@ -43,11 +43,12 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Entries (`src/lib/entries.ts`)**: The only place that reads the markdown files. It validates every entry, adds its Git history and search text, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
 - **Entry history (`src/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
 - **Entry selection (`src/lib/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
+- **Entry search (`src/lib/entrySearch.ts`)**: The only place that decides which entries match a search. It runs in the browser on the public JSON.
 - **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.
 - **Route Handlers (`src/configurations/routeHandlers.ts`)**: Manages Next.js SSG requirements by providing modular `getStaticPaths` and `getStaticProps` generators for dynamic content routes.
 - **Renderers (`src/configurations/renderers.tsx`)**: Injects content-specific UI components (e.g., standard cards, search result items) for both aggregate and detailed views.
-- **Search Providers (`src/configurations/searchProviders.ts`)**: Transforms entry frontmatter into `SearchEntry` objects for the global search, mapping each entry's text and Jyutping into searchable fields.
+- **Search Providers (`src/configurations/searchProviders.ts`)**: Lists the parts of an entry that a search looks at, such as its term and answer, each with its Jyutping.
 - **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
 - **Validation (`src/lib/entries.ts`, `src/tests/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test` fail and list every problem. The test suite also checks that each content type is fully registered.

@@ -52,7 +52,7 @@ It is mandatory for all content schemas to extend `BaseFrontmatterSchema`, which
 Integrate the new content type systematically across the application by updating the corresponding configuration files:
 
 1. **`src/configurations/renderers.tsx`**: Add dedicated rendering logic for both content lists (e.g., displaying cards) and individual detail views.
-2. **`src/configurations/searchProviders.ts`**: Configure how this content type should be indexed, mapped, and queried through the global search functionality.
+2. **`src/configurations/searchProviders.ts`**: List the parts of an entry that the global search looks at, in reading order with the term first, each with its Jyutping.
 3. **`src/configurations/seoProviders.ts`**: Declare specific SEO and metadata logic (e.g., Open Graph attributes) for the new content type routes.
 4. **`src/configurations/templateProviders.ts`**: Define the default Markdown template structure, establishing a boilerplate for the content generation script.
 
