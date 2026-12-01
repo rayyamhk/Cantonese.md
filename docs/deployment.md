@@ -1,0 +1,39 @@
+# Deployment
+
+> How a change reaches cantonese.md, and how to check that it did.
+
+## What a Push Does
+
+- **A pull request** gets its own preview on `pages.dev`. One from a fork does not, because GitHub gives it no secrets.
+- **A push to `main`** deploys to production as soon as the checks pass. No one is asked to approve it.
+
+The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys production in this order:
+
+1. Check and build the site.
+2. Deploy `out/` to Cloudflare Pages.
+3. Purge the cache, so readers get the new version.
+4. Wait 60 seconds and purge again. Some Cloudflare servers keep the old version for a while after the deploy, and a page requested in that time is cached again.
+
+A newer push to the same branch cancels a run that is still in progress.
+
+## Check Production
+
+Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)). A request to cantonese.md before the second purge can therefore keep an old page online for days.
+
+1. **Wait** until the step "Purge Cloudflare Cache via API" has finished. Until then, request only `https://cantonese-md.pages.dev`, which always serves the latest production deploy and does not fill that cache.
+2. **Read the new build id** from `pages.dev`:
+
+   ```bash
+   curl -s https://cantonese-md.pages.dev/ | grep -o '"buildId":"[^"]*"'
+   ```
+
+3. **Compare** it with the build id of each changed page on cantonese.md.
+
+If cantonese.md still serves an old build id, re-run all jobs of the workflow on GitHub. That builds, deploys and purges again, so the build id changes too. Re-running only the deploy job works for one day, as long as the build is kept.
+
+## Expected Differences in Production
+
+These come from Cloudflare and are not bugs in the site:
+
+- **The email address on `/contribute`** is rewritten by Email Obfuscation, which makes React report error #418. `pages.dev` does not do this.
+- **Prefetched scripts** may be answered with 503 and the header `cf-speculation-refused`. A normal request for the same file returns 200.
