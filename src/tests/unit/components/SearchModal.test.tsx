@@ -445,6 +445,26 @@ describe('SearchModal', () => {
         ).toBeInTheDocument();
       }
     });
+
+    it('keeps the results of the chosen content type', async () => {
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
+      const all = await screen.findAllByRole('option');
+      const texts = all.map(({ textContent }) => textContent);
+
+      const { label } = contentRegistry.idioms;
+      await user.click(screen.getByRole('combobox', { name: '搜尋範圍' }));
+      await user.click(await screen.findByRole('option', { name: label }));
+      await waitFor(() =>
+        expect(screen.queryByRole('option', { name: label })).toBeNull(),
+      );
+
+      expect(
+        screen.getByRole('combobox', { name: '搜尋範圍' }),
+      ).toHaveTextContent(label);
+      const chosen = screen.getAllByRole('option');
+      expect(chosen.map(({ textContent }) => textContent)).toEqual(texts);
+    });
   });
 
   describe('Number of results', () => {

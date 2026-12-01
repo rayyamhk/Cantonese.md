@@ -34,16 +34,32 @@ const waitForCards = () =>
 
 const firstPage = summaries.slice(0, 8);
 
-const renderListPage = (query: Record<string, string> = {}) => {
+const renderListPage = (
+  query: Record<string, string> = {},
+  entryCount = summaries.length,
+) => {
   router.query = { contentType: 'idioms', ...query };
   render(
     <ListPage
       contentType="idioms"
       firstPage={firstPage}
-      entryCount={summaries.length}
+      entryCount={entryCount}
     />,
   );
 };
+
+// Strict, because an undefined value would end up in the address as `page=`
+const expectAddress = (query: Record<string, unknown>) =>
+  expect(router.replace.mock.calls).toStrictEqual([
+    [
+      {
+        pathname: '/[contentType]',
+        query: { contentType: 'idioms', ...query },
+      },
+      undefined,
+      { shallow: true },
+    ],
+  ]);
 
 const getSkeletons = () => document.querySelectorAll('[data-slot=skeleton]');
 
@@ -60,6 +76,7 @@ describe('Address', () => {
     ['Jyutping from A to Z', { sort: 'jyutping-asc' }, '020'],
     ['Jyutping from Z to A', { sort: 'jyutping-desc' }, '001'],
     ['a page', { page: '2' }, '009'],
+    ['the last page', { page: '3' }, '017'],
     ['a page of an order', { sort: 'jyutping-asc', page: '2' }, '012'],
     ['newest first for an unknown order', { sort: 'searchJyutping' }, '001'],
     ['page 1 for a page that is too high', { page: '4' }, '001'],
@@ -80,14 +97,18 @@ describe('Address', () => {
     await user.click(screen.getByRole('combobox', { name: '排序' }));
     await user.click(await screen.findByRole('option', { name: '粵拼 (A-Z)' }));
 
-    expect(router.replace).toHaveBeenCalledWith(
-      {
-        pathname: '/[contentType]',
-        query: { contentType: 'idioms', sort: 'jyutping-asc' },
-      },
-      undefined,
-      { shallow: true },
-    );
+    expectAddress({ sort: 'jyutping-asc' });
+  });
+
+  it('should leave out the default order', async () => {
+    const user = userEvent.setup();
+    renderListPage({ sort: 'oldest', page: '2' });
+    await waitForCards();
+
+    await user.click(screen.getByRole('combobox', { name: '排序' }));
+    await user.click(await screen.findByRole('option', { name: '由新到舊' }));
+
+    expectAddress({});
   });
 
   it('should record the page and keep the order', async () => {
@@ -100,14 +121,102 @@ describe('Address', () => {
     });
     await user.click(within(pagination!).getByRole('button', { name: '3' }));
 
-    expect(router.replace).toHaveBeenCalledWith(
-      {
-        pathname: '/[contentType]',
-        query: { contentType: 'idioms', sort: 'oldest', page: 3 },
-      },
-      undefined,
-      { shallow: true },
+    expectAddress({ sort: 'oldest', page: 3 });
+  });
+});
+
+// Both are always there, and the screen decides which one shows
+describe.each([
+  ['on a wide screen', 0],
+  ['on a phone', 1],
+])('Pagination %s', (_, index) => {
+  const renderPagination = async (page: string) => {
+    renderListPage({ page });
+    await waitForCards();
+    const name = { name: 'pagination' };
+    return within(screen.getAllByRole('navigation', name)[index]!);
+  };
+
+  it.each([
+    ['去上一頁', '2', {}],
+    ['去上一頁', '3', { page: 2 }],
+    ['去下一頁', '1', { page: 2 }],
+    ['去下一頁', '2', { page: 3 }],
+  ])('should follow "%s" from page %s', async (name, page, query) => {
+    const user = userEvent.setup();
+    const pagination = await renderPagination(page);
+    await user.click(pagination.getByRole('button', { name }));
+
+    expectAddress(query);
+  });
+
+  it.each([
+    ['1', { previous: true, next: false }],
+    ['2', { previous: false, next: false }],
+    ['3', { previous: false, next: true }],
+  ])(
+    'should only disable what page %s does not have',
+    async (page, expected) => {
+      const pagination = await renderPagination(page);
+      const isDisabled = (name: string) =>
+        pagination
+          .getByRole('button', { name })
+          .getAttribute('aria-disabled') === 'true';
+
+      expect({
+        previous: isDisabled('去上一頁'),
+        next: isDisabled('去下一頁'),
+      }).toEqual(expected);
+    },
+  );
+});
+
+describe('Page numbers', () => {
+  // Enough pages for some of them to be left out
+  const renderPageNumbers = (page: string) => {
+    setupFetchMock({ scenario: 'loading' });
+    renderListPage({ page }, 80);
+    return screen.getAllByRole('button', { name: /^\d+$/ });
+  };
+
+  it('should leave out page 1', async () => {
+    const user = userEvent.setup();
+    const [first] = renderPageNumbers('5');
+    await user.click(first!);
+
+    expectAddress({});
+  });
+
+  it.each([
+    ['1', ['1', '2', '10']],
+    ['5', ['1', '4', '5', '6', '10']],
+    ['10', ['1', '9', '10']],
+  ])('should show the pages around page %s and mark it', (page, pages) => {
+    const buttons = renderPageNumbers(page);
+    const current = buttons.filter(
+      (button) => button.getAttribute('aria-current') === 'page',
     );
+
+    expect(buttons.map(({ textContent }) => textContent)).toEqual(pages);
+    expect(current.map(({ textContent }) => textContent)).toEqual([page]);
+  });
+});
+
+describe('Page menu', () => {
+  it('should show the current page and go to another one', async () => {
+    const user = userEvent.setup();
+    renderListPage({ page: '2' });
+    await waitForCards();
+
+    const menu = screen.getByRole('combobox', { name: '選擇頁數' });
+    expect(menu).toHaveTextContent('第 2 頁');
+
+    await user.click(menu);
+    const option = await screen.findByRole('option', { selected: true });
+    expect(option).toHaveTextContent('第 2 頁');
+    await user.click(screen.getByRole('option', { name: '第 3 頁' }));
+
+    expectAddress({ page: 3 });
   });
 });
 
@@ -168,6 +277,17 @@ describe.each([
     expect(await waitForCards()).toHaveLength(8);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it.each([404, 500])(
+    'should not take the body of a failed response for entries (%i)',
+    async (status) => {
+      const message = JSON.stringify(summaries);
+      setupFetchMock({ scenario: 'error', status, message });
+      renderListPage(query);
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+    },
+  );
 
   it('should keep the message and the focus while trying again', async () => {
     const user = userEvent.setup();
