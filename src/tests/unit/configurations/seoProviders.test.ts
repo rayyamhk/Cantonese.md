@@ -53,6 +53,46 @@ describe('idiom SEO', () => {
     ]);
   });
 
+  it('should name the idiom in the title', () => {
+    expect(detailPage.title).toBe(
+      '菠蘿雞：歇後語解釋、典故由來及生活化例句 | Cantonese.md',
+    );
+  });
+
+  it.each([
+    ['ends with a period', '形容人孤寒。靠佔人便宜得到好處。'],
+    ['does not end with a period', '形容人孤寒。靠佔人便宜得到好處'],
+  ])('should describe an idiom whose explanation %s', (_, explanation) => {
+    const seo = seoProviders.idioms.detailPage({ ...idiom, explanation });
+    const description =
+      '粵語歇後語「菠蘿雞──靠黐」，形容人孤寒。靠佔人便宜得到好處。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。';
+
+    expect(seo.description).toBe(description);
+    expect(findNode(seo, 'WebPage').description).toBe(description);
+    expect(findNode(seo, 'DefinedTerm').description).toBe(description);
+  });
+
+  it('should answer what the idiom means', () => {
+    expect(findNode(detailPage, 'FAQPage').mainEntity).toEqual([
+      {
+        '@type': 'Question',
+        name: '「菠蘿雞」呢句歇後語係咩意思？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: '靠黐：形容人靠佔人便宜得到好處。',
+        },
+      },
+    ]);
+  });
+
+  it('should tell when the entry was added and last updated', () => {
+    expect(detailPage).toMatchObject({
+      ogType: 'article', // Only an article shows its dates
+      publishedTime: '2026-04-02T00:00:00.000Z',
+      modifiedTime: '2026-04-10T00:00:00.000Z',
+    });
+  });
+
   it('should only name the authors with a known GitHub account', () => {
     expect(detailPage).toMatchObject({
       authors: ['https://github.com/alice', 'https://github.com/carol'],

@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ContributorAvatars } from '@/components/features/content/ContributorAvatars';
 import { render, screen, waitFor } from './test-utils';
 
@@ -8,6 +8,16 @@ const name = 'Chan Siu Ming';
 const renderName = () => {
   render(<ContributorAvatars contributors={[{ name }]} />);
   return screen.getByRole('button', { name });
+};
+
+// jsdom never loads pictures, and an avatar shows its picture only once it has loaded
+const loadPictures = () => {
+  const setSrc = vi
+    .spyOn(HTMLImageElement.prototype, 'src', 'set')
+    .mockImplementation(function (this: HTMLImageElement) {
+      setTimeout(() => this.dispatchEvent(new Event('load')));
+    });
+  onTestFinished(() => setSrc.mockRestore());
 };
 
 describe('a contributor with a known GitHub account', () => {
@@ -19,6 +29,17 @@ describe('a contributor with a known GitHub account', () => {
       'https://github.com/alice',
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('should show the profile picture', async () => {
+    loadPictures();
+    render(<ContributorAvatars contributors={[{ login: 'alice' }]} />);
+
+    const picture = await screen.findByRole('img', { name: 'alice' });
+    expect(picture).toHaveAttribute(
+      'src',
+      'https://github.com/alice.png?size=32',
+    );
   });
 });
 
