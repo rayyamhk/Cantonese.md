@@ -3,16 +3,51 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentRegistry } from '@/configurations/registry';
+import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
 import { renderers } from '@/configurations/renderers';
 import { searchProviders } from '@/configurations/searchProviders';
 import { seoProviders } from '@/configurations/seoProviders';
 import { entries, formatProblems } from '@/lib/entries';
+import { findMatches } from '@/lib/entrySearch';
 
 describe('Entries', () => {
   it('should have no problems', () => {
     expect(formatProblems(entries.problems())).toBe('');
+  });
+});
+
+describe('Search', () => {
+  // Only valid entries, so that a draft fails just the test above
+  const summaries = contentTypes.flatMap((contentType) =>
+    entries.list(contentType, { skipInvalid: true }),
+  );
+
+  const withoutTones = (jyutping: string) => jyutping.replace(/\d/g, '');
+  const withoutSpaces = (jyutping: string) => jyutping.replaceAll(' ', '');
+
+  it.each<[string, (summary: (typeof summaries)[number]) => string]>([
+    ['term', ({ term }) => term],
+    ['Jyutping', ({ termJyutping }) => termJyutping],
+    [
+      'Jyutping without tones',
+      ({ termJyutping }) => withoutTones(termJyutping),
+    ],
+    [
+      'Jyutping without spaces',
+      ({ termJyutping }) => withoutSpaces(termJyutping),
+    ],
+    [
+      'Jyutping without tones and spaces',
+      ({ termJyutping }) => withoutSpaces(withoutTones(termJyutping)),
+    ],
+    ['whole idiom', ({ term, answer }) => `${term} ── ${answer}`],
+  ])('should find every entry by its %s', (_, getQuery) => {
+    const missing = summaries.filter(
+      (summary) =>
+        !findMatches(summaries, getQuery(summary))!.includes(summary),
+    );
+    expect(missing.map(({ term }) => term)).toEqual([]);
   });
 });
 
