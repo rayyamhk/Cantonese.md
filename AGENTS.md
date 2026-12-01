@@ -26,7 +26,7 @@ Run these before finishing a change:
 pnpm typecheck
 pnpm lint
 pnpm format:check   # `pnpm format` fixes what it reports
-pnpm test
+pnpm test:unit
 pnpm build
 pnpm test:site      # Checks what `pnpm build` produced
 ```

@@ -33,8 +33,9 @@ src/
 ├── pages/           # Next.js routes using the Page Router (SSG)
 ├── scripts/         # Developer tooling (e.g., content generator, API generator)
 ├── styles/          # Global CSS and Tailwind 4 configuration
-└── tests/           # Unit and integration tests, grouped like the code they test
-    └── site/        # Site tests, which check the built site against the source
+└── tests/           # Tests, grouped by what they need in order to run
+    ├── unit/        # Unit and integration tests, which need only the code
+    └── site/        # Site tests, which check a build against the source
 ```
 
 ## Data & Content Architecture
@@ -52,7 +53,7 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Search Providers (`src/configurations/searchProviders.ts`)**: Lists the parts of an entry that a search looks at, such as its term and answer, each with its Jyutping.
 - **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
-- **Validation (`src/lib/entries.ts`, `src/tests/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test` fail and list every problem. The test suite also checks that each content type is fully registered.
+- **Validation (`src/lib/entries.ts`, `src/tests/unit/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem. The test suite also checks that each content type is fully registered.
 - **Management**: A developer CLI tool (`pnpm gen:content <type> <term>`) that automates the generation of compliant `.md` files using predefined template providers.
 
 ### Routing

@@ -7,14 +7,13 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
     environment: 'jsdom',
-    setupFiles: ['./src/tests/setup.ts'],
     projects: [
       {
         extends: true,
         test: {
           name: 'unit',
-          include: ['src/tests/**/*.test.{ts,tsx}'],
-          exclude: ['src/tests/site/**'],
+          include: ['src/tests/unit/**/*.test.{ts,tsx}'],
+          setupFiles: ['./src/tests/unit/setup.ts'],
         },
       },
       {

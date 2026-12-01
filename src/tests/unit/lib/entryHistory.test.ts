@@ -5,8 +5,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEntryHistory } from '@/lib/entryHistory';
-import { createTemporaryDirectory } from '@/tests/mocks/entries';
-import { createTestRepository } from '@/tests/mocks/repository';
+import { createTemporaryDirectory } from '@/tests/unit/mocks/entries';
+import { createTestRepository } from '@/tests/unit/mocks/repository';
 
 // Two texts that Git does not consider similar
 const TEXT = '啞仔食黃蓮\n有苦自己知\n'.repeat(20);

@@ -45,13 +45,13 @@ jobs:
       - name: Format Check
         run: pnpm format:check
 
-      - name: Test
-        run: pnpm test
+      - name: Unit Test
+        run: pnpm test:unit
 
       - name: Build
         run: pnpm build
 
-      - name: Test Built Site
+      - name: Site Test
         run: pnpm test:site
 
       # PR-only: placeholder for additional PR validation (e.g., bundle-size diff, visual regression)

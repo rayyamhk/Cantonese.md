@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatProblems } from '@/lib/entries';
 import { templateProviders } from '@/configurations/templateProviders';
-import { createTestEntries } from '@/tests/mocks/entries';
+import { createTestEntries } from '@/tests/unit/mocks/entries';
 
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
 

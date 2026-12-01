@@ -7,7 +7,7 @@ import { main } from '@/scripts/generate-staticFiles';
 import {
   createTemporaryDirectory,
   createTestEntries,
-} from '@/tests/mocks/entries';
+} from '@/tests/unit/mocks/entries';
 
 const createOptions = () => ({
   entries: createTestEntries({

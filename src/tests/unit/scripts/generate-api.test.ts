@@ -9,7 +9,7 @@ import { entryHistory } from '@/lib/entryHistory';
 import {
   createTemporaryDirectory,
   createTestEntries,
-} from '@/tests/mocks/entries';
+} from '@/tests/unit/mocks/entries';
 
 describe('main', () => {
   beforeEach(() => {

@@ -44,7 +44,7 @@
 | `pnpm lint`                          | Run ESLint to check for code quality issues                           |
 | `pnpm format`                        | Run Prettier to format the codebase                                   |
 | `pnpm format:check`                  | Check the formatting without changing any file                        |
-| `pnpm test`                          | Run the unit and integration tests, before or after a build           |
+| `pnpm test:unit`                     | Run the unit tests, which need only the code                          |
 | `pnpm test:site`                     | Run the site tests, which check the last build in `out/`              |
 | `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
 | `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
@@ -59,7 +59,7 @@ Before marking a task as complete or submitting a PR, ensure the following statu
 pnpm typecheck      # Ensure the types are correct
 pnpm lint           # Ensure code quality standards are met
 pnpm format:check   # Ensure consistent code formatting
-pnpm test           # Ensure unit tests and data validation pass
+pnpm test:unit      # Ensure unit tests and data validation pass
 pnpm build          # Ensure the static build succeeds without errors
 pnpm test:site      # Ensure the built pages are there and lead to each other
 ```
