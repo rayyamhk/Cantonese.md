@@ -76,6 +76,240 @@ describe('SearchModal', () => {
     });
   });
 
+  describe('One state', () => {
+    const getStatus = () => screen.getByRole('status').textContent;
+
+    // Types like a browser does, without waiting for React to finish its work
+    const typeWithoutWaiting = (value: string) => {
+      const input = screen.getByPlaceholderText('搜尋文字或粵拼...');
+      const prototype = HTMLInputElement.prototype;
+      const { set } = Object.getOwnPropertyDescriptor(prototype, 'value')!;
+      set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    it('never shows anything else between the prompt and the results', async () => {
+      renderSearchModal();
+      const input = screen.getByPlaceholderText('搜尋文字或粵拼...');
+      await user.type(input, 'mou5');
+      await screen.findAllByRole('option');
+      await user.clear(input);
+
+      const states: (string | null)[] = [];
+      const observer = new MutationObserver(() => states.push(getStatus()));
+      observer.observe(screen.getByRole('dialog'), {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+
+      vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+      typeWithoutWaiting('冇');
+      await screen.findAllByRole('option');
+      vi.unstubAllGlobals();
+      observer.disconnect();
+
+      expect(states.length).toBeGreaterThan(0);
+      expect(new Set(states)).toEqual(new Set(['揾到 2 個結果']));
+    });
+
+    it('does not show a heading when nothing was found', async () => {
+      renderSearchModal();
+      await user.type(
+        screen.getByPlaceholderText('搜尋文字或粵拼...'),
+        'testing',
+      );
+
+      expect(await screen.findByText('揾唔到任何嘢')).toBeInTheDocument();
+      expect(screen.queryByText(/搜尋結果/)).not.toBeInTheDocument();
+    });
+
+    it('starts over when it is opened again', async () => {
+      const onOpenChange = vi.fn();
+      const { rerender } = render(
+        <SearchModal open onOpenChange={onOpenChange} />,
+      );
+      await user.click(screen.getByRole('combobox', { name: '搜尋範圍' }));
+      await user.click(
+        await screen.findByRole('option', {
+          name: contentRegistry.idioms.label,
+        }),
+      );
+      await user.type(
+        screen.getByPlaceholderText('搜尋文字或粵拼...'),
+        'mou5{Escape}',
+      );
+      rerender(<SearchModal open={false} onOpenChange={onOpenChange} />);
+      rerender(<SearchModal open onOpenChange={onOpenChange} />);
+
+      expect(
+        await screen.findByPlaceholderText('搜尋文字或粵拼...'),
+      ).toHaveValue('');
+      expect(
+        screen.getByRole('combobox', { name: '搜尋範圍' }),
+      ).toHaveTextContent('全部');
+    });
+
+    it('selects one result at a time, even when they look the same', async () => {
+      setupFetchMock({
+        scenario: 'success',
+        summaries: createSummaries(2).map((summary) => ({
+          ...summary,
+          term: '水',
+        })),
+      });
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), '水');
+      await screen.findAllByRole('option');
+
+      expect(screen.getAllByRole('option', { selected: true })).toHaveLength(1);
+    });
+
+    it.each(['，', '　', '──'])(
+      'shows the initial prompt for "%s"',
+      async (text) => {
+        renderSearchModal();
+        await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), text);
+        expect(getStatus()).toBe('輸入文字或者粵拼開始搜尋');
+      },
+    );
+
+    it('shows the initial prompt after the query is cleared', async () => {
+      renderSearchModal();
+      const input = screen.getByPlaceholderText('搜尋文字或粵拼...');
+      await user.type(input, 'mou5');
+      await screen.findAllByRole('option');
+      await user.clear(input);
+
+      expect(getStatus()).toBe('輸入文字或者粵拼開始搜尋');
+      expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Retry', () => {
+    const failThenSearch = async () => {
+      setupFetchMock({ scenario: 'error' });
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
+      return screen.findByRole('button', { name: '再試' });
+    };
+
+    it.each(['{Enter}', ' '])('tries again with "%s"', async (key) => {
+      const button = await failThenSearch();
+      setupFetchMock({ scenario: 'success' });
+      act(() => button.focus());
+      await user.keyboard(key);
+
+      expect(await screen.findAllByRole('option')).toHaveLength(2);
+      expect(button).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText('搜尋文字或粵拼...')).toHaveFocus();
+    });
+
+    it('keeps the message and the focus while trying again', async () => {
+      const button = await failThenSearch();
+      setupFetchMock({ scenario: 'loading' });
+      await user.click(button);
+
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveFocus();
+      expect(screen.getByText('搜尋失敗，遲啲再試下。')).toBeInTheDocument();
+    });
+
+    it('can fail again', async () => {
+      const button = await failThenSearch();
+      await user.click(button);
+
+      await waitFor(() =>
+        expect(button).not.toHaveAttribute('aria-disabled', 'true'),
+      );
+      expect(screen.getByText('搜尋失敗，遲啲再試下。')).toBeInTheDocument();
+      expect(button).toHaveFocus();
+    });
+
+    it('closes the modal with Escape', async () => {
+      const onOpenChange = vi.fn();
+      setupFetchMock({ scenario: 'error' });
+      render(<SearchModal open onOpenChange={onOpenChange} />);
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
+      const button = await screen.findByRole('button', { name: '再試' });
+      act(() => button.focus());
+      await user.keyboard('{Escape}');
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('is not offered in any other state', async () => {
+      renderSearchModal();
+      const input = screen.getByPlaceholderText('搜尋文字或粵拼...');
+      expect(screen.queryByText('再試')).not.toBeInTheDocument();
+      await user.type(input, 'mou5');
+      await screen.findAllByRole('option');
+      expect(screen.queryByText('再試')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Announcements', () => {
+    const announce = async (
+      config: Parameters<typeof setupFetchMock>[0],
+      query = '水',
+    ) => {
+      setupFetchMock(config);
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), query);
+      return screen.getByRole('status');
+    };
+
+    const createWater = (count: number) =>
+      createSummaries(count).map((summary) => ({
+        ...summary,
+        term: `水${summary.fileName}`,
+      }));
+
+    it.each([
+      [2, '揾到 2 個結果'],
+      [50, '揾到 50 個結果'],
+      [51, '揾到 51 個結果，顯示首 50 個'],
+    ])('tells the number of %i results', async (count, text) => {
+      const status = await announce({
+        scenario: 'success',
+        summaries: createWater(count),
+      });
+      expect(status).toHaveTextContent(new RegExp(`^${text}$`));
+    });
+
+    it('tells that nothing was found', async () => {
+      const status = await announce({ scenario: 'empty' });
+      expect(status).toHaveTextContent('揾唔到任何嘢');
+    });
+
+    it('tells that it is loading', async () => {
+      const status = await announce({ scenario: 'loading' });
+      expect(status).toHaveTextContent('搜尋中...');
+    });
+
+    it('tells each failure and each retry', async () => {
+      const status = await announce({ scenario: 'error' });
+      const failure = await screen.findByText('搜尋失敗，遲啲再試下。');
+      expect(status).toContainElement(failure);
+      expect(failure).not.toHaveAttribute('aria-hidden');
+
+      setupFetchMock({ scenario: 'loading' });
+      await user.click(screen.getByRole('button', { name: '再試' }));
+
+      expect(status).toContainElement(screen.getByText('搜尋中...'));
+      expect(screen.getByText('搜尋失敗，遲啲再試下。')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+      expect(failure).not.toBeInTheDocument();
+    });
+
+    it('uses an element that is there from the start', () => {
+      renderSearchModal();
+      expect(screen.getByRole('status')).toBeInTheDocument();
+    });
+  });
+
   describe('Text Search', () => {
     it('returns results with matching text', async () => {
       renderSearchModal();

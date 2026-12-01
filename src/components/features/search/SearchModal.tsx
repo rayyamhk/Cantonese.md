@@ -1,8 +1,9 @@
+import { useRef, type ComponentProps } from 'react';
 import { useRouter } from 'next/router';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -25,12 +26,16 @@ import {
 } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { useSearch, type SearchScope } from '@/hooks/useSearch';
+import {
+  useSearch,
+  type SearchScope,
+  type SearchState,
+} from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { contentRegistry, type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import type { EntrySummary } from '@/configurations/types';
-import { normalize } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 type SearchModalProps = {
   open: boolean;
@@ -47,21 +52,25 @@ const scopeOptions: { label: string; value: SearchScope }[] = [
 
 export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
   const router = useRouter();
-  const {
-    query,
-    setQuery,
-    scope,
-    setScope,
-    matches,
-    total,
-    isLoading,
-    isError,
-    reset,
-  } = useSearch({ enabled: open });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { query, setQuery, scope, setScope, state, retry, reset } = useSearch({
+    enabled: open,
+  });
+
+  const hasMatches = state.status === 'ready' && state.total > 0;
 
   const closeModal = () => {
     reset();
     onOpenChange(false);
+  };
+
+  const handleRetry = async () => {
+    const isLoaded = await retry();
+
+    // The button that had the focus is gone
+    if (isLoaded) {
+      inputRef.current?.focus();
+    }
   };
 
   const handleSelect = async (summary: EntrySummary) => {
@@ -94,6 +103,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
         <Command loop shouldFilter={false} label="搜尋 Cantonese.md">
           <div className="p-4">
             <CommandInput
+              ref={inputRef}
               autoFocus
               placeholder="搜尋文字或粵拼..."
               value={query}
@@ -130,29 +140,42 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
 
           <Separator />
 
-          <CommandList aria-busy={isLoading} className="max-h-[26rem] p-2">
-            {normalize(query).length === 0 ? (
-              <CommandEmpty>輸入文字或者粵拼開始搜尋</CommandEmpty>
-            ) : isLoading ? (
-              <CommandEmpty>搜尋中...</CommandEmpty>
-            ) : isError ? (
-              <CommandEmpty className="text-destructive">
-                搜尋失敗，遲啲再試下。
-              </CommandEmpty>
-            ) : total === 0 ? (
-              <CommandEmpty>揾唔到任何嘢</CommandEmpty>
-            ) : (
+          <div role="status">
+            <SearchStatus state={state} />
+          </div>
+
+          {state.status === 'failed' && (
+            <div
+              onKeyDown={keepKeyFromCommand}
+              className="flex justify-center pb-10"
+            >
+              <Button
+                variant="outline"
+                onClick={handleRetry}
+                disabled={state.isRetrying}
+                focusableWhenDisabled
+              >
+                再試
+              </Button>
+            </div>
+          )}
+
+          <CommandList
+            aria-busy={state.status === 'loading'}
+            className={cn('max-h-[26rem]', hasMatches && 'p-2')}
+          >
+            {hasMatches && (
               <CommandGroup
                 heading={
-                  matches.length < total
-                    ? `搜尋結果（${total}，顯示首 ${matches.length} 個）`
-                    : `搜尋結果（${total}）`
+                  state.matches.length < state.total
+                    ? `搜尋結果（${state.total}，顯示首 ${state.matches.length} 個）`
+                    : `搜尋結果（${state.total}）`
                 }
               >
-                {matches.map((summary) => (
+                {state.matches.map((summary) => (
                   <CommandItem
                     key={summary.id}
-                    value={`${summary.searchText} ${summary.searchJyutping}`}
+                    value={summary.id}
                     onSelect={() => {
                       handleSelect(summary);
                     }}
@@ -171,6 +194,57 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
     </Dialog>
   );
 };
+
+// Rendered in a status element, so that screen readers announce it
+const SearchStatus = ({ state }: { state: SearchState }) => {
+  switch (state.status) {
+    case 'idle':
+      return <Message>輸入文字或者粵拼開始搜尋</Message>;
+
+    case 'loading':
+      return <Message>搜尋中...</Message>;
+
+    case 'failed':
+      return state.isRetrying ? (
+        <>
+          <span className="sr-only">搜尋中...</span>
+          <FailureMessage key="retrying" aria-hidden />
+        </>
+      ) : (
+        // A separate element from the one above, so that each failure is announced
+        <FailureMessage key="failed" />
+      );
+
+    case 'ready': {
+      const { matches, total } = state;
+      if (total === 0) return <Message>揾唔到任何嘢</Message>;
+
+      return (
+        <span className="sr-only">
+          {matches.length < total
+            ? `揾到 ${total} 個結果，顯示首 ${matches.length} 個`
+            : `揾到 ${total} 個結果`}
+        </span>
+      );
+    }
+  }
+};
+
+const Message = ({ className, ...props }: ComponentProps<'p'>) => (
+  <p
+    className={cn(
+      'text-muted-foreground px-2 py-12 text-center text-sm',
+      className,
+    )}
+    {...props}
+  />
+);
+
+const FailureMessage = (props: ComponentProps<'p'>) => (
+  <Message className="text-destructive pb-4" {...props}>
+    搜尋失敗，遲啲再試下。
+  </Message>
+);
 
 // Command acts on every key pressed inside it: Enter opens a result and the arrows
 // move through them. Its other controls need these keys themselves.

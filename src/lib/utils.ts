@@ -29,6 +29,4 @@ export const getGithubProfileUrl = (username: string) =>
 export const getGithubProfilePicUrl = (username: string) =>
   `https://github.com/${username}.png?size=32`;
 
-export const normalize = (text: string) => text.trim().toLowerCase();
-
 export const getDateString = (date: Date) => date.toISOString().slice(0, 10);
