@@ -7,6 +7,13 @@
   "engines": {
     "node": ">=26"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "predev": "pnpm gen:api --skip-invalid",
     "dev": "next dev",
