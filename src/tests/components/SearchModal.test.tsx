@@ -511,7 +511,9 @@ describe('SearchModal', () => {
     it('chooses a scope with Enter instead of opening a result', async () => {
       await searchAndFocusScope();
       await user.keyboard('{Enter}');
-      await screen.findByRole('option', { name: '全部' });
+      const currentScope = await screen.findByRole('option', { name: '全部' });
+      // The menu takes the focus a moment after it opens
+      await waitFor(() => expect(currentScope).toHaveFocus());
       await user.keyboard('{ArrowDown}{Enter}');
 
       await waitFor(() =>
