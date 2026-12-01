@@ -90,14 +90,24 @@ jobs:
           CF_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          RESPONSE=$(curl -sf -X POST \
-            "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${CF_API_TOKEN}" \
-            -d '{"purge_everything":true}')
+          purge_cache() {
+            RESPONSE=$(curl -sf -X POST \
+              "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer ${CF_API_TOKEN}" \
+              -d '{"purge_everything":true}')
 
-          if ! echo "$RESPONSE" | grep -q '"success":true'; then
-            echo "::error::Cache purge failed: $RESPONSE"
-            exit 1
-          fi
-          echo "Cache purged successfully"
+            if ! echo "$RESPONSE" | grep -q '"success":true'; then
+              echo "::error::Cache purge failed: $RESPONSE"
+              exit 1
+            fi
+            echo "Cache purged successfully"
+          }
+
+          # Show the new version as soon as possible
+          purge_cache
+
+          # Some servers keep serving the old version for a while after the deploy,
+          # so a page requested in that time is cached again. Purge those pages too.
+          sleep 60
+          purge_cache
