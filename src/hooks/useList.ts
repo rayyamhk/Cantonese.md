@@ -1,148 +1,68 @@
-import { useMemo } from 'react';
 import { useRouter, type NextRouter } from 'next/router';
+import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
 
-type SortField = 'updatedAt' | 'searchJyutping';
-
-type SortOrder = 'asc' | 'desc';
-
 type SortOption = {
   label: string;
-  value: string;
-  field: SortField;
-  order: SortOrder;
+  value: EntryOrder;
 };
 
-const SORT_OPTIONS = [
-  {
-    label: '由新到舊',
-    value: 'updatedAt-desc',
-    field: 'updatedAt',
-    order: 'desc',
-  },
-  {
-    label: '由舊到新',
-    value: 'updatedAt-asc',
-    field: 'updatedAt',
-    order: 'asc',
-  },
-  {
-    label: '粵拼 (A-Z)',
-    value: 'searchJyutping-asc',
-    field: 'searchJyutping',
-    order: 'asc',
-  },
-  {
-    label: '粵拼 (Z-A)',
-    value: 'searchJyutping-desc',
-    field: 'searchJyutping',
-    order: 'desc',
-  },
-] as const satisfies SortOption[];
+const SORT_OPTIONS: SortOption[] = [
+  { label: '由新到舊', value: 'newest' },
+  { label: '由舊到新', value: 'oldest' },
+  { label: '粵拼 (A-Z)', value: 'jyutping-asc' },
+  { label: '粵拼 (Z-A)', value: 'jyutping-desc' },
+];
 
-const DEFAULT_SORT_VALUE = SORT_OPTIONS[0].value;
-const DEFAULT_PAGE_VALUE = 1;
-const ITEMS_PER_PAGE = 8;
+const DEFAULT_ORDER: EntryOrder = 'newest';
+const DEFAULT_PAGE = 1;
 
 const parseListOptionsFromQuery = (
   query: NextRouter['query'],
   totalPages: number,
 ) => {
-  const sort = typeof query['sort'] === 'string' ? query['sort'] : undefined;
-  const order = typeof query['order'] === 'string' ? query['order'] : undefined;
-  const page =
-    typeof query['page'] === 'string' ? Number(query['page']) : undefined;
+  const sortOption = SORT_OPTIONS.find(({ value }) => value === query['sort']);
+  const page = Number(query['page']);
+  const isPageValid = Number.isInteger(page) && page > 0 && page <= totalPages;
 
-  let currentSortOption: string = DEFAULT_SORT_VALUE;
-  let currentPage = DEFAULT_PAGE_VALUE;
-
-  if (sort && order) {
-    const value = `${sort}-${order}`;
-    if (SORT_OPTIONS.some((opt) => opt.value === value)) {
-      currentSortOption = value;
-    }
-  }
-
-  if (page && page > 0 && page <= totalPages && Number.isInteger(page)) {
-    currentPage = page;
-  }
-
-  return { currentSortOption, currentPage };
-};
-
-const compareEntries = <T extends ContentType>(
-  a: EntrySummary<T>,
-  b: EntrySummary<T>,
-  field: SortField,
-  order: SortOrder,
-) => {
-  const aVal = a[field] ?? '';
-  const bVal = b[field] ?? '';
-
-  const comparison =
-    field === 'updatedAt'
-      ? new Date(aVal).getTime() - new Date(bVal).getTime()
-      : String(aVal).localeCompare(String(bVal));
-
-  return order === 'asc' ? comparison : -comparison;
+  return {
+    order: sortOption?.value ?? DEFAULT_ORDER,
+    page: isPageValid ? page : DEFAULT_PAGE,
+  };
 };
 
 export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
   const router = useRouter();
 
-  const totalPages = Math.ceil(entries.length / ITEMS_PER_PAGE);
+  const totalPages = getTotalPages(entries.length);
 
-  const { currentSortOption, currentPage } = parseListOptionsFromQuery(
+  const { order, page } = parseListOptionsFromQuery(
     router.isReady ? router.query : {},
     totalPages,
   );
 
-  const sortedEntries = useMemo(() => {
-    if (currentSortOption === DEFAULT_SORT_VALUE) return entries;
-
-    const option = SORT_OPTIONS.find((opt) => opt.value === currentSortOption);
-    if (!option) return entries;
-
-    return entries.toSorted((a, b) =>
-      compareEntries(a, b, option.field, option.order),
-    );
-  }, [entries, currentSortOption]);
-
-  const paginatedEntries = useMemo(() => {
-    return sortedEntries.slice(
-      (currentPage - 1) * ITEMS_PER_PAGE,
-      currentPage * ITEMS_PER_PAGE,
-    );
-  }, [sortedEntries, currentPage]);
-
-  const handleSortOptionChange = (value: string | null) => {
+  const handleSortOptionChange = (value: EntryOrder | null) => {
     if (value === null) return;
-
-    const option = SORT_OPTIONS.find((opt) => opt.value === value);
-    if (!option) return;
 
     const { ...queryParams } = router.query;
     delete queryParams['sort'];
-    delete queryParams['order'];
     delete queryParams['page'];
 
     const query =
-      value === DEFAULT_SORT_VALUE
-        ? queryParams
-        : { ...queryParams, sort: option.field, order: option.order };
+      value === DEFAULT_ORDER ? queryParams : { ...queryParams, sort: value };
 
     router.replace({ pathname: router.pathname, query }, undefined, {
       shallow: true,
     });
   };
 
-  const handlePageChange = (page: number) => {
+  const handlePageChange = (newPage: number) => {
     if (
-      page < 1 ||
-      page > totalPages ||
-      page === currentPage ||
-      !Number.isInteger(page)
+      newPage < 1 ||
+      newPage > totalPages ||
+      newPage === page ||
+      !Number.isInteger(newPage)
     ) {
       return;
     }
@@ -151,7 +71,9 @@ export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
     delete queryParams['page'];
 
     const query =
-      page === DEFAULT_PAGE_VALUE ? queryParams : { ...queryParams, page };
+      newPage === DEFAULT_PAGE
+        ? queryParams
+        : { ...queryParams, page: newPage };
 
     router.replace({ pathname: router.pathname, query }, undefined, {
       shallow: true,
@@ -159,11 +81,11 @@ export const useList = <T extends ContentType>(entries: EntrySummary<T>[]) => {
   };
 
   return {
-    paginatedEntries,
+    paginatedEntries: getPage(entries, { order, page }),
     sortOptions: SORT_OPTIONS,
-    currentSortOption,
+    currentSortOption: order,
     handleSortOptionChange,
-    currentPage,
+    currentPage: page,
     totalPages,
     handlePageChange,
   };

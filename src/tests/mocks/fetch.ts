@@ -19,7 +19,7 @@ export const fixtures = {
 } as const;
 
 type FetchMockConfig =
-  | { scenario: 'success' }
+  | { scenario: 'success'; summaries?: EntrySummary[] }
   | { scenario: 'loading' }
   | { scenario: 'error'; status?: number; message?: string }
   | { scenario: 'network-error'; message?: string }
@@ -58,10 +58,13 @@ export const setupFetchMock = (config: FetchMockConfig) => {
 
         case 'success':
           return Promise.resolve(
-            new Response(JSON.stringify(resolveFixtureForUrl(url)), {
-              status: 200,
-              headers: { 'Content-Type': 'application/json' },
-            }),
+            new Response(
+              JSON.stringify(config.summaries ?? resolveFixtureForUrl(url)),
+              {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+              },
+            ),
           );
 
         default:

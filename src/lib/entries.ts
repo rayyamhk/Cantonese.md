@@ -16,6 +16,7 @@ import type {
   GitMetadata,
 } from '@/configurations/types';
 import { getEntryHistory } from './entryHistory';
+import { sortEntries } from './entrySelection';
 
 export type EntryProblem = {
   contentType: ContentType;
@@ -214,14 +215,12 @@ export const createEntries = ({ directory, getHistory }: EntriesConfig) => {
 
       const invalidPaths = new Set(ownProblems.map(({ path }) => path));
 
-      return files
+      const summaries = files
         .filter((file) => file.contentType === contentType)
         .filter((file) => !invalidPaths.has(toRelativePath(file.path)))
-        .map((file) => toSummary(contentType, file))
-        .toSorted(
-          (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        );
+        .map((file) => toSummary(contentType, file));
+
+      return sortEntries(summaries, 'newest');
     },
   };
 };
