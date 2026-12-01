@@ -16,6 +16,10 @@ _Avoid_: Post, article, content data
 An entry without its full article, as shown on cards and in search.
 _Avoid_: Content metadata
 
+**Suggestion**:
+An entry offered on another page to keep the reader exploring.
+_Avoid_: Related entry, recommendation
+
 **Canonical address**:
 The single permanent public location of a page.
 _Avoid_: Slug, path, permalink
