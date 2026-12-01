@@ -15,7 +15,7 @@ import type {
   EntrySummary,
   Frontmatter,
 } from '@/configurations/types';
-import { getEntryHistory } from './entryHistory';
+import { entryHistory } from './entryHistory';
 import { sortEntries } from './entrySelection';
 
 export type EntryProblem = {
@@ -229,5 +229,5 @@ export type Entries = ReturnType<typeof createEntries>;
 
 export const entries = createEntries({
   directory: getContentsDirectory(),
-  getHistory: getEntryHistory,
+  getHistory: entryHistory.get,
 });

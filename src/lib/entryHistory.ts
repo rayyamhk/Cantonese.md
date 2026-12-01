@@ -4,85 +4,137 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import type { EntryHistory } from '@/configurations/types';
 
-const createFallback = (): EntryHistory => {
-  const today = new Date().toISOString();
+type Change = {
+  path: string;
+  previousPath?: string; // Only for a renamed file
+};
+
+type Commit = {
+  author: string;
+  date: string;
+  changes: Change[];
+};
+
+const COMMIT = 'commit';
+
+const runGit = (directory: string, args: string[]) =>
+  execFileSync('git', args, {
+    cwd: directory,
+    encoding: 'utf8',
+    maxBuffer: Infinity,
+  });
+
+// Reads the whole repository rather than one folder, so that an entry keeps its
+// history when its folder moves.
+const readLog = (directory: string) =>
+  runGit(directory, [
+    // Keep the settings of whoever runs this from changing the output
+    ...['-c', 'log.showSignature=false'],
+    'log',
+    '-z', // End every field with NUL, which names and paths cannot contain
+    '--name-status',
+    '--find-renames',
+    '--break-rewrites', // Detects files that swap names, or a name that is reused
+    '-l1000', // The most files to compare in one commit when detecting renames
+    `--format=${COMMIT}%x00%aN%x00%aI`,
+  ]);
+
+/**
+ * Commits arrive newest first. Sample log, with a line break for each NUL:
+ *
+ * commit
+ * Alice
+ * 2024-01-02T12:34:56+00:00
+ *
+ * M
+ * src/contents/idioms/1.md
+ * R100
+ * src/contents/idioms/old-name.md
+ * src/contents/idioms/new-name.md
+ */
+const parseLog = (log: string) => {
+  const commits: Commit[] = [];
+  const fields = log.split('\0').values();
+  const next = () => fields.next().value ?? '';
+
+  for (const field of fields) {
+    // Git starts the changes of each commit on a new line
+    const token = field.trim();
+
+    if (token === COMMIT) {
+      commits.push({ author: next(), date: next(), changes: [] });
+    } else if (token.startsWith('R') || token.startsWith('C')) {
+      // A rename, which Git calls a copy when another file now has the old name
+      const previousPath = next();
+      commits.at(-1)?.changes.push({ path: next(), previousPath });
+    } else if (token.startsWith('D')) {
+      next(); // Deleting a file is not a contribution to it
+    } else if (token) {
+      commits.at(-1)?.changes.push({ path: next() });
+    }
+  }
+
+  return commits;
+};
+
+// The commits of each file, by its path today
+const groupByFile = (commits: Commit[]) => {
+  const groups = new Map<string, Commit[]>();
+
+  // Maps a path, as it was at this point of the history, to the path of the same
+  // file today. An undefined path belonged to another file that no longer exists.
+  const currentPaths = new Map<string, string | undefined>();
+
+  const getCurrentPath = (path: string) =>
+    currentPaths.has(path) ? currentPaths.get(path) : path;
+
+  commits.forEach((commit) => {
+    const changes = commit.changes.map((change) => ({
+      ...change,
+      currentPath: getCurrentPath(change.path),
+    }));
+
+    changes.forEach(({ currentPath }) => {
+      if (currentPath !== undefined) {
+        groups.set(currentPath, [...(groups.get(currentPath) ?? []), commit]);
+      }
+    });
+
+    // Older commits know the renamed files by their previous paths
+    const renames = changes.filter(({ previousPath }) => previousPath);
+    renames.forEach(({ path }) => currentPaths.set(path, undefined));
+    renames.forEach(({ previousPath, currentPath }) =>
+      currentPaths.set(previousPath!, currentPath),
+    );
+  });
+
+  return groups;
+};
+
+const toHistory = (commits: Commit[]): EntryHistory => ({
+  contributors: [...new Set(commits.map(({ author }) => author))],
+  createdAt: commits.at(-1)!.date,
+  updatedAt: commits[0]!.date,
+});
+
+// The directory is the root of a Git repository
+export const createEntryHistory = (directory: string) => {
+  let commitsByFile: Map<string, Commit[]> | undefined;
+
+  // Entries that are not committed yet share one time, so their order is stable
+  const now = new Date().toISOString();
+
   return {
-    contributors: ['Development'],
-    createdAt: today,
-    updatedAt: today,
+    // Reads the Git history once, the first time it is needed
+    get: (filePath: string): EntryHistory => {
+      commitsByFile ??= groupByFile(parseLog(readLog(directory)));
+      const commits = commitsByFile.get(path.relative(directory, filePath));
+
+      return commits
+        ? toHistory(commits)
+        : { contributors: [], createdAt: now, updatedAt: now };
+    },
   };
 };
 
-const readHistories = (): Map<string, EntryHistory> => {
-  const result = new Map<string, EntryHistory>();
-
-  try {
-    const output = execFileSync(
-      'git',
-      [
-        '-c',
-        'core.quotePath=false',
-        'log',
-        '--format=COMMIT_START|%aN|%aI',
-        '--name-only',
-        '--',
-        'src/contents/',
-      ],
-      { cwd: process.cwd(), encoding: 'utf8' },
-    );
-
-    /**
-     * Sample output format:
-     *
-     * COMMIT_START|Alice|2024-01-02T12:34:56+00:00
-     *
-     * src/contents/test1.md
-     * src/contents/test2.md
-     * COMMIT_START|Bob|2024-01-01T12:34:56+00:00
-     *
-     * src/contents/test1.md
-     */
-
-    let currentAuthor = '';
-    let currentTimestamp = '';
-
-    // Commits arrive newest-first: first seen date = updatedAt, last = createdAt
-    const lines = output.split('\n').map((line) => line.trim());
-    for (const line of lines) {
-      if (line.startsWith('COMMIT_START|')) {
-        const parts = line.split('|');
-        currentAuthor = parts[1] ?? '';
-        currentTimestamp = parts[2] ?? '';
-      } else if (!!line && !!currentAuthor && !!currentTimestamp) {
-        const existing = result.get(line);
-        if (existing) {
-          existing.createdAt = currentTimestamp;
-          if (!existing.contributors.includes(currentAuthor)) {
-            existing.contributors.push(currentAuthor);
-          }
-        } else {
-          result.set(line, {
-            contributors: [currentAuthor],
-            createdAt: currentTimestamp,
-            updatedAt: currentTimestamp,
-          });
-        }
-      }
-    }
-  } catch (error) {
-    throw new Error('Unable to read the entry history', {
-      cause: error,
-    });
-  }
-
-  return result;
-};
-
-let histories: Map<string, EntryHistory> | undefined;
-
-// Reads the Git history once per process
-export const getEntryHistory = (filePath: string): EntryHistory => {
-  histories ??= readHistories();
-  const relativePath = path.relative(process.cwd(), filePath);
-  return histories.get(relativePath) ?? createFallback();
-};
+export const entryHistory = createEntryHistory(process.cwd());

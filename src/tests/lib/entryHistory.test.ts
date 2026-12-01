@@ -1,57 +1,318 @@
 // @vitest-environment node
 
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import { beforeEach, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createEntryHistory } from '@/lib/entryHistory';
+import { createTestRepository } from '@/tests/mocks/repository';
 
-vi.mock('node:child_process', () => ({
-  execFileSync: vi.fn().mockImplementation(() => {
-    return `COMMIT_START|Bob|2026-04-20T12:34:56+00:00
+// Two texts that Git does not consider similar
+const TEXT = '啞仔食黃蓮\n有苦自己知\n'.repeat(20);
+const OTHER_TEXT = '阿茂整餅\n冇嗰樣整嗰樣\n'.repeat(20);
 
-src/contents/idioms/啞仔食黃蓮.md
-COMMIT_START|Alice|2026-04-15T12:34:56+00:00
+const A = 'src/contents/idioms/甲.md';
+const B = 'src/contents/idioms/乙.md';
+const C = 'src/contents/idioms/丙.md';
 
-src/contents/idioms/賣魚佬沖涼.md
-COMMIT_START|Bob|2026-04-01T12:34:56+00:00
+type Repository = ReturnType<typeof createTestRepository>;
 
-src/contents/idioms/啞仔食黃蓮.md
-src/contents/idioms/賣魚佬沖涼.md
-`;
-  }),
-}));
+const getHistory = ({ directory, getPath }: Repository, filePath: string) =>
+  createEntryHistory(directory).get(getPath(filePath));
 
-let getEntryHistory: typeof import('@/lib/entryHistory').getEntryHistory;
+// Each commit of a test repository is a day after the previous one
+const getDays = (repository: Repository, filePath: string) => {
+  const { createdAt, updatedAt } = getHistory(repository, filePath);
+  return [createdAt, updatedAt].map((date) => new Date(date).getUTCDate());
+};
 
-// Start each test with a module that has not read the history yet
-beforeEach(async () => {
-  vi.resetModules();
-  ({ getEntryHistory } = await import('@/lib/entryHistory'));
+const createRepositoryWith = (...filePaths: string[]) => {
+  const repository = createTestRepository();
+  filePaths.forEach((filePath) => repository.write(filePath));
+  repository.commit();
+  return repository;
+};
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
-const getHistory = (fileName: string) =>
-  getEntryHistory(
-    path.join(process.cwd(), 'src', 'contents', 'idioms', `${fileName}.md`),
-  );
+describe('dates', () => {
+  it('should be those of the first and the last commit', () => {
+    const repository = createTestRepository();
+    repository.write(A, '1');
+    repository.commit({ date: '2026-01-01T08:00:00+08:00' });
+    repository.write(A, '2');
+    repository.commit({ date: '2026-02-01T08:00:00+08:00' });
+    repository.write(A, '3');
+    repository.commit({ date: '2026-03-01T08:00:00+08:00' });
+    repository.write(B);
+    repository.commit({ date: '2026-04-01T08:00:00+08:00' });
 
-it('should collect contributors and dates from the Git history', () => {
-  expect(getHistory('啞仔食黃蓮')).toEqual({
-    contributors: ['Bob'],
-    createdAt: '2026-04-01T12:34:56+00:00',
-    updatedAt: '2026-04-20T12:34:56+00:00',
+    expect(getHistory(repository, A)).toMatchObject({
+      createdAt: '2026-01-01T08:00:00+08:00',
+      updatedAt: '2026-03-01T08:00:00+08:00',
+    });
   });
-  expect(getHistory('賣魚佬沖涼')).toEqual({
-    contributors: ['Alice', 'Bob'],
-    createdAt: '2026-04-01T12:34:56+00:00',
-    updatedAt: '2026-04-15T12:34:56+00:00',
+
+  it('should be the same for files of one commit', () => {
+    const repository = createRepositoryWith(A, B);
+    expect(getHistory(repository, A)).toEqual(getHistory(repository, B));
+  });
+
+  it('should be one shared time for files that are not committed yet', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-01') });
+    const { directory, getPath, write } = createRepositoryWith(C);
+    write(A);
+    write(B);
+    const history = createEntryHistory(directory);
+    const first = history.get(getPath(A));
+    vi.setSystemTime(new Date('2026-06-02'));
+
+    expect(first).toMatchObject({
+      createdAt: '2026-06-01T00:00:00.000Z',
+      updatedAt: '2026-06-01T00:00:00.000Z',
+    });
+    expect(history.get(getPath(B))).toEqual(first);
+  });
+
+  it('should include the day a deleted file was first added', () => {
+    const repository = createRepositoryWith(A);
+    repository.remove(A);
+    repository.commit();
+    repository.write(A);
+    repository.commit();
+
+    expect(getDays(repository, A)).toEqual([1, 3]);
   });
 });
 
-it('should fall back for a file that is not committed yet', () => {
-  expect(getHistory('菠蘿雞').contributors).toEqual(['Development']);
+describe('contributors', () => {
+  it('should list each person once, the most recent first', () => {
+    const repository = createTestRepository();
+    ['Alice', 'Bob', 'Carol', 'Alice'].forEach((name, index) => {
+      repository.write(A, String(index));
+      repository.commit({ name });
+    });
+
+    expect(getHistory(repository, A).contributors).toEqual([
+      'Alice',
+      'Carol',
+      'Bob',
+    ]);
+  });
+
+  it('should keep names that could be mistaken for something else in the log', () => {
+    const repository = createTestRepository();
+    ['A|B', 'commit', 'R100', 'M'].forEach((name, index) => {
+      repository.write(A, String(index));
+      repository.commit({ name });
+    });
+
+    expect(getHistory(repository, A).contributors).toEqual([
+      'M',
+      'R100',
+      'commit',
+      'A|B',
+    ]);
+  });
+
+  it('should leave out whoever only deleted the file', () => {
+    const repository = createRepositoryWith(A);
+    repository.remove(A);
+    repository.commit({ name: 'Bob' });
+    repository.write(A);
+    repository.commit({ name: 'Carol' });
+
+    expect(getHistory(repository, A).contributors).toEqual(['Carol', 'Alice']);
+  });
+
+  it('should be empty for a file that is not committed yet', () => {
+    const repository = createRepositoryWith(B);
+    repository.write(A);
+
+    expect(getHistory(repository, A).contributors).toEqual([]);
+  });
 });
 
-it('should read the Git history once', () => {
-  getHistory('啞仔食黃蓮');
-  getHistory('賣魚佬沖涼');
-  expect(execFileSync).toHaveBeenCalledOnce();
+describe('renames', () => {
+  it('should keep the history of a renamed file', () => {
+    const repository = createRepositoryWith(A);
+    repository.move(A, B);
+    repository.commit({ name: 'Bob' });
+
+    expect(getDays(repository, B)).toEqual([1, 2]);
+    expect(getHistory(repository, B).contributors).toEqual(['Bob', 'Alice']);
+  });
+
+  it('should keep it when the file is edited in the same commit', () => {
+    const repository = createTestRepository();
+    repository.write(A, TEXT);
+    repository.commit();
+    repository.move(A, B);
+    repository.write(B, `${TEXT}新嘅一行`);
+    repository.commit();
+
+    expect(getDays(repository, B)).toEqual([1, 2]);
+  });
+
+  it('should keep it through several renames', () => {
+    const repository = createRepositoryWith(A);
+    repository.move(A, B);
+    repository.commit();
+    repository.move(B, C);
+    repository.commit();
+
+    expect(getDays(repository, C)).toEqual([1, 3]);
+  });
+
+  it('should keep it when the file gets its first name back', () => {
+    const repository = createRepositoryWith(A);
+    repository.move(A, B);
+    repository.commit();
+    repository.move(B, A);
+    repository.commit();
+
+    expect(getDays(repository, A)).toEqual([1, 3]);
+  });
+
+  it('should keep it when the whole folder moves', () => {
+    const repository = createRepositoryWith('content/甲.md', 'content/乙.md');
+    repository.move('content', 'entries');
+    repository.commit();
+
+    expect(getDays(repository, 'entries/甲.md')).toEqual([1, 2]);
+    expect(getDays(repository, 'entries/乙.md')).toEqual([1, 2]);
+  });
+
+  it('should give a new file with a previous name its own history', () => {
+    const repository = createRepositoryWith(A);
+    repository.move(A, B);
+    repository.commit();
+    repository.write(A, OTHER_TEXT);
+    repository.commit({ name: 'Bob' });
+
+    expect(getDays(repository, B)).toEqual([1, 2]);
+    expect(getDays(repository, A)).toEqual([3, 3]);
+    expect(getHistory(repository, A).contributors).toEqual(['Bob']);
+  });
+
+  it('should do so when the name is reused in the same commit', () => {
+    const repository = createTestRepository();
+    repository.write(A, TEXT);
+    repository.commit();
+    repository.move(A, B);
+    repository.write(A, OTHER_TEXT);
+    repository.commit();
+
+    expect(getDays(repository, B)).toEqual([1, 2]);
+    expect(getDays(repository, A)).toEqual([2, 2]);
+  });
+
+  it('should do so when both names are reused in the same commit', () => {
+    const repository = createTestRepository();
+    repository.write(A, TEXT);
+    repository.commit();
+    repository.write(B, OTHER_TEXT);
+    repository.commit();
+    repository.move(B, C);
+    repository.move(A, B);
+    repository.write(A, '全新嘅內容');
+    repository.commit();
+
+    expect(getDays(repository, A)).toEqual([3, 3]);
+    expect(getDays(repository, B)).toEqual([1, 3]);
+    expect(getDays(repository, C)).toEqual([2, 3]);
+  });
+
+  it('should ignore a deleted file that used to have the new name', () => {
+    const repository = createTestRepository();
+    repository.write(B, OTHER_TEXT);
+    repository.commit({ name: 'Bob' });
+    repository.remove(B);
+    repository.commit({ name: 'Bob' });
+    repository.write(A, TEXT);
+    repository.commit();
+    repository.move(A, B);
+    repository.commit();
+
+    expect(getDays(repository, B)).toEqual([3, 4]);
+    expect(getHistory(repository, B).contributors).toEqual(['Alice']);
+  });
+
+  it('should keep both histories when two files swap names', () => {
+    const repository = createTestRepository();
+    repository.write(A, TEXT);
+    repository.commit({ name: 'Alice' });
+    repository.write(B, OTHER_TEXT);
+    repository.commit({ name: 'Bob' });
+    repository.write(A, OTHER_TEXT);
+    repository.write(B, TEXT);
+    repository.commit({ name: 'Carol' });
+
+    expect(getDays(repository, A)).toEqual([2, 3]);
+    expect(getDays(repository, B)).toEqual([1, 3]);
+    expect(getHistory(repository, A).contributors).toEqual(['Carol', 'Bob']);
+    expect(getHistory(repository, B).contributors).toEqual(['Carol', 'Alice']);
+  });
+});
+
+describe('reading', () => {
+  it.each([
+    ['diff.renames', 'false'],
+    ['diff.renameLimit', '1'],
+    ['core.quotePath', 'true'],
+    ['color.ui', 'always'],
+  ])('should not depend on the Git setting %s', (name, value) => {
+    const repository = createTestRepository();
+    repository.write(A, TEXT);
+    repository.write(B, OTHER_TEXT);
+    repository.commit();
+    repository.move(A, C);
+    repository.write(C, `${TEXT}新嘅一行`);
+    repository.move(B, 'src/contents/idioms/丁.md');
+    repository.write('src/contents/idioms/丁.md', `${OTHER_TEXT}新嘅一行`);
+    repository.commit();
+    const expected = getHistory(repository, C);
+    repository.git('config', name, value);
+
+    expect(expected.createdAt).not.toBe(expected.updatedAt);
+    expect(getHistory(repository, C)).toEqual(expected);
+  });
+
+  it('should not depend on it when commits are signed', () => {
+    const { directory, getPath, git, write } = createRepositoryWith(A);
+    const commit = git('cat-file', 'commit', 'HEAD');
+    const signature = 'gpgsig -----BEGIN PGP SIGNATURE-----\n \n abc\n';
+    write('.git/signed', commit.replace('\n\n', `\n${signature}\n`));
+    const id = git('hash-object', '-t', 'commit', '-w', '.git/signed').trim();
+    git('update-ref', 'HEAD', id);
+    const expected = createEntryHistory(directory).get(getPath(A));
+
+    // Verifies nothing, but prints a line like GPG does
+    write('.git/gpg', '#!/bin/sh\necho "gpg: checked" >&2\n');
+    fs.chmodSync(getPath('.git/gpg'), 0o755);
+    git('config', 'gpg.program', getPath('.git/gpg'));
+    git('config', 'log.showSignature', 'true');
+
+    expect(git('log')).toContain('gpg: checked');
+    expect(expected.contributors).toHaveLength(1);
+    expect(createEntryHistory(directory).get(getPath(A))).toEqual(expected);
+  });
+
+  it('should accept a commit without changes', () => {
+    const repository = createRepositoryWith(A);
+    repository.commit();
+
+    expect(getDays(repository, A)).toEqual([1, 1]);
+  });
+
+  it('should happen once', () => {
+    const { commit, directory, getPath, write } = createRepositoryWith(A);
+    const history = createEntryHistory(directory);
+    const first = history.get(getPath(A));
+    write(A, TEXT);
+    commit();
+
+    expect(history.get(getPath(A))).toEqual(first);
+  });
 });

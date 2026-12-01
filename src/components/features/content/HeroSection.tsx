@@ -84,31 +84,33 @@ export const HeroSection = <T extends ContentType>({
         </Button>
       </div>
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-4 text-sm sm:flex-row sm:gap-8">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <IconUsers size={16} />
-            <Typography variant="muted">貢獻者</Typography>
+        {entry.contributors.length > 0 && (
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <IconUsers size={16} />
+              <Typography variant="muted">貢獻者</Typography>
+            </div>
+            <AvatarGroup>
+              {entry.contributors.map((username) => (
+                <Link
+                  href={getGithubProfileUrl(username)}
+                  hideExternalIcon
+                  key={username}
+                >
+                  <Avatar>
+                    <AvatarImage
+                      src={getGithubProfilePicUrl(username)}
+                      alt={username}
+                    />
+                    <AvatarFallback>
+                      {username.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+              ))}
+            </AvatarGroup>
           </div>
-          <AvatarGroup>
-            {entry.contributors.map((username) => (
-              <Link
-                href={getGithubProfileUrl(username)}
-                hideExternalIcon
-                key={username}
-              >
-                <Avatar>
-                  <AvatarImage
-                    src={getGithubProfilePicUrl(username)}
-                    alt={username}
-                  />
-                  <AvatarFallback>
-                    {username.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              </Link>
-            ))}
-          </AvatarGroup>
-        </div>
+        )}
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <IconCalendar size={16} />
