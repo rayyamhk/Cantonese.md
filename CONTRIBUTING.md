@@ -54,7 +54,7 @@ For a deep dive into the project's folder structure and registry architecture, s
 1. **Branch:** Create a new branch from `main` (for example, `feat/new-idiom` or `fix/typo`).
 2. **Develop:** Make your changes and ensure they follow the project standards.
 3. **Tests:** Add new tests if necessary.
-4. **Quality Check**: Run `pnpm format`, then every command in the [Validation Checklist](./docs/development.md#validation-checklist).
+4. **Quality Check**: Run `pnpm format`, then `pnpm check`.
 5. **Commit:** Follow the [Commit Styleguide](./docs/style-guide.md#commit-messages).
 6. **Push & PR:** Push to your fork and submit a Pull Request to the upstream `main` branch.
 7. **Review:** Wait for maintainer review and address any feedback.

@@ -40,6 +40,7 @@
 | :----------------------------------- | :-------------------------------------------------------------------- |
 | `pnpm dev`                           | Start development server at `http://localhost:3000`                   |
 | `pnpm build`                         | Build the static export into `out/`                                   |
+| `pnpm check`                         | Run the same checks as CI, including the build, in the same order     |
 | `pnpm typecheck`                     | Check the types of all TypeScript code, including tests               |
 | `pnpm lint`                          | Run ESLint to check for code quality issues                           |
 | `pnpm format`                        | Run Prettier to format the codebase                                   |
@@ -53,13 +54,4 @@
 
 ## Validation Checklist
 
-Before marking a task as complete or submitting a PR, ensure the following status checks pass:
-
-```bash
-pnpm typecheck      # Ensure the types are correct
-pnpm lint           # Ensure code quality standards are met
-pnpm format:check   # Ensure consistent code formatting
-pnpm test:unit      # Ensure unit tests and data validation pass
-pnpm build          # Ensure the static build succeeds without errors
-pnpm test:site      # Ensure the built pages and their metadata are correct
-```
+Before marking a task as complete or submitting a PR, run `pnpm check`. It runs the same checks as CI, in the same order, and stops at the first one that fails.

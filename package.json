@@ -24,6 +24,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --project tsconfig.typecheck.json",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm build && pnpm test:site",
     "test:unit": "vitest run --project unit",
     "test:site": "vitest run --project site",
     "gen:api": "tsx ./src/scripts/generate-api.ts",

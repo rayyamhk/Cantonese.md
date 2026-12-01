@@ -14,23 +14,13 @@
 
 ## Boundaries
 
-- **Never:** Edit `node_modules/`
-- **Always:** prioritize human readability and reviewability
+- **Always:** make each commit do one thing, so that it can be reviewed on its own
 - **Always:** write a failing test before fixing a bug
 - **Never:** loosen or delete a test to make it pass. If a test conflicts with the request, stop and say so
 
 ## Checks
 
-Run these before finishing a change:
-
-```bash
-pnpm typecheck
-pnpm lint
-pnpm format:check   # `pnpm format` fixes what it reports
-pnpm test:unit
-pnpm build
-pnpm test:site      # Checks what `pnpm build` produced
-```
+Run `pnpm check` before finishing a change. `pnpm format` fixes the formatting problems it reports.
 
 ## Agent skills
 
