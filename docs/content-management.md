@@ -66,10 +66,4 @@ pnpm gen:content slangs "揸流攤"
 
 ## Step 5: Validate and Build
 
-Ensure your newly added content and configuration schemas are fully compliant by running the required validation suite:
-
-```bash
-pnpm test     # Executes dataset shape validation and unit testing
-pnpm lint     # Verifies code quality and styling guidelines
-pnpm build    # Validates that the static Next.js production build succeeds
-```
+Ensure your newly added content and configuration schemas are fully compliant by running every command in the [Validation Checklist](./development.md#validation-checklist).

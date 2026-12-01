@@ -15,6 +15,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --project tsconfig.typecheck.json",
     "test": "vitest run",
     "gen:api": "tsx ./src/scripts/generate-api.ts",
     "gen:staticFiles": "tsx ./src/scripts/generate-staticFiles.ts",

@@ -15,6 +15,20 @@
 
 - **Never:** Edit `node_modules/`
 - **Always:** prioritize human readability and reviewability
+- **Always:** write a failing test before fixing a bug
+- **Never:** loosen or delete a test to make it pass. If a test conflicts with the request, stop and say so
+
+## Checks
+
+Run these before finishing a change:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm format:check   # `pnpm format` fixes what it reports
+pnpm test
+pnpm build
+```
 
 ## Agent skills
 

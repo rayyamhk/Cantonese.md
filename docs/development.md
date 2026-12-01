@@ -40,8 +40,10 @@
 | :----------------------------------- | :-------------------------------------------------------------------- |
 | `pnpm dev`                           | Start development server at `http://localhost:3000`                   |
 | `pnpm build`                         | Build the static export into `out/`                                   |
+| `pnpm typecheck`                     | Check the types of all TypeScript code, including tests               |
 | `pnpm lint`                          | Run ESLint to check for code quality issues                           |
 | `pnpm format`                        | Run Prettier to format the codebase                                   |
+| `pnpm format:check`                  | Check the formatting without changing any file                        |
 | `pnpm test`                          | Run the test suite using Vitest                                       |
 | `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
 | `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
@@ -53,8 +55,9 @@
 Before marking a task as complete or submitting a PR, ensure the following status checks pass:
 
 ```bash
-pnpm test     # Ensure unit tests and data validation pass
-pnpm lint     # Ensure code quality standards are met
-pnpm format   # Ensure consistent code formatting
-pnpm build    # Ensure the static build succeeds without errors
+pnpm typecheck      # Ensure the types are correct
+pnpm lint           # Ensure code quality standards are met
+pnpm format:check   # Ensure consistent code formatting
+pnpm test           # Ensure unit tests and data validation pass
+pnpm build          # Ensure the static build succeeds without errors
 ```
