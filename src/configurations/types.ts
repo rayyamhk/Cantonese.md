@@ -5,7 +5,7 @@ export type Frontmatter<T extends ContentType> = z.infer<
   ContentRegistry[T]['schema']
 >;
 
-export type GitMetadata = {
+export type EntryHistory = {
   contributors: string[];
   createdAt: string;
   updatedAt: string;
@@ -17,7 +17,7 @@ export type SearchMetadata = {
 };
 
 export type EntrySummary<T extends ContentType = ContentType> = Frontmatter<T> &
-  GitMetadata &
+  EntryHistory &
   SearchMetadata & {
     fileName: string;
     contentType: T;

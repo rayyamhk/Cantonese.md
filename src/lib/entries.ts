@@ -11,9 +11,9 @@ import {
 import { searchProviders } from '@/configurations/searchProviders';
 import type {
   Entry,
+  EntryHistory,
   EntrySummary,
   Frontmatter,
-  GitMetadata,
 } from '@/configurations/types';
 import { getEntryHistory } from './entryHistory';
 import { sortEntries } from './entrySelection';
@@ -35,7 +35,7 @@ type EntryFile = {
 
 type EntriesConfig = {
   directory: string; // Holds one folder of Markdown files per content type
-  getHistory: (filePath: string) => GitMetadata;
+  getHistory: (filePath: string) => EntryHistory;
 };
 
 const getContentsDirectory = () => path.join(process.cwd(), 'src', 'contents');

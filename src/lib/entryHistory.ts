@@ -2,9 +2,9 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { GitMetadata } from '@/configurations/types';
+import type { EntryHistory } from '@/configurations/types';
 
-const fallbackGitMetadata = (): GitMetadata => {
+const createFallback = (): EntryHistory => {
   const today = new Date().toISOString();
   return {
     contributors: ['Development'],
@@ -13,8 +13,8 @@ const fallbackGitMetadata = (): GitMetadata => {
   };
 };
 
-const getBatchedGitMetadata = (): Map<string, GitMetadata> => {
-  const result = new Map<string, GitMetadata>();
+const readHistories = (): Map<string, EntryHistory> => {
+  const result = new Map<string, EntryHistory>();
 
   try {
     const output = execFileSync(
@@ -70,7 +70,7 @@ const getBatchedGitMetadata = (): Map<string, GitMetadata> => {
       }
     }
   } catch (error) {
-    throw new Error('Unable to retrieve batched git metadata', {
+    throw new Error('Unable to read the entry history', {
       cause: error,
     });
   }
@@ -78,11 +78,11 @@ const getBatchedGitMetadata = (): Map<string, GitMetadata> => {
   return result;
 };
 
-let gitMetadataMap: Map<string, GitMetadata> | undefined;
+let histories: Map<string, EntryHistory> | undefined;
 
 // Reads the Git history once per process
-export const getEntryHistory = (filePath: string): GitMetadata => {
-  gitMetadataMap ??= getBatchedGitMetadata();
+export const getEntryHistory = (filePath: string): EntryHistory => {
+  histories ??= readHistories();
   const relativePath = path.relative(process.cwd(), filePath);
-  return gitMetadataMap.get(relativePath) ?? fallbackGitMetadata();
+  return histories.get(relativePath) ?? createFallback();
 };
