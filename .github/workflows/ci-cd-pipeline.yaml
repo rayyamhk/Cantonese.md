@@ -54,6 +54,22 @@ jobs:
       - name: Site Test
         run: pnpm test:site
 
+      - name: Install Chromium
+        timeout-minutes: 4
+        run: pnpm pretest:browser --with-deps
+
+      - name: Browser Test
+        run: pnpm test:browser
+
+      - name: Upload Browser Test Traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
       # PR-only: placeholder for additional PR validation (e.g., bundle-size diff, visual regression)
       - name: PR Validation
         if: github.event_name == 'pull_request'

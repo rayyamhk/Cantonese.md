@@ -9,7 +9,7 @@
 - **UI Framework**: Next.js 16 (Page Router SSG), React 19, TypeScript 6, Tailwind CSS 4, Shadcn UI (using **Base UI** primitives and **Tabler** icons)
 - **Validation**: Zod for both runtime and build-time content validation
 - **Data Fetching**: TanStack Query 5 for data fetching and state management
-- **Testing**: Vitest for unit and integration testing, and for testing the built site
+- **Testing**: Vitest for unit and integration testing, and for testing the built site. Playwright for opening the built site in a browser
 
 ### Key Dependency Decisions
 
@@ -35,7 +35,8 @@ src/
 ├── styles/          # Global CSS and Tailwind 4 configuration
 └── tests/           # Tests, grouped by what they need in order to run
     ├── unit/        # Unit and integration tests, which need only the code
-    └── site/        # Site tests, which check a build against the source
+    ├── site/        # Site tests, which check a build against the source
+    └── browser/     # Browser tests, which open a build in Chromium
 ```
 
 ## Data & Content Architecture

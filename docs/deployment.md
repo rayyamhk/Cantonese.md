@@ -16,6 +16,8 @@ The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys productio
 
 A newer push to the same branch cancels a run that is still in progress.
 
+Every run downloads Chromium for the browser tests. If that download is down, nothing can be deployed until it is back.
+
 ## Check Production
 
 Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)). A request to cantonese.md before the second purge can therefore keep an old page online for days.

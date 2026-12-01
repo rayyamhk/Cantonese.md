@@ -48,10 +48,21 @@
 | `pnpm format:check`                  | Check the formatting without changing any file                        |
 | `pnpm test:unit`                     | Run the unit tests, which need only the code                          |
 | `pnpm test:site`                     | Run the site tests, which check the last build in `out/`              |
+| `pnpm test:browser`                  | Run the browser tests, which open the last build in Chromium          |
 | `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
 | `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
 | `pnpm gen:api --skip-invalid`        | Same, but report problems and leave those entries out                 |
 | `pnpm gen:staticFiles`               | Generate static files to `public/`, include sitemap.xml and \_headers |
+
+### Browser Tests
+
+The first run downloads Chromium (about 110 MB, kept outside the project), and so does the first run after Playwright was upgraded.
+
+When a test fails, Playwright records a trace of it in `test-results/`, with every step, request and console message. For a failure in CI, download `browser-test-traces` from the run. This opens a trace, and needs Chrome or Edge on your computer:
+
+```bash
+pnpm exec playwright show-trace <path to trace.zip>
+```
 
 ## Validation Checklist
 
