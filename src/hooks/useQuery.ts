@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { contentTypes, type ContentType } from '@/configurations/registry';
 import { fetchEntrySummaries } from '@/lib/api';
 
@@ -14,6 +14,7 @@ const getQueryOptions = <T extends ContentType>({
   queryKey: [contentType],
   queryFn: () => fetchEntrySummaries(contentType),
   staleTime: 'static' as const,
+  networkMode: 'always' as const, // Fail when offline instead of waiting for the network
   enabled,
 });
 
@@ -31,4 +32,12 @@ export const useEntrySummariesQueries = ({
       getQueryOptions({ contentType, enabled }),
     ),
   });
+};
+
+// Fetches on demand, or returns what an earlier query already fetched
+export const useFetchEntrySummaries = <T extends ContentType>(
+  contentType: T,
+) => {
+  const queryClient = useQueryClient();
+  return () => queryClient.fetchQuery(getQueryOptions({ contentType }));
 };

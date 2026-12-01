@@ -14,8 +14,12 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Suggestions } from '@/components/features/content/Suggestions';
 import { addresses } from '@/lib/addresses';
+import {
+  routeHandlers,
+  type HomePageProps,
+} from '@/configurations/routeHandlers';
 
-export default function Home() {
+export default function Home({ suggestions }: HomePageProps) {
   return (
     <Layout
       seo={{
@@ -28,10 +32,12 @@ export default function Home() {
     >
       <HeroSection />
       <IntroductionSection />
-      <Suggestions contentType="idioms" />
+      <Suggestions contentType="idioms" initialEntries={suggestions} />
     </Layout>
   );
 }
+
+export const getStaticProps = routeHandlers.getHomePageStaticProps;
 
 const features = [
   {

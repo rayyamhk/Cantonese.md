@@ -40,3 +40,47 @@ export const getPage = <T extends ContentType>(
   { order, page }: { order: EntryOrder; page: number },
 ) =>
   sortEntries(entries, order).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+const SUGGESTION_COUNT = 4;
+
+// How many places after an entry its suggestions are. Growing steps let a reader or
+// a crawler reach any of 241 entries from the list page in at most 8 clicks, where
+// taking the next four entries would need up to 60.
+const SUGGESTION_STEPS = [1, 4, 16, 64];
+
+// The newest entries or, given the current entry, a fixed choice that differs per entry
+export const getSuggestions = <T extends ContentType>(
+  entries: EntrySummary<T>[],
+  currentFileName?: string,
+) => {
+  const sorted = sortEntries(entries, 'newest');
+  const currentIndex = sorted.findIndex(
+    ({ fileName }) => fileName === currentFileName,
+  );
+
+  // Every other entry, starting after the current one and wrapping around
+  const others = [
+    ...sorted.slice(currentIndex + 1),
+    ...sorted.slice(0, Math.max(currentIndex, 0)),
+  ];
+  const stepped =
+    currentIndex === -1
+      ? []
+      : SUGGESTION_STEPS.flatMap((step) => others.slice(step - 1, step));
+
+  // Too few entries for every step: fill up with the next ones
+  return [...new Set([...stepped, ...others])].slice(0, SUGGESTION_COUNT);
+};
+
+export const sampleSuggestions = <T extends ContentType>(
+  entries: EntrySummary<T>[],
+  currentFileName?: string,
+  random = Math.random,
+) => {
+  const pool = entries.filter(({ fileName }) => fileName !== currentFileName);
+  const count = Math.min(SUGGESTION_COUNT, pool.length);
+
+  return Array.from({ length: count }).flatMap(() =>
+    pool.splice(Math.floor(random() * pool.length), 1),
+  );
+};

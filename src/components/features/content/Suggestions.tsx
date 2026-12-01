@@ -1,48 +1,55 @@
 import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
+import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Section } from '@/components/Section';
-import { useEntrySummariesQuery } from '@/hooks/useQuery';
+import { useFetchEntrySummaries } from '@/hooks/useQuery';
 import { addresses } from '@/lib/addresses';
+import { sampleSuggestions } from '@/lib/entrySelection';
 import type { EntrySummary } from '@/configurations/types';
 import { type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import { CardGrid } from './CardGrid';
+import { LoadError } from './LoadError';
 
 type SuggestionsProps<T extends ContentType> = {
   contentType: T;
-  excludedId?: string;
+  initialEntries: EntrySummary<T>[];
+  currentFileName?: string;
 };
 
-export const Suggestions = <T extends ContentType>({
+// Next.js keeps the state of a page when moving from one entry to another.
+// The key discards it, so that each entry starts with its own suggestions.
+export const Suggestions = <T extends ContentType>(
+  props: SuggestionsProps<T>,
+) => <SuggestionsSection key={props.currentFileName} {...props} />;
+
+const SuggestionsSection = <T extends ContentType>({
   contentType,
-  excludedId,
+  initialEntries,
+  currentFileName,
 }: SuggestionsProps<T>) => {
-  const { status, data: entries } = useEntrySummariesQuery({ contentType });
-  const [shuffle, setShuffle] = useState<{
-    source: EntrySummary<T>[];
-    entries: EntrySummary<T>[];
-  } | null>(null);
-
-  // Render the most recent 4 entries until the user shuffles the current list
-  const currentEntries =
-    shuffle && shuffle.source === entries
-      ? shuffle.entries
-      : (entries?.slice(0, 4) ?? []);
-
-  const isReady = status === 'success';
-
-  const refreshEntries = () => {
-    if (entries) {
-      setShuffle({
-        source: entries,
-        entries: getRandomEntries(entries, 4, excludedId),
-      });
-    }
-  };
+  const [entries, setEntries] = useState(initialEntries);
+  const fetchEntrySummaries = useFetchEntrySummaries(contentType);
+  const {
+    mutate: shuffle,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: fetchEntrySummaries,
+    networkMode: 'always', // Fail when offline instead of waiting for the network
+    onSuccess: (summaries) =>
+      setEntries(sampleSuggestions(summaries, currentFileName)),
+  });
 
   const renderer = renderers[contentType];
+  const shuffleButtonProps = {
+    variant: 'outline',
+    onClick: () => shuffle(),
+    disabled: isPending,
+    focusableWhenDisabled: true,
+  } as const;
 
   return (
     <Section
@@ -50,20 +57,14 @@ export const Suggestions = <T extends ContentType>({
       subtitle={renderer.renderSuggestionsSubtitle()}
       actionButton={
         <>
-          <Button
-            variant="outline"
-            onClick={refreshEntries}
-            disabled={!isReady}
-            className="hidden md:inline-flex"
-          >
+          <Button {...shuffleButtonProps} className="hidden md:inline-flex">
             <IconRefresh />
             換一批
           </Button>
           <Button
-            variant="outline"
+            {...shuffleButtonProps}
             size="icon"
-            onClick={refreshEntries}
-            disabled={!isReady}
+            aria-label="換一批"
             className="md:hidden"
           >
             <IconRefresh />
@@ -72,7 +73,12 @@ export const Suggestions = <T extends ContentType>({
       }
     >
       <div className="flex flex-col items-center gap-8">
-        <CardGrid contentType={contentType} entries={currentEntries} />
+        <CardGrid
+          contentType={contentType}
+          entries={entries}
+          isBusy={isPending}
+        />
+        {isError && <LoadError />}
         <Button
           variant="link"
           render={<Link href={addresses.list(contentType).path} />}
@@ -84,19 +90,4 @@ export const Suggestions = <T extends ContentType>({
       </div>
     </Section>
   );
-};
-
-// TODO: when the idiom list is getting larger, refactor this function to avoid array shuffle
-const getRandomEntries = <T extends ContentType>(
-  entries: EntrySummary<T>[],
-  count: number,
-  excludedId?: string,
-) => {
-  let filteredEntries = entries;
-
-  if (excludedId) {
-    filteredEntries = entries.filter((entry) => entry.id !== excludedId);
-  }
-
-  return filteredEntries.toSorted(() => Math.random() - 0.5).slice(0, count);
 };

@@ -12,6 +12,7 @@ import type { ContentType } from '@/configurations/registry';
 
 export default function DetailPage<T extends ContentType>({
   entry,
+  suggestions,
 }: DetailPageProps<T>) {
   const { contentType } = entry;
   const seo = seoProviders[contentType].detailPage(entry);
@@ -22,7 +23,11 @@ export default function DetailPage<T extends ContentType>({
       <Container>
         <MarkdownRenderer content={entry.content} />
       </Container>
-      <Suggestions contentType={contentType} excludedId={entry.id} />
+      <Suggestions
+        contentType={contentType}
+        initialEntries={suggestions}
+        currentFileName={entry.fileName}
+      />
     </Layout>
   );
 }

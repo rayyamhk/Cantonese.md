@@ -2,8 +2,9 @@
 
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import { entries } from '@/lib/entries';
+import { getSuggestions } from '@/lib/entrySelection';
 import { contentTypes, type ContentType } from './registry';
-import type { Entry } from './types';
+import type { Entry, EntrySummary } from './types';
 
 type DetailPagePathParams = { contentType: ContentType; fileName: string };
 
@@ -11,6 +12,11 @@ type ListPagePathParams = { contentType: ContentType };
 
 export type DetailPageProps<T extends ContentType = ContentType> = {
   entry: Entry<T>;
+  suggestions: EntrySummary<T>[];
+};
+
+export type HomePageProps = {
+  suggestions: EntrySummary<'idioms'>[];
 };
 
 export type ListPageProps<T extends ContentType = ContentType> = {
@@ -18,6 +24,7 @@ export type ListPageProps<T extends ContentType = ContentType> = {
 };
 
 type RouterHandlers = {
+  getHomePageStaticProps: GetStaticProps<HomePageProps>;
   getListPageStaticPaths: GetStaticPaths<ListPagePathParams>;
   getListPageStaticProps: GetStaticProps<ListPageProps, ListPagePathParams>;
   getDetailPageStaticPaths: GetStaticPaths<DetailPagePathParams>;
@@ -27,7 +34,17 @@ type RouterHandlers = {
   >;
 };
 
+// An entry with problems only breaks its own page, so other pages leave it out.
+// It cannot be left out of a build, because `gen:api` and its own page both fail.
+const listValidEntries = <T extends ContentType>(contentType: T) =>
+  entries.list(contentType, { skipInvalid: true });
+
 export const routeHandlers: RouterHandlers = {
+  getHomePageStaticProps: () => ({
+    props: {
+      suggestions: getSuggestions(listValidEntries('idioms')),
+    },
+  }),
   getListPageStaticPaths: () => {
     return {
       paths: contentTypes.map((contentType) => ({
@@ -76,6 +93,7 @@ export const routeHandlers: RouterHandlers = {
     return {
       props: {
         entry,
+        suggestions: getSuggestions(listValidEntries(contentType), fileName),
       },
     };
   },
