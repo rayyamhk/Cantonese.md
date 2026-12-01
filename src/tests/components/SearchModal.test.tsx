@@ -4,7 +4,7 @@ import { SearchModal } from '@/components/features/search/SearchModal';
 import { contentRegistry } from '@/configurations/registry';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries } from '../mocks/summaries';
-import { render, screen } from './test-utils';
+import { act, render, screen, waitFor } from './test-utils';
 
 const mockPush = vi.fn();
 
@@ -23,6 +23,7 @@ describe('SearchModal', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {
+    mockPush.mockReset();
     setupFetchMock({ scenario: 'success' });
     user = userEvent.setup();
   });
@@ -242,6 +243,69 @@ describe('SearchModal', () => {
       expect(
         screen.getByText('搜尋結果（51，顯示首 50 個）'),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('Keyboard', () => {
+    const getScope = () => screen.getByRole('combobox', { name: '搜尋範圍' });
+
+    const getSelected = () =>
+      screen
+        .getAllByRole('option')
+        .findIndex((option) => option.getAttribute('data-selected') === 'true');
+
+    const searchAndFocusScope = async () => {
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
+      await screen.findAllByRole('option');
+      act(() => getScope().focus());
+    };
+
+    it.each(['{Enter}', ' '])(
+      'opens the scope menu with "%s" instead of a result',
+      async (key) => {
+        await searchAndFocusScope();
+        await user.keyboard(key);
+
+        expect(
+          await screen.findByRole('option', { name: '全部' }),
+        ).toBeInTheDocument();
+        expect(mockPush).not.toHaveBeenCalled();
+      },
+    );
+
+    it('chooses a scope with Enter instead of opening a result', async () => {
+      await searchAndFocusScope();
+      await user.keyboard('{Enter}');
+      await screen.findByRole('option', { name: '全部' });
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      await waitFor(() =>
+        expect(getScope()).toHaveTextContent(contentRegistry.idioms.label),
+      );
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('closes the modal with Escape from the scope menu', async () => {
+      const onOpenChange = vi.fn();
+      render(<SearchModal open onOpenChange={onOpenChange} />);
+      act(() => getScope().focus());
+      await user.keyboard('{Escape}');
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('moves through the results from the search box and opens one', async () => {
+      renderSearchModal();
+      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
+      await screen.findAllByRole('option');
+      expect(getSelected()).toBe(0);
+
+      await user.keyboard('{ArrowDown}');
+      expect(getSelected()).toBe(1);
+
+      await user.keyboard('{Enter}');
+      expect(mockPush).toHaveBeenCalledOnce();
     });
   });
 

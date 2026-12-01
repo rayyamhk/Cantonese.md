@@ -101,24 +101,26 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
             />
 
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Select
-                items={scopeOptions}
-                value={scope}
-                onValueChange={(value) => setScope(value ?? 'all')}
-              >
-                <SelectTrigger aria-label="搜尋範圍" className="w-24">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {scopeOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <div onKeyDown={keepKeyFromCommand}>
+                <Select
+                  items={scopeOptions}
+                  value={scope}
+                  onValueChange={(value) => setScope(value ?? 'all')}
+                >
+                  <SelectTrigger aria-label="搜尋範圍" className="w-24">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {scopeOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
 
               <Typography variant="muted" className="hidden sm:block">
                 撳上下箭咀揀，撳 Enter 去睇，撳 Esc 閂返
@@ -168,6 +170,15 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
       </DialogContent>
     </Dialog>
   );
+};
+
+// Command acts on every key pressed inside it: Enter opens a result and the arrows
+// move through them. Its other controls need these keys themselves.
+const keepKeyFromCommand = (event: React.KeyboardEvent) => {
+  // Escape still has to close the modal
+  if (event.key !== 'Escape') {
+    event.stopPropagation();
+  }
 };
 
 /* 
