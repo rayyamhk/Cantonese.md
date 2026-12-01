@@ -16,6 +16,18 @@ _Avoid_: Post, article, content data
 An entry without its full article, as shown on cards and in search.
 _Avoid_: Content metadata
 
+**Entry history**:
+When an entry was added, when it was last updated, and who contributed to it.
+_Avoid_: Git metadata
+
+**Contributor**:
+A person whose changes to an entry were accepted.
+_Avoid_: Author, editor
+
+**Newest**:
+Most recently added, regardless of later updates.
+_Avoid_: Latest, most recent
+
 **Suggestion**:
 An entry offered on another page to keep the reader exploring.
 _Avoid_: Related entry, recommendation
