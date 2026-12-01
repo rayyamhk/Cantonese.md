@@ -32,6 +32,10 @@ _Avoid_: Latest, most recent
 An entry offered on another page to keep the reader exploring.
 _Avoid_: Related entry, recommendation
 
+**Match**:
+An entry that a search finds.
+_Avoid_: Hit
+
 **Canonical address**:
 The single permanent public location of a page.
 _Avoid_: Slug, path, permalink
