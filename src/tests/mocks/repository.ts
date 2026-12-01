@@ -45,7 +45,8 @@ export const createTestRepository = () => {
     move: (from: string, to: string) =>
       fs.renameSync(getPath(from), getPath(to)),
 
-    remove: (filePath: string) => fs.rmSync(getPath(filePath)),
+    remove: (filePath: string) =>
+      fs.rmSync(getPath(filePath), { recursive: true }),
 
     // Commits every change. Each commit is a day after the previous one by default.
     commit: ({ name = 'Alice', date }: CommitOptions = {}) => {

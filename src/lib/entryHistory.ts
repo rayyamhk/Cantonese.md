@@ -22,6 +22,7 @@ const runGit = (directory: string, args: string[]) =>
     cwd: directory,
     encoding: 'utf8',
     maxBuffer: Infinity,
+    stdio: ['ignore', 'pipe', 'pipe'], // Keeps the messages of Git off the screen
   });
 
 // Reads the whole repository rather than one folder, so that an entry keeps its
@@ -117,23 +118,58 @@ const toHistory = (commits: Commit[]): EntryHistory => ({
   updatedAt: commits[0]!.date,
 });
 
+const load = (directory: string) => {
+  try {
+    const [isShallow, pathInsideRepository] = runGit(directory, [
+      'rev-parse',
+      '--is-shallow-repository',
+      '--show-prefix',
+    ]).split('\n');
+
+    if (pathInsideRepository) {
+      throw new Error('this folder is not the root of a Git repository');
+    }
+
+    return {
+      commitsByFile: groupByFile(parseLog(readLog(directory))),
+      problem:
+        isShallow === 'true'
+          ? 'The Git history is incomplete, so dates and contributors are wrong. Run `git fetch --unshallow`.'
+          : undefined,
+    };
+  } catch (error) {
+    // When the error comes from Git, the first line only repeats the command
+    const lines = error instanceof Error ? error.message.split('\n') : [];
+
+    return {
+      commitsByFile: new Map<string, Commit[]>(),
+      problem: `There is no Git history to take dates and contributors from (${lines[1] || lines[0]}). Use a clone of the repository.`,
+    };
+  }
+};
+
 // The directory is the root of a Git repository
 export const createEntryHistory = (directory: string) => {
-  let commitsByFile: Map<string, Commit[]> | undefined;
+  let loaded: ReturnType<typeof load> | undefined;
+
+  // Reads the Git history once, the first time it is needed
+  const read = () => (loaded ??= load(directory));
 
   // Entries that are not committed yet share one time, so their order is stable
   const now = new Date().toISOString();
 
   return {
-    // Reads the Git history once, the first time it is needed
     get: (filePath: string): EntryHistory => {
-      commitsByFile ??= groupByFile(parseLog(readLog(directory)));
+      const { commitsByFile } = read();
       const commits = commitsByFile.get(path.relative(directory, filePath));
 
       return commits
         ? toHistory(commits)
         : { contributors: [], createdAt: now, updatedAt: now };
     },
+
+    // Explains why the history cannot be trusted, if so
+    findProblem: () => read().problem,
   };
 };
 

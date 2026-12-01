@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '@/scripts/generate-api';
 import { contentTypes } from '@/configurations/registry';
+import { entryHistory } from '@/lib/entryHistory';
 import {
   createTemporaryDirectory,
   createTestEntries,
@@ -14,6 +15,9 @@ describe('main', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    // The result must not depend on the clone that the tests run in
+    vi.spyOn(entryHistory, 'findProblem').mockReturnValue(undefined);
   });
 
   afterEach(() => {
@@ -101,5 +105,41 @@ describe('main', () => {
     expect(console.error).toHaveBeenCalledWith(
       `❌ ${getRelativePath('菠蘿雞')}\n   The article is empty`,
     );
+  });
+
+  it('should report incomplete history and write nothing', () => {
+    const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = path.join(createTemporaryDirectory(), 'api');
+    vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
+
+    expect(main({ entries, outputDirectory })).toBe(1);
+
+    expect(fs.existsSync(outputDirectory)).toBe(false);
+    expect(console.error).toHaveBeenCalledExactlyOnceWith('❌ No history');
+  });
+
+  it('should report incomplete history along with invalid entries', () => {
+    const { entries, getRelativePath } = createTestEntries({
+      菠蘿雞: { content: '' },
+    });
+    vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
+
+    expect(main({ entries })).toBe(1);
+
+    expect(console.error).toHaveBeenCalledWith('❌ No history');
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ ${getRelativePath('菠蘿雞')}\n   The article is empty`,
+    );
+  });
+
+  it('should report incomplete history but write the entries when asked to skip', () => {
+    const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
+
+    expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
+
+    expect(fs.existsSync(path.join(outputDirectory, 'idioms.json'))).toBe(true);
+    expect(console.error).toHaveBeenCalledExactlyOnceWith('❌ No history');
   });
 });

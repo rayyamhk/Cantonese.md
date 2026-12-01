@@ -1,8 +1,11 @@
 // @vitest-environment node
 
 import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEntryHistory } from '@/lib/entryHistory';
+import { createTemporaryDirectory } from '@/tests/mocks/entries';
 import { createTestRepository } from '@/tests/mocks/repository';
 
 // Two texts that Git does not consider similar
@@ -314,5 +317,65 @@ describe('reading', () => {
     commit();
 
     expect(history.get(getPath(A))).toEqual(first);
+  });
+});
+
+describe('findProblem', () => {
+  const findProblem = (directory: string) =>
+    createEntryHistory(directory).findProblem();
+
+  it('should find none in a full clone', () => {
+    const { directory } = createRepositoryWith(A);
+    expect(findProblem(directory)).toBeUndefined();
+  });
+
+  it('should find none when there are uncommitted changes', () => {
+    const { directory, write } = createRepositoryWith(A);
+    write(A, TEXT);
+    write(B);
+
+    expect(findProblem(directory)).toBeUndefined();
+  });
+
+  it('should report a shallow clone', () => {
+    const { commit, directory, git, write } = createRepositoryWith(A);
+    write(A, TEXT);
+    commit();
+    const clone = path.join(createTemporaryDirectory(), 'clone');
+    git('clone', '--quiet', '--depth=1', pathToFileURL(directory).href, clone);
+
+    expect(findProblem(clone)).toContain('git fetch --unshallow');
+  });
+
+  it('should report a folder without Git', () => {
+    const { directory, remove } = createRepositoryWith(A);
+    remove('.git');
+
+    expect(findProblem(directory)).toContain('not a git repository');
+  });
+
+  it('should report a folder inside another repository', () => {
+    const { getPath } = createRepositoryWith(A);
+
+    expect(findProblem(getPath('src'))).toContain(
+      'this folder is not the root of a Git repository',
+    );
+  });
+
+  it('should report a repository without commits', () => {
+    const { directory } = createTestRepository();
+    expect(findProblem(directory)).toContain('does not have any commits yet');
+  });
+
+  it('should treat every file as uncommitted without Git', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-01') });
+    const repository = createRepositoryWith(A);
+    repository.remove('.git');
+
+    expect(getHistory(repository, A)).toEqual({
+      contributors: [],
+      createdAt: '2026-06-01T00:00:00.000Z',
+      updatedAt: '2026-06-01T00:00:00.000Z',
+    });
   });
 });

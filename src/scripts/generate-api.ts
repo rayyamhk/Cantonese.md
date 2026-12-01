@@ -7,6 +7,7 @@ import {
   formatProblems,
   type Entries,
 } from '@/lib/entries';
+import { entryHistory } from '@/lib/entryHistory';
 
 type Options = {
   entries?: Entries;
@@ -20,14 +21,21 @@ export const main = ({
   skipInvalid = false,
 }: Options = {}) => {
   const problems = entries.problems();
+  const historyProblem = entryHistory.findProblem();
+
+  if (historyProblem) {
+    console.error(`❌ ${historyProblem}`);
+  }
 
   if (problems.length > 0) {
     console.error(formatProblems(problems));
+  }
 
-    if (!skipInvalid) {
-      return 1;
-    }
+  if ((historyProblem || problems.length > 0) && !skipInvalid) {
+    return 1;
+  }
 
+  if (problems.length > 0) {
     console.error('Continuing without the entries above.');
   }
 
