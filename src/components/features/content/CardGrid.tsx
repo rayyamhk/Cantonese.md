@@ -3,7 +3,7 @@ import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 
-type ContentGridProps<T extends ContentType> = {
+type CardGridProps<T extends ContentType> = {
   contentType: T;
   entries: EntrySummary<T>[];
 };
@@ -11,7 +11,7 @@ type ContentGridProps<T extends ContentType> = {
 export const CardGrid = <T extends ContentType>({
   contentType,
   entries,
-}: ContentGridProps<T>) => {
+}: CardGridProps<T>) => {
   const renderer = renderers[contentType];
   return (
     <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">

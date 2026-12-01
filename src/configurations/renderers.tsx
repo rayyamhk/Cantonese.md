@@ -12,8 +12,8 @@ type Renderer = {
     renderCard: (summary: EntrySummary<K>) => React.ReactNode;
     renderCardSkeleton: () => React.ReactNode;
     renderSearchCard: (summary: EntrySummary<K>) => React.ReactNode;
-    renderContentGridTitle: () => string;
-    renderContentGridSubtitle: () => string;
+    renderSuggestionsTitle: () => string;
+    renderSuggestionsSubtitle: () => string;
     renderListPageSubtitle: () => string;
     renderDetailPageHero: (entry: Entry<K>) => React.ReactNode;
   };
@@ -33,8 +33,8 @@ export const renderers: Renderer = {
         </span>
       </div>
     ),
-    renderContentGridTitle: () => '歇後語',
-    renderContentGridSubtitle: () => '細味歇後語，感受粵語嘅智慧同幽默。',
+    renderSuggestionsTitle: () => '歇後語',
+    renderSuggestionsSubtitle: () => '細味歇後語，感受粵語嘅智慧同幽默。',
     renderListPageSubtitle: () =>
       '歇後語係粵語文化入面最有智慧嘅表達方式，分做「謎面」同「謎底」兩部分。謎面通常係一個比喻或者情景，謎底先係真正嘅意思，一般留俾你自己去諗。歇後語大致分兩類：一種靠邏輯推理，另一種玩諧音。每一句歇後語都帶住嗰個年代同地方嘅社會文化，係真正嘅民間智慧結晶。',
     renderDetailPageHero: (entry) => (

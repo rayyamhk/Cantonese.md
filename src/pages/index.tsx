@@ -12,7 +12,7 @@ import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { ContentGrid } from '@/components/features/content/ContentGrid';
+import { Suggestions } from '@/components/features/content/Suggestions';
 import { addresses } from '@/lib/addresses';
 
 export default function Home() {
@@ -28,7 +28,7 @@ export default function Home() {
     >
       <HeroSection />
       <IntroductionSection />
-      <ContentGrid contentType="idioms" />
+      <Suggestions contentType="idioms" />
     </Layout>
   );
 }

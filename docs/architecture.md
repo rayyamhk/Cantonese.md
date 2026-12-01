@@ -23,7 +23,7 @@ public/
 ├── api/             # Static JSON files generated at build-time that serve as API response
 src/
 ├── components/      # UI components
-│   ├── features/    # Feature-specific components (e.g., IdiomCard, ContentGrid, SearchModal)
+│   ├── features/    # Feature-specific components (e.g., IdiomCard, Suggestions, SearchModal)
 │   └── ui/          # Core UI primitives (mostly from Shadcn)
 ├── configurations/  # Content type registry, data providers, route handlers, renderers
 │   └── schemas/     # Zod validation schemas (base + per content type)

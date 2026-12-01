@@ -10,15 +10,15 @@ import { type ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import { CardGrid } from './CardGrid';
 
-type ContentGridProps<T extends ContentType> = {
+type SuggestionsProps<T extends ContentType> = {
   contentType: T;
   excludedId?: string;
 };
 
-export const ContentGrid = <T extends ContentType>({
+export const Suggestions = <T extends ContentType>({
   contentType,
   excludedId,
-}: ContentGridProps<T>) => {
+}: SuggestionsProps<T>) => {
   const { status, data: entries } = useEntrySummariesQuery({ contentType });
   const [shuffle, setShuffle] = useState<{
     source: EntrySummary<T>[];
@@ -46,8 +46,8 @@ export const ContentGrid = <T extends ContentType>({
 
   return (
     <Section
-      title={renderer.renderContentGridTitle()}
-      subtitle={renderer.renderContentGridSubtitle()}
+      title={renderer.renderSuggestionsTitle()}
+      subtitle={renderer.renderSuggestionsSubtitle()}
       actionButton={
         <>
           <Button

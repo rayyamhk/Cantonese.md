@@ -1,7 +1,7 @@
 import { Container } from '@/components/Container';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { Layout } from '@/components/Layout';
-import { ContentGrid } from '@/components/features/content/ContentGrid';
+import { Suggestions } from '@/components/features/content/Suggestions';
 import { HeroSection } from '@/components/features/content/HeroSection';
 import { seoProviders } from '@/configurations/seoProviders';
 import {
@@ -22,7 +22,7 @@ export default function DetailPage<T extends ContentType>({
       <Container>
         <MarkdownRenderer content={entry.content} />
       </Container>
-      <ContentGrid contentType={contentType} excludedId={entry.id} />
+      <Suggestions contentType={contentType} excludedId={entry.id} />
     </Layout>
   );
 }
