@@ -34,5 +34,6 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  // The types from `pnpm dev` clash with those from `pnpm build`, which would fail
+  "exclude": ["node_modules", ".next/dev"]
 }
