@@ -13,9 +13,10 @@ The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys productio
 2. Deploy `out/` to Cloudflare Pages.
 3. Purge the cache, so readers get the new version.
 4. Wait 60 seconds and purge again. Some Cloudflare servers keep the old version for a while after the deploy, and a page requested in that time is cached again.
-5. Check the deployment on its own `pages.dev` address with `pnpm test:deployment` (see the [Development Guide](./development.md#deployment-test)). It runs even when a purge failed, and a failure fails the run.
+5. Check that cantonese.md serves the new build, with `pnpm test:production` (see the [Development Guide](./development.md#production-test)). It runs only when both purges succeeded.
+6. Check the deployment on its own `pages.dev` address, with `pnpm test:deployment` (see the [Development Guide](./development.md#deployment-test)). It runs even when a purge failed.
 
-A pull request runs steps 1, 2 and 5.
+A failure in step 5 or 6 fails the run, but the new version stays online. A pull request runs steps 1, 2 and 6.
 
 A newer push to the same branch cancels a run that is still in progress.
 
@@ -34,7 +35,7 @@ Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles
 
 3. **Compare** it with the build id of each changed page on cantonese.md.
 
-If cantonese.md still serves an old build id, re-run all jobs of the workflow on GitHub. That builds, deploys and purges again, so the build id changes too. Re-running only the deploy job works for one day, as long as the build is kept.
+CI compares the home page, the list page and one entry page after every push to `main` (step 5 above). If cantonese.md still serves an old build id, re-run all jobs of the workflow on GitHub. That builds, deploys and purges again, so the build id changes too. Re-running only the deploy job works for one day, as long as the build is kept.
 
 ## Expected Differences in Production
 
