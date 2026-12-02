@@ -150,6 +150,21 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # Temporary, for ticket 09: shows whether Cloudflare lets CI through to
+      # cantonese.md. Runs only once both purges have succeeded.
+      - name: Probe Production Access
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node --input-type=module --eval "$PROBE"
+        env:
+          PROBE: |
+            const response = await fetch('https://cantonese.md/');
+            const body = await response.text();
+            const names = ['content-type', 'cf-mitigated', 'cf-cache-status'];
+            console.log('status:', response.status);
+            names.forEach((name) => console.log(`${name}:`, response.headers.get(name)));
+            console.log(body.match(/"buildId":"[^"]*"/)?.[0] ?? 'no build id');
+
       # Requests the address of this deployment, never cantonese.md
       - name: Smoke Test
         if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
