@@ -305,10 +305,7 @@ it.each([
   'https://www.cantonese.md/idioms',
   'https://cantonese.md./',
 ])('should never request %s', async (address) => {
-  // Blocked, so that a mistake cannot reach the live site
-  const fetchSpy = vi
-    .spyOn(globalThis, 'fetch')
-    .mockRejectedValue(new Error('blocked'));
+  const fetchSpy = vi.spyOn(globalThis, 'fetch');
   const { code, output } = await run([address]);
 
   expect(output).toMatch(/never cantonese\.md$/);

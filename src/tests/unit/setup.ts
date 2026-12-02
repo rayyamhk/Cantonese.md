@@ -12,6 +12,17 @@ if (typeof window !== 'undefined') {
   HTMLElement.prototype.scrollIntoView = vi.fn();
 }
 
+// Tests answer their own requests, so that a mistake can never reach the live site
+const realFetch = globalThis.fetch;
+globalThis.fetch = (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  const { hostname } = new URL(url, 'http://localhost');
+
+  return ['localhost', '127.0.0.1'].includes(hostname)
+    ? realFetch(input, init)
+    : Promise.reject(new Error(`A test requested ${hostname}`));
+};
+
 afterEach(() => {
   cleanup();
 });

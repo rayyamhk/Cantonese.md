@@ -22,8 +22,6 @@ const createSite = (buildId: string): Record<string, Answer> => ({
   },
 });
 
-const realFetch = globalThis.fetch;
-
 let deployment: Record<string, Answer>;
 let production: Record<string, Answer>;
 let requests: string[];
@@ -32,13 +30,7 @@ beforeEach(() => {
   deployment = createSite('new');
   production = createSite('new');
   requests = [];
-
-  // Only local servers, so that a mistake cannot reach the live site
-  vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) =>
-    new URL(String(input)).hostname === 'localhost'
-      ? realFetch(input, init)
-      : Promise.reject(new Error('blocked')),
-  );
+  vi.spyOn(globalThis, 'fetch');
 });
 
 const startServer = async (
