@@ -37,7 +37,10 @@ export const createTestEntries = (idioms: Record<string, TestIdiom>) => {
     const {
       id = `idiom${idiomCount}`.padEnd(12, '0'),
       term = fileName,
-      termJyutping = 'jat1 ji6',
+      // One syllable per Chinese character, as the schema requires
+      termJyutping = (term.match(/\p{Script=Han}/gu) ?? [])
+        .map(() => 'jat1')
+        .join(' '),
       content = '內容',
       createdAt = '2026-01-01T00:00:00.000Z',
       updatedAt = createdAt,

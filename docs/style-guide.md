@@ -33,6 +33,7 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 
 - Use **Jyutping only** — do not use Yale or other romanization systems.
 - Format: lowercase syllables followed by tone numbers 1–6, separated by spaces (e.g., `jat1 go3 syun1 mui4`).
+- One syllable per Chinese character of the text it reads, so `term: 一個酸梅` takes `termJyutping: jat1 go3 syun1 mui4`. Punctuation gets no syllable. `pnpm check` reports a missing or extra syllable.
 
 ## Commit Messages
 

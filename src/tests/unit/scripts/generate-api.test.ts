@@ -53,7 +53,7 @@ describe('main', () => {
         {
           id: 'idiom0000000',
           term: '賣魚佬沖涼',
-          termJyutping: 'jat1 ji6',
+          termJyutping: 'jat1 jat1 jat1 jat1 jat1',
           answer: '答案',
           answerJyutping: 'daap3 on3',
           explanation: '解釋',

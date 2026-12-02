@@ -22,13 +22,21 @@ const getProblems = (overrides: Partial<IdiomFrontmatter>) => {
   );
 };
 
-describe.each(['termJyutping', 'answerJyutping'] as const)('%s', (field) => {
-  it.each(['m4', 'ngaang6', 'bo1 lo4 gai1', 'si1 si2 si3 si4 si5 si6'])(
-    'should accept "%s"',
-    (jyutping) => {
-      expect(getProblems({ [field]: jyutping })).toEqual([]);
-    },
-  );
+describe.each([
+  ['termJyutping', 'term'],
+  ['answerJyutping', 'answer'],
+] as const)('%s', (jyutpingField, textField) => {
+  // Each with as many characters as syllables
+  it.each([
+    ['m4', '唔'],
+    ['ngaang6', '硬'],
+    ['bo1 lo4 gai1', '菠蘿雞'],
+    ['si1 si2 si3 si4 si5 si6', '詩史試時市事'],
+  ])('should accept "%s"', (jyutping, text) => {
+    expect(
+      getProblems({ [jyutpingField]: jyutping, [textField]: text }),
+    ).toEqual([]);
+  });
 
   it.each([
     ['nothing', ''],
@@ -57,8 +65,33 @@ describe.each(['termJyutping', 'answerJyutping'] as const)('%s', (field) => {
     ['a comma between syllables', 'bo1,lo4'],
     ['a hyphen between syllables', 'bo1-lo4'],
   ])('should reject Jyutping with %s', (_, jyutping) => {
-    expect(getProblems({ [field]: jyutping })).toEqual([
-      `${field}: Invalid Jyutping format`,
+    expect(getProblems({ [jyutpingField]: jyutping })).toEqual([
+      `${jyutpingField}: Invalid Jyutping format`,
+    ]);
+  });
+});
+
+describe.each([
+  ['term', 'termJyutping'],
+  ['answer', 'answerJyutping'],
+] as const)('%s and %s', (textField, jyutpingField) => {
+  it('should accept one syllable per character, whatever the punctuation', () => {
+    expect(
+      getProblems({
+        [textField]: '多你一個唔多，少你一個唔少',
+        [jyutpingField]: 'do1 nei5 jat1 go3 m4 do1 siu2 nei5 jat1 go3 m4 siu2',
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['a missing syllable', 'bo1 lo4', 2],
+    ['an extra syllable', 'bo1 lo4 gai1 gai1', 4],
+  ])('should reject Jyutping with %s', (_, jyutping, count) => {
+    expect(
+      getProblems({ [textField]: '菠蘿雞', [jyutpingField]: jyutping }),
+    ).toEqual([
+      `${jyutpingField}: Has ${count} syllables for the 3 characters of ${textField}`,
     ]);
   });
 });

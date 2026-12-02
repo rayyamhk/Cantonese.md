@@ -1,12 +1,40 @@
 import { z } from 'zod';
 import { BaseFrontmatterSchema, JyutpingSchema } from './baseSchema';
 
+// Each pair is shown character by character, so a missing or extra syllable
+// would move every later reading onto the wrong character
+const pairedFields = [
+  ['term', 'termJyutping'],
+  ['answer', 'answerJyutping'],
+] as const;
+
 export const IdiomFrontmatterSchema = BaseFrontmatterSchema.extend({
   term: z.string().min(1),
   termJyutping: JyutpingSchema,
   answer: z.string().min(1),
   answerJyutping: JyutpingSchema,
   explanation: z.string().min(1),
+}).superRefine((frontmatter, context) => {
+  for (const [field, jyutpingField] of pairedFields) {
+    const jyutping = frontmatter[jyutpingField];
+
+    // Its format is reported on its own
+    if (!JyutpingSchema.safeParse(jyutping).success) {
+      continue;
+    }
+
+    const characterCount =
+      frontmatter[field].match(/\p{Script=Han}/gu)?.length ?? 0;
+    const syllableCount = jyutping.split(' ').length;
+
+    if (characterCount !== syllableCount) {
+      context.addIssue({
+        code: 'custom',
+        path: [jyutpingField],
+        message: `Has ${syllableCount} syllables for the ${characterCount} characters of ${field}`,
+      });
+    }
+  }
 });
 
 export type IdiomFrontmatter = z.infer<typeof IdiomFrontmatterSchema>;
