@@ -206,13 +206,25 @@ test.describe('card', () => {
     await expect(heading).toHaveText(term!);
     expect(await isPressable(link)).toBe(false);
 
+    // Like a reader, presses the link once the card has finished turning
+    const finishTurning = () =>
+      card.evaluate((element) =>
+        Promise.all(
+          element
+            .getAnimations({ subtree: true })
+            .map(({ finished }) => finished),
+        ),
+      );
+
     if (isMobile) {
       await card.tap();
       await expect(heading).toHaveText(answer);
+      await finishTurning();
       await link.tap();
     } else {
       await card.hover();
       await expect(heading).toHaveText(answer);
+      await finishTurning();
       await link.click();
     }
 
