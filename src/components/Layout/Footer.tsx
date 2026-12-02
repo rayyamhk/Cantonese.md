@@ -1,5 +1,4 @@
-import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import { Container } from '@/components/Container';
@@ -17,14 +16,9 @@ export const Footer = () => {
         </div>
 
         <div className="flex items-center gap-6">
-          <Button
-            variant="link"
-            size="sm"
-            render={<Link href={getGithubHomepageUrl()} />}
-            nativeButton={false}
-          >
+          <ButtonLink href={getGithubHomepageUrl()} variant="link" size="sm">
             GitHub
-          </Button>
+          </ButtonLink>
           <span>© {new Date().getFullYear()} Cantonese.md</span>
         </div>
       </Container>

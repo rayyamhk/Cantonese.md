@@ -8,7 +8,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
@@ -60,18 +60,13 @@ export const HeroSection = <T extends ContentType>({
           )}
           {isCopied ? '已複製' : '分享'}
         </Button>
-        <Button
+        <ButtonLink
+          href={getGithubMarkdownUrl(entry.contentType, entry.fileName)}
           variant="outline"
-          render={
-            <Link
-              href={getGithubMarkdownUrl(entry.contentType, entry.fileName)}
-            />
-          }
-          nativeButton={false}
         >
           <IconBrandGithub />
           編輯
-        </Button>
+        </ButtonLink>
       </div>
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-4 text-sm sm:flex-row sm:gap-8">
         {entry.contributors.length > 0 && (

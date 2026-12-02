@@ -36,6 +36,12 @@ pages.forEach(({ name, path, heading, status = 200 }) => {
     // React reports problems while it takes over the page
     await waitForReact(page, check);
 
+    // Also once React has taken over, including links that are hidden for now
+    const buttonLinks = page
+      .getByRole('button', { includeHidden: true })
+      .and(page.locator('[href]'));
+    check(await buttonLinks.allTextContents()).toEqual([]);
+
     // The browser reports the status of the 404 page itself
     check(problems).toEqual(
       status === 404 ? [expect.stringContaining('status of 404')] : [],

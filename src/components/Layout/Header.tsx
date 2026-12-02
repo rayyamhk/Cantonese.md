@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
 import {
   NavigationMenu,
@@ -93,14 +94,13 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
               </SheetTitle>
             </SheetHeader>
             <div className="mt-8 flex flex-col gap-2 px-6">
-              <Button
+              <ButtonLink
+                href={navItems[0].href}
                 variant="link"
                 className="justify-start"
-                render={<Link href={navItems[0].href} />}
-                nativeButton={false}
               >
                 {navItems[0].label}
-              </Button>
+              </ButtonLink>
               <div className="flex flex-col gap-1">
                 <Typography
                   variant="muted"
@@ -110,28 +110,26 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
                 </Typography>
                 <div className="flex flex-col gap-1 pl-3">
                   {cultureItems.map((item) => (
-                    <Button
+                    <ButtonLink
                       key={item.href}
+                      href={item.href}
                       variant="link"
                       className="justify-start"
-                      render={<Link href={item.href} />}
-                      nativeButton={false}
                     >
                       {item.label}
-                    </Button>
+                    </ButtonLink>
                   ))}
                 </div>
               </div>
               {navItems.slice(1).map((item) => (
-                <Button
+                <ButtonLink
                   key={item.href}
+                  href={item.href}
                   variant="link"
                   className="justify-start"
-                  render={<Link href={item.href} />}
-                  nativeButton={false}
                 >
                   {item.label}
-                </Button>
+                </ButtonLink>
               ))}
             </div>
           </SheetContent>
@@ -166,14 +164,9 @@ const DesktopHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
 
       <div className="hidden flex-1 items-center justify-center md:flex">
         <nav className="flex items-center gap-1">
-          <Button
-            variant="link"
-            size="sm"
-            render={<Link href={navItems[0].href} />}
-            nativeButton={false}
-          >
+          <ButtonLink href={navItems[0].href} variant="link" size="sm">
             {navItems[0].label}
-          </Button>
+          </ButtonLink>
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
@@ -193,15 +186,14 @@ const DesktopHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
             </NavigationMenuList>
           </NavigationMenu>
           {navItems.slice(1).map((item) => (
-            <Button
+            <ButtonLink
               key={item.href}
+              href={item.href}
               variant="link"
               size="sm"
-              render={<Link href={item.href} />}
-              nativeButton={false}
             >
               {item.label}
-            </Button>
+            </ButtonLink>
           ))}
         </nav>
       </div>

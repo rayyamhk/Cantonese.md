@@ -6,9 +6,8 @@ import {
   IconBrandGithub,
   IconMail,
 } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon } from '@/components/ui/Icon';
-import { Link } from '@/components/ui/Link';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
@@ -59,23 +58,18 @@ export default function ContributePage() {
           Cantonese.md 係一個開源計劃，以下幾個方向都歡迎你嚟幫手
         </Typography>
         <div className="flex flex-col gap-4 md:flex-row">
-          <Button
-            size="xl"
-            render={<Link href={getGithubHomepageUrl()} />}
-            nativeButton={false}
-          >
+          <ButtonLink href={getGithubHomepageUrl()} size="xl">
             <IconBrandGithub className="mr-2 size-5" />
             前往 GitHub 貢獻
-          </Button>
-          <Button
+          </ButtonLink>
+          <ButtonLink
+            href="mailto:daimaruhk@duck.com"
             size="xl"
             variant="outline"
-            render={<Link href="mailto:daimaruhk@duck.com" />}
-            nativeButton={false}
           >
             <IconMail className="mr-2 size-5" />
             電郵至 daimaruhk@duck.com
-          </Button>
+          </ButtonLink>
         </div>
       </Section>
 

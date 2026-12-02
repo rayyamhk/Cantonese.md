@@ -1,5 +1,5 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
   Card,
   CardDescription,
@@ -8,7 +8,6 @@ import {
 } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
-import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
@@ -76,21 +75,12 @@ const HeroSection = () => {
           我哋用心記低、整理同傳承粵語最精彩嘅部分。由老一輩嘅民間智慧到而家嘅潮語，為下一代留住最地道嘅粵語印記。
         </Typography>
         <div className="flex flex-wrap items-center gap-4">
-          <Button
-            size="xl"
-            render={<Link href={addresses.list('idioms').path} />}
-            nativeButton={false}
-          >
+          <ButtonLink href={addresses.list('idioms').path} size="xl">
             開始探索
-          </Button>
-          <Button
-            variant="outline"
-            size="xl"
-            render={<Link href={addresses.aboutUs.path} />}
-            nativeButton={false}
-          >
+          </ButtonLink>
+          <ButtonLink href={addresses.aboutUs.path} variant="outline" size="xl">
             暸解更多
-          </Button>
+          </ButtonLink>
         </div>
       </div>
       <div className="flex-1">

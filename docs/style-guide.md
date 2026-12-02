@@ -5,6 +5,7 @@
 ## Component Development
 
 - **Primitive Components**: Always check for or add new primitives to `src/components/ui/` using Shadcn first.
+- **Buttons and Links**: Use `Button` for what acts on the page, and `ButtonLink` for what leads to another page and looks like a button. A `Button` rendered as a link is announced as a button.
 - **Naming**: Use PascalCase for components and camelCase for functions/variables.
 - **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/lib/utils` for conditional classes.
 - **Arrow Functions**: Always use arrow functions for component definitions and utility functions, except for Next.js pages.

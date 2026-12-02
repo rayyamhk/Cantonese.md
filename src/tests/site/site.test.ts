@@ -123,6 +123,18 @@ describe('every page', () => {
     expect(problems).toEqual([]);
   });
 
+  // Screen readers list links apart from buttons, and announce what each one does
+  it('should announce every link as a link', () => {
+    const problems = pages.flatMap(({ path, document }) =>
+      [...document.querySelectorAll('[href][role]:not([role=link])')].map(
+        (element) =>
+          `${path}: "${element.textContent}" is announced as a ${element.getAttribute('role')}`,
+      ),
+    );
+
+    expect(problems).toEqual([]);
+  });
+
   it('should link to another page', () => {
     const problems = pages.filter(
       (page) =>

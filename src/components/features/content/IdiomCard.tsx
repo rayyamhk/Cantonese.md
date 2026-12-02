@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
-import { Button, buttonVariants } from '@/components/ui/Button';
+import { buttonVariants } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card, CardContent } from '@/components/ui/Card';
-import { Link } from '@/components/ui/Link';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
@@ -15,11 +15,11 @@ type IdiomCardProps = {
 
 export const IdiomCard = ({ summary }: IdiomCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
 
   const onClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // Only flip when user clicks on the card itself, not the link
-    if (e.target !== buttonRef.current) {
+    if (e.target !== linkRef.current) {
       e.preventDefault();
       setIsFlipped((prev) => !prev);
     }
@@ -46,7 +46,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
   };
 
   const onBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-    if (e.relatedTarget === buttonRef.current) {
+    if (e.relatedTarget === linkRef.current) {
       // User is tabbing to the link, don't flip back
       return;
     }
@@ -102,17 +102,16 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
               {summary.answerJyutping}
             </Typography>
           </CardContent>
-          <Button
+          <ButtonLink
+            href={addresses.entry(summary).path}
             variant="link"
             tabIndex={isFlipped ? 0 : -1} // Only focusable when card is flipped
-            ref={buttonRef}
-            render={<Link href={addresses.entry(summary).path} />}
+            ref={linkRef}
             className={cardButtonClassNames}
-            nativeButton={false}
           >
             深入瞭解
             <IconArrowRight />
-          </Button>
+          </ButtonLink>
         </Card>
       </div>
     </div>

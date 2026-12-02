@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Section } from '@/components/Section';
 import { useFetchEntrySummaries } from '@/hooks/useQuery';
 import { addresses } from '@/lib/addresses';
@@ -79,14 +79,10 @@ const SuggestionsSection = <T extends ContentType>({
           isBusy={isPending}
         />
         {isError && <LoadError />}
-        <Button
-          variant="link"
-          render={<Link href={addresses.list(contentType).path} />}
-          nativeButton={false}
-        >
+        <ButtonLink href={addresses.list(contentType).path} variant="link">
           睇多啲
           <IconArrowRight />
-        </Button>
+        </ButtonLink>
       </div>
     </Section>
   );
