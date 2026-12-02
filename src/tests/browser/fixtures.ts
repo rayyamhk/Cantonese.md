@@ -1,6 +1,6 @@
-import { test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
-export { expect } from '@playwright/test';
+export { expect };
 
 type Fixtures = {
   problems: string[];
@@ -31,3 +31,15 @@ export const test = base.extend<Fixtures>({
     await provide(problems);
   },
 });
+
+// React marks every element that it takes over, and runs its effects afterwards
+export const waitForReact = async (page: Page, check = expect) => {
+  await check
+    .poll(() =>
+      page.locator('h1').evaluateAll((all) => all.flatMap(Object.keys)),
+    )
+    .toContainEqual(expect.stringMatching(/^__react/));
+  await page.evaluate(
+    () => new Promise((resolve) => requestIdleCallback(resolve)),
+  );
+};

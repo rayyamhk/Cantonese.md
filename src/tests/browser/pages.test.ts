@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { addresses } from '@/lib/addresses';
-import { expect, test } from './fixtures';
+import { expect, test, waitForReact } from './fixtures';
 
 const entryFiles = fs
   .readdirSync('src/contents/idioms')
@@ -33,15 +33,8 @@ pages.forEach(({ name, path, heading, status = 200 }) => {
       page.getByRole('heading', { level: 1, name: heading }),
     ).toBeVisible();
 
-    // React marks every element that it takes over, and reports problems while it does
-    await check
-      .poll(() =>
-        page.locator('h1').evaluateAll((all) => all.flatMap(Object.keys)),
-      )
-      .toContainEqual(expect.stringMatching(/^__react/));
-    await page.evaluate(
-      () => new Promise((resolve) => requestIdleCallback(resolve)),
-    );
+    // React reports problems while it takes over the page
+    await waitForReact(page, check);
 
     // The browser reports the status of the 404 page itself
     check(problems).toEqual(

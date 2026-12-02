@@ -16,6 +16,7 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     locale: 'zh-HK',
     timezoneId: 'Asia/Hong_Kong', // Not that of CI, which builds the site in UTC
+    actionTimeout: 5000, // Reports the step that cannot be done
     trace: 'retain-on-failure',
   },
   projects: [
