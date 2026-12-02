@@ -13,6 +13,9 @@ The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys productio
 2. Deploy `out/` to Cloudflare Pages.
 3. Purge the cache, so readers get the new version.
 4. Wait 60 seconds and purge again. Some Cloudflare servers keep the old version for a while after the deploy, and a page requested in that time is cached again.
+5. Check the deployment on its own `pages.dev` address with `pnpm test:deployment` (see the [Development Guide](./development.md#deployment-test)). It runs even when a purge failed, and a failure fails the run.
+
+A pull request runs steps 1, 2 and 5.
 
 A newer push to the same branch cancels a run that is still in progress.
 

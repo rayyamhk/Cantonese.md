@@ -136,3 +136,23 @@ jobs:
           # so a page requested in that time is cached again. Purge those pages too.
           sleep 60
           purge_cache
+
+      # Runs after the purges, so that a failure here never stops them
+      - name: Checkout
+        if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Requests the address of this deployment, never cantonese.md
+      - name: Smoke Test
+        if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: node --run test:deployment -- "$DEPLOYMENT_URL"
