@@ -224,6 +224,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
+      to-jyutping:
+        specifier: 3.1.1
+        version: 3.1.1
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -3733,6 +3736,9 @@ packages:
   tldts@7.6.3:
     resolution: {integrity: sha512-x/ocO0PagQVYQHoAk19SsR9j/ylnRLU82sugMUl9eGdHGHgw46NLzopvcYDUCW/kgVFwJe/syU9dMjbrS2e5cQ==}
     hasBin: true
+
+  to-jyutping@3.1.1:
+    resolution: {integrity: sha512-8dqSOTbYC5pBs1DQtC9olmFLhf/pzKqxMfQLRUYu1BXXtWgqyS8dSFy9mHuF0cHjgjtX86pCBvGIvKzzlVM6lw==}
 
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
@@ -7677,6 +7683,8 @@ snapshots:
   tldts@7.6.3:
     dependencies:
       tldts-core: 7.6.3
+
+  to-jyutping@3.1.1: {}
 
   to-regex-range@5.0.1:
     dependencies:

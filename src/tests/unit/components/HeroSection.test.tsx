@@ -8,6 +8,12 @@ const renderHero = (overrides: Partial<EntrySummary<'idioms'>>) =>
   render(
     <HeroSection
       entry={{ ...createSummary('菠蘿雞', overrides), content: '內容' }}
+      jyutping={{
+        isPressed: false,
+        isLoading: false,
+        converter: undefined,
+        setPressed: () => {},
+      }}
     />,
   );
 

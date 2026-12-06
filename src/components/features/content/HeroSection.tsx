@@ -17,12 +17,16 @@ import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
 import type { Entry } from '@/configurations/types';
+import type { JyutpingState } from '@/hooks/useJyutping';
 import { ContributorAvatars } from './ContributorAvatars';
+import { JyutpingNote, JyutpingToggle } from './JyutpingToggle';
 
 export const HeroSection = <T extends ContentType>({
   entry,
+  jyutping,
 }: {
   entry: Entry<T>;
+  jyutping: JyutpingState;
 }) => {
   const [isCopied, setIsCopied] = useState(false);
   const { contentType } = entry;
@@ -67,7 +71,9 @@ export const HeroSection = <T extends ContentType>({
           <IconBrandGithub />
           編輯
         </ButtonLink>
+        <JyutpingToggle jyutping={jyutping} />
       </div>
+      {jyutping.isPressed && <JyutpingNote />}
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-4 text-sm sm:flex-row sm:gap-8">
         {entry.contributors.length > 0 && (
           <div className="flex items-center gap-4">

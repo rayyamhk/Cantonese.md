@@ -1,0 +1,25 @@
+import { IconLanguage, IconLoader2 } from '@tabler/icons-react';
+import { Toggle } from '@/components/ui/Toggle';
+import { Typography } from '@/components/ui/Typography';
+import type { JyutpingState } from '@/hooks/useJyutping';
+
+export const JyutpingToggle = ({ jyutping }: { jyutping: JyutpingState }) => (
+  <Toggle
+    variant="outline"
+    className="gap-1.5 px-3"
+    pressed={jyutping.isPressed}
+    onPressedChange={jyutping.setPressed}
+    aria-busy={jyutping.isLoading}
+  >
+    {jyutping.isLoading ? (
+      <IconLoader2 className="size-4 animate-spin" />
+    ) : (
+      <IconLanguage className="size-4" />
+    )}
+    顯示粵拼
+  </Toggle>
+);
+
+export const JyutpingNote = () => (
+  <Typography variant="muted">粵拼由程式自動標註，或有錯漏</Typography>
+);
