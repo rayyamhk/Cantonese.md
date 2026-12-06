@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { BaseFrontmatterSchema, JyutpingSchema } from './baseSchema';
 
-// Each pair is shown character by character, so a missing or extra syllable
-// would move every later reading onto the wrong character
+// Each Chinese character has one syllable, so a missing or extra syllable is
+// a mistake in the Jyutping that readers see and search by
 const pairedFields = [
   ['term', 'termJyutping'],
   ['answer', 'answerJyutping'],
