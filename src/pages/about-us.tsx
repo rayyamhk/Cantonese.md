@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
 import { Icon } from '@/components/ui/Icon';
+import { Link } from '@/components/ui/Link';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
@@ -76,6 +77,22 @@ export default function AboutUsPage() {
             </Fragment>
           );
         })}
+      </Section>
+
+      <Section className="flex max-w-3xl flex-col gap-4">
+        <Typography variant="h3">鳴謝</Typography>
+        <Typography variant="body" className="text-muted-foreground">
+          文章嘅粵拼由{' '}
+          <Link
+            href="https://github.com/CanCLID/to-jyutping"
+            className="underline underline-offset-4"
+          >
+            to-jyutping
+          </Link>{' '}
+          自動標註，以 BSD-2-Clause 授權使用。to-jyutping
+          連同佢內置嘅字詞讀音，由粵語計算語言學基礎建設組（CanCLID）開發同維護。自動標註嘅粵拼唔屬於本站以
+          CC0 釋出嘅資料。
+        </Typography>
       </Section>
     </Layout>
   );
