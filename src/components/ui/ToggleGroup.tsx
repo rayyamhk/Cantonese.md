@@ -34,6 +34,7 @@ export const ToggleGroup = ({
     <ToggleGroupPrimitive
       data-slot="toggle-group"
       data-orientation={orientation}
+      orientation={orientation}
       className={cn(
         'flex w-fit items-center',
         orientation === 'vertical' ? 'flex-col' : 'flex-row',
