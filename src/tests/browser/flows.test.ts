@@ -443,6 +443,48 @@ test.describe('jyutping', () => {
     await expect.poll(getDownloads).toBe(1);
   });
 
+  // The pressed toggle against the page's primary colours, once its colours stop changing
+  const getPressedColours = (page: Page) =>
+    getToggle(page).evaluate(async (toggle) => {
+      await Promise.all(toggle.getAnimations().map(({ finished }) => finished));
+      const probe = document.createElement('div');
+      probe.className = 'bg-primary text-primary-foreground';
+      document.body.append(probe);
+      const primary = getComputedStyle(probe);
+      const expected = {
+        background: primary.backgroundColor,
+        text: primary.color,
+      };
+      probe.remove();
+      const style = getComputedStyle(toggle);
+      return {
+        expected,
+        actual: { background: style.backgroundColor, text: style.color },
+      };
+    });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`should look pressed once pressed, in ${theme} mode`, async ({
+      page,
+      isMobile,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await open(page, getEntryPath(idiom.term));
+      await getToggle(page).click();
+      await expect(getToggle(page)).toHaveAttribute('aria-pressed', 'true');
+
+      if (!isMobile) {
+        await getToggle(page).hover();
+        const hovered = await getPressedColours(page);
+        expect(hovered.actual).toEqual(hovered.expected);
+      }
+
+      await page.mouse.move(0, 0);
+      const resting = await getPressedColours(page);
+      expect(resting.actual).toEqual(resting.expected);
+    });
+  }
+
   test('should show each reading of the article above its character, legibly, and none elsewhere', async ({
     page,
   }) => {

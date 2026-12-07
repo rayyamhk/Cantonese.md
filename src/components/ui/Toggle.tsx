@@ -9,8 +9,9 @@ export const toggleVariants = cva(
     variants: {
       variant: {
         default: 'bg-muted/60 hover:bg-muted',
+        // In dark mode only when not pressed, as `dark:` would win over `aria-pressed:`
         outline:
-          'border-border bg-background hover:bg-muted dark:bg-transparent dark:hover:bg-input/30',
+          'border-border bg-background hover:bg-muted dark:not-aria-pressed:bg-transparent dark:not-aria-pressed:hover:bg-input/30',
       },
       size: {
         default: 'h-9 px-4',
