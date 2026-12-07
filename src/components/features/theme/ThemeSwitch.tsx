@@ -1,13 +1,18 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/Popover';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/ToggleGroup';
-import { chooseTheme, getThemeChoice, subscribeToTheme } from '@/lib/theme';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectPrimitiveTrigger,
+} from '@/components/ui/Select';
+import {
+  chooseTheme,
+  getThemeChoice,
+  subscribeToTheme,
+  type ThemeChoice,
+} from '@/lib/theme';
 
 const choices = [
   { value: 'light', label: '淺色', Icon: IconSun },
@@ -16,7 +21,6 @@ const choices = [
 ] as const;
 
 export const ThemeSwitch = () => {
-  const [isOpen, setIsOpen] = useState(false);
   // The build cannot know the reader's choice, so it marks none
   const choice = useSyncExternalStore(
     subscribeToTheme,
@@ -24,51 +28,36 @@ export const ThemeSwitch = () => {
     () => null,
   );
 
-  const onChoose = ([value]: string[]) => {
-    // Pressing the current choice again gives none, and leaves it as it is
-    const chosen = choices.find((each) => each.value === value);
+  const onChoose = (chosen: ThemeChoice | null) => {
     if (chosen) {
-      chooseTheme(chosen.value);
+      chooseTheme(chosen);
     }
-    setIsOpen(false);
   };
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger
+    <Select value={choice} onValueChange={onChoose}>
+      <SelectPrimitiveTrigger
         render={
           <Button
             variant="ghost"
             size="icon"
             className="text-muted-foreground"
             aria-label="切換顏色模式"
-          >
-            {/* Chosen by the page's colours, so it is right before React starts */}
-            <IconSun className="dark:hidden" />
-            <IconMoon className="hidden dark:block" />
-          </Button>
+          />
         }
-      />
-      <PopoverContent align="end" className="p-2">
-        <ToggleGroup
-          orientation="vertical"
-          spacing={1}
-          value={choice ? [choice] : []}
-          onValueChange={onChoose}
-          aria-label="顏色模式"
-        >
-          {choices.map(({ value, label, Icon }) => (
-            <ToggleGroupItem
-              key={value}
-              value={value}
-              className="w-full justify-start gap-2"
-            >
-              <Icon />
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </PopoverContent>
-    </Popover>
+      >
+        {/* Chosen by the page's colours, so it is right before React starts */}
+        <IconSun className="dark:hidden" />
+        <IconMoon className="hidden dark:block" />
+      </SelectPrimitiveTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        {choices.map(({ value, label, Icon }) => (
+          <SelectItem key={value} value={value}>
+            <Icon />
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };

@@ -12,6 +12,9 @@ import {
 
 const Select = SelectPrimitive.Root;
 
+// Without the field look or the chevron of SelectTrigger, for rendering as another element
+const SelectPrimitiveTrigger = SelectPrimitive.Trigger;
+
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
@@ -201,6 +204,7 @@ export {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectPrimitiveTrigger,
   SelectScrollDownButton,
   SelectScrollUpButton,
   SelectSeparator,

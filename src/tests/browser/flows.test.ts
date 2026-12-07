@@ -604,16 +604,23 @@ test.describe('theme', () => {
     await expectTheme(page, 'dark');
   });
 
+  const getSwitch = (page: Page) =>
+    page.getByRole('combobox', { name: '切換顏色模式' });
+
+  const getOption = (page: Page, choice: '淺色' | '深色' | '系統') =>
+    page.getByRole('option', { name: choice, exact: true });
+
   const choose = async (page: Page, choice: '淺色' | '深色' | '系統') => {
-    await page.getByRole('button', { name: '切換顏色模式' }).click();
-    await page.getByRole('button', { name: choice, exact: true }).click();
+    await getSwitch(page).click();
+    await getOption(page, choice).click();
   };
 
   const expectChosen = async (page: Page, choice: '淺色' | '深色' | '系統') => {
-    await page.getByRole('button', { name: '切換顏色模式' }).click();
-    await expect(
-      page.getByRole('button', { name: choice, exact: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await getSwitch(page).click();
+    await expect(getOption(page, choice)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await page.keyboard.press('Escape');
   };
 
@@ -678,18 +685,15 @@ test.describe('theme', () => {
 
     await page.emulateMedia({ colorScheme: 'light' });
     await open(page, addresses.home.path);
-    await page.getByRole('button', { name: '切換顏色模式' }).focus();
+    await getSwitch(page).focus();
 
+    // It opens on the current choice
     await page.keyboard.press('Enter');
-    await expect(
-      page.getByRole('button', { name: '淺色', exact: true }),
-    ).toBeFocused();
-    await page.keyboard.press('ArrowDown');
+    await expect(getOption(page, '系統')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
 
     await expectTheme(page, 'dark');
-    await expect(
-      page.getByRole('button', { name: '切換顏色模式' }),
-    ).toBeFocused();
+    await expect(getSwitch(page)).toBeFocused();
   });
 });
