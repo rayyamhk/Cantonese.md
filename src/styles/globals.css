@@ -2,7 +2,8 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+/* `.light` keeps a part of a dark page in light colours, such as the idiom card on its paper */
+@custom-variant dark (&:is(.dark *):not(.light, .light *));
 
 @theme inline {
   --font-sans: var(--font-noto-sans-tc), sans-serif;
@@ -73,7 +74,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+.light {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

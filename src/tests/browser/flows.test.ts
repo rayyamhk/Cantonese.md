@@ -270,6 +270,35 @@ test.describe('card', () => {
     await page.keyboard.press('Enter');
     await expectEntryPage(page, term!);
   });
+
+  // Its background is light paper, so dark colours would be hard to read on it
+  test('should keep its light colours on a dark page', async ({ page }) => {
+    await open(page, listPath);
+    const card = getCards(page).first();
+
+    const getColours = (locator: Locator) =>
+      locator.evaluate((element) =>
+        [element, ...element.querySelectorAll('*')].map((each) => {
+          const style = getComputedStyle(each);
+          return [
+            style.color,
+            style.backgroundColor,
+            style.borderColor,
+            style.outlineColor,
+            style.boxShadow,
+          ].join(' ');
+        }),
+      );
+
+    const body = page.locator('body');
+    const lightPage = await getColours(body);
+    const lightCard = await getColours(card);
+
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+
+    expect(await getColours(body)).not.toEqual(lightPage);
+    expect(await getColours(card)).toEqual(lightCard);
+  });
 });
 
 test.describe('suggestions', () => {

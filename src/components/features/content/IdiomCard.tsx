@@ -56,7 +56,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
 
   return (
     <div
-      className="group perspective-distant"
+      className="group light text-foreground perspective-distant"
       tabIndex={0}
       role="button"
       onClick={onClick}
