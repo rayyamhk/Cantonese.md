@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { followTheme, themeScript } from '@/lib/theme';
+import {
+  chooseTheme,
+  followTheme,
+  getThemeChoice,
+  subscribeToTheme,
+  themeScript,
+} from '@/lib/theme';
 
 const root = document.documentElement;
 
@@ -25,6 +31,9 @@ const setUpDevice = (isDark: boolean) => {
       addEventListener: (_type: 'change', listener: () => void) => {
         device.change = listener;
       },
+      removeEventListener: () => {
+        device.change = () => {};
+      },
     };
   });
 
@@ -36,6 +45,12 @@ const setUpDevice = (isDark: boolean) => {
   };
 };
 
+// Every test stops following, so that its listeners cannot act in the next test
+const stops: (() => void)[] = [];
+const follow = (start = followTheme) => {
+  stops.push(start());
+};
+
 beforeEach(() => {
   const meta = document.createElement('meta');
   meta.name = 'theme-color';
@@ -44,9 +59,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  stops.splice(0).forEach((stop) => stop());
   document.head.replaceChildren();
   root.className = '';
   root.removeAttribute('style');
+  root.removeAttribute('data-theme');
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -73,7 +90,7 @@ describe('followTheme', () => {
         localStorage.setItem('theme', choice);
       }
 
-      followTheme();
+      follow();
 
       expectTheme(theme);
     },
@@ -85,7 +102,7 @@ describe('followTheme', () => {
       throw new Error('The storage is blocked');
     });
 
-    followTheme();
+    follow();
 
     expectTheme('dark');
   });
@@ -93,7 +110,7 @@ describe('followTheme', () => {
   it('should change with the device while following it', () => {
     const device = setUpDevice(false);
 
-    followTheme();
+    follow();
     device.setDark(true);
     expectTheme('dark');
 
@@ -105,7 +122,7 @@ describe('followTheme', () => {
     const device = setUpDevice(false);
     localStorage.setItem('theme', 'light');
 
-    followTheme();
+    follow();
     device.setDark(true);
 
     expectTheme('light');
@@ -114,7 +131,7 @@ describe('followTheme', () => {
   it('should not let colours fade while the theme changes', () => {
     vi.useFakeTimers();
     const device = setUpDevice(false);
-    followTheme();
+    follow();
     vi.runAllTimers();
     const getStyles = () =>
       [...document.querySelectorAll('style')].map(
@@ -129,12 +146,117 @@ describe('followTheme', () => {
   });
 });
 
+describe('chooseTheme', () => {
+  it.each([
+    ['light', true, 'light'],
+    ['dark', false, 'dark'],
+    ['system', true, 'dark'],
+    ['system', false, 'light'],
+  ] as const)(
+    'should apply and save %s, with a dark device %o',
+    (choice, isDeviceDark, theme) => {
+      setUpDevice(isDeviceDark);
+      localStorage.setItem('theme', choice === 'system' ? 'light' : 'system');
+      follow();
+
+      chooseTheme(choice);
+
+      expectTheme(theme);
+      expect(localStorage.getItem('theme')).toBe(choice);
+      expect(getThemeChoice()).toBe(choice);
+    },
+  );
+
+  it('should apply a choice that cannot be saved, until the page closes', () => {
+    setUpDevice(false);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('The storage is blocked');
+    });
+    follow();
+
+    chooseTheme('dark');
+
+    expectTheme('dark');
+    expect(getThemeChoice()).toBe('dark');
+  });
+
+  it('should follow the device again once the reader chooses the system', () => {
+    const device = setUpDevice(false);
+    follow();
+    chooseTheme('light');
+    chooseTheme('system');
+
+    device.setDark(true);
+
+    expectTheme('dark');
+  });
+});
+
+describe('getThemeChoice', () => {
+  it.each([
+    [null, 'system'],
+    ['light', 'light'],
+    ['dark', 'dark'],
+    ['system', 'system'],
+    ['nonsense', 'system'],
+  ] as const)('should, with %o saved, be %s', (saved, choice) => {
+    setUpDevice(false);
+    if (saved) {
+      localStorage.setItem('theme', saved);
+    }
+    follow();
+
+    expect(getThemeChoice()).toBe(choice);
+  });
+});
+
+describe('another tab', () => {
+  it('should be followed when it saves a choice', () => {
+    setUpDevice(false);
+    follow();
+
+    // What another tab of the site does, as this tab sees it
+    localStorage.setItem('theme', 'dark');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'theme' }));
+
+    expectTheme('dark');
+    expect(getThemeChoice()).toBe('dark');
+  });
+
+  it('should be ignored when it saves something else', () => {
+    setUpDevice(false);
+    follow();
+
+    localStorage.setItem('theme', 'dark');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'other' }));
+
+    expectTheme('light');
+  });
+});
+
+describe('subscribeToTheme', () => {
+  it('should tell of every change, until unsubscribed', () => {
+    const device = setUpDevice(false);
+    follow();
+    const onChange = vi.fn();
+    const unsubscribe = subscribeToTheme(onChange);
+
+    chooseTheme('system');
+    device.setDark(true);
+    expect(onChange).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    chooseTheme('dark');
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('themeScript', () => {
   // It runs in the page as text, away from everything the module imports or defines
   it('should do what followTheme does, on its own', () => {
     const device = setUpDevice(true);
 
-    new Function(themeScript)();
+    follow(new Function(`return ${themeScript}`) as () => () => void);
     expectTheme('dark');
 
     device.setDark(false);

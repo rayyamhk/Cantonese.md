@@ -587,4 +587,93 @@ test.describe('theme', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await expectTheme(page, 'dark');
   });
+
+  const choose = async (page: Page, choice: '淺色' | '深色' | '系統') => {
+    await page.getByRole('button', { name: '切換顏色模式' }).click();
+    await page.getByRole('button', { name: choice, exact: true }).click();
+  };
+
+  const expectChosen = async (page: Page, choice: '淺色' | '深色' | '系統') => {
+    await page.getByRole('button', { name: '切換顏色模式' }).click();
+    await expect(
+      page.getByRole('button', { name: choice, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+  };
+
+  for (const [device, choice, theme] of [
+    ['light', '深色', 'dark'],
+    ['dark', '淺色', 'light'],
+  ] as const) {
+    test(`should let the reader choose ${theme} on a ${device} device, and keep it`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: device });
+      await open(page, addresses.home.path);
+      await expectChosen(page, '系統');
+
+      await choose(page, choice);
+      await expectTheme(page, theme);
+      await expectChosen(page, choice);
+
+      await noteFirstTheme(page);
+      await page.reload();
+      await waitForReact(page);
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-first-theme',
+        theme,
+      );
+      await expectTheme(page, theme);
+      await expectChosen(page, choice);
+    });
+  }
+
+  test('should follow the device again once the reader chooses so', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page, addresses.home.path);
+    await choose(page, '淺色');
+    await expectTheme(page, 'light');
+
+    await choose(page, '系統');
+    await expectTheme(page, 'dark');
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expectTheme(page, 'light');
+  });
+
+  test('should change in the reader’s other tabs too', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    const otherPage = await page.context().newPage();
+    await open(otherPage, addresses.list('idioms').path);
+    await open(page, addresses.home.path);
+
+    await choose(page, '深色');
+
+    await expectTheme(otherPage, 'dark');
+  });
+
+  test('should let the reader choose by keyboard', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, addresses.home.path);
+    await page.getByRole('button', { name: '切換顏色模式' }).focus();
+
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('button', { name: '淺色', exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+
+    await expectTheme(page, 'dark');
+    await expect(
+      page.getByRole('button', { name: '切換顏色模式' }),
+    ).toBeFocused();
+  });
 });

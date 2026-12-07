@@ -1,23 +1,30 @@
-// The only place that decides whether the page is light or dark: the reader's saved
-// choice (`light`, `dark` or `system`) if any, or else the device's setting.
+// The only place that decides whether the page is light or dark: the reader's choice
+// if they made one, or else the device's setting.
 //
 // `followTheme` runs in the page before it paints, as the text of `themeScript`. So it
-// may use nothing from outside its own body, not even the rest of this module.
+// may use nothing from outside its own body, not even the rest of this module. The
+// rest of the page talks to it through events on `window`, using the functions below.
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+
+// Returns a function that stops following, for tests
 export const followTheme = () => {
   const root = document.documentElement;
   const device = matchMedia('(prefers-color-scheme: dark)');
 
-  const readChoice = () => {
+  const readChoice = (): ThemeChoice => {
     try {
-      return localStorage.getItem('theme');
+      const saved = localStorage.getItem('theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'system';
     } catch {
-      return null; // Blocked storage, so the device decides
+      return 'system'; // Blocked storage, so the device decides
     }
   };
 
+  let choice = readChoice();
+
   const apply = () => {
-    const choice = readChoice();
-    const isDark = choice === 'dark' || (choice !== 'light' && device.matches);
+    const isDark = choice === 'dark' || (choice === 'system' && device.matches);
 
     // Colours change at once, rather than fade where an element has a transition
     const noTransitions = document.createElement('style');
@@ -25,6 +32,7 @@ export const followTheme = () => {
       '*,*::before,*::after{transition:none!important}';
     document.head.append(noTransitions);
 
+    root.dataset['theme'] = choice;
     root.classList.toggle('dark', isDark);
     root.style.colorScheme = isDark ? 'dark' : 'light';
     // The page's own background, `--background`
@@ -35,10 +43,50 @@ export const followTheme = () => {
     // Makes the browser take the new colours now, while transitions are off
     getComputedStyle(root).getPropertyValue('color');
     setTimeout(() => noTransitions.remove());
+
+    dispatchEvent(new Event('themechange'));
+  };
+
+  const onChoose = (event: Event) => {
+    choice = (event as CustomEvent<ThemeChoice>).detail;
+    try {
+      localStorage.setItem('theme', choice);
+    } catch {
+      // Blocked storage, so the choice lasts until the page closes
+    }
+    apply();
+  };
+
+  // Another tab of the site saved a choice
+  const onSave = (event: StorageEvent) => {
+    if (event.key === 'theme') {
+      choice = readChoice();
+      apply();
+    }
   };
 
   apply();
   device.addEventListener('change', apply);
+  addEventListener('themechoose', onChoose);
+  addEventListener('storage', onSave);
+
+  return () => {
+    device.removeEventListener('change', apply);
+    removeEventListener('themechoose', onChoose);
+    removeEventListener('storage', onSave);
+  };
 };
 
 export const themeScript = `(${followTheme.toString()})()`;
+
+export const chooseTheme = (choice: ThemeChoice) => {
+  dispatchEvent(new CustomEvent('themechoose', { detail: choice }));
+};
+
+export const getThemeChoice = () =>
+  (document.documentElement.dataset['theme'] ?? 'system') as ThemeChoice;
+
+export const subscribeToTheme = (onChange: () => void) => {
+  addEventListener('themechange', onChange);
+  return () => removeEventListener('themechange', onChange);
+};

@@ -23,6 +23,7 @@ import { Container } from '@/components/Container';
 import { Logo } from '@/components/Logo';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { SearchBar } from '@/components/features/search/SearchBar';
+import { ThemeSwitch } from '@/components/features/theme/ThemeSwitch';
 import { addresses } from '@/lib/addresses';
 import { contentRegistry } from '@/configurations/registry';
 
@@ -141,6 +142,7 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
       </div>
 
       <div className="flex flex-1 items-center justify-end md:hidden">
+        <ThemeSwitch />
         <Button
           variant="ghost"
           size="icon"
@@ -198,8 +200,9 @@ const DesktopHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
         </nav>
       </div>
 
-      <div className="hidden flex-1 items-center justify-end md:flex">
+      <div className="hidden flex-1 items-center justify-end gap-2 md:flex">
         <SearchBar className="max-w-[240px]" onOpen={onOpenSearch} />
+        <ThemeSwitch />
       </div>
     </>
   );
