@@ -63,12 +63,14 @@ export default function ContributePage() {
             前往 GitHub 貢獻
           </ButtonLink>
           <ButtonLink
-            href="mailto:daimaruhk@duck.com"
+            href="mailto:rayyamhkdev@duck.com"
             size="xl"
             variant="outline"
+            // Keeps the address on one line on a 320 px phone
+            className="max-md:px-5"
           >
             <IconMail className="mr-2 size-5" />
-            電郵至 daimaruhk@duck.com
+            電郵至 rayyamhkdev@duck.com
           </ButtonLink>
         </div>
       </Section>
