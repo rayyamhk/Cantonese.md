@@ -8,21 +8,31 @@ export type JyutpingState = ReturnType<typeof useJyutping>;
 // An entry is known by its path, since a file name is unique only in its type.
 export const useJyutping = (entryPath: string) => {
   const [pressedPath, setPressedPath] = useState<string | null>(null);
-  const isPressed = pressedPath === entryPath;
+  const isOn = pressedPath === entryPath;
 
-  const { data, isPending } = useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['jyutpingConverter'],
     queryFn: loadJyutpingConverter,
-    enabled: isPressed,
+    enabled: isOn,
     staleTime: 'static',
     networkMode: 'always', // Fail when offline instead of waiting for the network
+    retry: false, // Tell the reader at once; pressing again tries again
   });
 
+  // A failed download turns it off again until the reader tries again
+  const hasFailed = isOn && isError && !isFetching;
+
   return {
-    isPressed,
-    isLoading: isPressed && isPending,
-    converter: isPressed ? data : undefined,
-    setPressed: (pressed: boolean) =>
-      setPressedPath(pressed ? entryPath : null),
+    isPressed: isOn && !hasFailed,
+    isLoading: isOn && !data && !hasFailed, // Also while trying again
+    hasFailed,
+    converter: isOn ? data : undefined,
+    setPressed: (pressed: boolean) => {
+      setPressedPath(pressed ? entryPath : null);
+
+      if (pressed && isError) {
+        void refetch();
+      }
+    },
   };
 };

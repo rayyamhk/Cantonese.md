@@ -11,6 +11,7 @@ const renderHero = (overrides: Partial<EntrySummary<'idioms'>>) =>
       jyutping={{
         isPressed: false,
         isLoading: false,
+        hasFailed: false,
         converter: undefined,
         setPressed: () => {},
       }}

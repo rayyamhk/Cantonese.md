@@ -19,7 +19,11 @@ import { renderers } from '@/configurations/renderers';
 import type { Entry } from '@/configurations/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
 import { ContributorAvatars } from './ContributorAvatars';
-import { JyutpingNote, JyutpingToggle } from './JyutpingToggle';
+import {
+  JyutpingFailure,
+  JyutpingNote,
+  JyutpingToggle,
+} from './JyutpingToggle';
 
 export const HeroSection = <T extends ContentType>({
   entry,
@@ -74,6 +78,7 @@ export const HeroSection = <T extends ContentType>({
         <JyutpingToggle jyutping={jyutping} />
       </div>
       {jyutping.isPressed && <JyutpingNote />}
+      {jyutping.hasFailed && <JyutpingFailure />}
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-4 text-sm sm:flex-row sm:gap-8">
         {entry.contributors.length > 0 && (
           <div className="flex items-center gap-4">

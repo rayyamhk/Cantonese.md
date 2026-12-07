@@ -463,6 +463,29 @@ test.describe('jyutping', () => {
     expect(await getNames()).toEqual(names);
   });
 
+  test('should say so at once when to-jyutping fails to load, and load it when pressed again', async ({
+    page,
+    context,
+  }) => {
+    await open(page, getEntryPath(idiom.term));
+    await page.waitForLoadState('networkidle');
+
+    // Next's announcer of page changes is an alert too
+    const failure = page
+      .getByRole('alert')
+      .filter({ hasText: '載入粵拼失敗，請再試' });
+
+    await context.setOffline(true);
+    await getToggle(page).click();
+    await expect(failure).toBeVisible();
+    await expect(getToggle(page)).toHaveAttribute('aria-pressed', 'false');
+
+    await context.setOffline(false);
+    await getToggle(page).click();
+    await expect(getArticleReadings(page).first()).toBeVisible();
+    await expect(failure).toHaveCount(0);
+  });
+
   test('should be off on another entry, and not download to-jyutping again', async ({
     page,
   }) => {

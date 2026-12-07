@@ -23,3 +23,9 @@ export const JyutpingToggle = ({ jyutping }: { jyutping: JyutpingState }) => (
 export const JyutpingNote = () => (
   <Typography variant="muted">粵拼由程式自動標註，或有錯漏</Typography>
 );
+
+export const JyutpingFailure = () => (
+  <Typography variant="muted" role="alert" className="text-destructive">
+    載入粵拼失敗，請再試
+  </Typography>
+);
