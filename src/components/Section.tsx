@@ -8,6 +8,7 @@ type SectionProps = {
   actionButton?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  id?: string; // So that an address can lead to it, as in /idioms#guess
 };
 
 export const Section = ({
@@ -16,10 +17,12 @@ export const Section = ({
   actionButton,
   children,
   className,
+  id,
 }: SectionProps) => {
   const isHeaderVisible = title || subtitle || actionButton;
   return (
     <Container
+      id={id}
       className={cn('py-12 first:pt-0 last:pb-0 md:py-16 lg:py-20', className)}
     >
       {isHeaderVisible && (

@@ -199,6 +199,103 @@ test.describe('list', () => {
   });
 });
 
+test.describe('guessing game', () => {
+  const getGame = (page: Page) => page.locator('#guess');
+
+  // The paper and the options beside or below it, which keep one size
+  const getBoard = (page: Page) =>
+    getGame(page).locator('[data-slot=card]').locator('..');
+
+  const getBoardHeight = (page: Page) =>
+    getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
+
+  // Nothing may be cut off by the paper or squeezed out of the options
+  const fitsInBoard = (page: Page) =>
+    getBoard(page).evaluate((board) =>
+      [board, ...board.children].every(
+        (part) => part.scrollHeight <= part.clientHeight,
+      ),
+    );
+
+  const getListTop = (page: Page) =>
+    getCards(page)
+      .first()
+      .evaluate((card) => card.getBoundingClientRect().top + window.scrollY);
+
+  test('should be in view at #guess', async ({ page }) => {
+    await open(page, `${listPath}#guess`);
+    await expect(
+      page.getByRole('heading', { level: 2, name: '估一估' }),
+    ).toBeInViewport();
+  });
+
+  test('should play a round without moving the cards below, and start another', async ({
+    page,
+  }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+    const options = game.getByRole('group', { name: '答案選項' });
+    await expect(options.getByRole('button')).toHaveCount(4);
+
+    const height = await getBoardHeight(page);
+    const listTop = await getListTop(page);
+    const heights = new Set<number>();
+    const listTops = new Set<number>();
+    const terms = new Set<string>();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(game.getByText(`第 ${question}/10 題`)).toBeVisible();
+      const term = (await game
+        .getByRole('heading', { level: 3 })
+        .textContent())!;
+      const { answer } = idioms.find((idiom) => idiom.term === term)!;
+      terms.add(term);
+
+      await options.getByRole('button', { name: answer, exact: true }).click();
+      await expect(game.getByText('估中咗！')).toBeVisible();
+      await expect(
+        game.getByText(`── ${answer}`, { exact: true }),
+      ).toBeVisible();
+      expect(await fitsInBoard(page)).toBe(true);
+
+      const next = game.getByRole('button', {
+        name: question < 10 ? '下一題' : '睇結果',
+      });
+      heights.add(await getBoardHeight(page));
+      listTops.add(await getListTop(page));
+      await next.click();
+    }
+
+    await expect(game.getByText('10/10', { exact: true })).toBeVisible();
+    await expect(game.getByText('歇後語大師！')).toBeVisible();
+    heights.add(await getBoardHeight(page));
+    listTops.add(await getListTop(page));
+
+    expect(terms.size).toBe(10);
+    expect([...heights]).toEqual([height]);
+    expect([...listTops]).toEqual([listTop]);
+
+    await game.getByRole('button', { name: '再玩一次' }).click();
+    await expect(game.getByText('第 1/10 題')).toBeVisible();
+    await expect(options.getByRole('button')).toHaveCount(4);
+  });
+
+  test('should lead from an answer to its entry', async ({ page }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+    const term = (await game.getByRole('heading', { level: 3 }).textContent())!;
+
+    await game
+      .getByRole('group', { name: '答案選項' })
+      .getByRole('button')
+      .first()
+      .click();
+    await game.getByRole('link', { name: '深入瞭解' }).click();
+
+    await expectEntryPage(page, term);
+  });
+});
+
 test.describe('card', () => {
   test('should turn under the mouse or finger and lead to its entry', async ({
     page,

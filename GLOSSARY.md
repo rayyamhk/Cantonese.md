@@ -43,3 +43,23 @@ _Avoid_: Slug, path, permalink
 **Static page**:
 A page that exists independently of any content type, such as the home page. It does not mean statically generated, since every page on the site is.
 _Avoid_: Fixed page, standalone page
+
+**Term**:
+The first half of an idiom, which sets up the riddle (謎面), such as 啞仔食黃蓮.
+_Avoid_: Question, riddle, title
+
+**Answer**:
+The second half of an idiom, which resolves the riddle (謎底), such as 有苦自己知.
+_Avoid_: Solution, meaning
+
+**Guessing game**:
+The game on the idioms list page, 估一估, in which a reader picks the answer to a term.
+_Avoid_: Quiz, test
+
+**Round**:
+One play of the guessing game: 10 questions about different entries, then a score.
+_Avoid_: Game, session, level
+
+**Option**:
+One of the four answers offered for a term in the guessing game, of which only one is right.
+_Avoid_: Choice, distractor

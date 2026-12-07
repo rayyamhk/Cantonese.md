@@ -3,10 +3,13 @@ import { cn } from '@/lib/utils';
 type ContainerProps = {
   children: React.ReactNode;
   className?: string;
+  id?: string;
 };
 
-export const Container = ({ children, className }: ContainerProps) => {
+export const Container = ({ children, className, id }: ContainerProps) => {
   return (
-    <div className={cn('mx-auto max-w-6xl px-6', className)}>{children}</div>
+    <div id={id} className={cn('mx-auto max-w-6xl px-6', className)}>
+      {children}
+    </div>
   );
 };

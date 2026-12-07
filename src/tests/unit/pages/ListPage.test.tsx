@@ -16,6 +16,11 @@ const router = vi.hoisted(() => ({
 
 vi.mock('next/router', () => ({ useRouter: () => router }));
 
+// The game has a placeholder and a failure message of its own, and its own tests
+vi.mock(import('@/components/content/idioms/GuessingGame'), () => ({
+  GuessingGame: () => <section id="guess" />,
+}));
+
 // 20 entries, newest first, whose Jyutping order is the reverse
 const summaries = Array.from({ length: 20 }, (_, index) =>
   createSummary(String(index + 1).padStart(3, '0'), {
