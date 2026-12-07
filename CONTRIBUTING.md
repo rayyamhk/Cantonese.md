@@ -37,11 +37,11 @@ Bug fixes, new features, UI/UX improvements, tooling updates, and documentation 
 
 ### Reporting Bugs
 
-If you find a bug, please check the existing issues first. If you do need to create one, please use the [bug report template](https://github.com/daimaruhk/Cantonese.md/issues/new?template=bug_report.md).
+If you find a bug, please check the existing issues first. If you do need to create one, please use the [bug report template](https://github.com/rayyamhk/Cantonese.md/issues/new?template=bug_report.md).
 
 ### Requesting Features
 
-Before creating a feature request, check the existing issues first. If you do need to create one, please use the [feature request template](https://github.com/daimaruhk/Cantonese.md/issues/new?template=feature_request.md).
+Before creating a feature request, check the existing issues first. If you do need to create one, please use the [feature request template](https://github.com/rayyamhk/Cantonese.md/issues/new?template=feature_request.md).
 
 ## Development Setup
 

@@ -12,7 +12,7 @@
 1. **Fork and Clone:** Fork the repository and clone it to your local machine.
 
    ```bash
-   git clone https://github.com/daimaruhk/Cantonese.md.git
+   git clone https://github.com/rayyamhk/Cantonese.md.git
    ```
 
 2. **Install Dependencies:**

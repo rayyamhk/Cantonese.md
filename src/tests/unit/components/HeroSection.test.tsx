@@ -33,7 +33,7 @@ it('should link to the Markdown file on GitHub', () => {
 
   expect(screen.getByText('編輯')).toHaveAttribute(
     'href',
-    'https://github.com/daimaruhk/Cantonese.md/blob/main/src/contents/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E.md',
+    'https://github.com/rayyamhk/Cantonese.md/blob/main/src/contents/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E.md',
   );
 });
 

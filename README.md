@@ -79,9 +79,9 @@ Check out our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 ### Get in Touch
 
-- **General Discussion:** [GitHub Discussions](https://github.com/daimaruhk/Cantonese.md/discussions)
-- **Found a Bug?** [Report it here](https://github.com/daimaruhk/Cantonese.md/issues/new?template=bug_report.md)
-- **Have an Idea?** [Request a feature](https://github.com/daimaruhk/Cantonese.md/issues/new?template=feature_request.md)
+- **General Discussion:** [GitHub Discussions](https://github.com/rayyamhk/Cantonese.md/discussions)
+- **Found a Bug?** [Report it here](https://github.com/rayyamhk/Cantonese.md/issues/new?template=bug_report.md)
+- **Have an Idea?** [Request a feature](https://github.com/rayyamhk/Cantonese.md/issues/new?template=feature_request.md)
 
 ---
 
