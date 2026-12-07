@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { HeroSection } from '@/components/features/content/HeroSection';
+import { HeroSection } from '@/components/content/HeroSection';
 import type { EntrySummary } from '@/configurations/types';
 import { createSummary } from '../mocks/summaries';
 import { render, screen } from './test-utils';

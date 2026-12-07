@@ -2,8 +2,8 @@ import { Typography } from '@/components/ui/Typography';
 import { Container } from '@/components/Container';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { Layout } from '@/components/Layout';
-import { Suggestions } from '@/components/features/content/Suggestions';
-import { HeroSection } from '@/components/features/content/HeroSection';
+import { Suggestions } from '@/components/content/Suggestions';
+import { HeroSection } from '@/components/content/HeroSection';
 import { seoProviders } from '@/configurations/seoProviders';
 import {
   routeHandlers,

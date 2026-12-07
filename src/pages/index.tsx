@@ -11,7 +11,7 @@ import { Image } from '@/components/ui/Image';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { Suggestions } from '@/components/features/content/Suggestions';
+import { Suggestions } from '@/components/content/Suggestions';
 import { addresses } from '@/lib/addresses';
 import {
   routeHandlers,

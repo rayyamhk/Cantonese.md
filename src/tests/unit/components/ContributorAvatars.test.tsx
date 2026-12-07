@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { ContributorAvatars } from '@/components/features/content/ContributorAvatars';
+import { ContributorAvatars } from '@/components/content/ContributorAvatars';
 import { render, screen, waitFor } from './test-utils';
 
 const name = 'Chan Siu Ming';

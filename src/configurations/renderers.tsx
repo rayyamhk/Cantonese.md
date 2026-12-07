@@ -2,7 +2,7 @@ import type React from 'react';
 import {
   IdiomCard,
   IdiomCardSkeleton,
-} from '@/components/features/content/IdiomCard';
+} from '@/components/content/idioms/IdiomCard';
 import { type ContentType } from './registry';
 import type { EntrySummary } from './types';
 

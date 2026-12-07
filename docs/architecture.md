@@ -23,7 +23,9 @@ public/
 ├── api/             # Static JSON files generated at build-time that serve as API response
 src/
 ├── components/      # UI components
-│   ├── features/    # Feature-specific components (e.g., IdiomCard, Suggestions, SearchModal)
+│   ├── content/     # Components for entries that every content type uses (e.g., EntryList, Pagination, Suggestions)
+│   │   └── <type>/  # Components that only one content type uses (e.g., idioms/IdiomCard)
+│   ├── features/    # Site-wide features (search, theme)
 │   └── ui/          # Core UI primitives (mostly from Shadcn)
 ├── configurations/  # Content type registry, data providers, route handlers, renderers
 │   └── schemas/     # Zod validation schemas (base + per content type)

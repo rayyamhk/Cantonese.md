@@ -8,12 +8,12 @@ import {
   SelectValue,
 } from '@/components/ui/Select';
 import { Container } from '@/components/Container';
-import { Pagination } from '@/components/features/pagination';
 import { useList } from '@/hooks/useList';
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { CardGrid } from './CardGrid';
 import { LoadError } from './LoadError';
+import { Pagination } from './Pagination';
 
 type EntryListProps<T extends ContentType> = {
   contentType: T;

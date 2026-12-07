@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { HeroSection } from '@/components/features/content/HeroSection';
+import { HeroSection } from '@/components/content/HeroSection';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 import { loadJyutpingConverter, type JyutpingConverter } from '@/lib/jyutping';

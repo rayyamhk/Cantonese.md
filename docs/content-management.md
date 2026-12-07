@@ -63,7 +63,7 @@ Each content type owns its pages (see [ADR 0001](./adr/0001-content-types-own-th
 1. **`index.tsx`**: The list page at `/<type>`. Give it a heading and an introduction, then the shared `EntryList` for the cards, their order and their pages. Export `getStaticProps = routeHandlers.getListPageStaticProps('<type>')`.
 2. **`[fileName].tsx`**: The entry page at `/<type>/<fileName>`. Pass the heading of the entry to the shared `HeroSection`, then render the article and the suggestions. Export `getStaticPaths` and `getStaticProps` from `routeHandlers.getDetailPageStaticPaths('<type>')` and `routeHandlers.getDetailPageStaticProps('<type>')`.
 
-Anything that only this content type shows, such as a game or a table, goes straight into its pages.
+Anything that only this content type shows, such as a game or a table, goes straight into its pages. Put the components that only this content type uses, such as its card, in `src/components/content/<type>/`, and the ones every content type uses in `src/components/content/`.
 
 ## Step 5: Create Data Entries
 
