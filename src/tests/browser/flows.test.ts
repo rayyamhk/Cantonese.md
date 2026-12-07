@@ -271,33 +271,49 @@ test.describe('card', () => {
     await expectEntryPage(page, term!);
   });
 
-  // Its background is light paper, so dark colours would be hard to read on it
-  test('should keep its light colours on a dark page', async ({ page }) => {
+  // Its paper is blended with the page's card colour, so it darkens with the page
+  test('should darken its paper and text with the page', async ({ page }) => {
     await open(page, listPath);
     const card = getCards(page).first();
+    const heading = card.getByRole('heading');
 
-    const getColours = (locator: Locator) =>
-      locator.evaluate((element) =>
-        [element, ...element.querySelectorAll('*')].map((each) => {
-          const style = getComputedStyle(each);
-          return [
-            style.color,
-            style.backgroundColor,
-            style.borderColor,
-            style.outlineColor,
-            style.boxShadow,
-          ].join(' ');
-        }),
-      );
+    const getPaper = () =>
+      card
+        .locator('[data-slot="card"]')
+        .first()
+        .evaluate((paper) => {
+          const probe = document.createElement('div');
+          probe.className = 'bg-card';
+          document.body.append(probe);
+          const cardColour = getComputedStyle(probe).backgroundColor;
+          probe.remove();
 
-    const body = page.locator('body');
-    const lightPage = await getColours(body);
-    const lightCard = await getColours(card);
+          const style = getComputedStyle(paper);
+          return {
+            hasPaper: style.backgroundImage.includes('card_bg'),
+            blend: style.backgroundBlendMode,
+            hasCardColour: style.backgroundColor === cardColour,
+          };
+        });
+
+    const getTextColours = () =>
+      heading.evaluate((element) => ({
+        heading: getComputedStyle(element).color,
+        page: getComputedStyle(document.body).color,
+      }));
+
+    const paper = { hasPaper: true, blend: 'multiply', hasCardColour: true };
+
+    expect(await getPaper()).toEqual(paper);
+    const light = await getTextColours();
+    expect(light.heading).toBe(light.page);
 
     await page.evaluate(() => document.documentElement.classList.add('dark'));
 
-    expect(await getColours(body)).not.toEqual(lightPage);
-    expect(await getColours(card)).toEqual(lightCard);
+    expect(await getPaper()).toEqual(paper);
+    const dark = await getTextColours();
+    expect(dark.heading).toBe(dark.page);
+    expect(dark.heading).not.toBe(light.heading);
   });
 });
 
