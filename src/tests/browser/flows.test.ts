@@ -532,3 +532,59 @@ test.describe('jyutping', () => {
     expect(getDownloads()).toBe(1);
   });
 });
+
+test.describe('theme', () => {
+  // Notes the theme when the body began, before anything could be painted
+  const noteFirstTheme = (page: Page) =>
+    page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        if (document.body) {
+          observer.disconnect();
+          const html = document.documentElement;
+          html.dataset['firstTheme'] = html.classList.contains('dark')
+            ? 'dark'
+            : 'light';
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+
+  const expectTheme = async (page: Page, theme: 'light' | 'dark') => {
+    const html = page.locator('html');
+    await expect
+      .poll(() =>
+        html.evaluate((element) => element.classList.contains('dark')),
+      )
+      .toBe(theme === 'dark');
+    await expect(html).toHaveCSS('color-scheme', theme);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      theme === 'dark' ? '#0a0a0a' : '#ffffff',
+    );
+  };
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`should be ${theme} from the first paint on a ${theme} device`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await noteFirstTheme(page);
+
+      await open(page, addresses.home.path);
+
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-first-theme',
+        theme,
+      );
+      await expectTheme(page, theme);
+    });
+  }
+
+  test('should change with the device while open', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, addresses.home.path);
+    await expectTheme(page, 'light');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expectTheme(page, 'dark');
+  });
+});
