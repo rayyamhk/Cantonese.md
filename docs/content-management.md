@@ -51,12 +51,21 @@ It is mandatory for all content schemas to extend `BaseFrontmatterSchema`, which
 
 Integrate the new content type systematically across the application by updating the corresponding configuration files:
 
-1. **`src/configurations/renderers.tsx`**: Add dedicated rendering logic for both content lists (e.g., displaying cards) and individual detail views.
+1. **`src/configurations/renderers.tsx`**: Add what shared components need, such as the card in a list, the item in search results and the title of the suggestions.
 2. **`src/configurations/searchProviders.ts`**: List the parts of an entry that the global search looks at, in reading order with the term first, each with its Jyutping.
 3. **`src/configurations/seoProviders.ts`**: Declare specific SEO and metadata logic (e.g., Open Graph attributes) for the new content type routes.
 4. **`src/configurations/templateProviders.ts`**: Define the default Markdown template structure, establishing a boilerplate for the content generation script.
 
-## Step 4: Create Data Entries
+## Step 4: Create the Pages
+
+Each content type owns its pages (see [ADR 0001](./adr/0001-content-types-own-their-pages.md)). Create a folder at `src/pages/<type>/` with two pages, using `src/pages/idioms/` as an example:
+
+1. **`index.tsx`**: The list page at `/<type>`. Give it a heading and an introduction, then the shared `EntryList` for the cards, their order and their pages. Export `getStaticProps = routeHandlers.getListPageStaticProps('<type>')`.
+2. **`[fileName].tsx`**: The entry page at `/<type>/<fileName>`. Pass the heading of the entry to the shared `HeroSection`, then render the article and the suggestions. Export `getStaticPaths` and `getStaticProps` from `routeHandlers.getDetailPageStaticPaths('<type>')` and `routeHandlers.getDetailPageStaticProps('<type>')`.
+
+Anything that only this content type shows, such as a game or a table, goes straight into its pages.
+
+## Step 5: Create Data Entries
 
 Utilize the provided CLI tool to create your first piece of content (e.g., `揸流攤`). This will automatically create the `src/contents/slangs` directory if it doesn't already exist and prepopulate the `揸流攤.md` frontmatter from the template provider:
 
@@ -64,6 +73,6 @@ Utilize the provided CLI tool to create your first piece of content (e.g., `揸�
 pnpm gen:content slangs "揸流攤"
 ```
 
-## Step 5: Validate and Build
+## Step 6: Validate and Build
 
 Ensure your newly added content and configuration schemas are fully compliant by running every command in the [Validation Checklist](./development.md#validation-checklist).

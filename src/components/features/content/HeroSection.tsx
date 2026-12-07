@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCalendar,
@@ -15,7 +15,6 @@ import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
 import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
-import { renderers } from '@/configurations/renderers';
 import type { Entry } from '@/configurations/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
 import { ContributorAvatars } from './ContributorAvatars';
@@ -28,12 +27,13 @@ import {
 export const HeroSection = <T extends ContentType>({
   entry,
   jyutping,
+  children,
 }: {
   entry: Entry<T>;
   jyutping: JyutpingState;
+  children: ReactNode; // The heading, which differs between content types
 }) => {
   const [isCopied, setIsCopied] = useState(false);
-  const { contentType } = entry;
 
   const handleShare = async () => {
     if (typeof navigator === 'undefined') {
@@ -46,12 +46,10 @@ export const HeroSection = <T extends ContentType>({
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  const renderer = renderers[contentType];
-
   return (
     <Section className="flex flex-col items-center gap-6 text-center">
       <Backdrop />
-      {renderer.renderDetailPageHero(entry)}
+      {children}
       <div className="mt-2 flex items-center gap-3">
         <Button
           onClick={handleShare}

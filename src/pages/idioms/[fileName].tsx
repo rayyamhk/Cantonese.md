@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/Typography';
 import { Container } from '@/components/Container';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { Layout } from '@/components/Layout';
@@ -8,21 +9,26 @@ import {
   routeHandlers,
   type DetailPageProps,
 } from '@/configurations/routeHandlers';
-import type { ContentType } from '@/configurations/registry';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 
-export default function DetailPage<T extends ContentType>({
+export default function IdiomPage({
   entry,
   suggestions,
-}: DetailPageProps<T>) {
-  const { contentType } = entry;
-  const seo = seoProviders[contentType].detailPage(entry);
+}: DetailPageProps<'idioms'>) {
+  const seo = seoProviders.idioms.detailPage(entry);
   const jyutping = useJyutping(addresses.entry(entry).path);
 
   return (
     <Layout seo={seo}>
-      <HeroSection entry={entry} jyutping={jyutping} />
+      <HeroSection entry={entry} jyutping={jyutping}>
+        <Typography variant="h1">
+          {entry.term} ── {entry.answer}
+        </Typography>
+        <Typography variant="code" as="span" className="text-base">
+          {entry.termJyutping} ── {entry.answerJyutping}
+        </Typography>
+      </HeroSection>
       <Container>
         <MarkdownRenderer
           content={entry.content}
@@ -30,7 +36,7 @@ export default function DetailPage<T extends ContentType>({
         />
       </Container>
       <Suggestions
-        contentType={contentType}
+        contentType="idioms"
         initialEntries={suggestions}
         currentFileName={entry.fileName}
       />
@@ -38,6 +44,6 @@ export default function DetailPage<T extends ContentType>({
   );
 }
 
-export const getStaticPaths = routeHandlers.getDetailPageStaticPaths;
+export const getStaticPaths = routeHandlers.getDetailPageStaticPaths('idioms');
 
-export const getStaticProps = routeHandlers.getDetailPageStaticProps;
+export const getStaticProps = routeHandlers.getDetailPageStaticProps('idioms');

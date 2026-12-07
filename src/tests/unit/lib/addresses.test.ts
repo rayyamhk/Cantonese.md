@@ -8,6 +8,7 @@ import {
   bannerImageUrl,
   staticPageAddresses,
 } from '@/lib/addresses';
+import { contentTypes } from '@/configurations/registry';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {
@@ -75,6 +76,10 @@ describe('staticPageAddresses', () => {
     const routes = fs
       .globSync('**/*.tsx', { cwd: pagesDirectory })
       .filter((file) => !file.startsWith('_') && !file.includes('['))
+      // A content type's own pages are not static pages
+      .filter(
+        (file) => !contentTypes.some((type) => file.startsWith(`${type}/`)),
+      )
       .map((file) => `/${file.replace(/(^|\/)index\.tsx$|\.tsx$/, '')}`);
 
     expect(staticPageAddresses.map(({ path }) => path).toSorted()).toEqual(

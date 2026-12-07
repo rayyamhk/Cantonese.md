@@ -15,8 +15,15 @@ const renderHero = (overrides: Partial<EntrySummary<'idioms'>>) =>
         converter: undefined,
         setPressed: () => {},
       }}
-    />,
+    >
+      <h1>菠蘿雞</h1>
+    </HeroSection>,
   );
+
+it('should show the heading of its page', () => {
+  renderHero({});
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('菠蘿雞');
+});
 
 it('should show the contributors', () => {
   renderHero({ contributors: [{ login: 'alice' }] });

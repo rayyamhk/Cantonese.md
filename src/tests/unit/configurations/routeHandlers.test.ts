@@ -23,8 +23,8 @@ const createSite = () => {
 };
 
 const getEntryPage = (fileName: string) =>
-  routeHandlers.getDetailPageStaticProps({
-    params: { contentType: 'idioms', fileName },
+  routeHandlers.getDetailPageStaticProps('idioms')({
+    params: { fileName },
   });
 
 describe('home page', () => {
@@ -78,13 +78,8 @@ describe('list page', () => {
       草稿: { content: '', createdAt: '2026-02-01T00:00:00.000Z' },
     }).entries;
 
-    expect(
-      routeHandlers.getListPageStaticProps({
-        params: { contentType: 'idioms' },
-      }),
-    ).toEqual({
+    expect(routeHandlers.getListPageStaticProps('idioms')({})).toEqual({
       props: {
-        contentType: 'idioms',
         firstPage: names
           .toReversed()
           .slice(0, 8)

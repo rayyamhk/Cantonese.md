@@ -88,6 +88,21 @@ describe('Content type registration completeness', () => {
     },
   );
 
+  // Each content type owns its pages (see docs/adr/0001-content-types-own-their-pages.md)
+  it.each(contentTypeDirectories)(
+    'should ensure content type "%s" has a list page and an entry page',
+    (contentType) => {
+      const pageDirectory = path.join(process.cwd(), 'src', 'pages');
+      const missing = ['index.tsx', '[fileName].tsx'].filter(
+        (page) => !fs.existsSync(path.join(pageDirectory, contentType, page)),
+      );
+      expect(
+        missing,
+        `Content type "${contentType}" is missing pages in src/pages/${contentType}`,
+      ).toEqual([]);
+    },
+  );
+
   it.each(contentTypeDirectories)(
     'should ensure content type "%s" is registered in renderers',
     (contentType) => {

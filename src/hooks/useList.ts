@@ -37,7 +37,7 @@ export const useList = <T extends ContentType>({
   contentType,
   firstPage,
   entryCount,
-}: ListPageProps<T>) => {
+}: ListPageProps<T> & { contentType: T }) => {
   const router = useRouter();
   const {
     data: summaries,

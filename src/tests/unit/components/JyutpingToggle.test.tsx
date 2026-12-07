@@ -31,7 +31,11 @@ beforeEach(() => {
 const Entry = ({ term }: { term: string }) => {
   const entry = { ...createSummary(term), content: '內容' };
   const jyutping = useJyutping(addresses.entry(entry).path);
-  return <HeroSection entry={entry} jyutping={jyutping} />;
+  return (
+    <HeroSection entry={entry} jyutping={jyutping}>
+      <h1>{term}</h1>
+    </HeroSection>
+  );
 };
 
 const getToggle = () => screen.getByRole('button', { name: '顯示粵拼' });

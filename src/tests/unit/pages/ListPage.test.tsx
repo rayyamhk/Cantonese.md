@@ -1,14 +1,14 @@
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import ListPage from '@/pages/[contentType]';
+import ListPage from '@/pages/idioms';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummary } from '../mocks/summaries';
 import { render, screen, waitFor, within } from '../components/test-utils';
 
 const router = vi.hoisted(() => ({
   isReady: true,
-  pathname: '/[contentType]',
+  pathname: '/idioms',
   query: {} as Record<string, string>,
   replace: vi.fn(),
   push: vi.fn(),
@@ -38,27 +38,14 @@ const renderListPage = (
   query: Record<string, string> = {},
   entryCount = summaries.length,
 ) => {
-  router.query = { contentType: 'idioms', ...query };
-  render(
-    <ListPage
-      contentType="idioms"
-      firstPage={firstPage}
-      entryCount={entryCount}
-    />,
-  );
+  router.query = query;
+  render(<ListPage firstPage={firstPage} entryCount={entryCount} />);
 };
 
 // Strict, because an undefined value would end up in the address as `page=`
 const expectAddress = (query: Record<string, unknown>) =>
   expect(router.replace.mock.calls).toStrictEqual([
-    [
-      {
-        pathname: '/[contentType]',
-        query: { contentType: 'idioms', ...query },
-      },
-      undefined,
-      { shallow: true },
-    ],
+    [{ pathname: '/idioms', query }, undefined, { shallow: true }],
   ]);
 
 const getSkeletons = () => document.querySelectorAll('[data-slot=skeleton]');

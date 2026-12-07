@@ -30,7 +30,7 @@ src/
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useQuery)
 ├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, api fetchers, Jyutping of an article, theme)
-├── pages/           # Next.js routes using the Page Router (SSG)
+├── pages/           # Next.js routes using the Page Router (SSG), with a folder of pages for each content type
 ├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
 └── tests/           # Tests, grouped by what they need in order to run
@@ -50,8 +50,8 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Theme (`src/lib/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
 - **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.
-- **Route Handlers (`src/configurations/routeHandlers.ts`)**: Manages Next.js SSG requirements by providing modular `getStaticPaths` and `getStaticProps` generators for dynamic content routes.
-- **Renderers (`src/configurations/renderers.tsx`)**: Injects content-specific UI components (e.g., standard cards, search result items) for both aggregate and detailed views.
+- **Route Handlers (`src/configurations/routeHandlers.ts`)**: Provides the `getStaticPaths` and `getStaticProps` that each content type's pages use, given that content type.
+- **Renderers (`src/configurations/renderers.tsx`)**: What shared components need from every content type, such as its card in a list, in search and in suggestions. Anything that only one page shows belongs in that page instead.
 - **Search Providers (`src/configurations/searchProviders.ts`)**: Lists the parts of an entry that a search looks at, such as its term and answer, each with its Jyutping.
 - **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
@@ -60,7 +60,9 @@ The project leverages an extensible registry pattern for content management. Pri
 
 ### Routing
 
-Content routes are fully dynamic and statically generated at build time. Any markdown file at `src/contents/<type>/<fileName>.md` is automatically rendered at the `/<type>/<fileName>` URL path. No manual route registration is required — the route handlers derive all paths from the content registry.
+Each content type owns its pages: a list page at `src/pages/<type>/index.tsx` and an entry page at `src/pages/<type>/[fileName].tsx`, both built from shared components and the route handlers. Content types share the data layer but not a page template, so one content type can look and behave differently from another (see [ADR 0001](./adr/0001-content-types-own-their-pages.md)).
+
+Every markdown file at `src/contents/<type>/<fileName>.md` is statically generated at the `/<type>/<fileName>` URL path, because the entry page's `getStaticPaths` lists every entry of its content type.
 
 ### Content Entry Format
 

@@ -3,12 +3,11 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import { entries } from '@/lib/entries';
 import { getPage, getSuggestions } from '@/lib/entrySelection';
-import { contentTypes, type ContentType } from './registry';
+import type { ContentType } from './registry';
 import type { Entry, EntrySummary } from './types';
 
-type DetailPagePathParams = { contentType: ContentType; fileName: string };
-
-type ListPagePathParams = { contentType: ContentType };
+// Each content type has its own pages, which take these handlers for their type
+type DetailPagePathParams = { fileName: string };
 
 export type DetailPageProps<T extends ContentType = ContentType> = {
   entry: Entry<T>;
@@ -20,20 +19,21 @@ export type HomePageProps = {
 };
 
 export type ListPageProps<T extends ContentType = ContentType> = {
-  contentType: T;
   firstPage: EntrySummary<T>[];
   entryCount: number;
 };
 
 type RouterHandlers = {
   getHomePageStaticProps: GetStaticProps<HomePageProps>;
-  getListPageStaticPaths: GetStaticPaths<ListPagePathParams>;
-  getListPageStaticProps: GetStaticProps<ListPageProps, ListPagePathParams>;
-  getDetailPageStaticPaths: GetStaticPaths<DetailPagePathParams>;
-  getDetailPageStaticProps: GetStaticProps<
-    DetailPageProps,
-    DetailPagePathParams
-  >;
+  getListPageStaticProps: <T extends ContentType>(
+    contentType: T,
+  ) => GetStaticProps<ListPageProps<T>>;
+  getDetailPageStaticPaths: (
+    contentType: ContentType,
+  ) => GetStaticPaths<DetailPagePathParams>;
+  getDetailPageStaticProps: <T extends ContentType>(
+    contentType: T,
+  ) => GetStaticProps<DetailPageProps<T>, DetailPagePathParams>;
 };
 
 // An entry with problems only breaks its own page, so other pages leave it out.
@@ -47,60 +47,42 @@ export const routeHandlers: RouterHandlers = {
       suggestions: getSuggestions(listValidEntries('idioms')),
     },
   }),
-  getListPageStaticPaths: () => {
-    return {
-      paths: contentTypes.map((contentType) => ({
-        params: { contentType },
-      })),
-      fallback: false,
-    };
-  },
-  getListPageStaticProps: ({ params }) => {
-    const contentType = params?.contentType;
-
-    if (!contentType || !contentTypes.includes(contentType)) {
-      return { notFound: true };
-    }
-
+  getListPageStaticProps: (contentType) => () => {
     const summaries = listValidEntries(contentType);
 
     return {
       props: {
-        contentType,
         firstPage: getPage(summaries, { order: 'newest', page: 1 }),
         entryCount: summaries.length,
       },
     };
   },
-  getDetailPageStaticPaths: () => {
-    return {
-      paths: contentTypes.flatMap((contentType) =>
-        entries.fileNames(contentType).map((fileName) => ({
-          params: { contentType, fileName },
-        })),
-      ),
-      fallback: false,
-    };
-  },
-  getDetailPageStaticProps: ({ params }) => {
-    const contentType = params?.contentType;
-    const fileName = params?.fileName;
+  getDetailPageStaticPaths: (contentType) => () => ({
+    paths: entries
+      .fileNames(contentType)
+      .map((fileName) => ({ params: { fileName } })),
+    fallback: false,
+  }),
+  getDetailPageStaticProps:
+    (contentType) =>
+    ({ params }) => {
+      const fileName = params?.fileName;
 
-    if (!contentType || !fileName || !contentTypes.includes(contentType)) {
-      return { notFound: true };
-    }
+      if (!fileName) {
+        return { notFound: true };
+      }
 
-    const entry = entries.get(contentType, fileName);
+      const entry = entries.get(contentType, fileName);
 
-    if (!entry) {
-      return { notFound: true };
-    }
+      if (!entry) {
+        return { notFound: true };
+      }
 
-    return {
-      props: {
-        entry,
-        suggestions: getSuggestions(listValidEntries(contentType), fileName),
-      },
-    };
-  },
+      return {
+        props: {
+          entry,
+          suggestions: getSuggestions(listValidEntries(contentType), fileName),
+        },
+      };
+    },
 };
