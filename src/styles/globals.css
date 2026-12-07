@@ -167,9 +167,6 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --font-sans: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
-  --font-serif: 'Noto Sans TC', serif;
-  --font-mono: 'JetBrains Mono', monospace;
   --shadow-color: oklch(0 0 0);
   --shadow-opacity: 0.1;
   --shadow-blur: 3px;
