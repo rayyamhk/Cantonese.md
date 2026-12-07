@@ -624,6 +624,30 @@ test.describe('theme', () => {
     await page.keyboard.press('Escape');
   };
 
+  test('should line up each choice’s icon with its name', async ({ page }) => {
+    await open(page, addresses.home.path);
+    await getSwitch(page).click();
+
+    for (const choice of ['淺色', '深色', '系統'] as const) {
+      const offset = await getOption(page, choice).evaluate((option, name) => {
+        const getMiddle = (box: DOMRect) => box.top + box.height / 2;
+        const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT);
+        let text = walker.nextNode();
+        while (text && text.textContent !== name) {
+          text = walker.nextNode();
+        }
+        const range = document.createRange();
+        range.selectNodeContents(text!);
+        const icon = option.querySelector('svg')!;
+        return Math.abs(
+          getMiddle(icon.getBoundingClientRect()) -
+            getMiddle(range.getBoundingClientRect()),
+        );
+      }, choice);
+      expect(offset).toBeLessThan(1);
+    }
+  });
+
   for (const [device, choice, theme] of [
     ['light', '深色', 'dark'],
     ['dark', '淺色', 'light'],
