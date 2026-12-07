@@ -2,12 +2,13 @@ import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { buttonVariants } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { Card, CardContent } from '@/components/ui/Card';
+import { CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import type { EntrySummary } from '@/configurations/types';
+import { Paper } from './Paper';
 
 type IdiomCardProps = {
   summary: EntrySummary<'idioms'>;
@@ -73,8 +74,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
           isFlipped ? 'rotate-y-180' : '',
         )}
       >
-        <Card className={cardClassNames} aria-hidden={isFlipped}>
-          <Watermark />
+        <Paper className={cardClassNames} aria-hidden={isFlipped}>
           <CardContent>
             <Typography variant="h3">{summary.term}</Typography>
             <Typography variant="code" as="span" className="mt-1">
@@ -90,12 +90,11 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
             <IconRefresh />
             翻轉
           </span>
-        </Card>
-        <Card
+        </Paper>
+        <Paper
           className={cn(cardClassNames, 'rotate-y-180')}
           aria-hidden={!isFlipped}
         >
-          <Watermark />
           <CardContent>
             <Typography variant="h3">{summary.answer}</Typography>
             <Typography variant="code" as="span" className="mt-1">
@@ -112,7 +111,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
             深入瞭解
             <IconArrowRight />
           </ButtonLink>
-        </Card>
+        </Paper>
       </div>
     </div>
   );
@@ -120,22 +119,8 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
 
 export const IdiomCardSkeleton = () => <Skeleton className="aspect-5/7" />;
 
-// The paper is blended with the card colour: unchanged on white, darkened on a dark page
 const cardClassNames =
-  "absolute inset-0 backface-hidden grid place-items-center text-center bg-[url('/assets/card_bg.webp')] bg-cover bg-center bg-no-repeat bg-blend-multiply";
+  'absolute inset-0 backface-hidden grid place-items-center text-center';
 
 const cardButtonClassNames =
   'absolute bottom-3 md:bottom-6 inset-x-0 text-muted-foreground';
-
-const Watermark = () => {
-  return (
-    <>
-      <div className="absolute top-3 left-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none">
-        粵
-      </div>
-      <div className="absolute right-3 bottom-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none">
-        語
-      </div>
-    </>
-  );
-};
