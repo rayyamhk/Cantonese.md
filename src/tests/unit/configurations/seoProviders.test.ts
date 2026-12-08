@@ -71,7 +71,13 @@ describe('idiom SEO', () => {
 
     expect(seo.description).toBe(description);
     expect(findNode(seo, 'WebPage').description).toBe(description);
-    expect(findNode(seo, 'DefinedTerm').description).toBe(description);
+  });
+
+  // A definition, without the invitation to read the page
+  it('should define the term by its answer and explanation', () => {
+    expect(findNode(detailPage, 'DefinedTerm').description).toBe(
+      '靠黐：形容人靠佔人便宜得到好處。',
+    );
   });
 
   it('should answer what the idiom means', () => {

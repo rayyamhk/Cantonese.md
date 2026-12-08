@@ -107,6 +107,7 @@ export const seoProviders: SeoProviders = {
           ? entry.explanation.slice(0, -1)
           : entry.explanation;
         const description = `粵語歇後語「${entry.term}──${entry.answer}」，${explanationWithoutPeriod}。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。`;
+        const definition = `${entry.answer}：${entry.explanation}`;
         const address = addresses.entry(entry);
         const { canonicalUrl } = address;
         const defineTermId = address.jsonLdId('defined_term');
@@ -155,7 +156,7 @@ export const seoProviders: SeoProviders = {
                 '@type': 'DefinedTerm',
                 '@id': defineTermId,
                 name: entry.term,
-                description,
+                description: definition,
                 inDefinedTermSet: {
                   '@id': listPageAddress.jsonLdId('defined_term_set'),
                 },
@@ -170,7 +171,7 @@ export const seoProviders: SeoProviders = {
                     name: `「${entry.term}」呢句歇後語係咩意思？`,
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: `${entry.answer}：${entry.explanation}`,
+                      text: definition,
                     },
                   },
                 ],
