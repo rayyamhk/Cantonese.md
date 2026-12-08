@@ -737,6 +737,27 @@ test.describe('jyutping practice', () => {
     }
   });
 
+  test('should explain an answer that is not ready, with nothing moving', async ({
+    page,
+  }) => {
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const height = await getBoardHeight(page);
+    const submitButton = page.getByRole('button', { name: '提交' });
+    const place = (await submitButton.boundingBox())!;
+
+    // The longest explanation
+    await getField(page).fill('lou');
+    await submitButton.click();
+
+    await expect(getBoard(page).getByText(/未有聲調/)).toBeVisible();
+    await expect(getField(page)).toBeFocused();
+    expect(await getOverflows(page)).toEqual([]);
+    expect(await getBoardHeight(page)).toBe(height);
+    expect(await submitButton.boundingBox()).toEqual(place);
+  });
+
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
     await open(page, practicePath);
     const board = getBoard(page);

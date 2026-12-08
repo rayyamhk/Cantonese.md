@@ -38,10 +38,19 @@ type Progress = {
   streak: number; // Right answers in a row
 };
 
+// What keeps what is typed from being a syllable: letters, then a tone
+export type Problem =
+  | 'empty'
+  | 'noTone'
+  | 'badTone' // Not from 1 to 6
+  | 'tooLong' // More than 7 letters
+  | 'noLetters' // A tone first
+  | 'notLetters'; // Signs that are neither letters nor tones
+
 // A syllable as the reader typed it under its character
 export type TypedSyllable = {
   typed: string; // Empty until typed
-  isComplete: boolean; // Letters, then a tone from 1 to 6
+  problem: Problem | null; // None once it is a syllable
 };
 
 // How a syllable of an answer turned out
@@ -58,6 +67,7 @@ export type Round =
       syllables: TypedSyllable[]; // One for each character
       current: number; // The character being typed, from 0
       canSubmit: boolean;
+      hasTriedToSubmit: boolean; // Before it could
     } & Progress)
   | ({
       phase: 'answered';
@@ -119,6 +129,7 @@ const ask = (
     syllables: readingOf(phrase).map(() => untyped),
     current: 0,
     canSubmit: false,
+    hasTriedToSubmit: false,
   };
 };
 
@@ -142,7 +153,31 @@ const splitSyllables = (input: string) =>
     .flatMap((word) => word.split(syllableEnd))
     .filter(Boolean);
 
-const untyped: TypedSyllable = { typed: '', isComplete: false };
+const findProblem = (typed: string): Problem | null => {
+  if (wellFormedSyllable.test(typed)) {
+    return null;
+  }
+  if (typed === '') {
+    return 'empty';
+  }
+  if (/[^a-z\d]/.test(typed)) {
+    return 'notLetters';
+  }
+  const [, letters = '', tone = ''] = /^([a-z]*)(\d*)/.exec(typed)!;
+  if (letters === '') {
+    return 'noLetters';
+  }
+  if (letters.length > 7) {
+    return 'tooLong';
+  }
+  return tone === '' ? 'noTone' : 'badTone';
+};
+
+// Typing more can finish these, so they show only once the reader tries to
+// submit
+const unfinished = new Set<Problem>(['empty', 'noTone']);
+
+const untyped: TypedSyllable = { typed: '', problem: 'empty' };
 
 // Types under a character. What is typed may hold several syllables, such as
 // a pasted reading, which go under the characters after it, as far as the
@@ -161,31 +196,39 @@ export const typeSyllables = (
   typed.forEach((syllable, offset) => {
     syllables[index + offset] = {
       typed: syllable,
-      isComplete: wellFormedSyllable.test(syllable),
+      problem: findProblem(syllable),
     };
   });
   const lastTyped = index + Math.max(typed.length - 1, 0);
   const isEnded =
-    typed.length > 0 && (syllables[lastTyped]!.isComplete || /\s$/.test(text));
+    typed.length > 0 &&
+    (syllables[lastTyped]!.problem === null || /\s$/.test(text));
 
   return {
     ...round,
     syllables,
     current: Math.min(lastTyped + (isEnded ? 1 : 0), last),
     // A slip that is not a spelling, such as a missing tone, does not use up the try
-    canSubmit: syllables.every(({ isComplete }) => isComplete),
+    canSubmit: syllables.every(({ problem }) => problem === null),
   };
 };
+
+// The problem shown under each character while asking
+export const shownProblems = (round: Round): (Problem | null)[] =>
+  round.phase === 'asking'
+    ? round.syllables.map(({ problem }) =>
+        problem && (round.hasTriedToSubmit || !unfinished.has(problem))
+          ? problem
+          : null,
+      )
+    : [];
 
 // Moves to the character the reader picks
 export const moveTo = (round: Round, index: number): Round =>
   round.phase === 'asking' ? { ...round, current: index } : round;
 
-// Grades each syllable against the reading. An answer cannot change.
-export const submit = (round: Round): Round => {
-  if (round.phase !== 'asking' || !round.canSubmit) {
-    return round;
-  }
+// Grades each syllable as typed against the reading
+const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
   const reading = readingOf(round.phrase);
   const marks = round.syllables.map(({ typed }, index) => ({
     typed,
@@ -208,6 +251,22 @@ export const submit = (round: Round): Round => {
     score: score + (isRight ? 1 : 0),
     streak: isRight ? streak + 1 : 0,
   };
+};
+
+// Grades the answer. An answer cannot change. One that is not ready is not
+// graded, and the reader goes to its first problem.
+export const submit = (round: Round): Round => {
+  if (round.phase !== 'asking') {
+    return round;
+  }
+  if (!round.canSubmit) {
+    return {
+      ...round,
+      hasTriedToSubmit: true,
+      current: round.syllables.findIndex(({ problem }) => problem !== null),
+    };
+  }
+  return grade(round);
 };
 
 // Moves on from an answered phrase to the next

@@ -33,11 +33,13 @@ import {
   moveOn,
   moveTo,
   ROUND_LENGTH,
+  shownProblems,
   startRound,
   submit,
   typeSyllables,
   type Mark,
   type Phrase,
+  type Problem,
   type Round,
 } from '@/lib/jyutpingGame';
 import { createBestScore } from '@/lib/bestScore';
@@ -146,6 +148,16 @@ const announceResult = ({ text }: Phrase, marks: Mark[]) => {
   return wrongs.length === 0 ? '答啱！' : `答錯！${wrongs.join('')}`;
 };
 
+// What keeps a field from holding a syllable, after the character it is under
+const problemMessages: Record<Problem, string> = {
+  empty: '未打粵拼',
+  noTone: '未有聲調，喺尾加 1 至 6',
+  badTone: '嘅聲調要係 1 至 6',
+  tooLong: '嘅粵拼最多 7 個字母',
+  noLetters: '要先打字母，再打聲調',
+  notLetters: '只可以打字母同聲調',
+};
+
 type FocusTarget =
   { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
 
@@ -170,6 +182,7 @@ const RoundBoard = ({
   const [round, setRound] = useState<Round>(() => startRound(phrases));
   const [isNewBest, setIsNewBest] = useState(false);
   const phraseId = useId();
+  const problemId = useId();
 
   // Each move asks for the focus to follow it, once the board shows where it
   // goes: the field after a syllable typed, the first field of a new phrase,
@@ -267,6 +280,10 @@ const RoundBoard = ({
   const firstWrongIndex = isAnswered
     ? round.marks.findIndex(({ isRight }) => !isRight)
     : -1;
+  // Each field with a problem shows it, and the first one is explained
+  const problems = shownProblems(round);
+  const explainedIndex = problems.findIndex((problem) => problem !== null);
+  const explained = problems[explainedIndex];
 
   // Typing or pasting fills the fields from this one on, and the focus follows
   // the syllables typed
@@ -337,11 +354,14 @@ const RoundBoard = ({
             className="flex w-full flex-col items-center gap-4 md:gap-5"
             onSubmit={(event) => {
               event.preventDefault();
-              const answered = submit(round);
-              if (answered !== round) {
-                setRound(answered);
-                setFocusRequest({ target: 'moveOn' });
-              }
+              // To the button that moves on, or to the first problem
+              const submitted = submit(round);
+              setRound(submitted);
+              setFocusRequest(
+                submitted.phase === 'asking'
+                  ? { target: 'field', index: submitted.current }
+                  : { target: 'moveOn' },
+              );
             }}
           >
             <PhraseRow
@@ -377,6 +397,10 @@ const RoundBoard = ({
                           fieldRefs.current[index] = field;
                         }}
                         aria-label={`「${character}」嘅粵拼`}
+                        aria-invalid={problems[index] ? true : undefined}
+                        aria-describedby={
+                          index === explainedIndex ? problemId : undefined
+                        }
                         value={typedSyllables[index]!.typed}
                         onChange={(event) => type(index, event.target.value)}
                         onKeyDown={(event) => moveBetweenFields(index, event)}
@@ -408,54 +432,66 @@ const RoundBoard = ({
             <Button
               type="submit"
               size="lg"
-              disabled={round.phase !== 'asking' || !round.canSubmit}
+              // An answer that is not ready is explained, not graded
+              disabled={isAnswered}
               className="min-w-32"
             >
               提交
             </Button>
           </form>
-          {/* Kept in place before the answer, so that nothing moves once it is given */}
-          <div
-            className={cn(
-              'flex w-full max-w-sm items-center justify-between gap-4',
-              !isAnswered && 'invisible',
-            )}
-          >
-            <div className="flex flex-col gap-1">
-              {/* The status above already reads it out */}
-              <Typography
-                as="span"
-                aria-hidden
-                className={cn(
-                  'flex items-center gap-1.5 font-semibold',
-                  isAnswered && round.isRight
-                    ? 'text-green-700 dark:text-green-400'
-                    : 'text-destructive',
-                )}
-              >
-                {isAnswered && <ResultMark isRight={round.isRight} />}
-                {isAnswered && (round.isRight ? '答啱！' : '答錯！')}
-              </Typography>
-              {isAnswered && (
-                <Link
-                  href={getReportUrl(phrase, round.marks)}
-                  className="text-muted-foreground text-xs"
-                >
-                  讀音有錯？話我哋知
-                </Link>
-              )}
-            </div>
-            {/* Shows at once with the answer, so that it can take the focus: a button
-                fades every property by default, even the visibility of the row */}
-            <Button
-              ref={moveOnRef}
-              onClick={next}
-              disabled={!isAnswered}
-              className="transition-colors"
+          {/* Kept in place before the answer, so that nothing moves once it is
+              given. Until then, it holds what keeps the answer from being given. */}
+          <div className="grid w-full max-w-sm *:col-start-1 *:row-start-1">
+            <p
+              id={problemId}
+              aria-live="polite"
+              className="text-destructive self-center text-center text-sm"
             >
-              {isLast ? '睇結果' : '下一題'}
-              <IconArrowRight />
-            </Button>
+              {explained &&
+                `「${characters[explainedIndex]}」${problemMessages[explained]}`}
+            </p>
+            <div
+              className={cn(
+                'flex items-center justify-between gap-4',
+                !isAnswered && 'invisible',
+              )}
+            >
+              <div className="flex flex-col gap-1">
+                {/* The status above already reads it out */}
+                <Typography
+                  as="span"
+                  aria-hidden
+                  className={cn(
+                    'flex items-center gap-1.5 font-semibold',
+                    isAnswered && round.isRight
+                      ? 'text-green-700 dark:text-green-400'
+                      : 'text-destructive',
+                  )}
+                >
+                  {isAnswered && <ResultMark isRight={round.isRight} />}
+                  {isAnswered && (round.isRight ? '答啱！' : '答錯！')}
+                </Typography>
+                {isAnswered && (
+                  <Link
+                    href={getReportUrl(phrase, round.marks)}
+                    className="text-muted-foreground text-xs"
+                  >
+                    讀音有錯？話我哋知
+                  </Link>
+                )}
+              </div>
+              {/* Shows at once with the answer, so that it can take the focus: a button
+                fades every property by default, even the visibility of the row */}
+              <Button
+                ref={moveOnRef}
+                onClick={next}
+                disabled={!isAnswered}
+                className="transition-colors"
+              >
+                {isLast ? '睇結果' : '下一題'}
+                <IconArrowRight />
+              </Button>
+            </div>
           </div>
         </Card>
       </Board>

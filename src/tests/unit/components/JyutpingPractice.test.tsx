@@ -228,19 +228,78 @@ describe('JyutpingPractice', () => {
     expect(getPointed()).toEqual([false, false, true]);
   });
 
-  it('should allow submitting once each character has a syllable with a tone', async () => {
+  it('should explain, rather than grade, an answer that is not ready', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
-    const [first, second, third] = readings.get(phrase)!.split(' ');
-
-    expect(getSubmit()).toBeDisabled();
-
     await user.click(getField(0));
-    await user.keyboard(`${first} ${second}`);
-    expect(getSubmit()).toBeDisabled();
+    await user.keyboard('mai4 min');
 
-    await user.keyboard(`${third}`);
     expect(getSubmit()).toBeEnabled();
+    await user.click(getSubmit());
+
+    const message = `「${[...phrase][1]}」未有聲調，喺尾加 1 至 6`;
+    expect(getField(1)).toHaveFocus();
+    expect(getField(1)).toBeInvalid();
+    expect(getField(1)).toHaveAccessibleDescription(message);
+    expect(getField(2)).toBeInvalid();
+    expect(getField(0)).toBeValid();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下一題' })).toBeDisabled();
+  });
+
+  it.each([
+    ['', '「X」未打粵拼'],
+    ['lou', '「X」未有聲調，喺尾加 1 至 6'],
+    ['lou7', '「X」嘅聲調要係 1 至 6'],
+    ['dddddddd5', '「X」嘅粵拼最多 7 個字母'],
+    ['5', '「X」要先打字母，再打聲調'],
+    ['lo-u5', '「X」只可以打字母同聲調'],
+  ])('should explain what is wrong with %o', async (typed, message) => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getField(0));
+    if (typed) {
+      await user.keyboard(typed);
+    }
+    await user.click(getSubmit());
+
+    expect(
+      screen.getByText(message.replace('X', [...phrase][0]!)),
+    ).toBeInTheDocument();
+  });
+
+  it('should explain at once what typing more cannot fix', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getField(0));
+
+    await user.keyboard('ma');
+    expect(getField(0)).toBeValid();
+
+    await user.keyboard('7');
+    expect(getField(0)).toBeInvalid();
+    expect(getField(0)).toHaveAccessibleDescription(
+      `「${[...phrase][0]}」嘅聲調要係 1 至 6`,
+    );
+
+    await user.keyboard('{Backspace}4');
+    expect(getField(0)).toBeValid();
+    expect(getField(0)).not.toHaveAccessibleDescription();
+  });
+
+  it('should explain the next problem once one is fixed', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getSubmit());
+    expect(getField(0)).toHaveFocus();
+
+    await user.keyboard('mai4');
+
+    expect(getField(0)).toBeValid();
+    expect(
+      screen.getByText(`「${[...phrase][1]}」未打粵拼`),
+    ).toBeInTheDocument();
   });
 
   it('should mark every syllable of a right answer', async () => {
@@ -442,7 +501,18 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     await user.keyboard('mai4 min6{Enter}');
 
     expect(getField(2)).toHaveFocus();
+    expect(getField(2)).toHaveAccessibleDescription(/未打粵拼$/);
     expect(screen.getByRole('button', { name: '下一題' })).toBeDisabled();
+  });
+
+  it('should read out a problem as it is shown', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getSubmit());
+
+    expect(
+      screen.getByText(`「${[...phrase][0]}」未打粵拼`).closest('[aria-live]'),
+    ).toHaveAttribute('aria-live', 'polite');
   });
 
   it('should move the focus to 睇結果 after the last answer, then to 再玩一次', async () => {

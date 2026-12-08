@@ -4,6 +4,7 @@ import {
   moveOn,
   startRound,
   moveTo,
+  shownProblems,
   submit,
   typeSyllables,
   type Phrase,
@@ -64,7 +65,7 @@ describe('startRound', () => {
         total: 10,
         score: 0,
         streak: 0,
-        syllables: [{ typed: '', isComplete: false }],
+        syllables: [{ typed: '', problem: 'empty' }],
         current: 0,
         canSubmit: false,
       });
@@ -114,8 +115,8 @@ describe('typeSyllables', () => {
   it('should start with nothing under any character, at the first', () => {
     expect(asking(startOne())).toMatchObject({
       syllables: [
-        { typed: '', isComplete: false },
-        { typed: '', isComplete: false },
+        { typed: '', problem: 'empty' },
+        { typed: '', problem: 'empty' },
       ],
       current: 0,
       canSubmit: false,
@@ -145,22 +146,61 @@ describe('typeSyllables', () => {
     expect(getTyped(typeSyllables(typed, 0, ''))).toEqual(['', 'zai2']);
   });
 
-  it('should say which syllables are complete: letters, then a tone from 1 to 6', () => {
-    const round = startRound([
-      createPhrase('一二三四五六', 'jat1 ji6 saam1 sei3 ng5 luk6'),
-    ]);
+  it.each([
+    ['aa2', null],
+    ['zeoi2', null], // Not a syllable of Cantonese, but spelt as one
+    ['', 'empty'],
+    ['za', 'noTone'],
+    ['aaaaaaaa', 'tooLong'],
+    ['aa7', 'badTone'],
+    ['aa0', 'badTone'],
+    ['2', 'noLetters'],
+    ['1234', 'noLetters'],
+    ['aaaaaaaa1', 'tooLong'], // Longer than a reading of an entry may be
+    ['dddddddd5', 'tooLong'],
+    ['a-a2', 'notLetters'],
+    ['aé2', 'notLetters'],
+  ])('should find what keeps %o from being a syllable: %s', (text, problem) => {
+    expect(asking(typeSyllables(startOne(), 0, text)).syllables[0]).toEqual({
+      typed: text,
+      problem,
+    });
+  });
+});
 
-    expect(
-      asking(typeSyllables(round, 0, 'aa2 za aa7 2 zeoi2 aaaaaaaa1')).syllables,
-    ).toEqual([
-      { typed: 'aa2', isComplete: true },
-      { typed: 'za', isComplete: false },
-      { typed: 'aa7', isComplete: false },
-      { typed: '2', isComplete: false },
-      { typed: 'zeoi2', isComplete: true },
-      // Longer than a reading of an entry may be
-      { typed: 'aaaaaaaa1', isComplete: false },
+describe('shownProblems', () => {
+  const typeFirst = (text: string) => typeSyllables(startOne(), 0, text);
+
+  it('should show nothing while each syllable may still be finished', () => {
+    expect(shownProblems(typeFirst(''))).toEqual([null, null]);
+    expect(shownProblems(typeFirst('aa'))).toEqual([null, null]);
+  });
+
+  it.each(['aa7', 'aaaaaaaa', '1', 'a-'])(
+    'should show at once what typing more cannot fix, such as %o',
+    (text) => {
+      const [problem] = asking(typeFirst(text)).syllables.map(
+        ({ problem }) => problem,
+      );
+      expect(shownProblems(typeFirst(text))).toEqual([problem, null]);
+    },
+  );
+
+  it('should show every problem once the reader tries to submit', () => {
+    expect(shownProblems(submit(typeFirst('aa')))).toEqual(['noTone', 'empty']);
+  });
+
+  it('should show a problem fixed no more', () => {
+    const tried = submit(typeFirst('aa'));
+
+    expect(shownProblems(typeSyllables(tried, 0, 'aa2'))).toEqual([
+      null,
+      'empty',
     ]);
+  });
+
+  it('should show nothing once answered', () => {
+    expect(shownProblems(submit(typeFirst('aa2 zai2')))).toEqual([]);
   });
 });
 
@@ -240,10 +280,20 @@ describe('submit', () => {
     });
   });
 
-  it('should do nothing until it can be submitted', () => {
-    const round = typeSyllables(startOne(), 0, 'aa2 zai');
+  // A slip that is not a spelling, such as a missing tone, does not use up
+  // the try
+  it('should not grade an answer until it can be submitted, but point at its first problem', () => {
+    const round = moveTo(typeSyllables(startOne(), 0, 'aa2 zai'), 0);
 
-    expect(submit(round)).toBe(round);
+    expect(submit(round)).toMatchObject({
+      phase: 'asking',
+      syllables: [
+        { typed: 'aa2', problem: null },
+        { typed: 'zai', problem: 'noTone' },
+      ],
+      current: 1,
+      answeredCount: 0,
+    });
   });
 
   it('should allow one try only', () => {
@@ -274,7 +324,7 @@ describe('moveOn', () => {
       number: 2,
       answeredCount: 1,
       score: 1,
-      syllables: [{ typed: '', isComplete: false }],
+      syllables: [{ typed: '', problem: 'empty' }],
       current: 0,
       canSubmit: false,
     });
