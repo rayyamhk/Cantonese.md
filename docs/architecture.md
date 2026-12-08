@@ -31,7 +31,7 @@ src/
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useEntrySummaries)
-├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, Jyutping of an article, theme, the guessing game, the best score of a game)
+├── lib/             # Shared utilities (cn, site addresses, random samples, entries, entry history, entry selection, entry search, Jyutping of an article, theme, the guessing game, the best score of a game)
 ├── pages/           # Next.js routes using the Page Router (SSG), with a folder of pages for each content type
 ├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
