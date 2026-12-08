@@ -19,7 +19,6 @@ export default function JyutpingPracticePage() {
       <Section className="flex max-w-full flex-col items-center gap-6 text-center md:max-w-lg">
         <Backdrop />
         <Typography variant="h1">粵拼練習</Typography>
-        <Typography variant="lead">睇字打粵拼，聲調都要啱！</Typography>
       </Section>
       <JyutpingPractice />
     </Layout>
