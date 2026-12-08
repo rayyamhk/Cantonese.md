@@ -64,6 +64,10 @@ _Avoid_: Game, session, level
 One of the four answers offered for a term in the guessing game, of which only one is right.
 _Avoid_: Choice, distractor
 
+**Streak**:
+The right answers in a row in a round (連中). A wrong answer ends it.
+_Avoid_: Combo, run
+
 **Best score**:
 The highest score of any round finished in the reader's browser, kept there and nowhere else (最高分).
 _Avoid_: High score
