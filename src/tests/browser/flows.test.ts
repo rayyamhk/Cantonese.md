@@ -601,7 +601,7 @@ test.describe('jyutping practice', () => {
       phrases.add(await getPhrase(page));
 
       await typeAnswer(page, true);
-      await expect(page.getByText('答啱！')).toBeVisible();
+      await expect(getBoard(page).getByText('答啱！')).toBeVisible();
       expect(await getOverflows(page)).toEqual([]);
       heights.add(await getBoardHeight(page));
 
@@ -611,9 +611,9 @@ test.describe('jyutping practice', () => {
     }
 
     await expect(page.getByText('10/10', { exact: true })).toBeVisible();
-    await expect(page.getByText('粵拼大師！')).toBeVisible();
+    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
     // The first round of a new browser is always a new best score
-    await expect(page.getByText('新紀錄！')).toBeVisible();
+    await expect(getBoard(page).getByText('新紀錄！')).toBeVisible();
     const confetti = getBoard(page).locator('[data-confetti]');
     await expect(confetti).toBeVisible();
     expect(await countMovements(confetti)).toBeGreaterThan(0);
@@ -642,7 +642,7 @@ test.describe('jyutping practice', () => {
         .click();
     }
 
-    await expect(page.getByText('粵拼大師！')).toBeVisible();
+    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
     await expect(board.locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(board)).toBe(0);
   });
@@ -658,7 +658,7 @@ test.describe('jyutping practice', () => {
 
     for (let question = 1; question <= 3; question++) {
       await typeAnswer(page, true);
-      await expect(page.getByText('答啱！')).toBeVisible();
+      await expect(getBoard(page).getByText('答啱！')).toBeVisible();
       if (question >= 2) {
         const corner = (await streak.boundingBox())!;
         expect(corner.y + corner.height).toBeLessThanOrEqual(
@@ -688,7 +688,7 @@ test.describe('jyutping practice', () => {
 
     for (let question = 1; question <= total; question++) {
       await typeAnswer(page, false);
-      await expect(page.getByText('答錯！')).toBeVisible();
+      await expect(getBoard(page).getByText('答錯！')).toBeVisible();
       expect(await getOverflows(page)).toEqual([]);
       expect(await getBoardHeight(page)).toBe(height);
       const corner = (await bestScore.boundingBox())!;

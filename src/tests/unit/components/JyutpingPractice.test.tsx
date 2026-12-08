@@ -161,7 +161,10 @@ describe('JyutpingPractice', () => {
         expected: undefined,
       })),
     );
-    expect(screen.getByText('答啱！')).toBeInTheDocument();
+    // As shown, apart from the status that reads it out
+    expect(
+      screen.getByText('答啱！', { ignore: '[role=status]' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
   });
 
@@ -236,6 +239,80 @@ describe('JyutpingPractice', () => {
     expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
     expect(getInput()).toBeEnabled();
     expect(getInput()).toHaveValue('');
+  });
+});
+
+describe('JyutpingPractice by keyboard and screen reader', () => {
+  const getStatus = () => screen.getByRole('status');
+
+  it('should announce a right answer', async () => {
+    render(<JyutpingPractice />);
+    await answer(true);
+    expect(getStatus()).toHaveTextContent(/^答啱！$/);
+  });
+
+  it('should announce a wrong answer with each wrong syllable and its right reading', async () => {
+    render(<JyutpingPractice />);
+    const { phrase, reading, typed } = await answer(false);
+    const character = [...phrase].at(-1);
+    const expected = reading.split(' ').at(-1);
+    const wrong = typed.split(' ').at(-1);
+
+    expect(getStatus()).toHaveTextContent(
+      new RegExp(`^答錯！「${character}」係 ${expected}，唔係 ${wrong}。$`),
+    );
+  });
+
+  it('should announce the score at the end of a round, with a new best', async () => {
+    render(<JyutpingPractice />);
+    await playRound(7);
+    expect(getStatus()).toHaveTextContent(
+      /^你答啱咗 7\/10 題。唔錯，繼續練！新紀錄！$/,
+    );
+  });
+
+  it('should announce the score without a new best when it is not one', async () => {
+    localStorage.setItem('jyutping-best-score', '9');
+    render(<JyutpingPractice />);
+    await playRound(8);
+    expect(getStatus()).toHaveTextContent(/^你答啱咗 8\/10 題。好掂！$/);
+  });
+
+  it('should announce nothing at the start of a new round', async () => {
+    render(<JyutpingPractice />);
+    await playRound(3);
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+    await findPhrase();
+    expect(getStatus()).toBeEmptyDOMElement();
+  });
+
+  it('should describe the input with the phrase it asks about', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    expect(getInput()).toHaveAccessibleDescription(phrase);
+
+    await answer(true);
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+
+    const next = await findPhrase();
+    expect(getInput()).toHaveAccessibleDescription(next);
+  });
+
+  it('should read the phrase alone while syllables show under it', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.type(getInput(), 'mai4 min6');
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: phrase }),
+    ).toBeInTheDocument();
+  });
+
+  it('should announce nothing while asking', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.type(getInput(), 'mai4');
+    expect(getStatus()).toBeEmptyDOMElement();
   });
 });
 
