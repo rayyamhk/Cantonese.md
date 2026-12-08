@@ -24,10 +24,12 @@ import {
   subscribeToBestScore,
 } from '@/lib/bestScore';
 import {
-  createRound,
-  getScoreMessage,
-  isCelebrated,
+  choose,
+  moveOn,
+  resultOf,
   ROUND_LENGTH,
+  startRound,
+  type Result,
 } from '@/lib/guessingGame';
 import { cn } from '@/lib/utils';
 import type { EntrySummary } from '@/configurations/types';
@@ -140,8 +142,6 @@ const Board = ({
 const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
-type Result = 'right' | 'wrong';
-
 // The badge for a feat, such as a streak
 const highlightClassNames =
   'bg-amber-500/15 font-semibold text-amber-700 dark:text-amber-300';
@@ -161,12 +161,8 @@ const Round = ({
   onRestart,
   isFocusedOnStart,
 }: RoundProps) => {
-  // Picked once, when the round starts
-  const [questions] = useState(() => createRound(entries));
-  const [index, setIndex] = useState(0);
-  const [choice, setChoice] = useState<string>();
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0); // Right answers in a row
+  // The questions are picked once, when the round starts
+  const [round, setRound] = useState(() => startRound(entries));
   const [isNewBest, setIsNewBest] = useState(false);
 
   // The paper shows what changed: the answer, the next question or the score.
@@ -180,11 +176,8 @@ const Round = ({
   }, [focusRequest]);
   const moveFocus = () => setFocusRequest((request) => request + 1);
 
-  const question = questions[index];
-  const total = questions.length;
-
-  if (!question) {
-    const message = getScoreMessage(score, total);
+  if (round.phase === 'finished') {
+    const { score, total, message } = round;
     return (
       <>
         <Status>
@@ -193,7 +186,7 @@ const Round = ({
         <Board
           paper={
             <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-              {isCelebrated(score, total) && <Confetti />}
+              {round.isCelebrated && <Confetti />}
               {/* Positioned, so that the score shows above the confetti */}
               <Typography className="text-muted-foreground relative">
                 你估中咗
@@ -234,29 +227,35 @@ const Round = ({
     );
   }
 
-  const { entry, options } = question;
-  const isAnswered = choice !== undefined;
-  const isRight = choice === entry.answer;
-  const isLast = index === total - 1;
-  const answeredCount = index + (isAnswered ? 1 : 0);
+  const {
+    question: { entry, options },
+    number,
+    total,
+    isLast,
+    answeredCount,
+    score,
+    streak,
+  } = round;
+  const isAnswered = round.phase === 'answered';
+  const isRight = isAnswered && round.isRight;
 
-  const choose = (option: string) => {
-    setChoice(option);
-    if (option === entry.answer) {
-      setScore((score) => score + 1);
-      setStreak((streak) => streak + 1);
-    } else {
-      setStreak(0);
+  const pick = (option: string) => {
+    const answered = choose(round, option);
+    if (answered !== round) {
+      setRound(answered);
+      moveFocus();
     }
-    moveFocus();
   };
 
   const next = () => {
-    if (isLast) {
-      setIsNewBest(saveBestScore(score));
+    const nextRound = moveOn(round);
+    if (nextRound === round) {
+      return;
     }
-    setChoice(undefined);
-    setIndex((index) => index + 1);
+    if (nextRound.phase === 'finished') {
+      setIsNewBest(saveBestScore(nextRound.score));
+    }
+    setRound(nextRound);
     moveFocus();
   };
 
@@ -270,7 +269,7 @@ const Round = ({
       : undefined;
     if (option && !isAnswered) {
       event.preventDefault();
-      choose(option);
+      pick(option);
     } else if (
       event.key === 'Enter' &&
       isAnswered &&
@@ -279,16 +278,6 @@ const Round = ({
       event.preventDefault();
       next();
     }
-  };
-
-  const getResult = (option: string): Result | undefined => {
-    if (!isAnswered) {
-      return undefined;
-    }
-    if (option === entry.answer) {
-      return 'right';
-    }
-    return option === choice ? 'wrong' : undefined;
   };
 
   return (
@@ -346,7 +335,7 @@ const Round = ({
           <>
             <div className="text-muted-foreground flex items-center gap-3 text-sm">
               <span className="shrink-0">
-                第 {index + 1}/{total} 題
+                第 {number}/{total} 題
               </span>
               <div
                 role="progressbar"
@@ -369,7 +358,7 @@ const Round = ({
               className="grid grid-cols-2 gap-2 sm:gap-3"
             >
               {options.map((option, optionIndex) => {
-                const result = getResult(option);
+                const result = resultOf(round, option);
                 const key = `${optionIndex + 1}`;
                 return (
                   <Button
@@ -378,7 +367,7 @@ const Round = ({
                     aria-keyshortcuts={key}
                     data-result={result}
                     disabled={isAnswered}
-                    onClick={() => choose(option)}
+                    onClick={() => pick(option)}
                     className={cn(
                       'relative h-auto min-h-11 px-3 py-2 text-sm whitespace-normal sm:min-h-12 sm:px-4 sm:text-base pointer-fine:px-9',
                       isAnswered && 'disabled:opacity-40',

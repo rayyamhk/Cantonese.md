@@ -81,3 +81,97 @@ export const getScoreMessage = (score: number, total: number) => {
   }
   return '唔緊要，睇吓解釋再試過！';
 };
+
+// What a question of a round shows, however far the reader has got with it
+type Progress = {
+  questions: Question[];
+  question: Question;
+  number: number; // From 1
+  total: number;
+  isLast: boolean;
+  answeredCount: number;
+  score: number;
+  streak: number; // Right answers in a row
+};
+
+// A round moves from asking to answered for each question, then finishes
+export type Round =
+  | ({ phase: 'asking' } & Progress)
+  | ({ phase: 'answered'; choice: string; isRight: boolean } & Progress)
+  | {
+      phase: 'finished';
+      score: number;
+      total: number;
+      message: string;
+      isCelebrated: boolean;
+    };
+
+const ask = (
+  questions: Question[],
+  index: number,
+  score: number,
+  streak: number,
+): Round => {
+  const total = questions.length;
+  const question = questions[index];
+
+  if (!question) {
+    return {
+      phase: 'finished',
+      score,
+      total,
+      message: getScoreMessage(score, total),
+      isCelebrated: isCelebrated(score, total),
+    };
+  }
+  return {
+    phase: 'asking',
+    questions,
+    question,
+    number: index + 1,
+    total,
+    isLast: index === total - 1,
+    answeredCount: index,
+    score,
+    streak,
+  };
+};
+
+export const startRound = (entries: Idiom[], random = Math.random) =>
+  ask(createRound(entries, random), 0, 0, 0);
+
+// Answers the question with one of its options. An answer cannot change.
+export const choose = (round: Round, option: string): Round => {
+  if (round.phase !== 'asking' || !round.question.options.includes(option)) {
+    return round;
+  }
+  const isRight = option === round.question.entry.answer;
+  return {
+    ...round,
+    phase: 'answered',
+    choice: option,
+    isRight,
+    answeredCount: round.number,
+    score: round.score + (isRight ? 1 : 0),
+    streak: isRight ? round.streak + 1 : 0,
+  };
+};
+
+// Moves on from an answered question to the next, or to the score
+export const moveOn = (round: Round): Round =>
+  round.phase === 'answered'
+    ? ask(round.questions, round.number, round.score, round.streak)
+    : round;
+
+export type Result = 'right' | 'wrong';
+
+// How an option turned out: the answer is right, and a wrong choice is wrong
+export const resultOf = (round: Round, option: string): Result | undefined => {
+  if (round.phase !== 'answered') {
+    return undefined;
+  }
+  if (option === round.question.entry.answer) {
+    return 'right';
+  }
+  return option === round.choice ? 'wrong' : undefined;
+};
