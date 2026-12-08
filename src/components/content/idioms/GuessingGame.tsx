@@ -16,6 +16,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
+import { FeatBadge, StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
@@ -146,10 +147,6 @@ const Board = ({
 const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
-// The badge for a feat, such as a streak
-const highlightClassNames =
-  'bg-amber-500/15 font-semibold text-amber-700 dark:text-amber-300';
-
 const formatBestScore = (score: number) => `最高分：${score}/${ROUND_LENGTH}`;
 
 type RoundProps = {
@@ -213,9 +210,7 @@ const Round = ({
               </Typography>
               {bestScore !== null && (
                 <div className="flex items-center gap-2 text-sm">
-                  {isNewBest && (
-                    <Badge className={highlightClassNames}>新紀錄！</Badge>
-                  )}
+                  {isNewBest && <FeatBadge>新紀錄！</FeatBadge>}
                   <span className="text-muted-foreground">
                     {formatBestScore(bestScore)}
                   </span>
@@ -294,18 +289,7 @@ const Round = ({
         onKeyDown={handleKeyDown}
         paper={
           <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-            {streak >= 2 && (
-              // A new key for each count, so that it pops again
-              <Badge
-                key={streak}
-                className={cn(
-                  'motion-safe:animate-pop absolute top-3 right-3',
-                  highlightClassNames,
-                )}
-              >
-                {`連中 ${streak} 題 🔥`}
-              </Badge>
-            )}
+            <StreakBadge streak={streak} className="absolute top-3 right-3" />
             <Typography variant="h3" className="font-bold">
               {entry.term}
             </Typography>
