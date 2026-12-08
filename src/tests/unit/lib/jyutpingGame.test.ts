@@ -116,7 +116,8 @@ describe('typeInput', () => {
     ['  AA2   Zai2 ', ['aa2', 'zai2']],
     ['aa2 za', ['aa2', 'za']],
     ['aa zai2', ['aa', 'zai2']],
-    ['aa7zai2', ['aa7', 'zai2']],
+    ['aa7zai2', ['aa7zai2']], // Only a tone after letters ends a syllable
+    ['1234', ['1234']],
     ['ａａ２　ｚａｉ２', ['aa2', 'zai2']], // Full width, from a Chinese input method
     ['', []],
   ])('should split %o into syllables', (input, syllables) => {
@@ -154,6 +155,7 @@ describe('canSubmit', () => {
     ['aa7 zai2', 'tone 7'],
     ['aa0 zai2', 'tone 0'],
     ['2 zai2', 'a tone alone'],
+    ['aaaaaaaa1 zai2', 'more than 7 letters'],
     ['a-a2 zai2', 'a sign that is no letter'],
   ])('should not allow %o: %s', (input) => {
     expect(asking(typeInput(startOne(), input)).canSubmit).toBe(false);

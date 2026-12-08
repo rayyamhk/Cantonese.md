@@ -3,6 +3,7 @@
 
 import { sample } from '@/lib/sample';
 import type { ContentType } from '@/configurations/registry';
+import { jyutpingSyllable } from '@/configurations/schemas/baseSchema';
 
 export type Phrase = {
   text: string;
@@ -125,17 +126,22 @@ const ask = (
 export const startRound = (phrases: Phrase[], random = Math.random) =>
   ask(sample(phrases, ROUND_LENGTH, random), 0, 0, 0);
 
-// A tone ends a syllable, so the reader may leave out the spaces. A Chinese
-// input method may type letters and digits full width.
+// Spelt as the readings of entries are. A syllable that does not exist, such
+// as zeoi2, is still one, and is graded wrong rather than refused.
+const wellFormedSyllable = new RegExp(`^${jyutpingSyllable.source}$`);
+
+// Where a syllable is complete
+const syllableEnd = new RegExp(`(?<=${jyutpingSyllable.source})`);
+
+// A syllable ends where one is complete, so the reader may leave out the
+// spaces. A Chinese input method may type letters and digits full width.
 const splitSyllables = (input: string) =>
   input
     .normalize('NFKC')
     .toLowerCase()
-    .match(/[^\s\d]*\d|[^\s\d]+/g) ?? [];
-
-// Letters, then a tone. A syllable that does not exist, such as zeoi2, is still
-// one, and is graded wrong rather than refused.
-const wellFormedSyllable = /^[a-z]+[1-6]$/;
+    .split(/\s+/)
+    .flatMap((word) => word.split(syllableEnd))
+    .filter(Boolean);
 
 export const typeInput = (round: Round, input: string): Round => {
   if (round.phase !== 'asking') {

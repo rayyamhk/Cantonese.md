@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-const jyutpingRegex = /^[a-z]{1,7}[1-6]( [a-z]{1,7}[1-6])*$/;
+// A syllable of Jyutping: letters, then a tone from 1 to 6
+export const jyutpingSyllable = /[a-z]{1,7}[1-6]/;
+
+const jyutpingRegex = new RegExp(
+  `^${jyutpingSyllable.source}( ${jyutpingSyllable.source})*$`,
+);
 
 export const JyutpingSchema = z
   .string()
