@@ -497,7 +497,7 @@ const PhraseRow = ({
       data-fade-start={fades.start || undefined}
       data-fade-end={fades.end || undefined}
       className={cn(
-        'relative flex w-full gap-x-1 overflow-x-auto overscroll-x-contain py-1 text-3xl leading-tight font-bold md:gap-x-2.5 md:text-4xl',
+        'relative flex w-full gap-x-1 overflow-x-auto overscroll-x-contain py-1 text-3xl leading-tight font-bold md:gap-x-1.5 md:text-4xl',
         // Slides, unless the reader has reduce motion on
         'motion-safe:scroll-smooth',
         // Swiped, with no scrollbar, and a ring inside, since the edges fade
