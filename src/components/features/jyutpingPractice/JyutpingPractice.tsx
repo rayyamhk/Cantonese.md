@@ -1,6 +1,5 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -9,7 +8,11 @@ import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
-import { formatBestScore } from '@/components/features/games/BestScore';
+import {
+  formatBestScore,
+  RoundBestScore,
+} from '@/components/features/games/BestScore';
+import { Confetti } from '@/components/features/games/Confetti';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
@@ -118,28 +121,31 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
     const { score, total, message } = round;
     return (
       <Board>
-        <Card className="h-full items-center justify-center gap-6 px-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <Typography className="text-muted-foreground">你答啱咗</Typography>
-            <Typography as="p" className="text-5xl font-bold md:text-6xl">
-              {score}/{total}
-            </Typography>
-            <Typography className="text-muted-foreground">題</Typography>
-          </div>
-          <Typography variant="h4" as="p">
-            {message}
-          </Typography>
-          {bestScore !== null && (
-            <div className="flex items-center gap-2 text-sm">
-              {isNewBest && <Badge variant="secondary">新紀錄！</Badge>}
-              <span className="text-muted-foreground">
-                {formatBestScore(bestScore, ROUND_LENGTH)}
-              </span>
+        <Card className="relative h-full items-center justify-center px-6 text-center">
+          {round.isCelebrated && <Confetti />}
+          {/* Positioned, so that all of it shows above the confetti */}
+          <div className="relative flex flex-col items-center gap-6">
+            <div className="flex flex-col items-center gap-1">
+              <Typography className="text-muted-foreground">
+                你答啱咗
+              </Typography>
+              <Typography as="p" className="text-5xl font-bold md:text-6xl">
+                {score}/{total}
+              </Typography>
+              <Typography className="text-muted-foreground">題</Typography>
             </div>
-          )}
-          <Button size="xl" onClick={onRestart}>
-            再玩一次
-          </Button>
+            <Typography variant="h4" as="p">
+              {message}
+            </Typography>
+            <RoundBestScore
+              bestScore={bestScore}
+              isNewBest={isNewBest}
+              roundLength={ROUND_LENGTH}
+            />
+            <Button size="xl" onClick={onRestart}>
+              再玩一次
+            </Button>
+          </div>
         </Card>
       </Board>
     );

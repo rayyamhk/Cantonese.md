@@ -297,6 +297,17 @@ describe('JyutpingPractice at the end of a round', () => {
     expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
   });
 
+  it.each([
+    [8, true],
+    [10, true],
+    [7, false],
+  ])('should throw confetti for a score of %i: %s', async (score, isThrown) => {
+    render(<JyutpingPractice />);
+    await playRound(score);
+
+    expect(document.querySelector('[data-confetti]') !== null).toBe(isThrown);
+  });
+
   it('should save the first round as a new best, under its own key', async () => {
     localStorage.setItem('guess-best-score', '3');
     render(<JyutpingPractice />);
@@ -305,7 +316,8 @@ describe('JyutpingPractice at the end of a round', () => {
 
     await playRound(7);
 
-    expect(screen.getByText('新紀錄！')).toBeInTheDocument();
+    // A feat, like a streak
+    expect(screen.getByText('新紀錄！')).toHaveClass('text-amber-700');
     expect(screen.getAllByText('最高分：7/10').length).toBeGreaterThan(0);
     expect(localStorage.getItem(KEY)).toBe('7');
     expect(localStorage.getItem('guess-best-score')).toBe('3');

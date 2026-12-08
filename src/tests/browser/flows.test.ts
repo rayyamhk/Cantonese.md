@@ -37,6 +37,22 @@ const open = async (page: Page, path: string) => {
   await waitForReact(page);
 };
 
+// Keyframe animations, and transitions of position or size. Buttons fade their
+// colours too, which reduce motion allows.
+const countMovements = (locator: Locator) =>
+  locator.evaluate(
+    (element) =>
+      element
+        .getAnimations({ subtree: true })
+        .filter(
+          (animation) =>
+            !(animation instanceof CSSTransition) ||
+            /^(transform|translate|scale|rotate|width|height|top|left)$/.test(
+              animation.transitionProperty,
+            ),
+        ).length,
+  );
+
 const expectEntryPage = async (page: Page, term: string) => {
   await expect(page).toHaveURL(getEntryPath(term));
   await expect(
@@ -360,22 +376,6 @@ test.describe('guessing game', () => {
     await expect(game.getByText('10/10', { exact: true })).toBeVisible();
   };
 
-  // Keyframe animations, and transitions of position or size. Buttons fade their
-  // colours too, which reduce motion allows.
-  const countMovements = (locator: Locator) =>
-    locator.evaluate(
-      (element) =>
-        element
-          .getAnimations({ subtree: true })
-          .filter(
-            (animation) =>
-              !(animation instanceof CSSTransition) ||
-              /^(transform|translate|scale|rotate|width|height|top|left)$/.test(
-                animation.transitionProperty,
-              ),
-          ).length,
-    );
-
   test('should pop a right answer and shake a wrong one', async ({ page }) => {
     await open(page, listPath);
     const game = getGame(page);
@@ -495,6 +495,29 @@ test.describe('jyutping practice', () => {
         .map((part) => part.outerHTML.slice(0, 200)),
     );
 
+  // What of the end screen the confetti covers, which none of it may be. The
+  // confetti lets the mouse through, so it is caught for a moment to find out.
+  const getUnderConfetti = (page: Page) =>
+    getBoard(page).evaluate((board) => {
+      const confetti = board.querySelector<HTMLElement>('[data-confetti]')!;
+      confetti.style.pointerEvents = 'auto';
+      const covered = [
+        ...board.querySelectorAll('p, button, [data-slot=badge], span'),
+      ]
+        .filter((part) => part.closest('[data-confetti]') === null)
+        .filter((part) => {
+          const box = part.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          );
+          return !part.contains(top);
+        })
+        .map((part) => part.textContent);
+      confetti.style.pointerEvents = '';
+      return covered;
+    });
+
   // Only the longest phrases the game asks about: an idiom with one becomes
   // an idiom of that phrase alone, which the game asks about once
   const serveLongestPhrases = (page: Page) =>
@@ -591,6 +614,10 @@ test.describe('jyutping practice', () => {
     await expect(page.getByText('粵拼大師！')).toBeVisible();
     // The first round of a new browser is always a new best score
     await expect(page.getByText('新紀錄！')).toBeVisible();
+    const confetti = getBoard(page).locator('[data-confetti]');
+    await expect(confetti).toBeVisible();
+    expect(await countMovements(confetti)).toBeGreaterThan(0);
+    expect(await getUnderConfetti(page)).toEqual([]);
     heights.add(await getBoardHeight(page));
 
     expect(phrases.size).toBe(10);
@@ -599,6 +626,25 @@ test.describe('jyutping practice', () => {
     await page.getByRole('button', { name: '再玩一次' }).click();
     await expect(page.getByText('第 1/10 題')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '粵拼' })).toBeEnabled();
+  });
+
+  test('should keep still with reduce motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, practicePath);
+    const board = getBoard(page);
+
+    // All right, for a streak, a full progress bar and confetti
+    for (let question = 1; question <= 10; question++) {
+      await typeAnswer(page, true);
+      expect(await countMovements(board)).toBe(0);
+      await page
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(page.getByText('粵拼大師！')).toBeVisible();
+    await expect(board.locator('[data-confetti]')).toBeHidden();
+    expect(await countMovements(board)).toBe(0);
   });
 
   test('should keep the streak clear of the top row, on the longest phrases', async ({
