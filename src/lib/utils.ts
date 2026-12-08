@@ -23,9 +23,13 @@ export const getGithubMarkdownUrl = (
     fileName,
   )}.md`;
 
-// A new issue, filled in for the reader to send or change
-export const getGithubNewIssueUrl = (title: string, body: string) =>
-  `${homepage}/issues/new?${new URLSearchParams({ title, body })}`;
+// A new issue from a template in .github/ISSUE_TEMPLATE, filled in for the
+// reader to send or change
+export const getGithubNewIssueUrl = (issue: {
+  template: string;
+  title: string;
+  body: string;
+}) => `${homepage}/issues/new?${new URLSearchParams(issue)}`;
 
 export const getGithubProfileUrl = (username: string) =>
   `https://github.com/${username}`;

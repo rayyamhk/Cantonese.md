@@ -22,7 +22,7 @@ import {
 } from '@/lib/jyutpingGame';
 import { createBestScore } from '@/lib/bestScore';
 import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
-import { cn, getGithubMarkdownUrl, getGithubNewIssueUrl } from '@/lib/utils';
+import { cn, getGithubNewIssueUrl } from '@/lib/utils';
 
 const bestScoreStore = createBestScore({
   key: 'jyutping-best-score',
@@ -86,18 +86,18 @@ const Board = ({ children }: { children: ReactNode }) => (
 );
 
 // An issue that says which reading looks wrong, and where it can be fixed
-const getReportUrl = ({ text, jyutping, source }: Phrase, marks: Mark[]) =>
-  getGithubNewIssueUrl(
-    `讀音有錯：${text}`,
-    [
-      `詞語：${text}`,
-      `記錄嘅讀音：${jyutping}`,
-      `我打嘅讀音：${marks.map(({ typed }) => typed).join(' ')}`,
-      `出處：${getGithubMarkdownUrl(source.contentType, source.fileName)}`,
-      '',
-      '我覺得啱嘅讀音係：',
+// An issue that says which reading looks wrong. What the reader typed is likely
+// what they think is right, and they can change it before sending.
+const getReportUrl = ({ text, jyutping }: Phrase, marks: Mark[]) =>
+  getGithubNewIssueUrl({
+    template: 'jyutping_error.md',
+    title: `粵拼錯誤：${text}`,
+    body: [
+      `顯示嘅粵拼：${jyutping}，`,
+      `正確嘅粵拼：${marks.map(({ typed }) => typed).join(' ')}，`,
+      '出處：粵拼練習。',
     ].join('\n'),
-  );
+  });
 
 type RoundBoardProps = {
   phrases: Phrase[];

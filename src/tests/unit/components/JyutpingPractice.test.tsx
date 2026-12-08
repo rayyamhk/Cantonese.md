@@ -196,21 +196,16 @@ describe('JyutpingPractice', () => {
     const { phrase, reading, typed } = await answer(false);
     const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
     const url = new URL(link.getAttribute('href')!);
-    const source = summaries.find(
-      ({ term, answer }) => term === phrase || answer === phrase,
-    )!;
 
     expect(`${url.origin}${url.pathname}`).toBe(
       'https://github.com/rayyamhk/Cantonese.md/issues/new',
     );
-    expect(url.searchParams.get('title')).toBe(`讀音有錯：${phrase}`);
-    const body = url.searchParams.get('body')!;
-    expect(body).toContain(phrase);
-    expect(body).toContain(reading);
-    expect(body).toContain(typed);
-    expect(body).toContain(
-      `https://github.com/rayyamhk/Cantonese.md/blob/main/src/contents/idioms/${encodeURIComponent(source.fileName)}.md`,
-    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      template: 'jyutping_error.md',
+      title: `粵拼錯誤：${phrase}`,
+      // What the reader typed is likely what they think is right
+      body: `顯示嘅粵拼：${reading}，\n正確嘅粵拼：${typed}，\n出處：粵拼練習。`,
+    });
   });
 
   it('should report the syllables as they were graded', async () => {
@@ -226,7 +221,7 @@ describe('JyutpingPractice', () => {
     const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
     const body = new URL(link.getAttribute('href')!).searchParams.get('body')!;
 
-    expect(body).toContain(`我打嘅讀音：${reading}\n`);
+    expect(body).toContain(`正確嘅粵拼：${reading}，`);
   });
 
   it('should move on to another phrase, with nothing typed', async () => {
