@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { addresses, staticPageAddresses } from '@/lib/addresses';
 import { contentTypes, type ContentType } from '@/configurations/registry';
 import {
+  fontFaces,
   getInternalPaths,
   getJsonLd,
   getJsonLdNodes,
@@ -69,6 +70,25 @@ describe('the site', () => {
       missing: [],
       unexpected: [],
     });
+  });
+
+  // A Chinese font comes in about a hundred ranges of characters, and the
+  // stylesheet that declares them blocks the first paint. A variable font
+  // covers every weight with one file per range, instead of one per weight.
+  it('should declare each range of a font once, whatever its weight', () => {
+    const groups = Map.groupBy(
+      fontFaces,
+      ({ file, family, unicodeRange }) => `${file} ${family} ${unicodeRange}`,
+    );
+    const problems = [...groups.values()].flatMap(([face, ...others]) =>
+      face && others.length > 0
+        ? [
+            `${face.file}: ${face.family} ${face.unicodeRange.slice(0, 30)}… is declared ${others.length + 1} times`,
+          ]
+        : [],
+    );
+
+    expect(problems).toEqual([]);
   });
 });
 

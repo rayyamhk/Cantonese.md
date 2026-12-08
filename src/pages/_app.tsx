@@ -6,15 +6,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import '@/styles/globals.css';
 
+// Variable fonts, which have every weight in one file for each range of
+// characters. Fixed weights repeat the ranges, about a hundred for Chinese.
 const notoSansTC = Noto_Sans_TC({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
   display: 'swap',
 });
 

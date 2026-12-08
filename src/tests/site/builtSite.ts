@@ -61,6 +61,27 @@ export const linkTargets = new Set([
   ...otherFiles.map((file) => `/${file}`),
 ]);
 
+export type FontFace = {
+  file: string;
+  family: string;
+  unicodeRange: string;
+};
+
+// Every @font-face rule in the built stylesheets
+export const fontFaces: FontFace[] = otherFiles
+  .filter((file) => file.endsWith('.css'))
+  .flatMap((file) =>
+    [...read(file).matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => {
+      const get = (property: string) =>
+        body?.match(new RegExp(`${property}:([^;]*)`))?.[1]?.trim() ?? '';
+      return {
+        file,
+        family: get('font-family'),
+        unicodeRange: get('unicode-range'),
+      };
+    }),
+  );
+
 export const sitemapUrls = [
   ...parse('sitemap.xml', 'application/xml').querySelectorAll('loc'),
 ].map((loc) => loc.textContent);
