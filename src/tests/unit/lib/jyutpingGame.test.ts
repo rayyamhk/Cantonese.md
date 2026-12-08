@@ -1,0 +1,291 @@
+import { describe, expect, it } from 'vitest';
+import {
+  isPlayable,
+  moveOn,
+  startRound,
+  submit,
+  typeInput,
+  type Phrase,
+  type Round,
+} from '@/lib/jyutpingGame';
+
+const createPhrase = (text: string, jyutping: string): Phrase => ({
+  text,
+  jyutping,
+  source: { contentType: 'idioms', fileName: text },
+});
+
+// Phrases named 001, 002, ..., each read as one syllable
+const createPhrases = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    createPhrase(String(index + 1).padStart(3, '0'), 'jat1'),
+  );
+
+const asking = (round: Round) => {
+  if (round.phase !== 'asking') {
+    throw new Error(`The round is ${round.phase}, not asking`);
+  }
+  return round;
+};
+
+describe('isPlayable', () => {
+  it.each([
+    ['啞仔', 'aa2 zai2'],
+    ['一二三四五六七八', 'jat1 ji6 saam1 sei3 ng5 luk6 cat1 baat3'],
+  ])('should allow %o', (text, jyutping) => {
+    expect(isPlayable(createPhrase(text, jyutping))).toBe(true);
+  });
+
+  it.each([
+    [
+      '一二三四五六七八九',
+      'jat1 ji6 saam1 sei3 ng5 luk6 cat1 baat3 gau2',
+      'too long for the board',
+    ],
+    ['啞仔，', 'aa2 zai2', 'a character that is not Chinese'],
+    ['OK仔', 'zai2', 'a character that is not Chinese'],
+  ])('should not allow %o: %s', (text, jyutping) => {
+    expect(isPlayable(createPhrase(text, jyutping))).toBe(false);
+  });
+});
+
+describe('startRound', () => {
+  it('should ask about 10 different phrases, from the first', () => {
+    for (let i = 0; i < 50; i++) {
+      const round = asking(startRound(createPhrases(30)));
+      const texts = round.phrases.map(({ text }) => text);
+
+      expect(texts).toHaveLength(10);
+      expect(new Set(texts).size).toBe(10);
+      expect(round).toMatchObject({
+        phrase: round.phrases[0],
+        number: 1,
+        total: 10,
+        score: 0,
+        streak: 0,
+        input: '',
+        syllables: [],
+        canSubmit: false,
+      });
+    }
+  });
+
+  it('should pick by the random numbers it is given', () => {
+    const round = asking(startRound(createPhrases(30), () => 0.999));
+
+    expect(round.phrases.map(({ text }) => text)).toEqual([
+      '030',
+      '029',
+      '028',
+      '027',
+      '026',
+      '025',
+      '024',
+      '023',
+      '022',
+      '021',
+    ]);
+  });
+
+  it('should ask about every phrase when there are fewer than 10', () => {
+    const round = asking(startRound(createPhrases(6)));
+
+    expect(round.phrases.map(({ text }) => text).toSorted()).toEqual([
+      '001',
+      '002',
+      '003',
+      '004',
+      '005',
+      '006',
+    ]);
+    expect(round.total).toBe(6);
+  });
+});
+
+// A round of one phrase, 啞仔 aa2 zai2
+const startOne = () => startRound([createPhrase('啞仔', 'aa2 zai2')]);
+
+describe('typeInput', () => {
+  it('should keep the input as typed', () => {
+    expect(asking(typeInput(startOne(), ' AA2 zai')).input).toBe(' AA2 zai');
+  });
+
+  it.each([
+    ['aa2 zai2', ['aa2', 'zai2']],
+    ['aa2zai2', ['aa2', 'zai2']],
+    ['  AA2   Zai2 ', ['aa2', 'zai2']],
+    ['aa2 za', ['aa2', 'za']],
+    ['aa zai2', ['aa', 'zai2']],
+    ['aa7zai2', ['aa7', 'zai2']],
+    ['ａａ２　ｚａｉ２', ['aa2', 'zai2']], // Full width, from a Chinese input method
+    ['', []],
+  ])('should split %o into syllables', (input, syllables) => {
+    expect(
+      asking(typeInput(startOne(), input)).syllables.map(({ typed }) => typed),
+    ).toEqual(syllables);
+  });
+
+  it('should say which syllables are complete: letters, then a tone from 1 to 6', () => {
+    expect(
+      asking(typeInput(startOne(), 'aa2 za aa7 2 zeoi2')).syllables,
+    ).toEqual([
+      { typed: 'aa2', isComplete: true },
+      { typed: 'za', isComplete: false },
+      { typed: 'aa7', isComplete: false },
+      { typed: '2', isComplete: false },
+      { typed: 'zeoi2', isComplete: true },
+    ]);
+  });
+});
+
+describe('canSubmit', () => {
+  it.each(['aa2 zai2', 'aa2zai2', 'AA2 ZAI2', 'zeoi2 zai2', 'aa1 zai6'])(
+    'should allow %o, a syllable with a tone for each character',
+    (input) => {
+      expect(asking(typeInput(startOne(), input)).canSubmit).toBe(true);
+    },
+  );
+
+  it.each([
+    ['', 'nothing'],
+    ['aa2', 'too few syllables'],
+    ['aa2 zai2 jat1', 'too many syllables'],
+    ['aa2 zai', 'no tone'],
+    ['aa7 zai2', 'tone 7'],
+    ['aa0 zai2', 'tone 0'],
+    ['2 zai2', 'a tone alone'],
+    ['a-a2 zai2', 'a sign that is no letter'],
+  ])('should not allow %o: %s', (input) => {
+    expect(asking(typeInput(startOne(), input)).canSubmit).toBe(false);
+  });
+});
+
+const answer = (round: Round, input: string) => submit(typeInput(round, input));
+
+describe('submit', () => {
+  it('should mark every syllable right when the reading is right', () => {
+    expect(answer(startOne(), 'AA2zai2')).toMatchObject({
+      phase: 'answered',
+      isRight: true,
+      marks: [
+        { typed: 'aa2', expected: 'aa2', isRight: true },
+        { typed: 'zai2', expected: 'zai2', isRight: true },
+      ],
+      answeredCount: 1,
+      score: 1,
+      streak: 1,
+    });
+  });
+
+  it.each([
+    ['aa3 zai2', 'the wrong tone'],
+    ['ngaa2 zai2', 'another spelling'],
+    ['zeoi2 zai2', 'a syllable that does not exist'],
+  ])('should mark only the first syllable wrong for %o: %s', (input) => {
+    const [first] = input.toLowerCase().split(' ');
+
+    expect(answer(startOne(), input)).toMatchObject({
+      phase: 'answered',
+      isRight: false,
+      marks: [
+        { typed: first, expected: 'aa2', isRight: false },
+        { typed: 'zai2', expected: 'zai2', isRight: true },
+      ],
+      answeredCount: 1,
+      score: 0,
+      streak: 0,
+    });
+  });
+
+  it('should do nothing until it can be submitted', () => {
+    const round = typeInput(startOne(), 'aa2 zai');
+
+    expect(submit(round)).toBe(round);
+  });
+
+  it('should allow one try only', () => {
+    const answered = answer(startOne(), 'aa3 zai2');
+
+    expect(typeInput(answered, 'aa2 zai2')).toBe(answered);
+    expect(submit(answered)).toBe(answered);
+  });
+});
+
+// Plays a round of phrases read jat1, answering in turn as many as there are
+// answers, true for right ones
+const play = (answers: boolean[], total = answers.length) =>
+  answers.reduce<Round>(
+    (round, isRight) => moveOn(answer(round, isRight ? 'jat1' : 'jat2')),
+    startRound(createPhrases(total)),
+  );
+
+describe('moveOn', () => {
+  it('should ask the next phrase, with nothing typed', () => {
+    const round = asking(startRound(createPhrases(10)));
+    const next = moveOn(answer(round, 'jat1'));
+
+    expect(next).toMatchObject({
+      phase: 'asking',
+      phrase: round.phrases[1],
+      number: 2,
+      answeredCount: 1,
+      score: 1,
+      input: '',
+      syllables: [],
+      canSubmit: false,
+    });
+  });
+
+  it('should not move on before an answer', () => {
+    const round = startRound(createPhrases(10));
+
+    expect(moveOn(round)).toBe(round);
+  });
+
+  it('should count right answers in a row, from 0 after a wrong one', () => {
+    const answers = [true, true, false, true];
+    const streaks = answers.map(
+      (_, index) => asking(play(answers.slice(0, index + 1), 10)).streak,
+    );
+
+    expect(streaks).toEqual([1, 2, 0, 1]);
+  });
+
+  it('should say which question is the last', () => {
+    expect(asking(play([], 10)).isLast).toBe(false);
+    expect(asking(play(Array(8).fill(true), 10)).isLast).toBe(false);
+    expect(asking(play(Array(9).fill(true), 10)).isLast).toBe(true);
+  });
+});
+
+describe('the end of a round', () => {
+  it.each([
+    [10, '粵拼大師！', true],
+    [9, '好掂！', true],
+    [8, '好掂！', true],
+    [7, '唔錯，繼續練！', false],
+    [5, '唔錯，繼續練！', false],
+    [4, '慢慢嚟，睇下對照表！', false],
+    [0, '慢慢嚟，睇下對照表！', false],
+  ])(
+    'should score %i out of 10 with %o, and confetti: %s',
+    (score, message, isCelebrated) => {
+      const answers = Array.from({ length: 10 }, (_, index) => index < score);
+
+      expect(play(answers)).toEqual({
+        phase: 'finished',
+        score,
+        total: 10,
+        message,
+        isCelebrated,
+      });
+    },
+  );
+
+  it('should not move on from the end', () => {
+    const round = play(Array(10).fill(true));
+
+    expect(moveOn(round)).toBe(round);
+    expect(submit(typeInput(round, 'jat1'))).toBe(round);
+  });
+});

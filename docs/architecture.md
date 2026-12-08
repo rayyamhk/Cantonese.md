@@ -31,7 +31,7 @@ src/
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useEntrySummaries)
-├── lib/             # Shared utilities (cn, site addresses, random samples, entries, entry history, entry selection, entry search, Jyutping of an article, theme, the guessing game, the best score of a game)
+├── lib/             # Shared utilities (cn, site addresses, random samples, entries, entry history, entry selection, entry search, Jyutping of an article, theme, the guessing game, the Jyutping practice, the best score of a game)
 ├── pages/           # Next.js routes using the Page Router (SSG), with a folder of pages for each content type
 ├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
@@ -52,6 +52,7 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Entry summaries (`src/hooks/useEntrySummaries.ts`)**: The only place that loads entry summaries in the browser, from the public JSON. It says whether the summaries of one content type, or of all of them, are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
 - **Theme (`src/lib/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
 - **Guessing game (`src/lib/guessingGame.ts`)**: The rules of a round of 估一估 on the idioms list page: which options each question offers, how the score and the streak count, and when the round is over. A round is plain data that each answer and each move turns into the next, so the rules are tested without a page. The game on the page shows the round, and handles the focus, the keys and what screen readers hear.
+- **Jyutping practice (`src/lib/jyutpingGame.ts`)**: The rules of a round of 粵拼練習: which phrases it asks about, how the typed input splits into syllables and when it can be submitted, how each syllable is graded against the reading, how the score and the streak count, and when the round is over. Like the guessing game's, a round is plain data that each move turns into the next. The rules know nothing about where a phrase comes from.
 - **Best score (`src/lib/bestScore.ts`)**: The only place that keeps a game's best score, in the reader's browser and nowhere else. Each game names its own key and round length, so the best scores of two games never mix. It treats blocked storage or an invalid value as no best score, and tells the game when another tab saves a new one.
 - **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.

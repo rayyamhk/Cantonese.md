@@ -56,8 +56,24 @@ _Avoid_: Solution, meaning
 The game on the idioms list page, 估一估, in which a reader picks the answer to a term.
 _Avoid_: Quiz, test
 
+**Jyutping practice**:
+The game at its own page, 粵拼練習, in which a reader types the reading of a phrase.
+_Avoid_: Jyutping quiz, typing game
+
+**Phrase**:
+The Chinese characters that a question of the Jyutping practice asks about, such as the term or the answer of an idiom. It knows where it came from, but the game does not.
+_Avoid_: Word, prompt
+
+**Reading**:
+The Jyutping of a phrase as its entry records it, one syllable for each character. The Jyutping practice takes no other reading as right.
+_Avoid_: Pronunciation, romanisation
+
+**Syllable**:
+The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
+_Avoid_: Sound
+
 **Round**:
-One play of the guessing game: 10 questions about different entries, then a score.
+One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score.
 _Avoid_: Game, session, level
 
 **Option**:
@@ -69,5 +85,5 @@ The right answers in a row in a round (連中). A wrong answer ends it.
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round finished in the reader's browser, kept there and nowhere else (最高分).
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Each game keeps its own.
 _Avoid_: High score
