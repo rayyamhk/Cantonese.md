@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Section } from '@/components/Section';
-import { useFetchEntrySummaries } from '@/hooks/useQuery';
+import { useLoadEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
 import { sampleSuggestions } from '@/lib/entrySelection';
 import type { EntrySummary } from '@/configurations/types';
@@ -31,13 +31,13 @@ const SuggestionsSection = <T extends ContentType>({
   currentFileName,
 }: SuggestionsProps<T>) => {
   const [entries, setEntries] = useState(initialEntries);
-  const fetchEntrySummaries = useFetchEntrySummaries(contentType);
+  const loadEntrySummaries = useLoadEntrySummaries(contentType);
   const {
     mutate: shuffle,
     isPending,
     isError,
   } = useMutation({
-    mutationFn: fetchEntrySummaries,
+    mutationFn: loadEntrySummaries,
     networkMode: 'always', // Fail when offline instead of waiting for the network
     onSuccess: (summaries) =>
       setEntries(sampleSuggestions(summaries, currentFileName)),

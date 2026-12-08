@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { type ContentType } from '@/configurations/registry';
 import { fetchEntrySummaries } from '@/lib/api';
 
@@ -22,12 +22,4 @@ export const useEntrySummariesQuery = <T extends ContentType>(
   options: QueryOptions<T>,
 ) => {
   return useQuery(getQueryOptions(options));
-};
-
-// Fetches on demand, or returns what an earlier query already fetched
-export const useFetchEntrySummaries = <T extends ContentType>(
-  contentType: T,
-) => {
-  const queryClient = useQueryClient();
-  return () => queryClient.fetchQuery(getQueryOptions({ contentType }));
 };
