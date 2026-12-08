@@ -54,7 +54,6 @@ skills-lock.json
 
 !public/api
 public/api/*
-!public/api/dictionary.json
 public/sitemap.xml
 public/_headers
 TODO.md
