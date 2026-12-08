@@ -47,7 +47,7 @@ const bestScoreStore = createBestScore({
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
-export const JyutpingPractice = () => {
+export const JyutpingPractice = ({ className }: { className?: string }) => {
   const { state, retry } = useEntrySummaries('idioms');
   const phrases = useMemo(
     () => (state.status === 'ready' ? phrasesFromIdioms(state.summaries) : []),
@@ -64,7 +64,7 @@ export const JyutpingPractice = () => {
   );
 
   return (
-    <Section className="pt-0 md:pt-0 lg:pt-0">
+    <Section className={cn('pt-0 md:pt-0 lg:pt-0', className)}>
       {state.status === 'ready' ? (
         // A new key starts a new round, with nothing kept from the last one
         <RoundBoard

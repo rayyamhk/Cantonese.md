@@ -737,6 +737,42 @@ test.describe('jyutping practice', () => {
     }
   });
 
+  test('should show the reference below the board, fitting a phone', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    // What holds the tables, under its heading
+    const tones = page.getByRole('table', { name: '六個聲調' });
+    await expect(tones).toBeVisible();
+    const reference = tones.locator('..');
+    const heading = reference.getByRole('heading', {
+      level: 2,
+      name: '粵拼對照表',
+    });
+    await expect(heading).toBeVisible();
+    const board = (await getBoard(page).boundingBox())!;
+
+    // Directly below the board
+    expect((await heading.boundingBox())!.y).toBeGreaterThan(
+      board.y + board.height,
+    );
+
+    // Nothing in it is cut off or pushed out sideways, even on a phone
+    expect(
+      await reference.evaluate((element) =>
+        [element, ...element.querySelectorAll('*')]
+          .filter(
+            (part) =>
+              part.scrollWidth > part.clientWidth + 1 ||
+              part.getBoundingClientRect().right >
+                document.documentElement.clientWidth,
+          )
+          .map((part) => part.outerHTML.slice(0, 200)),
+      ),
+    ).toEqual([]);
+  });
+
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
     await serveLongestPhrases(page);
     // A best score shows in the corner, above the top row
