@@ -1,5 +1,5 @@
-import { addresses } from '@/lib/addresses';
-import { getGithubProfileUrl } from '@/lib/utils';
+import { addresses, logoImageUrl } from '@/lib/addresses';
+import { getGithubHomepageUrl, getGithubProfileUrl } from '@/lib/utils';
 import { type ContentType } from './registry';
 import type { Entry } from './types';
 
@@ -35,6 +35,54 @@ type SeoProviders = {
 };
 
 const language = 'yue-Hant';
+
+// Search engines take the name and logo of the site from its home page
+export const homePageSeo = (): SeoMeta => {
+  const { canonicalUrl, jsonLdId } = addresses.home;
+  const title = toTitle('開源粵語知識庫');
+  const description =
+    '一個開源嘅粵語知識庫，收錄歇後語、俗語同文化。所有內容用 Markdown 格式保存，為粵語保育同 AI 訓練提供高質素嘅數據。';
+  const websiteId = jsonLdId('website');
+  const organizationId = jsonLdId('organization');
+
+  return {
+    title,
+    description,
+    canonicalUrl,
+    ogType: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': canonicalUrl,
+          url: canonicalUrl,
+          name: title,
+          description,
+          inLanguage: language,
+          isPartOf: { '@id': websiteId },
+        },
+        {
+          '@type': 'WebSite',
+          '@id': websiteId,
+          url: canonicalUrl,
+          name: siteName,
+          description,
+          inLanguage: language,
+          publisher: { '@id': organizationId },
+        },
+        {
+          '@type': 'Organization',
+          '@id': organizationId,
+          url: canonicalUrl,
+          name: siteName,
+          logo: logoImageUrl,
+          sameAs: [getGithubHomepageUrl()],
+        },
+      ],
+    },
+  };
+};
 
 export const seoProviders: SeoProviders = {
   idioms: (() => {

@@ -47,3 +47,5 @@ export const staticPageAddresses = [
 ];
 
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
+
+export const logoImageUrl = `${ORIGIN}/assets/brand.webp`;
