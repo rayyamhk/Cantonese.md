@@ -31,24 +31,18 @@ const readings = new Map(
   ]),
 );
 
-// The heading is named after the phrase alone, without the syllables under it
+// The heading names the phrase, apart from what is typed under it
 const findPhrase = async () =>
-  (await screen.findByRole('heading', { level: 2 })).getAttribute(
-    'aria-label',
-  )!;
+  (await screen.findByRole('heading', { level: 2 })).textContent!;
 
-// The characters of the phrase, each with what shows under it
-const getColumns = () => [
-  ...screen.getByRole('heading', { level: 2 }).children,
-];
+// The characters of the phrase, each with what is under it
+const getColumns = () => [...screen.getByRole('group').children];
 
-// What shows under each character, or null when nothing does
-const getSyllablesShown = () =>
-  getColumns().map(
-    (column) => column.querySelector('[data-syllable]')?.textContent ?? null,
-  );
-
-const getInput = () => screen.getByRole('textbox', { name: '粵拼' });
+// A field under each character
+const getFields = () => screen.getAllByRole('textbox');
+const getField = (index: number) => getFields()[index]!;
+const getTyped = () =>
+  getFields().map((field) => (field as HTMLInputElement).value);
 const getSubmit = () => screen.getByRole('button', { name: '提交' });
 
 // How each syllable of an answer turned out, and the right one when it was wrong
@@ -66,7 +60,8 @@ const answer = async (isRight: boolean) => {
   const typed = isRight
     ? reading
     : reading.replace(/\d$/, (tone) => (tone === '1' ? '2' : '1'));
-  await user.type(getInput(), typed);
+  await user.click(getField(0));
+  await user.keyboard(typed);
   await user.click(getSubmit());
   return { phrase, reading, typed };
 };
@@ -113,63 +108,138 @@ describe('JyutpingPractice', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('should have a field under each character, named after it', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+
+    expect(
+      getFields().map((field) => field.getAttribute('aria-label')),
+    ).toEqual([...phrase].map((character) => `「${character}」嘅粵拼`));
+    expect(getTyped()).toEqual(['', '', '']);
+  });
+
   it('should take Jyutping as typed, without a phone keyboard changing it', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
 
-    expect(getInput()).toHaveAttribute('autocomplete', 'off');
-    expect(getInput()).toHaveAttribute('autocorrect', 'off');
-    expect(getInput()).toHaveAttribute('autocapitalize', 'off');
-    expect(getInput()).toHaveAttribute('spellcheck', 'false');
+    for (const field of getFields()) {
+      expect(field).toHaveAttribute('autocomplete', 'off');
+      expect(field).toHaveAttribute('autocorrect', 'off');
+      expect(field).toHaveAttribute('autocapitalize', 'off');
+      expect(field).toHaveAttribute('spellcheck', 'false');
+    }
   });
 
-  it('should show each syllable under its character as it is typed', async () => {
+  it('should move to the next field once a syllable has a tone, or a space ends it', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
+    await user.click(getField(0));
 
-    expect(getSyllablesShown()).toEqual([null, null, null]);
-    expect(screen.getByText('0/3 個字')).toBeInTheDocument();
+    await user.keyboard('MAI4');
+    expect(getTyped()).toEqual(['mai4', '', '']);
+    expect(getField(1)).toHaveFocus();
 
-    await user.type(getInput(), 'MAI4min');
+    // A space alone stays
+    await user.keyboard(' min');
+    expect(getTyped()).toEqual(['mai4', 'min', '']);
+    expect(getField(1)).toHaveFocus();
 
-    expect(getSyllablesShown()).toEqual(['mai4', 'min', null]);
-    expect(screen.getByText('2/3 個字')).toBeInTheDocument();
+    await user.keyboard(' ');
+    expect(getField(2)).toHaveFocus();
   });
 
-  it('should point at the character whose syllable is being typed', async () => {
+  it('should not move on from a tone with no letters before it', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getField(0));
+
+    await user.keyboard('1234');
+
+    expect(getTyped()).toEqual(['1234', '', '']);
+    expect(getField(0)).toHaveFocus();
+  });
+
+  it('should go back to the field before with Backspace in an empty one', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getField(0));
+    await user.keyboard('mai4');
+
+    await user.keyboard('{Backspace}');
+    expect(getField(0)).toHaveFocus();
+    expect(getTyped()).toEqual(['mai4', '', '']);
+
+    await user.keyboard('{Backspace}');
+    expect(getTyped()).toEqual(['mai', '', '']);
+  });
+
+  it('should move between fields with the arrow keys at their ends', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getField(0));
+    await user.keyboard('mai4');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(getField(0)).toHaveFocus();
+
+    // Within the syllable, then past its end
+    await user.keyboard('{ArrowLeft}{ArrowRight}');
+    expect(getField(0)).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(getField(1)).toHaveFocus();
+  });
+
+  it('should fill the fields from the one pasted into', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getField(1));
+
+    await user.paste('MIN6 jat1 ji6');
+
+    expect(getTyped()).toEqual(['', 'min6', 'jat1']);
+    expect(getField(2)).toHaveFocus();
+  });
+
+  it('should go to the field of a character tapped', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
+
+    await user.click(screen.getAllByText([...phrase][2]!)[0]!);
+
+    expect(getField(2)).toHaveFocus();
+  });
+
+  it('should point at the character whose field is being typed in', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
     const getPointed = () =>
       getColumns().map((column) => column.hasAttribute('data-current'));
 
     expect(getPointed()).toEqual([true, false, false]);
 
-    // Until it has a tone
-    await user.type(getInput(), 'mai');
+    await user.click(getField(0));
+    await user.keyboard('mai');
     expect(getPointed()).toEqual([true, false, false]);
 
-    await user.type(getInput(), '4 min');
+    await user.keyboard('4');
     expect(getPointed()).toEqual([false, true, false]);
 
-    await user.clear(getInput());
-    await user.type(getInput(), readings.get(phrase)!);
-    expect(getPointed()).toEqual([false, false, false]);
-
-    await user.click(getSubmit());
-    expect(getPointed()).toEqual([false, false, false]);
+    await user.click(getField(2));
+    expect(getPointed()).toEqual([false, false, true]);
   });
 
   it('should allow submitting once each character has a syllable with a tone', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
+    const [first, second, third] = readings.get(phrase)!.split(' ');
 
     expect(getSubmit()).toBeDisabled();
 
-    await user.type(getInput(), 'mai4 min');
+    await user.click(getField(0));
+    await user.keyboard(`${first} ${second}`);
     expect(getSubmit()).toBeDisabled();
 
-    await user.clear(getInput());
-    await user.type(getInput(), readings.get(phrase)!);
+    await user.keyboard(`${third}`);
     expect(getSubmit()).toBeEnabled();
   });
 
@@ -209,7 +279,8 @@ describe('JyutpingPractice', () => {
     render(<JyutpingPractice />);
     await answer(false);
 
-    expect(getInput()).toBeDisabled();
+    // The marks take the place of the fields
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(getSubmit()).toBeDisabled();
   });
 
@@ -238,10 +309,8 @@ describe('JyutpingPractice', () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
     const reading = readings.get(phrase)!;
-    await user.type(
-      getInput(),
-      `  ${reading.toUpperCase().replaceAll(' ', '')}`,
-    );
+    await user.click(getField(0));
+    await user.paste(`  ${reading.toUpperCase().replaceAll(' ', '')}`);
     await user.click(getSubmit());
 
     const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
@@ -260,8 +329,7 @@ describe('JyutpingPractice', () => {
 
     expect(await findPhrase()).not.toBe(phrase);
     expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
-    expect(getInput()).toBeEnabled();
-    expect(getInput()).toHaveValue('');
+    expect(getTyped()).toEqual(['', '', '']);
   });
 });
 
@@ -309,26 +377,16 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     expect(getStatus()).toBeEmptyDOMElement();
   });
 
-  it('should describe the input with the phrase it asks about', async () => {
+  it('should name the phrase in a heading, apart from what is typed', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
-    expect(getInput()).toHaveAccessibleDescription(phrase);
-
-    await answer(true);
-    await user.click(screen.getByRole('button', { name: '下一題' }));
-
-    const next = await findPhrase();
-    expect(getInput()).toHaveAccessibleDescription(next);
-  });
-
-  it('should read the phrase alone while syllables show under it', async () => {
-    render(<JyutpingPractice />);
-    const phrase = await findPhrase();
-    await user.type(getInput(), 'mai4 min6');
+    await user.click(getField(0));
+    await user.keyboard('mai4 min6');
 
     expect(
       screen.getByRole('heading', { level: 2, name: phrase }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: phrase })).toBeInTheDocument();
   });
 
   it('should mark each syllable with more than a colour', async () => {
@@ -365,7 +423,7 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
   it('should play by keyboard: Enter submits, and Enter again moves on', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
-    await user.click(getInput());
+    await user.click(getField(0));
 
     await user.keyboard(`${readings.get(phrase)!}{Enter}`);
     expect(screen.getByRole('button', { name: '下一題' })).toHaveFocus();
@@ -373,18 +431,17 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     await user.keyboard('{Enter}');
     expect(await findPhrase()).not.toBe(phrase);
     expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
-    expect(getInput()).toHaveFocus();
+    expect(getField(0)).toHaveFocus();
   });
 
   it('should not submit with Enter before each character has a syllable', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
-    await user.click(getInput());
+    await user.click(getField(0));
 
     await user.keyboard('mai4 min6{Enter}');
 
-    expect(getInput()).toBeEnabled();
-    expect(getInput()).toHaveFocus();
+    expect(getField(2)).toHaveFocus();
     expect(screen.getByRole('button', { name: '下一題' })).toBeDisabled();
   });
 
@@ -401,15 +458,15 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     expect(screen.getByRole('button', { name: '再玩一次' })).toHaveFocus();
   });
 
-  it('should move the focus to the input of a new round', async () => {
+  it('should move the focus to the first field of a new round', async () => {
     render(<JyutpingPractice />);
     await playRound(3);
     await user.click(screen.getByRole('button', { name: '再玩一次' }));
     await findPhrase();
-    expect(getInput()).toHaveFocus();
+    expect(getField(0)).toHaveFocus();
   });
 
-  it('should move the focus to the input once it loads after a failure', async () => {
+  it('should move the focus to the first field once it loads after a failure', async () => {
     setupFetchMock({ scenario: 'error' });
     render(<JyutpingPractice />);
     await screen.findByRole('alert');
@@ -417,13 +474,14 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     setupFetchMock({ scenario: 'success', summaries });
     await user.click(screen.getByRole('button', { name: '再試' }));
     await findPhrase();
-    expect(getInput()).toHaveFocus();
+    expect(getField(0)).toHaveFocus();
   });
 
   it('should announce nothing while asking', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
-    await user.type(getInput(), 'mai4');
+    await user.click(getField(0));
+    await user.keyboard('mai4');
     expect(getStatus()).toBeEmptyDOMElement();
   });
 });

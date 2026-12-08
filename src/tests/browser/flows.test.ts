@@ -477,17 +477,19 @@ test.describe('jyutping practice', () => {
 
   // Within the board, since the page may have other headings
   const getPhrase = async (page: Page) =>
-    (await getBoard(page)
-      .getByRole('heading', { level: 2 })
-      .getAttribute('aria-label'))!;
+    (await getBoard(page).getByRole('heading', { level: 2 }).textContent())!;
+
+  // The field under a character, the first one unless asked
+  const getField = (page: Page, index = 0) =>
+    getBoard(page).getByRole('textbox').nth(index);
 
   const getBoardHeight = (page: Page) =>
     getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
 
   // What is cut off or pushed out sideways once nothing moves, which nothing
   // may be, even on the narrowest phone. A shake moves a syllable sideways for
-  // a moment. The text box scrolls what is typed, which shows in full under
-  // the phrase, and the phrase's row scrolls sideways to the character typed.
+  // a moment. The phrase's row scrolls sideways to the character typed, and
+  // its heading is read out but not shown.
   const getOverflows = (page: Page) =>
     getBoard(page).evaluate(async (board) => {
       // An animation cut short, such as a fade that restarts, has moved too
@@ -496,11 +498,12 @@ test.describe('jyutping practice', () => {
           .getAnimations({ subtree: true })
           .map(({ finished }) => finished.catch(() => undefined)),
       );
-      return [board, ...board.querySelectorAll(':not(input)')]
+      return [board, ...board.querySelectorAll(':not(h2)')]
         .filter(
           (part) =>
             part.scrollHeight > part.clientHeight + 1 ||
-            (part.scrollWidth > part.clientWidth + 1 && part.tagName !== 'H2'),
+            (part.scrollWidth > part.clientWidth + 1 &&
+              part.getAttribute('role') !== 'group'),
         )
         .map((part) => part.outerHTML.slice(0, 200));
     });
@@ -555,8 +558,7 @@ test.describe('jyutping practice', () => {
     });
 
   // The phrase, a row of characters that scrolls sideways
-  const getRow = (page: Page) =>
-    getBoard(page).getByRole('heading', { level: 2 });
+  const getRow = (page: Page) => getBoard(page).getByRole('group');
 
   // How far a character is from the middle of the row, in pixels
   const getOffCentre = (page: Page, index: number) =>
@@ -585,7 +587,8 @@ test.describe('jyutping practice', () => {
     const typed = isRight
       ? reading
       : reading.replace(/\d/g, (tone) => (tone === '1' ? '2' : '1'));
-    await page.getByRole('textbox', { name: '粵拼' }).fill(typed);
+    // Pasted, which fills the fields from the first
+    await getField(page).fill(typed);
     await page.getByRole('button', { name: '提交' }).click();
   };
 
@@ -626,7 +629,7 @@ test.describe('jyutping practice', () => {
     page,
   }) => {
     await open(page, practicePath);
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    await expect(getField(page)).toBeVisible();
     const height = await getBoardHeight(page);
     const heights = new Set<number>();
     const phrases = new Set<string>();
@@ -660,20 +663,19 @@ test.describe('jyutping practice', () => {
 
     await page.getByRole('button', { name: '再玩一次' }).click();
     await expect(page.getByText('第 1/10 題')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeEnabled();
+    await expect(getField(page)).toBeVisible();
   });
 
   test('should play a round by keyboard alone', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone has no keyboard');
 
     await open(page, practicePath);
-    const input = page.getByRole('textbox', { name: '粵拼' });
-    await expect(input).toBeVisible();
+    await expect(getField(page)).toBeVisible();
 
     // Into the game from the heading above it
     await page.getByRole('heading', { level: 1, name: '粵拼練習' }).click();
     await page.keyboard.press('Tab');
-    await expect(input).toBeFocused();
+    await expect(getField(page)).toBeFocused();
 
     for (let question = 1; question <= 10; question++) {
       await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
@@ -690,7 +692,44 @@ test.describe('jyutping practice', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.getByText('第 1/10 題')).toBeVisible();
-    await expect(input).toBeFocused();
+    await expect(getField(page)).toBeFocused();
+  });
+
+  test('should keep the text in the fields big enough that a phone does not zoom in', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+
+    const sizes = await getBoard(page)
+      .getByRole('textbox')
+      .evaluateAll((fields) =>
+        fields.map((field) => parseFloat(getComputedStyle(field).fontSize)),
+      );
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+
+  test('should fit the longest syllables in a field', async ({ page }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const syllables = new Set(
+      [...readings.values()].flatMap((reading) => reading.split(' ')),
+    );
+    const longest = Math.max(...[...syllables].map(({ length }) => length));
+
+    for (const syllable of syllables) {
+      if (syllable.length === longest) {
+        // Typed in the last field, which keeps the focus
+        const field = getBoard(page).getByRole('textbox').last();
+        await field.fill(syllable);
+        await expect(field).toHaveValue(syllable);
+        expect(
+          await field.evaluate(
+            (field) => field.scrollWidth <= field.clientWidth,
+          ),
+        ).toBe(true);
+      }
+    }
   });
 
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
@@ -746,7 +785,7 @@ test.describe('jyutping practice', () => {
     await page.setViewportSize({ width, height: 800 });
     await serveLongestPhrases(page);
     await open(page, practicePath);
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    await expect(getField(page)).toBeVisible();
     return readings.get(await getPhrase(page))!.split(' ');
   };
 
@@ -760,7 +799,6 @@ test.describe('jyutping practice', () => {
     page,
   }) => {
     const syllables = await openLongest(page, 1280);
-    const input = page.getByRole('textbox', { name: '粵拼' });
     const phraseOffCentre = () =>
       getRow(page).evaluate((row) => {
         const { x, width } = row.getBoundingClientRect();
@@ -772,7 +810,7 @@ test.describe('jyutping practice', () => {
     expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
     expect(await phraseOffCentre()).toBeLessThan(1);
     for (let index = 1; index <= syllables.length; index++) {
-      await input.fill(syllables.slice(0, index).join(' '));
+      await getField(page).fill(syllables.slice(0, index).join(' '));
       expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
       expect(await getFades(page)).toEqual({
         start: false,
@@ -786,13 +824,12 @@ test.describe('jyutping practice', () => {
     page,
   }) => {
     const syllables = await openLongest(page, 320);
-    const input = page.getByRole('textbox', { name: '粵拼' });
     const middle = Math.floor(syllables.length / 2);
 
     // From its start, as far as the row can, then to the middle
     expect((await getScroll(page)).left).toBe(0);
     expect((await getScroll(page)).end).toBeGreaterThan(0);
-    await input.fill(`${syllables.slice(0, middle).join(' ')} `);
+    await getField(page).fill(`${syllables.slice(0, middle).join(' ')} `);
     await expectCentred(page, middle);
 
     // Swiped away, and back with the next key
@@ -800,11 +837,11 @@ test.describe('jyutping practice', () => {
       row.scrollBy({ left: -1000, behavior: 'instant' }),
     );
     expect(await getOffCentre(page, middle)).toBeGreaterThan(10);
-    await input.press('a');
+    await page.keyboard.press('a');
     await expectCentred(page, middle);
 
     // To its end, as far as the row can
-    await input.fill(syllables.join(' '));
+    await getField(page).fill(syllables.join(' '));
     await expect
       .poll(async () => {
         const { left, end } = await getScroll(page);
@@ -821,7 +858,7 @@ test.describe('jyutping practice', () => {
       row.scrollBy({ left: 1000, behavior: 'instant' }),
     );
     await page.getByRole('button', { name: '下一題' }).click();
-    await expect(input).toHaveValue('');
+    await expect(getField(page)).toHaveValue('');
     expect((await getScroll(page)).left).toBe(0);
   });
 
@@ -834,7 +871,7 @@ test.describe('jyutping practice', () => {
       .poll(() => getFades(page))
       .toEqual({ start: false, end: true, isMasked: true });
 
-    await page.getByRole('textbox', { name: '粵拼' }).fill(syllables.join(' '));
+    await getField(page).fill(syllables.join(' '));
     await expect
       .poll(() => getFades(page))
       .toEqual({ start: true, end: false, isMasked: true });
@@ -867,9 +904,7 @@ test.describe('jyutping practice', () => {
     const syllables = await openLongest(page, 320);
     const middle = Math.floor(syllables.length / 2);
 
-    await page
-      .getByRole('textbox', { name: '粵拼' })
-      .fill(`${syllables.slice(0, middle).join(' ')} `);
+    await getField(page).fill(`${syllables.slice(0, middle).join(' ')} `);
     expect(await getOffCentre(page, middle)).toBeLessThan(1);
   });
 
@@ -878,7 +913,7 @@ test.describe('jyutping practice', () => {
   }) => {
     await serveLongestPhrases(page);
     await open(page, practicePath);
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    await expect(getField(page)).toBeVisible();
     const streak = page.getByText(/^連中 \d+ 題/);
     const topRow = page.getByText(/^第 \d+\/\d+ 題$/);
 
@@ -899,7 +934,7 @@ test.describe('jyutping practice', () => {
     page,
   }) => {
     await open(page, practicePath);
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    await expect(getField(page)).toBeVisible();
     // What holds the tables, under its heading
     const tones = page.getByRole('table', { name: '六個聲調' });
     await expect(tones).toBeVisible();
@@ -938,7 +973,7 @@ test.describe('jyutping practice', () => {
       localStorage.setItem('jyutping-best-score', '7'),
     );
     await open(page, practicePath);
-    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    await expect(getField(page)).toBeVisible();
     const height = await getBoardHeight(page);
     const bestScore = page.getByText('最高分：7/10');
     const topRow = page.getByText(/^第 \d+\/\d+ 題$/);

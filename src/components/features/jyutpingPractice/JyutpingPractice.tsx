@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -30,10 +31,11 @@ import { Status } from '@/components/features/games/Status';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import {
   moveOn,
+  moveTo,
   ROUND_LENGTH,
   startRound,
   submit,
-  typeInput,
+  typeSyllables,
   type Mark,
   type Phrase,
   type Round,
@@ -111,7 +113,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
 // The same size whatever it shows, so that nothing below it moves. Just tall
 // enough for a phrase answered wrong, which shows two lines under it.
 const Board = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto flex h-[23rem] max-w-2xl flex-col md:h-[24rem]">
+  <div className="mx-auto flex h-[21rem] max-w-2xl flex-col md:h-[22rem]">
     {children}
   </div>
 );
@@ -144,7 +146,12 @@ const announceResult = ({ text }: Phrase, marks: Mark[]) => {
   return wrongs.length === 0 ? '答啱！' : `答錯！${wrongs.join('')}`;
 };
 
-type FocusTarget = 'input' | 'moveOn' | 'restart';
+type FocusTarget =
+  { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
+
+// Where the caret goes in a field it moves to: at the end, coming back to
+// it, and at the start, going on to it
+type Caret = 'start' | 'end';
 
 type RoundBoardProps = {
   phrases: Phrase[];
@@ -165,28 +172,34 @@ const RoundBoard = ({
   const phraseId = useId();
 
   // Each move asks for the focus to follow it, once the board shows where it
-  // goes: the input for a new phrase, then the button that moves on from the
-  // answer. Enter submits in the input and presses the button, so it plays a
-  // whole round.
-  const inputRef = useRef<HTMLInputElement>(null);
+  // goes: the field after a syllable typed, the first field of a new phrase,
+  // then the button that moves on from the answer. Enter submits in a field
+  // and presses the button, so it plays a whole round.
+  const fieldRefs = useRef<(HTMLInputElement | null)[]>([]);
   const moveOnRef = useRef<HTMLButtonElement>(null);
   const restartRef = useRef<HTMLButtonElement>(null);
+  const focusField = (index: number, caret: Caret = 'end') => {
+    const field = fieldRefs.current[index];
+    if (field) {
+      // The row brings the field to its middle itself
+      field.focus({ preventScroll: true });
+      const at = caret === 'start' ? 0 : field.value.length;
+      field.setSelectionRange(at, at);
+    }
+  };
   // A new request is a new object, so asking twice for the same place still
   // moves the focus there
-  const [focusRequest, setFocusRequest] = useState<{
-    target: FocusTarget;
-  } | null>(isFocusedOnStart ? { target: 'input' } : null);
+  const [focusRequest, setFocusRequest] = useState<FocusTarget | null>(
+    isFocusedOnStart ? { target: 'field', index: 0 } : null,
+  );
   useEffect(() => {
-    if (focusRequest) {
-      const targets = {
-        input: inputRef,
-        moveOn: moveOnRef,
-        restart: restartRef,
-      };
+    if (focusRequest?.target === 'field') {
+      focusField(focusRequest.index);
+    } else if (focusRequest) {
+      const targets = { moveOn: moveOnRef, restart: restartRef };
       targets[focusRequest.target].current?.focus();
     }
   }, [focusRequest]);
-  const moveFocus = (target: FocusTarget) => setFocusRequest({ target });
 
   if (round.phase === 'finished') {
     const { score, total, message } = round;
@@ -239,21 +252,54 @@ const RoundBoard = ({
       setIsNewBest(bestScoreStore.save(nextRound.score));
     }
     setRound(nextRound);
-    moveFocus(nextRound.phase === 'finished' ? 'restart' : 'input');
+    setFocusRequest(
+      nextRound.phase === 'finished'
+        ? { target: 'restart' }
+        : { target: 'field', index: 0 },
+    );
   };
 
-  const { phrase, number, total, isLast, answeredCount, score, streak, input } =
-    round;
+  const { phrase, number, total, isLast, answeredCount, score, streak } = round;
   const characters = [...phrase.text];
   const isAnswered = round.phase === 'answered';
-  // The first character without a syllable with a tone, while asking
   const typedSyllables = round.phase === 'asking' ? round.syllables : null;
-  const currentIndex = typedSyllables
-    ? characters.findIndex((_, index) => !typedSyllables[index]?.isComplete)
-    : -1;
+  const currentIndex = round.phase === 'asking' ? round.current : -1;
   const firstWrongIndex = isAnswered
     ? round.marks.findIndex(({ isRight }) => !isRight)
     : -1;
+
+  // Typing or pasting fills the fields from this one on, and the focus follows
+  // the syllables typed
+  const type = (index: number, text: string) => {
+    const typed = typeSyllables(round, index, text);
+    setRound(typed);
+    if (typed.phase === 'asking' && typed.current !== index) {
+      setFocusRequest({ target: 'field', index: typed.current });
+    }
+  };
+
+  // Backspace in an empty field, and the arrow keys at a field's ends, go on
+  // to the field beside it
+  const moveBetweenFields = (
+    index: number,
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    const isAtStart = selectionStart === 0 && selectionEnd === 0;
+    const isAtEnd = selectionStart === value.length;
+    const step =
+      (event.key === 'Backspace' && value === '') ||
+      (event.key === 'ArrowLeft' && isAtStart)
+        ? -1
+        : event.key === 'ArrowRight' && isAtEnd
+          ? 1
+          : 0;
+    const to = index + step;
+    if (step !== 0 && to >= 0 && to < characters.length) {
+      event.preventDefault();
+      focusField(to, step < 0 ? 'end' : 'start');
+    }
+  };
 
   return (
     <>
@@ -282,93 +328,90 @@ const RoundBoard = ({
             <ProgressBar answeredCount={answeredCount} total={total} />
             <span className="shrink-0">答啱 {score} 題</span>
           </div>
-          <PhraseRow
-            id={phraseId}
-            text={phrase.text}
-            // The one being typed, the first wrong one once answered, or else
-            // the last, where typing ended
-            centredIndex={
-              [currentIndex, firstWrongIndex].find((index) => index >= 0) ??
-              characters.length - 1
-            }
-            // Typing after a swipe brings the row back, as does a wider
-            // syllable once answered
-            version={`${round.phase} ${input}`}
-            isReviewed={isAnswered}
-          >
-            {characters.map((character, index) => {
-              const mark = isAnswered ? round.marks[index] : undefined;
-              const syllable = mark ? (
-                <MarkedSyllable mark={mark} />
-              ) : (
-                typedSyllables?.[index]?.typed
-              );
-              return (
-                // The row under the character keeps its height while it is
-                // empty, so the phrase does not move once typing starts
-                <span
-                  key={index}
-                  data-current={index === currentIndex || undefined}
-                  className="group/character grid grid-rows-[auto_minmax(--spacing(5),auto)] justify-items-center gap-1.5"
-                >
-                  <CharacterBox mark={mark}>{character}</CharacterBox>
-                  {syllable ? (
-                    <span
-                      aria-hidden
-                      data-syllable
-                      className="text-muted-foreground text-sm font-normal"
-                    >
-                      {syllable}
-                    </span>
-                  ) : (
-                    // A blank to fill in, as on a worksheet
-                    <span className="bg-foreground/15 mt-3 h-0.5 w-6 rounded-full" />
-                  )}
-                </span>
-              );
-            })}
-          </PhraseRow>
+          {/* The fields under it are named after each character */}
+          <Typography variant="h2" id={phraseId} className="sr-only">
+            {phrase.text}
+          </Typography>
           <form
-            className="flex w-full max-w-sm flex-col gap-2"
+            className="flex w-full flex-col items-center gap-4 md:gap-5"
             onSubmit={(event) => {
               event.preventDefault();
               const answered = submit(round);
               if (answered !== round) {
                 setRound(answered);
-                moveFocus('moveOn');
+                setFocusRequest({ target: 'moveOn' });
               }
             }}
           >
-            <div className="flex gap-2">
-              <Input
-                ref={inputRef}
-                aria-label="粵拼"
-                // The phrase is read out with the input for its reading
-                aria-describedby={phraseId}
-                value={input}
-                onChange={(event) =>
-                  setRound(typeInput(round, event.target.value))
-                }
-                disabled={isAnswered}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                className="h-10 px-4 md:text-base"
-              />
-              <Button
-                type="submit"
-                size="lg"
-                disabled={round.phase !== 'asking' || !round.canSubmit}
-              >
-                提交
-              </Button>
-            </div>
-            {/* Keeps its height once answered, with nothing in it */}
-            <Typography variant="muted" className="min-h-5 text-center">
-              {!isAnswered &&
-                `${round.syllables.length}/${characters.length} 個字`}
-            </Typography>
+            <PhraseRow
+              labelledBy={phraseId}
+              text={phrase.text}
+              // The one being typed, the first wrong one once answered, or else
+              // the last, where typing ended
+              centredIndex={
+                [currentIndex, firstWrongIndex].find((index) => index >= 0) ??
+                characters.length - 1
+              }
+              // Typing after a swipe brings the row back, as does a wider
+              // syllable once answered
+              version={`${round.phase} ${currentIndex} ${typedSyllables?.map(({ typed }) => typed).join(' ')}`}
+              isReviewed={isAnswered}
+            >
+              {characters.map((character, index) => {
+                const mark = isAnswered ? round.marks[index] : undefined;
+                // Tapping a character goes to its field
+                const Column = typedSyllables ? 'label' : 'span';
+                return (
+                  // The row under the character keeps its height once
+                  // answered, so the phrase does not move
+                  <Column
+                    key={index}
+                    data-current={index === currentIndex || undefined}
+                    className="group/character grid grid-rows-[auto_minmax(--spacing(8),auto)] justify-items-center gap-2"
+                  >
+                    <CharacterBox mark={mark}>{character}</CharacterBox>
+                    {typedSyllables ? (
+                      <Input
+                        ref={(field) => {
+                          fieldRefs.current[index] = field;
+                        }}
+                        aria-label={`「${character}」嘅粵拼`}
+                        value={typedSyllables[index]!.typed}
+                        onChange={(event) => type(index, event.target.value)}
+                        onKeyDown={(event) => moveBetweenFields(index, event)}
+                        onFocus={() =>
+                          setRound((round) => moveTo(round, index))
+                        }
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        // 16px, or a phone zooms in on it
+                        className="h-8 w-17 rounded-lg px-0 text-center text-base font-normal tracking-tight md:text-base"
+                      />
+                    ) : (
+                      mark && (
+                        <span
+                          aria-hidden
+                          data-syllable
+                          className="text-muted-foreground text-sm font-normal"
+                        >
+                          <MarkedSyllable mark={mark} />
+                        </span>
+                      )
+                    )}
+                  </Column>
+                );
+              })}
+            </PhraseRow>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={round.phase !== 'asking' || !round.canSubmit}
+              className="min-w-32"
+            >
+              提交
+            </Button>
           </form>
           {/* Kept in place before the answer, so that nothing moves once it is given */}
           <div
@@ -420,12 +463,12 @@ const RoundBoard = ({
 };
 
 type PhraseRowProps = {
-  id: string;
+  labelledBy: string;
   text: string;
   centredIndex: number;
   version: string;
   // Reached by keyboard only once answered, to scroll through the marks. While
-  // asking, typing moves it, and the keyboard goes straight to the input.
+  // asking, the keyboard goes through the fields in it.
   isReviewed: boolean;
   children: ReactNode;
 };
@@ -434,27 +477,27 @@ type PhraseRowProps = {
 // and the reader can swipe it. It is named after the phrase alone, so the
 // syllables are not read out with it.
 const PhraseRow = ({
-  id,
+  labelledBy,
   text,
   centredIndex,
   version,
   isReviewed,
   children,
 }: PhraseRowProps) => {
-  const ref = useRef<HTMLHeadingElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const fades = useCentredRow(ref, centredIndex, text, version);
 
   return (
-    <Typography
-      variant="h2"
+    <div
       ref={ref}
-      id={id}
-      aria-label={text}
-      tabIndex={isReviewed ? 0 : -1}
+      role="group"
+      aria-labelledby={labelledBy}
+      // A row with fields in it takes no focus of its own
+      tabIndex={isReviewed ? 0 : undefined}
       data-fade-start={fades.start || undefined}
       data-fade-end={fades.end || undefined}
       className={cn(
-        'relative flex w-full gap-x-2 overflow-x-auto overscroll-x-contain py-1 text-3xl md:gap-x-2.5 md:text-4xl lg:text-4xl',
+        'relative flex w-full gap-x-1 overflow-x-auto overscroll-x-contain py-1 text-3xl leading-tight font-bold md:gap-x-2.5 md:text-4xl',
         // Slides, unless the reader has reduce motion on
         'motion-safe:scroll-smooth',
         // Swiped, with no scrollbar, and a ring inside, since the edges fade
@@ -467,7 +510,7 @@ const PhraseRow = ({
       )}
     >
       {children}
-    </Typography>
+    </div>
   );
 };
 
@@ -487,11 +530,21 @@ const useCentredRow = (
   useLayoutEffect(() => {
     const row = ref.current!;
     const item = row.children[index] as HTMLElement;
-    row.scrollTo({
-      left: item.offsetLeft + item.offsetWidth / 2 - row.clientWidth / 2,
-      behavior: placedPhrase.current === phrase ? undefined : 'instant',
-    });
-    placedPhrase.current = phrase;
+    const centre = (behavior?: ScrollBehavior) =>
+      row.scrollTo({
+        left: item.offsetLeft + item.offsetWidth / 2 - row.clientWidth / 2,
+        behavior,
+      });
+    if (placedPhrase.current !== phrase) {
+      placedPhrase.current = phrase;
+      centre('instant');
+      return;
+    }
+    centre();
+    // And again once the browser has brought the field typed in into view,
+    // which cuts the slide short
+    const frame = requestAnimationFrame(() => centre());
+    return () => cancelAnimationFrame(frame);
   }, [ref, index, phrase, version]);
 
   useEffect(() => {

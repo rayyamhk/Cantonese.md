@@ -3,8 +3,9 @@ import {
   isPlayable,
   moveOn,
   startRound,
+  moveTo,
   submit,
-  typeInput,
+  typeSyllables,
   type Phrase,
   type Round,
 } from '@/lib/jyutpingGame';
@@ -63,8 +64,8 @@ describe('startRound', () => {
         total: 10,
         score: 0,
         streak: 0,
-        input: '',
-        syllables: [],
+        syllables: [{ typed: '', isComplete: false }],
+        current: 0,
         canSubmit: false,
       });
     }
@@ -105,64 +106,104 @@ describe('startRound', () => {
 // A round of one phrase, 啞仔 aa2 zai2
 const startOne = () => startRound([createPhrase('啞仔', 'aa2 zai2')]);
 
-describe('typeInput', () => {
-  it('should keep the input as typed', () => {
-    expect(asking(typeInput(startOne(), ' AA2 zai')).input).toBe(' AA2 zai');
+// What is typed under each character
+const getTyped = (round: Round) =>
+  asking(round).syllables.map(({ typed }) => typed);
+
+describe('typeSyllables', () => {
+  it('should start with nothing under any character, at the first', () => {
+    expect(asking(startOne())).toMatchObject({
+      syllables: [
+        { typed: '', isComplete: false },
+        { typed: '', isComplete: false },
+      ],
+      current: 0,
+      canSubmit: false,
+    });
   });
 
   it.each([
+    ['aa2', ['aa2', '']],
     ['aa2 zai2', ['aa2', 'zai2']],
     ['aa2zai2', ['aa2', 'zai2']],
     ['  AA2   Zai2 ', ['aa2', 'zai2']],
     ['aa2 za', ['aa2', 'za']],
     ['aa zai2', ['aa', 'zai2']],
-    ['aa7zai2', ['aa7zai2']], // Only a tone after letters ends a syllable
-    ['1234', ['1234']],
+    ['aa7zai2', ['aa7zai2', '']], // Tone 7 does not end a syllable
+    ['1234', ['1234', '']], // Nor does a tone with no letters before it
     ['ａａ２　ｚａｉ２', ['aa2', 'zai2']], // Full width, from a Chinese input method
-    ['', []],
-  ])('should split %o into syllables', (input, syllables) => {
-    expect(
-      asking(typeInput(startOne(), input)).syllables.map(({ typed }) => typed),
-    ).toEqual(syllables);
+    ['aa2 zai2 jat1', ['aa2', 'zai2']], // Nothing beyond the last character
+    ['', ['', '']],
+  ])('should put %o under the characters from the first', (text, syllables) => {
+    expect(getTyped(typeSyllables(startOne(), 0, text))).toEqual(syllables);
+  });
+
+  it('should put a syllable under its own character, and replace what was there', () => {
+    const typed = typeSyllables(startOne(), 0, 'aa2 zai2');
+
+    expect(getTyped(typeSyllables(typed, 1, 'za'))).toEqual(['aa2', 'za']);
+    expect(getTyped(typeSyllables(typed, 0, ''))).toEqual(['', 'zai2']);
   });
 
   it('should say which syllables are complete: letters, then a tone from 1 to 6', () => {
+    const round = startRound([
+      createPhrase('一二三四五六', 'jat1 ji6 saam1 sei3 ng5 luk6'),
+    ]);
+
     expect(
-      asking(typeInput(startOne(), 'aa2 za aa7 2 zeoi2')).syllables,
+      asking(typeSyllables(round, 0, 'aa2 za aa7 2 zeoi2 aaaaaaaa1')).syllables,
     ).toEqual([
       { typed: 'aa2', isComplete: true },
       { typed: 'za', isComplete: false },
       { typed: 'aa7', isComplete: false },
       { typed: '2', isComplete: false },
       { typed: 'zeoi2', isComplete: true },
+      // Longer than a reading of an entry may be
+      { typed: 'aaaaaaaa1', isComplete: false },
     ]);
+  });
+});
+
+describe('current', () => {
+  it.each([
+    ['aa2', 1, 'a complete syllable moves on'],
+    ['aa', 0, 'an incomplete one does not'],
+    ['aa ', 1, 'unless a space ends it'],
+    [' ', 0, 'a space alone does not'],
+    ['aa2 zai2', 1, 'nor past the last character'],
+    ['aa2 za', 1, 'the last syllable typed is the one being typed'],
+  ])('should be %i after %o: %s', (text, current) => {
+    expect(asking(typeSyllables(startOne(), 0, text)).current).toBe(current);
+  });
+
+  it('should move to a character the reader picks', () => {
+    expect(asking(moveTo(startOne(), 1)).current).toBe(1);
   });
 });
 
 describe('canSubmit', () => {
   it.each(['aa2 zai2', 'aa2zai2', 'AA2 ZAI2', 'zeoi2 zai2', 'aa1 zai6'])(
     'should allow %o, a syllable with a tone for each character',
-    (input) => {
-      expect(asking(typeInput(startOne(), input)).canSubmit).toBe(true);
+    (text) => {
+      expect(asking(typeSyllables(startOne(), 0, text)).canSubmit).toBe(true);
     },
   );
 
   it.each([
     ['', 'nothing'],
     ['aa2', 'too few syllables'],
-    ['aa2 zai2 jat1', 'too many syllables'],
     ['aa2 zai', 'no tone'],
     ['aa7 zai2', 'tone 7'],
     ['aa0 zai2', 'tone 0'],
     ['2 zai2', 'a tone alone'],
-    ['aaaaaaaa1 zai2', 'more than 7 letters'],
     ['a-a2 zai2', 'a sign that is no letter'],
-  ])('should not allow %o: %s', (input) => {
-    expect(asking(typeInput(startOne(), input)).canSubmit).toBe(false);
+  ])('should not allow %o: %s', (text) => {
+    expect(asking(typeSyllables(startOne(), 0, text)).canSubmit).toBe(false);
   });
 });
 
-const answer = (round: Round, input: string) => submit(typeInput(round, input));
+const answer = (round: Round, text: string) =>
+  submit(typeSyllables(round, 0, text));
 
 describe('submit', () => {
   it('should mark every syllable right when the reading is right', () => {
@@ -200,7 +241,7 @@ describe('submit', () => {
   });
 
   it('should do nothing until it can be submitted', () => {
-    const round = typeInput(startOne(), 'aa2 zai');
+    const round = typeSyllables(startOne(), 0, 'aa2 zai');
 
     expect(submit(round)).toBe(round);
   });
@@ -208,7 +249,8 @@ describe('submit', () => {
   it('should allow one try only', () => {
     const answered = answer(startOne(), 'aa3 zai2');
 
-    expect(typeInput(answered, 'aa2 zai2')).toBe(answered);
+    expect(typeSyllables(answered, 0, 'aa2 zai2')).toBe(answered);
+    expect(moveTo(answered, 1)).toBe(answered);
     expect(submit(answered)).toBe(answered);
   });
 });
@@ -232,8 +274,8 @@ describe('moveOn', () => {
       number: 2,
       answeredCount: 1,
       score: 1,
-      input: '',
-      syllables: [],
+      syllables: [{ typed: '', isComplete: false }],
+      current: 0,
       canSubmit: false,
     });
   });
@@ -288,6 +330,6 @@ describe('the end of a round', () => {
     const round = play(Array(10).fill(true));
 
     expect(moveOn(round)).toBe(round);
-    expect(submit(typeInput(round, 'jat1'))).toBe(round);
+    expect(submit(typeSyllables(round, 0, 'jat1'))).toBe(round);
   });
 });

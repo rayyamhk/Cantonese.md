@@ -38,9 +38,9 @@ type Progress = {
   streak: number; // Right answers in a row
 };
 
-// A syllable as the reader typed it
+// A syllable as the reader typed it under its character
 export type TypedSyllable = {
-  typed: string;
+  typed: string; // Empty until typed
   isComplete: boolean; // Letters, then a tone from 1 to 6
 };
 
@@ -55,13 +55,12 @@ export type Mark = {
 export type Round =
   | ({
       phase: 'asking';
-      input: string;
-      syllables: TypedSyllable[]; // As typed so far
+      syllables: TypedSyllable[]; // One for each character
+      current: number; // The character being typed, from 0
       canSubmit: boolean;
     } & Progress)
   | ({
       phase: 'answered';
-      input: string;
       marks: Mark[];
       isRight: boolean; // Every syllable is
     } & Progress)
@@ -117,8 +116,8 @@ const ask = (
     answeredCount: index,
     score,
     streak,
-    input: '',
-    syllables: [],
+    syllables: readingOf(phrase).map(() => untyped),
+    current: 0,
     canSubmit: false,
   };
 };
@@ -143,21 +142,44 @@ const splitSyllables = (input: string) =>
     .flatMap((word) => word.split(syllableEnd))
     .filter(Boolean);
 
-export const typeInput = (round: Round, input: string): Round => {
+const untyped: TypedSyllable = { typed: '', isComplete: false };
+
+// Types under a character. What is typed may hold several syllables, such as
+// a pasted reading, which go under the characters after it, as far as the
+// last. The reader moves on once a syllable is complete or a space ends it.
+export const typeSyllables = (
+  round: Round,
+  index: number,
+  text: string,
+): Round => {
   if (round.phase !== 'asking') {
     return round;
   }
-  const syllables = splitSyllables(input).map((typed) => ({
-    typed,
-    isComplete: wellFormedSyllable.test(typed),
-  }));
-  // A slip that is not a spelling, such as a missing tone, does not use up the try
-  const canSubmit =
-    syllables.length === readingOf(round.phrase).length &&
-    syllables.every(({ isComplete }) => isComplete);
+  const last = round.syllables.length - 1;
+  const typed = splitSyllables(text).slice(0, last - index + 1);
+  const syllables = round.syllables.with(index, untyped);
+  typed.forEach((syllable, offset) => {
+    syllables[index + offset] = {
+      typed: syllable,
+      isComplete: wellFormedSyllable.test(syllable),
+    };
+  });
+  const lastTyped = index + Math.max(typed.length - 1, 0);
+  const isEnded =
+    typed.length > 0 && (syllables[lastTyped]!.isComplete || /\s$/.test(text));
 
-  return { ...round, input, syllables, canSubmit };
+  return {
+    ...round,
+    syllables,
+    current: Math.min(lastTyped + (isEnded ? 1 : 0), last),
+    // A slip that is not a spelling, such as a missing tone, does not use up the try
+    canSubmit: syllables.every(({ isComplete }) => isComplete),
+  };
 };
+
+// Moves to the character the reader picks
+export const moveTo = (round: Round, index: number): Round =>
+  round.phase === 'asking' ? { ...round, current: index } : round;
 
 // Grades each syllable against the reading. An answer cannot change.
 export const submit = (round: Round): Round => {
@@ -171,8 +193,7 @@ export const submit = (round: Round): Round => {
     isRight: typed === reading[index],
   }));
   const isRight = marks.every((mark) => mark.isRight);
-  const { phrases, phrase, number, total, isLast, input, score, streak } =
-    round;
+  const { phrases, phrase, number, total, isLast, score, streak } = round;
 
   return {
     phase: 'answered',
@@ -181,7 +202,6 @@ export const submit = (round: Round): Round => {
     number,
     total,
     isLast,
-    input,
     marks,
     isRight,
     answeredCount: number,
