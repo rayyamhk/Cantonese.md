@@ -133,7 +133,7 @@
   --tracking-normal: 0em;
 }
 
-/* Effects of the guessing game, used with motion-safe: so that reduce motion stops them */
+/* Effects of the games, used with motion-safe: so that reduce motion stops them */
 @theme {
   --animate-pop: pop 300ms ease-out;
   --animate-shake: shake 400ms ease-in-out;
