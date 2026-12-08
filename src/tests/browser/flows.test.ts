@@ -487,7 +487,7 @@ test.describe('jyutping practice', () => {
   // What is cut off or pushed out sideways once nothing moves, which nothing
   // may be, even on the narrowest phone. A shake moves a syllable sideways for
   // a moment. The text box scrolls what is typed, which shows in full under
-  // the phrase.
+  // the phrase, and the phrase's row scrolls sideways to the character typed.
   const getOverflows = (page: Page) =>
     getBoard(page).evaluate(async (board) => {
       // An animation cut short, such as a fade that restarts, has moved too
@@ -500,7 +500,7 @@ test.describe('jyutping practice', () => {
         .filter(
           (part) =>
             part.scrollHeight > part.clientHeight + 1 ||
-            part.scrollWidth > part.clientWidth + 1,
+            (part.scrollWidth > part.clientWidth + 1 && part.tagName !== 'H2'),
         )
         .map((part) => part.outerHTML.slice(0, 200));
     });
@@ -553,6 +553,31 @@ test.describe('jyutping practice', () => {
       expect(longest.length).toBeGreaterThan(0);
       await route.fulfill({ response, json: longest });
     });
+
+  // The phrase, a row of characters that scrolls sideways
+  const getRow = (page: Page) =>
+    getBoard(page).getByRole('heading', { level: 2 });
+
+  // How far a character is from the middle of the row, in pixels
+  const getOffCentre = (page: Page, index: number) =>
+    getRow(page).evaluate((row, index) => {
+      const middle = ({ x, width }: DOMRect) => x + width / 2;
+      return Math.abs(
+        middle(row.children[index]!.getBoundingClientRect()) -
+          middle(row.getBoundingClientRect()),
+      );
+    }, index);
+
+  const expectCentred = (page: Page, index: number) =>
+    expect.poll(() => getOffCentre(page, index)).toBeLessThan(1);
+
+  // The edges of the row that fade, and how the mask fades them
+  const getFades = (page: Page) =>
+    getRow(page).evaluate((row) => ({
+      start: row.hasAttribute('data-fade-start'),
+      end: row.hasAttribute('data-fade-end'),
+      isMasked: getComputedStyle(row).maskImage.includes('rgba(0, 0, 0, 0)'),
+    }));
 
   const typeAnswer = async (page: Page, isRight: boolean) => {
     const reading = readings.get(await getPhrase(page))!;
@@ -713,6 +738,139 @@ test.describe('jyutping practice', () => {
     await expect(getBoard(page).getByText('好掂！')).toBeVisible();
     await expect(board.locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(board)).toBe(0);
+  });
+
+  // The longest phrases, on a window as wide or as narrow as given: wide
+  // enough for any of them, or as narrow as phones get, where none fits
+  const openLongest = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 800 });
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    return readings.get(await getPhrase(page))!.split(' ');
+  };
+
+  const getScroll = (page: Page) =>
+    getRow(page).evaluate((row) => ({
+      left: row.scrollLeft,
+      end: row.scrollWidth - row.clientWidth,
+    }));
+
+  test('should keep a phrase that fits still, in the middle of the row', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 1280);
+    const input = page.getByRole('textbox', { name: '粵拼' });
+    const phraseOffCentre = () =>
+      getRow(page).evaluate((row) => {
+        const { x, width } = row.getBoundingClientRect();
+        const left = row.firstElementChild!.getBoundingClientRect().left;
+        const right = row.lastElementChild!.getBoundingClientRect().right;
+        return Math.abs((left + right) / 2 - (x + width / 2));
+      });
+
+    expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
+    expect(await phraseOffCentre()).toBeLessThan(1);
+    for (let index = 1; index <= syllables.length; index++) {
+      await input.fill(syllables.slice(0, index).join(' '));
+      expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
+      expect(await getFades(page)).toEqual({
+        start: false,
+        end: false,
+        isMasked: false,
+      });
+    }
+  });
+
+  test('should scroll a phrase too long for the row to the character being typed', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 320);
+    const input = page.getByRole('textbox', { name: '粵拼' });
+    const middle = Math.floor(syllables.length / 2);
+
+    // From its start, as far as the row can, then to the middle
+    expect((await getScroll(page)).left).toBe(0);
+    expect((await getScroll(page)).end).toBeGreaterThan(0);
+    await input.fill(`${syllables.slice(0, middle).join(' ')} `);
+    await expectCentred(page, middle);
+
+    // Swiped away, and back with the next key
+    await getRow(page).evaluate((row) =>
+      row.scrollBy({ left: -1000, behavior: 'instant' }),
+    );
+    expect(await getOffCentre(page, middle)).toBeGreaterThan(10);
+    await input.press('a');
+    await expectCentred(page, middle);
+
+    // To its end, as far as the row can
+    await input.fill(syllables.join(' '));
+    await expect
+      .poll(async () => {
+        const { left, end } = await getScroll(page);
+        return end - left;
+      })
+      .toBeLessThan(1);
+
+    // Answered with every tone wrong, back at the first wrong syllable
+    await typeAnswer(page, false);
+    await expect.poll(async () => (await getScroll(page)).left).toBe(0);
+
+    // A new phrase starts at its start at once
+    await getRow(page).evaluate((row) =>
+      row.scrollBy({ left: 1000, behavior: 'instant' }),
+    );
+    await page.getByRole('button', { name: '下一題' }).click();
+    await expect(input).toHaveValue('');
+    expect((await getScroll(page)).left).toBe(0);
+  });
+
+  test('should fade the row only on the side with more characters', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 320);
+
+    await expect
+      .poll(() => getFades(page))
+      .toEqual({ start: false, end: true, isMasked: true });
+
+    await page.getByRole('textbox', { name: '粵拼' }).fill(syllables.join(' '));
+    await expect
+      .poll(() => getFades(page))
+      .toEqual({ start: true, end: false, isMasked: true });
+  });
+
+  test('should let a keyboard scroll the row once answered', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await openLongest(page, 320);
+    await typeAnswer(page, false);
+    await expect(page.getByRole('button', { name: '下一題' })).toBeFocused();
+
+    // Back past the link to report the reading
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(getRow(page)).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(async () => (await getScroll(page)).left)
+      .toBeGreaterThan(0);
+  });
+
+  test('should jump to the character being typed with reduce motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const syllables = await openLongest(page, 320);
+    const middle = Math.floor(syllables.length / 2);
+
+    await page
+      .getByRole('textbox', { name: '粵拼' })
+      .fill(`${syllables.slice(0, middle).join(' ')} `);
+    expect(await getOffCentre(page, middle)).toBeLessThan(1);
   });
 
   test('should keep the streak clear of the top row, on the longest phrases', async ({

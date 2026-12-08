@@ -1,12 +1,14 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
@@ -77,7 +79,12 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
         />
       ) : state.status === 'failed' ? (
         <Board>
-          <Card className="h-full items-center justify-center gap-3 px-6 text-center">
+          <Card
+            className={cn(
+              boardClassName,
+              'items-center justify-center gap-3 px-6 text-center',
+            )}
+          >
             <LoadError />
             <Button
               variant="outline"
@@ -102,12 +109,15 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
 };
 
 // The same size whatever it shows, so that nothing below it moves. Just tall
-// enough for the longest phrase answered wrong, which wraps on a phone.
+// enough for a phrase answered wrong, which shows two lines under it.
 const Board = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto flex h-[29rem] max-w-2xl flex-col md:h-[23rem]">
+  <div className="mx-auto flex h-[23rem] max-w-2xl flex-col md:h-[24rem]">
     {children}
   </div>
 );
+
+// Shaded towards the bottom, so that the board stands out from the page
+const boardClassName = 'h-full bg-linear-to-b from-card to-muted/60';
 
 // An issue that says which reading looks wrong. What the reader typed is likely
 // what they think is right, and they can change it before sending.
@@ -186,7 +196,12 @@ const RoundBoard = ({
           {`你答啱咗 ${score}/${total} 題。${message}${isNewBest ? '新紀錄！' : ''}`}
         </Status>
         <Board>
-          <Card className="relative h-full items-center justify-center px-6 text-center">
+          <Card
+            className={cn(
+              boardClassName,
+              'relative items-center justify-center px-6 text-center',
+            )}
+          >
             {round.isCelebrated && <Confetti />}
             {/* Positioned, so that all of it shows above the confetti */}
             <div className="relative flex flex-col items-center gap-6">
@@ -231,12 +246,25 @@ const RoundBoard = ({
     round;
   const characters = [...phrase.text];
   const isAnswered = round.phase === 'answered';
+  // The first character without a syllable with a tone, while asking
+  const typedSyllables = round.phase === 'asking' ? round.syllables : null;
+  const currentIndex = typedSyllables
+    ? characters.findIndex((_, index) => !typedSyllables[index]?.isComplete)
+    : -1;
+  const firstWrongIndex = isAnswered
+    ? round.marks.findIndex(({ isRight }) => !isRight)
+    : -1;
 
   return (
     <>
       <Status>{isAnswered && announceResult(phrase, round.marks)}</Status>
       <Board>
-        <Card className="relative h-full items-center justify-center gap-6 px-4 md:px-10">
+        <Card
+          className={cn(
+            boardClassName,
+            'relative items-center justify-center gap-5 px-4 md:gap-6 md:px-10',
+          )}
+        >
           {/* In the corners, above the rest even when the board is full */}
           {bestScore !== null && (
             <span className="text-muted-foreground absolute top-2.5 left-4 text-xs md:left-6">
@@ -254,29 +282,37 @@ const RoundBoard = ({
             <ProgressBar answeredCount={answeredCount} total={total} />
             <span className="shrink-0">答啱 {score} 題</span>
           </div>
-          {/* Named after the phrase alone, so the syllables are not read out with
-            it. A long phrase wraps on a narrow phone, a character at a time. */}
-          <Typography
-            variant="h2"
+          <PhraseRow
             id={phraseId}
-            aria-label={phrase.text}
-            className="flex flex-wrap justify-center gap-x-1.5 gap-y-3"
+            text={phrase.text}
+            // The one being typed, the first wrong one once answered, or else
+            // the last, where typing ended
+            centredIndex={
+              [currentIndex, firstWrongIndex].find((index) => index >= 0) ??
+              characters.length - 1
+            }
+            // Typing after a swipe brings the row back, as does a wider
+            // syllable once answered
+            version={`${round.phase} ${input}`}
+            isReviewed={isAnswered}
           >
             {characters.map((character, index) => {
-              const syllable = isAnswered ? (
-                <MarkedSyllable mark={round.marks[index]!} />
+              const mark = isAnswered ? round.marks[index] : undefined;
+              const syllable = mark ? (
+                <MarkedSyllable mark={mark} />
               ) : (
-                round.syllables[index]?.typed
+                typedSyllables?.[index]?.typed
               );
               return (
                 // The row under the character keeps its height while it is
                 // empty, so the phrase does not move once typing starts
                 <span
                   key={index}
-                  className="grid grid-rows-[auto_minmax(--spacing(5),auto)] justify-items-center gap-1"
+                  data-current={index === currentIndex || undefined}
+                  className="group/character grid grid-rows-[auto_minmax(--spacing(5),auto)] justify-items-center gap-1.5"
                 >
-                  {character}
-                  {syllable && (
+                  <CharacterBox mark={mark}>{character}</CharacterBox>
+                  {syllable ? (
                     <span
                       aria-hidden
                       data-syllable
@@ -284,11 +320,14 @@ const RoundBoard = ({
                     >
                       {syllable}
                     </span>
+                  ) : (
+                    // A blank to fill in, as on a worksheet
+                    <span className="bg-foreground/15 mt-3 h-0.5 w-6 rounded-full" />
                   )}
                 </span>
               );
             })}
-          </Typography>
+          </PhraseRow>
           <form
             className="flex w-full max-w-sm flex-col gap-2"
             onSubmit={(event) => {
@@ -315,9 +354,11 @@ const RoundBoard = ({
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
+                className="h-10 px-4 md:text-base"
               />
               <Button
                 type="submit"
+                size="lg"
                 disabled={round.phase !== 'asking' || !round.canSubmit}
               >
                 提交
@@ -377,6 +418,131 @@ const RoundBoard = ({
     </>
   );
 };
+
+type PhraseRowProps = {
+  id: string;
+  text: string;
+  centredIndex: number;
+  version: string;
+  // Reached by keyboard only once answered, to scroll through the marks. While
+  // asking, typing moves it, and the keyboard goes straight to the input.
+  isReviewed: boolean;
+  children: ReactNode;
+};
+
+// The phrase in one row, however long. A phrase too long for the row scrolls,
+// and the reader can swipe it. It is named after the phrase alone, so the
+// syllables are not read out with it.
+const PhraseRow = ({
+  id,
+  text,
+  centredIndex,
+  version,
+  isReviewed,
+  children,
+}: PhraseRowProps) => {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const fades = useCentredRow(ref, centredIndex, text, version);
+
+  return (
+    <Typography
+      variant="h2"
+      ref={ref}
+      id={id}
+      aria-label={text}
+      tabIndex={isReviewed ? 0 : -1}
+      data-fade-start={fades.start || undefined}
+      data-fade-end={fades.end || undefined}
+      className={cn(
+        'relative flex w-full gap-x-2 overflow-x-auto overscroll-x-contain py-1 text-3xl md:gap-x-2.5 md:text-4xl lg:text-4xl',
+        // Slides, unless the reader has reduce motion on
+        'motion-safe:scroll-smooth',
+        // Swiped, with no scrollbar, and a ring inside, since the edges fade
+        'focus-visible:inset-ring-ring/50 scrollbar-none rounded-xl outline-none focus-visible:inset-ring-3 [&::-webkit-scrollbar]:hidden',
+        // In the middle while it fits, and from its start once it does not
+        'justify-center-safe',
+        // An edge fades while there are characters beyond it
+        '[--fade-end:black] [--fade-start:black] data-fade-end:[--fade-end:transparent] data-fade-start:[--fade-start:transparent]',
+        'mask-[linear-gradient(to_right,var(--fade-start),black_--spacing(10),black_calc(100%-(--spacing(10))),var(--fade-end))]',
+      )}
+    >
+      {children}
+    </Typography>
+  );
+};
+
+// Scrolls a row too long for itself to bring one of its items to the middle,
+// as near as the row's ends allow, and says which of its edges have items
+// beyond them. A new phrase starts in place; after that the row follows its
+// own scroll behaviour.
+const useCentredRow = (
+  ref: RefObject<HTMLElement | null>,
+  index: number,
+  phrase: string,
+  version: string,
+) => {
+  const placedPhrase = useRef<string | null>(null);
+  const [fades, setFades] = useState({ start: false, end: false });
+
+  useLayoutEffect(() => {
+    const row = ref.current!;
+    const item = row.children[index] as HTMLElement;
+    row.scrollTo({
+      left: item.offsetLeft + item.offsetWidth / 2 - row.clientWidth / 2,
+      behavior: placedPhrase.current === phrase ? undefined : 'instant',
+    });
+    placedPhrase.current = phrase;
+  }, [ref, index, phrase, version]);
+
+  useEffect(() => {
+    const row = ref.current!;
+    const update = () => {
+      const { left, right } = row.getBoundingClientRect();
+      const start =
+        row.firstElementChild!.getBoundingClientRect().left < left - 1;
+      const end =
+        row.lastElementChild!.getBoundingClientRect().right > right + 1;
+      setFades((fades) =>
+        fades.start === start && fades.end === end ? fades : { start, end },
+      );
+    };
+    const frame = requestAnimationFrame(update);
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      row.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [ref, version]);
+
+  return fades;
+};
+
+// A character in a square with dashed guides, as on 田字格 writing paper. It
+// stands out while its syllable is typed, and takes the colour of its mark.
+const CharacterBox = ({
+  mark,
+  children,
+}: {
+  mark: Mark | undefined;
+  children: ReactNode;
+}) => (
+  <span
+    className={cn(
+      // Its own layer, so that the guides go under the character but over the fill
+      'relative isolate grid size-12 place-items-center rounded-xl border-2 transition-colors md:size-16',
+      'before:border-foreground/15 after:border-foreground/15 before:absolute before:inset-x-1 before:top-1/2 before:-z-10 before:border-t before:border-dashed after:absolute after:inset-y-1 after:left-1/2 after:-z-10 after:border-l after:border-dashed',
+      mark?.isRight
+        ? 'border-green-600/50 bg-green-500/10 dark:border-green-400/50'
+        : mark
+          ? 'border-destructive/50 bg-destructive/10'
+          : 'border-foreground/15 bg-card group-data-current/character:border-foreground/60 shadow-xs group-data-current/character:shadow-md',
+    )}
+  >
+    {children}
+  </span>
+);
 
 // What the reader typed, marked with a colour, a tick or a cross and a pop or
 // a shake, and the right syllable under a wrong one

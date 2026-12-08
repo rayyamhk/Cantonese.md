@@ -136,6 +136,29 @@ describe('JyutpingPractice', () => {
     expect(screen.getByText('2/3 個字')).toBeInTheDocument();
   });
 
+  it('should point at the character whose syllable is being typed', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const getPointed = () =>
+      getColumns().map((column) => column.hasAttribute('data-current'));
+
+    expect(getPointed()).toEqual([true, false, false]);
+
+    // Until it has a tone
+    await user.type(getInput(), 'mai');
+    expect(getPointed()).toEqual([true, false, false]);
+
+    await user.type(getInput(), '4 min');
+    expect(getPointed()).toEqual([false, true, false]);
+
+    await user.clear(getInput());
+    await user.type(getInput(), readings.get(phrase)!);
+    expect(getPointed()).toEqual([false, false, false]);
+
+    await user.click(getSubmit());
+    expect(getPointed()).toEqual([false, false, false]);
+  });
+
   it('should allow submitting once each character has a syllable with a tone', async () => {
     render(<JyutpingPractice />);
     const phrase = await findPhrase();

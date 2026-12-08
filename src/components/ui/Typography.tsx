@@ -49,7 +49,7 @@ type TypographyProps<T extends React.ElementType = 'p'> = {
   variant?: TypographyVariant;
   children?: React.ReactNode;
   className?: string;
-} & Omit<React.ComponentPropsWithoutRef<T>, 'as' | 'className' | 'children'>;
+} & Omit<React.ComponentProps<T>, 'as' | 'className' | 'children'>;
 
 export const Typography = <T extends React.ElementType = 'p'>({
   as,
