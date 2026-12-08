@@ -1019,15 +1019,9 @@ test.describe('jyutping practice', () => {
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
     await serveLongestPhrases(page);
-    // A best score shows in the corner, above the top row
-    await page.addInitScript(() =>
-      localStorage.setItem('jyutping-best-score', '7'),
-    );
     await open(page, practicePath);
     await expect(getField(page)).toBeVisible();
     const height = await getBoardHeight(page);
-    const bestScore = page.getByText('最高分：7/10');
-    const topRow = page.getByText(/^第 \d+\/\d+ 題$/);
     const total = Number(
       (await page.getByText(/^第 1\/\d+ 題$/).textContent())!.match(
         /\/(\d+)/,
@@ -1039,10 +1033,6 @@ test.describe('jyutping practice', () => {
       await expect(getBoard(page).getByText('答錯！')).toBeVisible();
       expect(await getOverflows(page)).toEqual([]);
       expect(await getBoardHeight(page)).toBe(height);
-      const corner = (await bestScore.boundingBox())!;
-      expect(corner.y + corner.height).toBeLessThanOrEqual(
-        (await topRow.boundingBox())!.y,
-      );
       await page
         .getByRole('button', { name: question < total ? '下一題' : '睇結果' })
         .click();

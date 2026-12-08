@@ -699,7 +699,7 @@ describe('JyutpingPractice at the end of a round', () => {
 
     // A feat, like a streak
     expect(screen.getByText('新紀錄！')).toHaveClass('text-amber-700');
-    expect(screen.getAllByText('最高分：7/10').length).toBeGreaterThan(0);
+    expect(screen.getByText('最高分：7/10')).toBeInTheDocument();
     expect(localStorage.getItem(KEY)).toBe('7');
     expect(localStorage.getItem('guess-best-score')).toBe('3');
   });
@@ -707,12 +707,14 @@ describe('JyutpingPractice at the end of a round', () => {
   it('should keep a higher best score', async () => {
     localStorage.setItem(KEY, '9');
     render(<JyutpingPractice />);
-    expect(await screen.findByText('最高分：9/10')).toBeInTheDocument();
+    await findPhrase();
+    // Shown only once the round is over, beside its score
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
 
     await playRound(7);
 
     expect(screen.queryByText('新紀錄！')).not.toBeInTheDocument();
-    expect(screen.getAllByText('最高分：9/10').length).toBeGreaterThan(0);
+    expect(screen.getByText('最高分：9/10')).toBeInTheDocument();
     expect(localStorage.getItem(KEY)).toBe('9');
   });
 

@@ -108,7 +108,6 @@ export const RoundBoard = ({
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
       >
         <RoundProgress
-          bestScore={bestScore}
           streak={round.streak}
           number={round.number}
           total={round.total}

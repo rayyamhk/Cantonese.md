@@ -1,10 +1,7 @@
-import { formatBestScore } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
-import { ROUND_LENGTH } from '@/lib/jyutpingGame';
 
 type RoundProgressProps = {
-  bestScore: number | null;
   streak: number;
   number: number;
   total: number;
@@ -12,10 +9,10 @@ type RoundProgressProps = {
   score: number;
 };
 
-// How far the round has got: the best score and the streak in the corners of
-// the board, then the question, a bar and the score
+// How far the round has got: the streak in the corner of the board, then the
+// question, a bar and the score. The best score waits for the end of the
+// round, so that the board shows one score at a time.
 export const RoundProgress = ({
-  bestScore,
   streak,
   number,
   total,
@@ -23,12 +20,7 @@ export const RoundProgress = ({
   score,
 }: RoundProgressProps) => (
   <>
-    {/* In the corners, above the rest even when the board is full */}
-    {bestScore !== null && (
-      <span className="text-muted-foreground absolute top-2.5 left-4 text-xs md:left-6">
-        {formatBestScore(bestScore, ROUND_LENGTH)}
-      </span>
-    )}
+    {/* In the corner, above the rest even when the board is full */}
     <StreakBadge
       streak={streak}
       className="absolute top-2 right-3 md:right-5"
