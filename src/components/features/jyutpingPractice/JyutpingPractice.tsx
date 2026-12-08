@@ -92,7 +92,6 @@ const Board = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-// An issue that says which reading looks wrong, and where it can be fixed
 // An issue that says which reading looks wrong. What the reader typed is likely
 // what they think is right, and they can change it before sending.
 const getReportUrl = ({ text, jyutping }: Phrase, marks: Mark[]) =>
