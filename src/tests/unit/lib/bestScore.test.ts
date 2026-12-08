@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  readBestScore,
-  saveBestScore,
-  subscribeToBestScore,
-} from '@/lib/bestScore';
+import { createBestScore } from '@/lib/bestScore';
 
 const KEY = 'guess-best-score';
+const {
+  read: readBestScore,
+  save: saveBestScore,
+  subscribe: subscribeToBestScore,
+} = createBestScore({ key: KEY, roundLength: 10 });
 
 afterEach(() => {
   localStorage.clear();
@@ -112,5 +113,53 @@ describe('subscribeToBestScore', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
 
     stop();
+  });
+});
+
+describe('two games', () => {
+  const other = createBestScore({ key: 'other-best-score', roundLength: 10 });
+
+  it('should keep a best score for each', () => {
+    saveBestScore(4);
+    other.save(9);
+
+    expect(readBestScore()).toBe(4);
+    expect(other.read()).toBe(9);
+    expect(localStorage.getItem(KEY)).toBe('4');
+    expect(localStorage.getItem('other-best-score')).toBe('9');
+  });
+
+  it('should judge a new best against its own score', () => {
+    other.save(9);
+
+    expect(saveBestScore(5)).toBe(true);
+  });
+
+  it('should read only scores that its own round can reach', () => {
+    const short = createBestScore({ key: 'short-best-score', roundLength: 5 });
+
+    localStorage.setItem('short-best-score', '5');
+    expect(short.read()).toBe(5);
+
+    localStorage.setItem('short-best-score', '6');
+    expect(short.read()).toBeNull();
+  });
+
+  it('should tell only the game that saved a new best', () => {
+    const onChange = vi.fn();
+    const onOtherChange = vi.fn();
+    const stop = subscribeToBestScore(onChange);
+    const stopOther = other.subscribe(onOtherChange);
+
+    other.save(9);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onOtherChange).toHaveBeenCalledTimes(1);
+
+    dispatchEvent(new StorageEvent('storage', { key: 'other-best-score' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onOtherChange).toHaveBeenCalledTimes(2);
+
+    stop();
+    stopOther();
   });
 });

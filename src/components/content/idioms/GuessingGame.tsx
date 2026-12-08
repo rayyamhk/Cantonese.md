@@ -18,11 +18,7 @@ import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
-import {
-  readBestScore,
-  saveBestScore,
-  subscribeToBestScore,
-} from '@/lib/bestScore';
+import { createBestScore } from '@/lib/bestScore';
 import {
   choose,
   moveOn,
@@ -36,6 +32,12 @@ import type { EntrySummary } from '@/configurations/types';
 
 type Idiom = EntrySummary<'idioms'>;
 
+// Best scores saved by earlier versions of the site are under this key too
+const bestScoreStore = createBestScore({
+  key: 'guess-best-score',
+  roundLength: ROUND_LENGTH,
+});
+
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
@@ -45,8 +47,8 @@ export const GuessingGame = () => {
   const [hasRetried, setHasRetried] = useState(false);
   // The server has no storage, so the page's HTML has no best score
   const bestScore = useSyncExternalStore(
-    subscribeToBestScore,
-    readBestScore,
+    bestScoreStore.subscribe,
+    bestScoreStore.read,
     () => null,
   );
 
@@ -253,7 +255,7 @@ const Round = ({
       return;
     }
     if (nextRound.phase === 'finished') {
-      setIsNewBest(saveBestScore(nextRound.score));
+      setIsNewBest(bestScoreStore.save(nextRound.score));
     }
     setRound(nextRound);
     moveFocus();
