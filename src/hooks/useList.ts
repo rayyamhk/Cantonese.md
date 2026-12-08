@@ -2,7 +2,7 @@ import { useRouter, type NextRouter } from 'next/router';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import type { ContentType } from '@/configurations/registry';
 import type { ListPageProps } from '@/configurations/routeHandlers';
-import { useEntrySummariesQuery } from './useQuery';
+import { useEntrySummaries } from './useEntrySummaries';
 
 type SortOption = {
   label: string;
@@ -39,12 +39,8 @@ export const useList = <T extends ContentType>({
   entryCount,
 }: ListPageProps<T> & { contentType: T }) => {
   const router = useRouter();
-  const {
-    data: summaries,
-    errorUpdateCount,
-    isFetching,
-    refetch,
-  } = useEntrySummariesQuery({ contentType });
+  const { state, retry } = useEntrySummaries(contentType);
+  const summaries = state.status === 'ready' ? state.summaries : undefined;
 
   const totalPages = getTotalPages(summaries?.length ?? entryCount);
 
@@ -100,9 +96,10 @@ export const useList = <T extends ContentType>({
 
   return {
     paginatedEntries, // Undefined until they are loaded
-    hasLoadFailed: !paginatedEntries && errorUpdateCount > 0,
-    isRetrying: isFetching,
-    retry: () => void refetch(),
+    // Only the entries that the page does not already hold can fail to load
+    hasLoadFailed: !paginatedEntries && state.status === 'failed',
+    isRetrying: state.status === 'failed' && state.isRetrying,
+    retry: () => void retry(),
     sortOptions: SORT_OPTIONS,
     currentSortOption: order,
     handleSortOptionChange,

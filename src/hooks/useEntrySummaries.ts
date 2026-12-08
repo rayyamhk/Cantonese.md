@@ -10,8 +10,6 @@ import { fetchEntrySummaries } from '@/lib/api';
 // One content type, or every one of them
 type Scope = ContentType | 'all';
 
-type ContentTypeIn<S extends Scope> = S extends ContentType ? S : ContentType;
-
 const contentTypesIn = (scope: Scope): ContentType[] =>
   scope === 'all' ? contentTypes : [scope];
 
@@ -29,8 +27,8 @@ const getQueryOptions = <T extends ContentType>(contentType: T) => ({
 
 // Ready once every content type in the scope is loaded, and failed while any of
 // the rest has failed, even as it tries again
-export const useEntrySummaries = <S extends Scope>(
-  scope: S,
+export const useEntrySummaries = <T extends ContentType>(
+  scope: T | 'all', // With 'all', T is every content type
   { enabled = true }: { enabled?: boolean } = {},
 ) => {
   const queries = useQueries({
@@ -41,12 +39,12 @@ export const useEntrySummaries = <S extends Scope>(
   });
   const unloaded = queries.filter(({ data }) => !data);
 
-  const getState = (): EntrySummariesState<ContentTypeIn<S>> => {
+  const getState = (): EntrySummariesState<T> => {
     if (unloaded.length === 0) {
       const summaries = queries.flatMap(({ data }) => data ?? []);
       return {
         status: 'ready',
-        summaries: summaries as EntrySummary<ContentTypeIn<S>>[],
+        summaries: summaries as EntrySummary<T>[],
       };
     }
     // A query forgets its error while it tries again, but not how many it had
