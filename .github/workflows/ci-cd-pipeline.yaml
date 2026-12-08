@@ -70,11 +70,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # PR-only: placeholder for additional PR validation (e.g., bundle-size diff, visual regression)
-      - name: PR Validation
-        if: github.event_name == 'pull_request'
-        run: echo "PR-specific validation passed"
-
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v7
         with:
