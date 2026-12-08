@@ -252,6 +252,9 @@ describe('JyutpingPractice effects', () => {
   const getProgress = () =>
     screen.getByRole('progressbar', { name: '答題進度' });
 
+  const nextPhrase = () =>
+    user.click(screen.getByRole('button', { name: '下一題' }));
+
   it('should count the answered phrases in the progress bar', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
@@ -260,6 +263,20 @@ describe('JyutpingPractice effects', () => {
 
     await answer(false);
     expect(getProgress()).toHaveAttribute('aria-valuenow', '1');
+  });
+
+  it('should count a streak from two right answers in a row', async () => {
+    render(<JyutpingPractice />);
+    await answer(true);
+    expect(screen.queryByText(/連中/)).not.toBeInTheDocument();
+
+    await nextPhrase();
+    await answer(true);
+    expect(screen.getByText('連中 2 題 🔥')).toBeInTheDocument();
+
+    await nextPhrase();
+    await answer(false);
+    expect(screen.queryByText(/連中/)).not.toBeInTheDocument();
   });
 });
 

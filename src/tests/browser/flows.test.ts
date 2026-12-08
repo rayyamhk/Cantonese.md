@@ -601,6 +601,28 @@ test.describe('jyutping practice', () => {
     await expect(page.getByRole('textbox', { name: '粵拼' })).toBeEnabled();
   });
 
+  test('should keep the streak clear of the top row, on the longest phrases', async ({
+    page,
+  }) => {
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    const streak = page.getByText(/^連中 \d+ 題/);
+    const topRow = page.getByText(/^第 \d+\/\d+ 題$/);
+
+    for (let question = 1; question <= 3; question++) {
+      await typeAnswer(page, true);
+      await expect(page.getByText('答啱！')).toBeVisible();
+      if (question >= 2) {
+        const corner = (await streak.boundingBox())!;
+        expect(corner.y + corner.height).toBeLessThanOrEqual(
+          (await topRow.boundingBox())!.y,
+        );
+      }
+      await page.getByRole('button', { name: '下一題' }).click();
+    }
+  });
+
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
     await serveLongestPhrases(page);
     // A best score shows in the corner, above the top row

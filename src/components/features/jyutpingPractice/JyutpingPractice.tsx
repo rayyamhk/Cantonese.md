@@ -10,6 +10,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { formatBestScore } from '@/components/features/games/BestScore';
+import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import {
@@ -153,19 +154,24 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
     setRound(nextRound);
   };
 
-  const { phrase, number, total, isLast, answeredCount, score, input } = round;
+  const { phrase, number, total, isLast, answeredCount, score, streak, input } =
+    round;
   const characters = [...phrase.text];
   const isAnswered = round.phase === 'answered';
 
   return (
     <Board>
       <Card className="relative h-full items-center justify-center gap-6 px-4 md:px-10">
-        {/* In a corner, above the rest even when the board is full */}
+        {/* In the corners, above the rest even when the board is full */}
         {bestScore !== null && (
           <span className="text-muted-foreground absolute top-2.5 left-4 text-xs md:left-6">
             {formatBestScore(bestScore, ROUND_LENGTH)}
           </span>
         )}
+        <StreakBadge
+          streak={streak}
+          className="absolute top-2 right-3 md:right-5"
+        />
         <div className="text-muted-foreground flex w-full items-center gap-3 text-sm">
           <span className="shrink-0">
             第 {number}/{total} 題
