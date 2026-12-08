@@ -37,29 +37,26 @@ const findPhrase = async () =>
     'aria-label',
   )!;
 
-// What shows under each character of the phrase
+// The characters of the phrase, each with what shows under it
+const getColumns = () => [
+  ...screen.getByRole('heading', { level: 2 }).children,
+];
+
+// What shows under each character, or null when nothing does
 const getSyllablesShown = () =>
-  [
-    ...screen
-      .getByRole('heading', { level: 2 })
-      .querySelectorAll('[data-syllable]'),
-  ].map((syllable) => syllable.textContent!.trim());
+  getColumns().map(
+    (column) => column.querySelector('[data-syllable]')?.textContent ?? null,
+  );
 
 const getInput = () => screen.getByRole('textbox', { name: '粵拼' });
 const getSubmit = () => screen.getByRole('button', { name: '提交' });
 
 // How each syllable of an answer turned out, and the right one when it was wrong
 const getMarks = () =>
-  [
-    ...screen
-      .getByRole('heading', { level: 2 })
-      .querySelectorAll('[data-syllable]'),
-  ].map((syllable) => ({
-    typed: syllable.querySelector('[data-result]')?.textContent,
-    result: syllable
-      .querySelector('[data-result]')
-      ?.getAttribute('data-result'),
-    expected: syllable.querySelector('[data-expected]')?.textContent,
+  getColumns().map((column) => ({
+    typed: column.querySelector('[data-result]')?.textContent,
+    result: column.querySelector('[data-result]')?.getAttribute('data-result'),
+    expected: column.querySelector('[data-expected]')?.textContent,
   }));
 
 // Types the reading of the phrase, with its last syllable wrong if asked
@@ -130,12 +127,12 @@ describe('JyutpingPractice', () => {
     render(<JyutpingPractice />);
     await findPhrase();
 
-    expect(getSyllablesShown()).toEqual(['', '', '']);
+    expect(getSyllablesShown()).toEqual([null, null, null]);
     expect(screen.getByText('0/3 個字')).toBeInTheDocument();
 
     await user.type(getInput(), 'MAI4min');
 
-    expect(getSyllablesShown()).toEqual(['mai4', 'min', '']);
+    expect(getSyllablesShown()).toEqual(['mai4', 'min', null]);
     expect(screen.getByText('2/3 個字')).toBeInTheDocument();
   });
 

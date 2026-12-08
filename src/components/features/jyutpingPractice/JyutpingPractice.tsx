@@ -171,23 +171,32 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
           aria-label={phrase.text}
           className="flex flex-wrap justify-center gap-x-1.5 gap-y-3"
         >
-          {characters.map((character, index) => (
-            <span key={index} className="flex flex-col items-center gap-1">
-              {character}
+          {characters.map((character, index) => {
+            const syllable = isAnswered ? (
+              <MarkedSyllable mark={round.marks[index]!} />
+            ) : (
+              round.syllables[index]?.typed
+            );
+            return (
+              // The row under the character keeps its height while it is
+              // empty, so the phrase does not move once typing starts
               <span
-                aria-hidden
-                data-syllable
-                className="text-muted-foreground text-sm font-normal"
+                key={index}
+                className="grid grid-rows-[auto_minmax(--spacing(5),auto)] justify-items-center gap-1"
               >
-                {isAnswered ? (
-                  <MarkedSyllable mark={round.marks[index]!} />
-                ) : (
-                  // Holds the line while nothing is typed
-                  (round.syllables[index]?.typed ?? '\u00a0')
+                {character}
+                {syllable && (
+                  <span
+                    aria-hidden
+                    data-syllable
+                    className="text-muted-foreground text-sm font-normal"
+                  >
+                    {syllable}
+                  </span>
                 )}
               </span>
-            </span>
-          ))}
+            );
+          })}
         </Typography>
         <form
           className="flex w-full max-w-sm flex-col gap-2"
@@ -216,10 +225,10 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
               提交
             </Button>
           </div>
-          <Typography variant="muted" className="text-center">
-            {isAnswered
-              ? '\u00a0'
-              : `${round.syllables.length}/${characters.length} 個字`}
+          {/* Keeps its height once answered, with nothing in it */}
+          <Typography variant="muted" className="min-h-5 text-center">
+            {!isAnswered &&
+              `${round.syllables.length}/${characters.length} 個字`}
           </Typography>
         </form>
         {/* Kept in place before the answer, so that nothing moves once it is given */}
