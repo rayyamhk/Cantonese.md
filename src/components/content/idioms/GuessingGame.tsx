@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -106,6 +107,10 @@ const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
 type Result = 'right' | 'wrong';
+
+// The badge for a feat, such as a streak
+const highlightClassNames =
+  'bg-amber-500/15 font-semibold text-amber-700 dark:text-amber-300';
 
 type RoundProps = {
   entries: Idiom[];
@@ -240,12 +245,15 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
           <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
             {streak >= 2 && (
               // A new key for each count, so that it pops again
-              <span
+              <Badge
                 key={streak}
-                className="motion-safe:animate-pop absolute top-3 right-3 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300"
+                className={cn(
+                  'motion-safe:animate-pop absolute top-3 right-3',
+                  highlightClassNames,
+                )}
               >
                 {`連中 ${streak} 題 🔥`}
-              </span>
+              </Badge>
             )}
             <Typography variant="h3" className="font-bold">
               {entry.term}
