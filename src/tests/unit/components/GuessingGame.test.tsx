@@ -1,9 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GuessingGame } from '@/components/content/idioms/GuessingGame';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummary } from '../mocks/summaries';
-import { render, screen, within } from './test-utils';
+import { render, screen, waitFor, within } from './test-utils';
 
 // Each answer differs from the others, so a test can tell which option is right
 const summaries = Array.from({ length: 12 }, (_, index) =>
@@ -54,6 +56,7 @@ const playRound = async (rightAnswers: number) => {
 };
 
 beforeEach(() => {
+  localStorage.clear(); // Finished rounds save a best score
   user = userEvent.setup();
   setupFetchMock({ scenario: 'success', summaries });
 });
@@ -399,6 +402,120 @@ describe('GuessingGame effects', () => {
 
     expect(document.querySelector('#guess [data-confetti]') !== null).toBe(
       isThrown,
+    );
+  });
+});
+
+describe('GuessingGame best score', () => {
+  const KEY = 'guess-best-score';
+
+  const getStatus = () => screen.getByRole('status');
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('should show no best score before a round is finished', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
+  });
+
+  it('should show the saved best score beside the title', async () => {
+    localStorage.setItem(KEY, '7');
+    render(<GuessingGame />);
+
+    expect(await screen.findByText('最高分：7/10')).toBeInTheDocument();
+  });
+
+  it('should show none in the HTML from the server, which has no storage', () => {
+    localStorage.setItem(KEY, '7');
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <GuessingGame />
+      </QueryClientProvider>,
+    );
+
+    expect(html).toContain('估一估');
+    expect(html).not.toContain('最高分');
+  });
+
+  it('should save a higher score and say it is a new best', async () => {
+    localStorage.setItem(KEY, '6');
+    render(<GuessingGame />);
+    await playRound(8);
+
+    expect(screen.getByText('新紀錄！')).toBeInTheDocument();
+    // Beside the title and on the end screen
+    expect(screen.getAllByText('最高分：8/10')).toHaveLength(2);
+    expect(screen.queryByText('最高分：6/10')).not.toBeInTheDocument();
+    expect(getStatus()).toHaveTextContent(/新紀錄！/);
+    expect(localStorage.getItem(KEY)).toBe('8');
+  });
+
+  it.each([5, 6])('should keep a best score of 6 over %i', async (score) => {
+    localStorage.setItem(KEY, '6');
+    render(<GuessingGame />);
+    await playRound(score);
+
+    expect(screen.queryByText('新紀錄！')).not.toBeInTheDocument();
+    expect(screen.getAllByText('最高分：6/10')).toHaveLength(2);
+    expect(getStatus()).not.toHaveTextContent(/新紀錄/);
+    expect(localStorage.getItem(KEY)).toBe('6');
+  });
+
+  it('should save the first round, calling it a new best', async () => {
+    render(<GuessingGame />);
+    await playRound(3);
+
+    expect(screen.getByText('新紀錄！')).toBeInTheDocument();
+    expect(screen.getAllByText('最高分：3/10')).toHaveLength(2);
+  });
+
+  it('should keep the best score for the next round', async () => {
+    render(<GuessingGame />);
+    await playRound(4);
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+    await findTerm();
+
+    expect(screen.getByText('最高分：4/10')).toBeInTheDocument();
+  });
+
+  it('should replace an invalid value, showing none until then', async () => {
+    localStorage.setItem(KEY, 'nonsense');
+    render(<GuessingGame />);
+    await findTerm();
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
+
+    await playRound(2);
+
+    expect(screen.getAllByText('最高分：2/10')).toHaveLength(2);
+  });
+
+  it('should still play, without a best score, when the storage is blocked', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('The storage is blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('The storage is blocked');
+    });
+    render(<GuessingGame />);
+    await playRound(9);
+
+    expect(screen.getByText('9/10')).toBeInTheDocument();
+    expect(screen.queryByText(/最高分|新紀錄/)).not.toBeInTheDocument();
+  });
+
+  it('should show a best score saved in another tab', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+
+    localStorage.setItem(KEY, '5');
+    dispatchEvent(new StorageEvent('storage', { key: KEY }));
+
+    await waitFor(() =>
+      expect(screen.getByText('最高分：5/10')).toBeInTheDocument(),
     );
   });
 });

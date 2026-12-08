@@ -63,3 +63,7 @@ _Avoid_: Game, session, level
 **Option**:
 One of the four answers offered for a term in the guessing game, of which only one is right.
 _Avoid_: Choice, distractor
+
+**Best score**:
+The highest score of any round finished in the reader's browser, kept there and nowhere else (最高分).
+_Avoid_: High score

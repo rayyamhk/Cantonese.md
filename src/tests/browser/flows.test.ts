@@ -271,8 +271,9 @@ test.describe('guessing game', () => {
 
     await expect(game.getByText('10/10', { exact: true })).toBeVisible();
     await expect(game.getByText('歇後語大師！', { exact: true })).toBeVisible();
+    // The first round of a new browser is always a new best score
     await expect(game.getByRole('status')).toHaveText(
-      '你估中咗 10/10 題。歇後語大師！',
+      '你估中咗 10/10 題。歇後語大師！新紀錄！',
     );
     heights.add(await getBoardHeight(page));
     listTops.add(await getListTop(page));
@@ -421,6 +422,25 @@ test.describe('guessing game', () => {
     await expect(game.getByText('9/10', { exact: true })).toBeVisible();
     await expect(game.locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(game)).toBe(0);
+  });
+
+  test('should remember the best score after a reload, without problems', async ({
+    page,
+    problems,
+  }) => {
+    await open(page, listPath);
+    await expect(getGame(page).getByText(/最高分/)).toHaveCount(0);
+
+    await winRound(page);
+    await expect(
+      getGame(page).getByText('新紀錄！', { exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    await waitForReact(page);
+    await expect(getGame(page).getByText('最高分：10/10')).toBeVisible();
+    // The page's HTML has no best score, so React must not complain when it adds one
+    expect(problems).toEqual([]);
   });
 
   test('should lead from an answer to its entry', async ({ page }) => {

@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
@@ -17,7 +18,17 @@ import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
 import { useEntrySummariesQuery } from '@/hooks/useQuery';
 import { addresses } from '@/lib/addresses';
-import { createRound, getScoreMessage, isCelebrated } from '@/lib/guessingGame';
+import {
+  readBestScore,
+  saveBestScore,
+  subscribeToBestScore,
+} from '@/lib/bestScore';
+import {
+  createRound,
+  getScoreMessage,
+  isCelebrated,
+  ROUND_LENGTH,
+} from '@/lib/guessingGame';
 import { cn } from '@/lib/utils';
 import type { EntrySummary } from '@/configurations/types';
 
@@ -30,11 +41,30 @@ export const GuessingGame = () => {
     contentType: 'idioms',
   });
   const [roundNumber, setRoundNumber] = useState(0);
+  // The server has no storage, so the page's HTML has no best score
+  const bestScore = useSyncExternalStore(
+    subscribeToBestScore,
+    readBestScore,
+    () => null,
+  );
 
   return (
     <Section
       id="guess"
-      title="估一估"
+      title={
+        <div className="relative">
+          <Typography variant="h2">估一估</Typography>
+          {bestScore !== null && (
+            // Beside the title, which stays in the middle
+            <Badge
+              variant="secondary"
+              className="absolute top-1/2 left-full ms-2 -translate-y-1/2 md:ms-3"
+            >
+              {formatBestScore(bestScore)}
+            </Badge>
+          )}
+        </div>
+      }
       subtitle="歇後語上半句係謎面，揀出啱嘅下半句！"
       // The hero above already leaves room, and the header covers the top
       className="scroll-mt-16 pt-0 md:pt-0 lg:pt-0"
@@ -44,6 +74,7 @@ export const GuessingGame = () => {
         <Round
           key={roundNumber}
           entries={data}
+          bestScore={bestScore}
           onRestart={() => setRoundNumber((number) => number + 1)}
           // Only a round the reader asked for takes the focus, not the first one
           isFocusedOnStart={roundNumber > 0}
@@ -112,19 +143,28 @@ type Result = 'right' | 'wrong';
 const highlightClassNames =
   'bg-amber-500/15 font-semibold text-amber-700 dark:text-amber-300';
 
+const formatBestScore = (score: number) => `最高分：${score}/${ROUND_LENGTH}`;
+
 type RoundProps = {
   entries: Idiom[];
+  bestScore: number | null;
   onRestart: () => void;
   isFocusedOnStart: boolean;
 };
 
-const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
+const Round = ({
+  entries,
+  bestScore,
+  onRestart,
+  isFocusedOnStart,
+}: RoundProps) => {
   // Picked once, when the round starts
   const [questions] = useState(() => createRound(entries));
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<string>();
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0); // Right answers in a row
+  const [isNewBest, setIsNewBest] = useState(false);
 
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
@@ -144,7 +184,9 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
     const message = getScoreMessage(score, total);
     return (
       <>
-        <Status>{`你估中咗 ${score}/${total} 題。${message}`}</Status>
+        <Status>
+          {`你估中咗 ${score}/${total} 題。${message}${isNewBest ? '新紀錄！' : ''}`}
+        </Status>
         <Board
           paper={
             <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
@@ -169,6 +211,16 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
               <Typography variant="h4" as="p">
                 {message}
               </Typography>
+              {bestScore !== null && (
+                <div className="flex items-center gap-2 text-sm">
+                  {isNewBest && (
+                    <Badge className={highlightClassNames}>新紀錄！</Badge>
+                  )}
+                  <span className="text-muted-foreground">
+                    {formatBestScore(bestScore)}
+                  </span>
+                </div>
+              )}
               <Button size="xl" onClick={onRestart}>
                 再玩一次
               </Button>
@@ -197,6 +249,9 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
   };
 
   const next = () => {
+    if (isLast) {
+      setIsNewBest(saveBestScore(score));
+    }
     setChoice(undefined);
     setIndex((index) => index + 1);
     moveFocus();
