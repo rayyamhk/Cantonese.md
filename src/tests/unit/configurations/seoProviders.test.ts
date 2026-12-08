@@ -80,17 +80,10 @@ describe('idiom SEO', () => {
     );
   });
 
-  it('should answer what the idiom means', () => {
-    expect(findNode(detailPage, 'FAQPage').mainEntity).toEqual([
-      {
-        '@type': 'Question',
-        name: '「菠蘿雞」呢句歇後語係咩意思？',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: '靠黐：形容人靠佔人便宜得到好處。',
-        },
-      },
-    ]);
+  // Google shows FAQ results only for government and health sites, and expects
+  // the questions to be on the page, which shows none
+  it('should not mark up questions that the page does not show', () => {
+    expect(findNode(detailPage, 'FAQPage')).toBeUndefined();
   });
 
   it('should tell when the entry was added and last updated', () => {

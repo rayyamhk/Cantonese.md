@@ -162,20 +162,6 @@ export const seoProviders: SeoProviders = {
                 },
                 url: canonicalUrl,
               },
-              {
-                '@type': 'FAQPage',
-                '@id': address.jsonLdId('faq'),
-                mainEntity: [
-                  {
-                    '@type': 'Question',
-                    name: `「${entry.term}」呢句歇後語係咩意思？`,
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: definition,
-                    },
-                  },
-                ],
-              },
             ],
           },
         };
