@@ -248,6 +248,21 @@ const playRound = async (rightAnswers: number) => {
   }
 };
 
+describe('JyutpingPractice effects', () => {
+  const getProgress = () =>
+    screen.getByRole('progressbar', { name: '答題進度' });
+
+  it('should count the answered phrases in the progress bar', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(getProgress()).toHaveAttribute('aria-valuenow', '0');
+    expect(getProgress()).toHaveAttribute('aria-valuemax', '10');
+
+    await answer(false);
+    expect(getProgress()).toHaveAttribute('aria-valuenow', '1');
+  });
+});
+
 describe('JyutpingPractice at the end of a round', () => {
   const KEY = 'jyutping-best-score';
 

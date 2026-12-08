@@ -9,6 +9,8 @@ import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
+import { formatBestScore } from '@/components/features/games/BestScore';
+import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import {
   moveOn,
@@ -28,8 +30,6 @@ const bestScoreStore = createBestScore({
   key: 'jyutping-best-score',
   roundLength: ROUND_LENGTH,
 });
-
-const formatBestScore = (score: number) => `最高分：${score}/${ROUND_LENGTH}`;
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
@@ -132,7 +132,7 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
             <div className="flex items-center gap-2 text-sm">
               {isNewBest && <Badge variant="secondary">新紀錄！</Badge>}
               <span className="text-muted-foreground">
-                {formatBestScore(bestScore)}
+                {formatBestScore(bestScore, ROUND_LENGTH)}
               </span>
             </div>
           )}
@@ -153,19 +153,25 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
     setRound(nextRound);
   };
 
-  const { phrase, number, total, isLast, score, input } = round;
+  const { phrase, number, total, isLast, answeredCount, score, input } = round;
   const characters = [...phrase.text];
   const isAnswered = round.phase === 'answered';
 
   return (
     <Board>
-      <Card className="h-full items-center justify-center gap-6 px-4 md:px-10">
-        <div className="text-muted-foreground flex w-full justify-between text-sm">
-          <span>
+      <Card className="relative h-full items-center justify-center gap-6 px-4 md:px-10">
+        {/* In a corner, above the rest even when the board is full */}
+        {bestScore !== null && (
+          <span className="text-muted-foreground absolute top-2.5 left-4 text-xs md:left-6">
+            {formatBestScore(bestScore, ROUND_LENGTH)}
+          </span>
+        )}
+        <div className="text-muted-foreground flex w-full items-center gap-3 text-sm">
+          <span className="shrink-0">
             第 {number}/{total} 題
           </span>
-          {bestScore !== null && <span>{formatBestScore(bestScore)}</span>}
-          <span>答啱 {score} 題</span>
+          <ProgressBar answeredCount={answeredCount} total={total} />
+          <span className="shrink-0">答啱 {score} 題</span>
         </div>
         {/* Named after the phrase alone, so the syllables are not read out with
             it. A long phrase wraps on a narrow phone, a character at a time. */}

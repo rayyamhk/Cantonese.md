@@ -495,6 +495,32 @@ test.describe('jyutping practice', () => {
         .map((part) => part.outerHTML.slice(0, 200)),
     );
 
+  // Only the longest phrases the game asks about: an idiom with one becomes
+  // an idiom of that phrase alone, which the game asks about once
+  const serveLongestPhrases = (page: Page) =>
+    page.route('**/api/idioms.json', async (route) => {
+      const response = await route.fetch();
+      const summaries: Idiom[] = await response.json();
+      const isLong = (text: string, jyutping: string) =>
+        /^\p{Script=Han}+$/u.test(text) && jyutping.split(' ').length >= 7;
+      const longest = summaries.flatMap((summary) =>
+        [
+          [summary.term, summary.termJyutping],
+          [summary.answer, summary.answerJyutping],
+        ]
+          .filter(([text, jyutping]) => isLong(text!, jyutping!))
+          .map(([text, jyutping]) => ({
+            ...summary,
+            term: text,
+            termJyutping: jyutping,
+            answer: text,
+            answerJyutping: jyutping,
+          })),
+      );
+      expect(longest.length).toBeGreaterThan(0);
+      await route.fulfill({ response, json: longest });
+    });
+
   const typeAnswer = async (page: Page, isRight: boolean) => {
     const reading = readings.get(await getPhrase(page))!;
     // A wrong tone on every syllable shows the most under the phrase
@@ -576,33 +602,16 @@ test.describe('jyutping practice', () => {
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
-    // Only the longest phrases the game asks about: an idiom with one becomes
-    // an idiom of that phrase alone, which the game asks about once
-    await page.route('**/api/idioms.json', async (route) => {
-      const response = await route.fetch();
-      const summaries: Idiom[] = await response.json();
-      const isLong = (text: string, jyutping: string) =>
-        /^\p{Script=Han}+$/u.test(text) && jyutping.split(' ').length >= 7;
-      const longest = summaries.flatMap((summary) =>
-        [
-          [summary.term, summary.termJyutping],
-          [summary.answer, summary.answerJyutping],
-        ]
-          .filter(([text, jyutping]) => isLong(text!, jyutping!))
-          .map(([text, jyutping]) => ({
-            ...summary,
-            term: text,
-            termJyutping: jyutping,
-            answer: text,
-            answerJyutping: jyutping,
-          })),
-      );
-      expect(longest.length).toBeGreaterThan(0);
-      await route.fulfill({ response, json: longest });
-    });
+    await serveLongestPhrases(page);
+    // A best score shows in the corner, above the top row
+    await page.addInitScript(() =>
+      localStorage.setItem('jyutping-best-score', '7'),
+    );
     await open(page, practicePath);
     await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
     const height = await getBoardHeight(page);
+    const bestScore = page.getByText('最高分：7/10');
+    const topRow = page.getByText(/^第 \d+\/\d+ 題$/);
     const total = Number(
       (await page.getByText(/^第 1\/\d+ 題$/).textContent())!.match(
         /\/(\d+)/,
@@ -614,6 +623,10 @@ test.describe('jyutping practice', () => {
       await expect(page.getByText('答錯！')).toBeVisible();
       expect(await getOverflows(page)).toEqual([]);
       expect(await getBoardHeight(page)).toBe(height);
+      const corner = (await bestScore.boundingBox())!;
+      expect(corner.y + corner.height).toBeLessThanOrEqual(
+        (await topRow.boundingBox())!.y,
+      );
       await page
         .getByRole('button', { name: question < total ? '下一題' : '睇結果' })
         .click();
