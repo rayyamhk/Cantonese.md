@@ -5,7 +5,6 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { contentTypes, type ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
-import { fetchEntrySummaries } from '@/lib/api';
 
 // One content type, or every one of them
 type Scope = ContentType | 'all';
@@ -17,6 +16,15 @@ export type EntrySummariesState<T extends ContentType = ContentType> =
   | { status: 'loading' } // Also before it is enabled
   | { status: 'failed'; isRetrying: boolean }
   | { status: 'ready'; summaries: EntrySummary<T>[] };
+
+const fetchEntrySummaries = async <T extends ContentType>(contentType: T) => {
+  const response = await fetch(`/api/${contentType}.json`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${contentType} entry summaries`);
+  }
+  // The build writes these files from validated entries
+  return response.json() as Promise<EntrySummary<T>[]>;
+};
 
 const getQueryOptions = <T extends ContentType>(contentType: T) => ({
   queryKey: [contentType],
