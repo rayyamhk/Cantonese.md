@@ -1,5 +1,5 @@
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { contentTypes, type ContentType } from '@/configurations/registry';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type ContentType } from '@/configurations/registry';
 import { fetchEntrySummaries } from '@/lib/api';
 
 type QueryOptions<T extends ContentType = ContentType> = {
@@ -22,16 +22,6 @@ export const useEntrySummariesQuery = <T extends ContentType>(
   options: QueryOptions<T>,
 ) => {
   return useQuery(getQueryOptions(options));
-};
-
-export const useEntrySummariesQueries = ({
-  enabled,
-}: Pick<QueryOptions, 'enabled'>) => {
-  return useQueries({
-    queries: contentTypes.map((contentType) =>
-      getQueryOptions({ contentType, enabled }),
-    ),
-  });
 };
 
 // Fetches on demand, or returns what an earlier query already fetched
