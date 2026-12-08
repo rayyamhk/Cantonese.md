@@ -1,10 +1,11 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
+import { useBestScore } from '@/hooks/useBestScore';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { ROUND_LENGTH } from '@/lib/jyutpingGame';
 import { createBestScore } from '@/lib/bestScore';
@@ -27,12 +28,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
   const [roundNumber, setRoundNumber] = useState(0);
   // The button that had the focus is gone once the idioms arrive
   const [hasRetried, setHasRetried] = useState(false);
-  // The server has no storage, so the page's HTML has no best score
-  const bestScore = useSyncExternalStore(
-    bestScoreStore.subscribe,
-    bestScoreStore.read,
-    () => null,
-  );
+  const bestScore = useBestScore(bestScoreStore);
 
   return (
     <Section className={cn('pt-0 md:pt-0 lg:pt-0', className)}>

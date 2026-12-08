@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -23,6 +22,7 @@ import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { Confetti } from '@/components/features/games/Confetti';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
+import { useBestScore } from '@/hooks/useBestScore';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
 import { createBestScore } from '@/lib/bestScore';
@@ -52,12 +52,7 @@ export const GuessingGame = () => {
   const [roundNumber, setRoundNumber] = useState(0);
   // The button that had the focus is gone once the entries arrive
   const [hasRetried, setHasRetried] = useState(false);
-  // The server has no storage, so the page's HTML has no best score
-  const bestScore = useSyncExternalStore(
-    bestScoreStore.subscribe,
-    bestScoreStore.read,
-    () => null,
-  );
+  const bestScore = useBestScore(bestScoreStore);
 
   return (
     <Section
