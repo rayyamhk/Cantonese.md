@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# AI agents: only include `generating-cantonese-content` skill
+# AI agents: only include the skills for writing Cantonese content
 !.agents/skills
 .agents/skills/*
 !.agents/skills/writing-cantonese
