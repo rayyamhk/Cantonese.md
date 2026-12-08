@@ -20,7 +20,9 @@ const idiom: Entry<'idioms'> = {
   content: '內容',
 };
 
-const findNode = (seo: SeoMeta, type: string) =>
+// Read like a crawler reads JSON-LD, without knowing the shape of each node
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const findNode = (seo: SeoMeta, type: string): any =>
   seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
 
 describe('idiom SEO', () => {
