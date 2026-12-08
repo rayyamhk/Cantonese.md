@@ -481,19 +481,26 @@ test.describe('jyutping practice', () => {
   const getBoardHeight = (page: Page) =>
     getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
 
-  // What is cut off or pushed out sideways, which nothing may be, even on the
-  // narrowest phone. The text box scrolls what is typed, which shows in full
-  // under the phrase.
+  // What is cut off or pushed out sideways once nothing moves, which nothing
+  // may be, even on the narrowest phone. A shake moves a syllable sideways for
+  // a moment. The text box scrolls what is typed, which shows in full under
+  // the phrase.
   const getOverflows = (page: Page) =>
-    getBoard(page).evaluate((board) =>
-      [board, ...board.querySelectorAll(':not(input)')]
+    getBoard(page).evaluate(async (board) => {
+      // An animation cut short, such as a fade that restarts, has moved too
+      await Promise.all(
+        board
+          .getAnimations({ subtree: true })
+          .map(({ finished }) => finished.catch(() => undefined)),
+      );
+      return [board, ...board.querySelectorAll(':not(input)')]
         .filter(
           (part) =>
             part.scrollHeight > part.clientHeight + 1 ||
             part.scrollWidth > part.clientWidth + 1,
         )
-        .map((part) => part.outerHTML.slice(0, 200)),
-    );
+        .map((part) => part.outerHTML.slice(0, 200));
+    });
 
   // What of the end screen the confetti covers, which none of it may be. The
   // confetti lets the mouse through, so it is caught for a moment to find out.
@@ -658,21 +665,49 @@ test.describe('jyutping practice', () => {
     await expect(input).toBeFocused();
   });
 
+  test('should pop right syllables and shake wrong ones', async ({ page }) => {
+    await open(page, practicePath);
+    const board = getBoard(page);
+
+    // Which animation each has, even once it has finished
+    const getAnimationNames = (result: 'right' | 'wrong') =>
+      board
+        .locator(`[data-result=${result}]`)
+        .evaluateAll((syllables) =>
+          syllables.map((syllable) => getComputedStyle(syllable).animationName),
+        );
+
+    await typeAnswer(page, true);
+    await expect(board.locator('[data-result=right]').first()).toBeVisible();
+    expect(new Set(await getAnimationNames('right'))).toEqual(new Set(['pop']));
+    await page.getByRole('button', { name: '下一題' }).click();
+
+    await typeAnswer(page, false);
+    await expect(board.locator('[data-result=wrong]').first()).toBeVisible();
+    expect(new Set(await getAnimationNames('wrong'))).toEqual(
+      new Set(['shake']),
+    );
+  });
+
   test('should keep still with reduce motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, practicePath);
     const board = getBoard(page);
 
-    // All right, for a streak, a full progress bar and confetti
+    // One wrong, then the rest right, for a streak, a full progress bar and
+    // confetti. The syllables are still marked.
     for (let question = 1; question <= 10; question++) {
-      await typeAnswer(page, true);
+      await typeAnswer(page, question > 1);
+      await expect(
+        board.locator(`[data-result=${question > 1 ? 'right' : 'wrong'}]`),
+      ).not.toHaveCount(0);
       expect(await countMovements(board)).toBe(0);
       await page
         .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
         .click();
     }
 
-    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
+    await expect(getBoard(page).getByText('好掂！')).toBeVisible();
     await expect(board.locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(board)).toBe(0);
   });

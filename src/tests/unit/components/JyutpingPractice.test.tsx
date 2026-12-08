@@ -308,6 +308,31 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     ).toBeInTheDocument();
   });
 
+  it('should mark each syllable with more than a colour', async () => {
+    render(<JyutpingPractice />);
+    await answer(false);
+
+    expect(
+      getColumns().map((column) =>
+        column.querySelector('[data-mark]')?.getAttribute('data-mark'),
+      ),
+    ).toEqual(['right', 'right', 'wrong']);
+    expect(
+      screen.getByText('答錯！').querySelector('[data-mark=wrong]'),
+    ).toBeInTheDocument();
+  });
+
+  it('should mark a right answer with more than a colour', async () => {
+    render(<JyutpingPractice />);
+    await answer(true);
+
+    expect(
+      screen
+        .getByText('答啱！', { ignore: '[role=status]' })
+        .querySelector('[data-mark=right]'),
+    ).toBeInTheDocument();
+  });
+
   it('should leave the focus alone while the page loads', async () => {
     render(<JyutpingPractice />);
     await findPhrase();

@@ -5,9 +5,10 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
   type ReactNode,
 } from 'react';
-import { IconArrowRight } from '@tabler/icons-react';
+import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -347,6 +348,7 @@ const RoundBoard = ({
                     : 'text-destructive',
                 )}
               >
+                {isAnswered && <ResultMark isRight={round.isRight} />}
                 {isAnswered && (round.isRight ? '答啱！' : '答錯！')}
               </Typography>
               {isAnswered && (
@@ -376,7 +378,8 @@ const RoundBoard = ({
   );
 };
 
-// What the reader typed, marked, and the right syllable under a wrong one
+// What the reader typed, marked with a colour, a tick or a cross and a pop or
+// a shake, and the right syllable under a wrong one
 const MarkedSyllable = ({ mark }: { mark: Mark }) => (
   <span className="flex flex-col items-center">
     <span
@@ -384,11 +387,13 @@ const MarkedSyllable = ({ mark }: { mark: Mark }) => (
       className={cn(
         'inline-flex items-center gap-0.5',
         mark.isRight
-          ? 'text-green-700 dark:text-green-400'
-          : 'text-destructive line-through',
+          ? 'motion-safe:animate-pop text-green-700 dark:text-green-400'
+          : 'text-destructive motion-safe:animate-shake',
       )}
     >
-      {mark.typed}
+      {/* Struck through apart from the mark */}
+      <span className={cn(!mark.isRight && 'line-through')}>{mark.typed}</span>
+      <ResultMark isRight={mark.isRight} className="size-3.5" stroke={3} />
     </span>
     {!mark.isRight && (
       <span data-expected className="text-green-700 dark:text-green-400">
@@ -397,3 +402,14 @@ const MarkedSyllable = ({ mark }: { mark: Mark }) => (
     )}
   </span>
 );
+
+// A tick or a cross, so that colour is not the only sign
+const ResultMark = ({
+  isRight,
+  ...props
+}: { isRight: boolean } & ComponentProps<typeof IconCheck>) =>
+  isRight ? (
+    <IconCheck data-mark="right" {...props} />
+  ) : (
+    <IconX data-mark="wrong" {...props} />
+  );
