@@ -80,9 +80,12 @@ export const JyutpingPractice = () => {
   );
 };
 
-// The same size whatever it shows, so that nothing below it moves
+// The same size whatever it shows, so that nothing below it moves. Just tall
+// enough for the longest phrase answered wrong, which wraps on a phone.
 const Board = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto flex h-[30rem] max-w-2xl flex-col">{children}</div>
+  <div className="mx-auto flex h-[29rem] max-w-2xl flex-col md:h-[23rem]">
+    {children}
+  </div>
 );
 
 // An issue that says which reading looks wrong, and where it can be fixed
