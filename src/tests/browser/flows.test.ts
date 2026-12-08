@@ -511,8 +511,10 @@ test.describe('jyutping practice', () => {
   }) => {
     await open(page, addresses.home.path);
     if (isMobile) {
-      // The menu, at the start of the header
-      await page.getByRole('banner').getByRole('button').first().click();
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: '開啟選單' })
+        .click();
     }
     const nav = page.getByRole(isMobile ? 'dialog' : 'banner');
     const link = nav.getByRole('link', { name: '粵拼練習' });

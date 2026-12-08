@@ -85,7 +85,12 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
         <Sheet>
           <SheetTrigger
             render={
-              <Button variant="ghost" size="icon" className="-ml-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-ml-2"
+                aria-label="開啟選單"
+              >
                 <IconMenu2 />
               </Button>
             }
