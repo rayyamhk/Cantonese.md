@@ -1,6 +1,8 @@
 import {
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -51,6 +53,8 @@ export const JyutpingPractice = () => {
     [state],
   );
   const [roundNumber, setRoundNumber] = useState(0);
+  // The button that had the focus is gone once the idioms arrive
+  const [hasRetried, setHasRetried] = useState(false);
   // The server has no storage, so the page's HTML has no best score
   const bestScore = useSyncExternalStore(
     bestScoreStore.subscribe,
@@ -67,6 +71,8 @@ export const JyutpingPractice = () => {
           phrases={phrases}
           bestScore={bestScore}
           onRestart={() => setRoundNumber((number) => number + 1)}
+          // Only a round the reader asked for takes the focus, not the first one
+          isFocusedOnStart={roundNumber > 0 || hasRetried}
         />
       ) : state.status === 'failed' ? (
         <Board>
@@ -74,7 +80,10 @@ export const JyutpingPractice = () => {
             <LoadError />
             <Button
               variant="outline"
-              onClick={() => void retry()}
+              onClick={() => {
+                setHasRetried(true);
+                void retry();
+              }}
               disabled={state.isRetrying}
               focusableWhenDisabled
             >
@@ -124,17 +133,49 @@ const announceResult = ({ text }: Phrase, marks: Mark[]) => {
   return wrongs.length === 0 ? '答啱！' : `答錯！${wrongs.join('')}`;
 };
 
+type FocusTarget = 'input' | 'moveOn' | 'restart';
+
 type RoundBoardProps = {
   phrases: Phrase[];
   bestScore: number | null;
   onRestart: () => void;
+  isFocusedOnStart: boolean;
 };
 
-const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
+const RoundBoard = ({
+  phrases,
+  bestScore,
+  onRestart,
+  isFocusedOnStart,
+}: RoundBoardProps) => {
   // The phrases are picked once, when the round starts
   const [round, setRound] = useState<Round>(() => startRound(phrases));
   const [isNewBest, setIsNewBest] = useState(false);
   const phraseId = useId();
+
+  // Each move asks for the focus to follow it, once the board shows where it
+  // goes: the input for a new phrase, then the button that moves on from the
+  // answer. Enter submits in the input and presses the button, so it plays a
+  // whole round.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const moveOnRef = useRef<HTMLButtonElement>(null);
+  const restartRef = useRef<HTMLButtonElement>(null);
+  // A new request is a new object, so asking twice for the same place still
+  // moves the focus there
+  const [focusRequest, setFocusRequest] = useState<{
+    target: FocusTarget;
+  } | null>(isFocusedOnStart ? { target: 'input' } : null);
+  useEffect(() => {
+    if (focusRequest) {
+      const targets = {
+        input: inputRef,
+        moveOn: moveOnRef,
+        restart: restartRef,
+      };
+      targets[focusRequest.target].current?.focus();
+    }
+  }, [focusRequest]);
+  const moveFocus = (target: FocusTarget) => setFocusRequest({ target });
 
   if (round.phase === 'finished') {
     const { score, total, message } = round;
@@ -165,7 +206,7 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
                 isNewBest={isNewBest}
                 roundLength={ROUND_LENGTH}
               />
-              <Button size="xl" onClick={onRestart}>
+              <Button ref={restartRef} size="xl" onClick={onRestart}>
                 再玩一次
               </Button>
             </div>
@@ -182,6 +223,7 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
       setIsNewBest(bestScoreStore.save(nextRound.score));
     }
     setRound(nextRound);
+    moveFocus(nextRound.phase === 'finished' ? 'restart' : 'input');
   };
 
   const { phrase, number, total, isLast, answeredCount, score, streak, input } =
@@ -250,11 +292,16 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
             className="flex w-full max-w-sm flex-col gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              setRound(submit(round));
+              const answered = submit(round);
+              if (answered !== round) {
+                setRound(answered);
+                moveFocus('moveOn');
+              }
             }}
           >
             <div className="flex gap-2">
               <Input
+                ref={inputRef}
                 aria-label="粵拼"
                 // The phrase is read out with the input for its reading
                 aria-describedby={phraseId}
@@ -311,7 +358,14 @@ const RoundBoard = ({ phrases, bestScore, onRestart }: RoundBoardProps) => {
                 </Link>
               )}
             </div>
-            <Button onClick={next} disabled={!isAnswered}>
+            {/* Shows at once with the answer, so that it can take the focus: a button
+                fades every property by default, even the visibility of the row */}
+            <Button
+              ref={moveOnRef}
+              onClick={next}
+              disabled={!isAnswered}
+              className="transition-colors"
+            >
               {isLast ? '睇結果' : '下一題'}
               <IconArrowRight />
             </Button>

@@ -628,6 +628,36 @@ test.describe('jyutping practice', () => {
     await expect(page.getByRole('textbox', { name: '粵拼' })).toBeEnabled();
   });
 
+  test('should play a round by keyboard alone', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await open(page, practicePath);
+    const input = page.getByRole('textbox', { name: '粵拼' });
+    await expect(input).toBeVisible();
+
+    // Into the game from the heading above it
+    await page.getByRole('heading', { level: 1, name: '粵拼練習' }).click();
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+      await page.keyboard.type(readings.get(await getPhrase(page))!);
+      await page.keyboard.press('Enter');
+      await expect(
+        page.getByRole('button', { name: question < 10 ? '下一題' : '睇結果' }),
+      ).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
+    await expect(page.getByRole('button', { name: '再玩一次' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('第 1/10 題')).toBeVisible();
+    await expect(input).toBeFocused();
+  });
+
   test('should keep still with reduce motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, practicePath);

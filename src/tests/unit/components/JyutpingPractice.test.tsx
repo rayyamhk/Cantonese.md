@@ -308,6 +308,70 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     ).toBeInTheDocument();
   });
 
+  it('should leave the focus alone while the page loads', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('should play by keyboard: Enter submits, and Enter again moves on', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getInput());
+
+    await user.keyboard(`${readings.get(phrase)!}{Enter}`);
+    expect(screen.getByRole('button', { name: '下一題' })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(await findPhrase()).not.toBe(phrase);
+    expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
+    expect(getInput()).toHaveFocus();
+  });
+
+  it('should not submit with Enter before each character has a syllable', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getInput());
+
+    await user.keyboard('mai4 min6{Enter}');
+
+    expect(getInput()).toBeEnabled();
+    expect(getInput()).toHaveFocus();
+    expect(screen.getByRole('button', { name: '下一題' })).toBeDisabled();
+  });
+
+  it('should move the focus to 睇結果 after the last answer, then to 再玩一次', async () => {
+    render(<JyutpingPractice />);
+    for (let question = 1; question < 10; question++) {
+      await answer(true);
+      await user.click(screen.getByRole('button', { name: '下一題' }));
+    }
+    await answer(true);
+    expect(screen.getByRole('button', { name: '睇結果' })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: '再玩一次' })).toHaveFocus();
+  });
+
+  it('should move the focus to the input of a new round', async () => {
+    render(<JyutpingPractice />);
+    await playRound(3);
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+    await findPhrase();
+    expect(getInput()).toHaveFocus();
+  });
+
+  it('should move the focus to the input once it loads after a failure', async () => {
+    setupFetchMock({ scenario: 'error' });
+    render(<JyutpingPractice />);
+    await screen.findByRole('alert');
+
+    setupFetchMock({ scenario: 'success', summaries });
+    await user.click(screen.getByRole('button', { name: '再試' }));
+    await findPhrase();
+    expect(getInput()).toHaveFocus();
+  });
+
   it('should announce nothing while asking', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
