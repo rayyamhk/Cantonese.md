@@ -531,20 +531,21 @@ test.describe('jyutping practice', () => {
       return covered;
     });
 
-  // Only the longest phrases the game asks about: an idiom with one becomes
-  // an idiom of that phrase alone, which the game asks about once
-  const serveLongestPhrases = (page: Page) =>
+  // Only the phrases the game asks about with as many syllables as wanted: an
+  // idiom with one becomes an idiom of that phrase alone, which the game asks
+  // about once
+  const servePhrases = (page: Page, isWanted: (length: number) => boolean) =>
     page.route('**/api/idioms.json', async (route) => {
       const response = await route.fetch();
       const summaries: Idiom[] = await response.json();
-      const isLong = (text: string, jyutping: string) =>
-        /^\p{Script=Han}+$/u.test(text) && jyutping.split(' ').length >= 7;
-      const longest = summaries.flatMap((summary) =>
+      const isServed = (text: string, jyutping: string) =>
+        /^\p{Script=Han}+$/u.test(text) && isWanted(jyutping.split(' ').length);
+      const served = summaries.flatMap((summary) =>
         [
           [summary.term, summary.termJyutping],
           [summary.answer, summary.answerJyutping],
         ]
-          .filter(([text, jyutping]) => isLong(text!, jyutping!))
+          .filter(([text, jyutping]) => isServed(text!, jyutping!))
           .map(([text, jyutping]) => ({
             ...summary,
             term: text,
@@ -553,9 +554,13 @@ test.describe('jyutping practice', () => {
             answerJyutping: jyutping,
           })),
       );
-      expect(longest.length).toBeGreaterThan(0);
-      await route.fulfill({ response, json: longest });
+      expect(served.length).toBeGreaterThan(0);
+      await route.fulfill({ response, json: served });
     });
+
+  // The longest phrases the game asks about
+  const serveLongestPhrases = (page: Page) =>
+    servePhrases(page, (length) => length >= 7);
 
   // The phrase, a row of characters that scrolls sideways
   const getRow = (page: Page) => getBoard(page).getByRole('group');
@@ -818,6 +823,17 @@ test.describe('jyutping practice', () => {
         isMasked: false,
       });
     }
+  });
+
+  test('should keep a phrase of 4 characters still on most phones', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await servePhrases(page, (length) => length === 4);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+
+    expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
   });
 
   test('should scroll a phrase too long for the row to the character being typed', async ({

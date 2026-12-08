@@ -308,7 +308,8 @@ const RoundBoard = ({
         <Card
           className={cn(
             boardClassName,
-            'relative items-center justify-center gap-5 px-4 md:gap-6 md:px-10',
+            // Room for a phrase of 4 characters on most phones
+            'relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10',
           )}
         >
           {/* In the corners, above the rest even when the board is full */}
