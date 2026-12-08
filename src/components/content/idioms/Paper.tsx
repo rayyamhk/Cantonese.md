@@ -16,10 +16,16 @@ export const Paper = ({
     )}
     {...props}
   >
-    <div className="absolute top-3 left-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none">
+    <div
+      aria-hidden
+      className="absolute top-3 left-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none"
+    >
       粵
     </div>
-    <div className="absolute right-3 bottom-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none">
+    <div
+      aria-hidden
+      className="absolute right-3 bottom-3 text-5xl font-bold text-[#9ba597] opacity-20 select-none"
+    >
       語
     </div>
     {children}

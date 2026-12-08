@@ -35,9 +35,11 @@ let user: ReturnType<typeof userEvent.setup>;
 
 const answer = async (isRight: boolean) => {
   const term = await findTerm();
-  const option = getOptions().find(
-    ({ textContent }) => (textContent === answerOf(term)) === isRight,
-  )!;
+  // By name, which leaves out the number and the mark beside the answer
+  const right = getOption(answerOf(term));
+  const option = isRight
+    ? right
+    : getOptions().find((other) => other !== right)!;
   await user.click(option);
   return { term, option };
 };
@@ -83,9 +85,7 @@ describe('GuessingGame', () => {
 
     expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
     expect(getOptions()).toHaveLength(4);
-    expect(getOptions().map(({ textContent }) => textContent)).toContain(
-      answerOf(term),
-    );
+    expect(getOption(answerOf(term))).toBeInTheDocument();
     // The Jyutping would give the answer away before it is time
     expect(screen.queryByText(/mai4/)).not.toBeInTheDocument();
   });
@@ -95,7 +95,7 @@ describe('GuessingGame', () => {
     const { term } = await answer(true);
     const entry = summaries.find((summary) => summary.term === term)!;
 
-    expect(screen.getByText('估中咗！')).toBeInTheDocument();
+    expect(screen.getByText('估中咗！', { selector: 'span' })).toBeVisible();
     expect(screen.getByText(`── ${entry.answer}`)).toBeInTheDocument();
     expect(screen.getByText(entry.explanation)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '深入瞭解' })).toHaveAttribute(
@@ -120,7 +120,7 @@ describe('GuessingGame', () => {
     render(<GuessingGame />);
     const { term, option } = await answer(false);
 
-    expect(screen.getByText('估錯咗！')).toBeInTheDocument();
+    expect(screen.getByText('估錯咗！', { selector: 'span' })).toBeVisible();
     expect(screen.getByText(`── ${answerOf(term)}`)).toBeInTheDocument();
     expect(screen.getByText('估中 0 題')).toBeInTheDocument();
     expect(option).toHaveAttribute('data-result', 'wrong');
@@ -133,7 +133,7 @@ describe('GuessingGame', () => {
 
     await user.click(getOption(answerOf(term)));
 
-    expect(screen.getByText('估錯咗！')).toBeInTheDocument();
+    expect(screen.getByText('估錯咗！', { selector: 'span' })).toBeVisible();
     getOptions().forEach((option) => expect(option).toBeDisabled());
   });
 
@@ -145,7 +145,9 @@ describe('GuessingGame', () => {
 
     expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
     expect(await findTerm()).not.toBe(first);
-    expect(screen.queryByText('估中咗！')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('估中咗！', { selector: 'span' }),
+    ).not.toBeInTheDocument();
     getOptions().forEach((option) => expect(option).toBeEnabled());
   });
 
@@ -208,5 +210,131 @@ describe('GuessingGame', () => {
 
     expect(await findTerm()).toMatch(/^謎面/);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('GuessingGame by keyboard and screen reader', () => {
+  const getStatus = () => screen.getByRole('status');
+
+  // Focus starts on the first option, as when a reader tabs into the game
+  const enterGame = async () => {
+    await findTerm();
+    getOptions()[0]!.focus();
+  };
+
+  it('should leave the focus alone while the page loads', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('should show each option its key', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+
+    getOptions().forEach((option, index) =>
+      expect(option).toHaveAttribute('aria-keyshortcuts', `${index + 1}`),
+    );
+  });
+
+  it.each([1, 2, 3, 4])('should pick option %i by its number', async (key) => {
+    render(<GuessingGame />);
+    await enterGame();
+    const option = getOptions()[key - 1]!;
+
+    await user.keyboard(`${key}`);
+
+    expect(option).toHaveAttribute('data-result');
+    expect(
+      getOptions().filter((other) => other.dataset['result']),
+    ).toHaveLength(option.dataset['result'] === 'right' ? 1 : 2);
+  });
+
+  it('should not pick an option while the focus is elsewhere', async () => {
+    render(
+      <>
+        <input aria-label="搜尋" />
+        <GuessingGame />
+      </>,
+    );
+    await findTerm();
+
+    await user.click(screen.getByRole('textbox', { name: '搜尋' }));
+    await user.keyboard('2');
+
+    getOptions().forEach((option) => expect(option).toBeEnabled());
+  });
+
+  it('should move the focus to the answer, and on with Enter', async () => {
+    render(<GuessingGame />);
+    const { term } = await answer(true);
+    const entry = summaries.find((summary) => summary.term === term)!;
+
+    expect(document.activeElement).toHaveTextContent(entry.explanation);
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
+    const next = await findTerm();
+    expect(document.activeElement).toHaveTextContent(next);
+    expect(document.activeElement).toHaveTextContent('── ？');
+  });
+
+  it('should follow the link with Enter instead of moving on', async () => {
+    render(<GuessingGame />);
+    await answer(true);
+    screen.getByRole('link', { name: '深入瞭解' }).focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+  });
+
+  it('should announce a right answer', async () => {
+    render(<GuessingGame />);
+    await answer(true);
+    expect(getStatus()).toHaveTextContent('估中咗！');
+  });
+
+  it('should announce a wrong answer with the right one', async () => {
+    render(<GuessingGame />);
+    const { term } = await answer(false);
+    expect(getStatus()).toHaveTextContent(
+      `估錯咗！答案係「${answerOf(term)}」`,
+    );
+  });
+
+  it('should mark the right and the wrong option with more than a colour', async () => {
+    render(<GuessingGame />);
+    const { term, option } = await answer(false);
+
+    const marks = document.querySelectorAll('#guess [data-mark]');
+
+    expect(marks).toHaveLength(2);
+    expect(getOption(answerOf(term))).toContainElement(
+      document.querySelector('[data-mark=right]') as HTMLElement,
+    );
+    expect(option).toContainElement(
+      document.querySelector('[data-mark=wrong]') as HTMLElement,
+    );
+  });
+
+  it('should move the focus to the score and announce it', async () => {
+    render(<GuessingGame />);
+    await playRound(7);
+
+    expect(document.activeElement).toHaveTextContent('你估中咗7/10題');
+    expect(getStatus()).toHaveTextContent(
+      '你估中咗 7/10 題。唔錯喎，再接再厲！',
+    );
+  });
+
+  it('should move the focus to the first question of a new round', async () => {
+    render(<GuessingGame />);
+    await playRound(3);
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+
+    expect(document.activeElement).toHaveTextContent(await findTerm());
+    expect(getStatus()).toBeEmptyDOMElement();
   });
 });
