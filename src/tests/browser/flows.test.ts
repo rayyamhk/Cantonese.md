@@ -758,6 +758,20 @@ test.describe('jyutping practice', () => {
     expect(await submitButton.boundingBox()).toEqual(place);
   });
 
+  test('should put 提交 first, as wide as 睇答案', async ({ page }) => {
+    await open(page, practicePath);
+    const submitButton = (await page
+      .getByRole('button', { name: '提交' })
+      .boundingBox())!;
+    const reveal = (await page
+      .getByRole('button', { name: '睇答案' })
+      .boundingBox())!;
+
+    expect(submitButton.x).toBeLessThan(reveal.x);
+    expect(submitButton.y).toBe(reveal.y);
+    expect(submitButton.width).toBe(reveal.width);
+  });
+
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
     await open(page, practicePath);
     const board = getBoard(page);

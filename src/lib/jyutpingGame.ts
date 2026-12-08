@@ -269,6 +269,11 @@ export const submit = (round: Round): Round => {
   return grade(round);
 };
 
+// Shows the reading to a reader who does not know it, grading what they typed
+// as it is, ready or not. A syllable not typed is wrong.
+export const revealAnswer = (round: Round): Round =>
+  round.phase === 'asking' ? grade(round) : round;
+
 // Moves on from an answered phrase to the next
 export const moveOn = (round: Round): Round =>
   round.phase === 'answered'

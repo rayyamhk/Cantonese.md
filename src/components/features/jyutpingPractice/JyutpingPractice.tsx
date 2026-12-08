@@ -32,6 +32,7 @@ import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import {
   moveOn,
   moveTo,
+  revealAnswer,
   ROUND_LENGTH,
   shownProblems,
   startRound,
@@ -124,14 +125,15 @@ const Board = ({ children }: { children: ReactNode }) => (
 const boardClassName = 'h-full bg-linear-to-b from-card to-muted/60';
 
 // An issue that says which reading looks wrong. What the reader typed is likely
-// what they think is right, and they can change it before sending.
+// what they think is right, and they can change it before sending. A syllable
+// they did not type is given as shown.
 const getReportUrl = ({ text, jyutping }: Phrase, marks: Mark[]) =>
   getGithubNewIssueUrl({
     template: 'jyutping_error.md',
     title: `粵拼錯誤：${text}`,
     body: [
       `顯示嘅粵拼：${jyutping}，`,
-      `正確嘅粵拼：${marks.map(({ typed }) => typed).join(' ')}，`,
+      `正確嘅粵拼：${marks.map(({ typed, expected }) => typed || expected).join(' ')}，`,
       '出處：粵拼練習。',
     ].join('\n'),
   });
@@ -143,7 +145,9 @@ const announceResult = ({ text }: Phrase, marks: Mark[]) => {
   const wrongs = marks.flatMap((mark, index) =>
     mark.isRight
       ? []
-      : [`「${characters[index]}」係 ${mark.expected}，唔係 ${mark.typed}。`],
+      : [
+          `「${characters[index]}」係 ${mark.expected}${mark.typed && `，唔係 ${mark.typed}`}。`,
+        ],
   );
   return wrongs.length === 0 ? '答啱！' : `答錯！${wrongs.join('')}`;
 };
@@ -429,15 +433,30 @@ const RoundBoard = ({
                 );
               })}
             </PhraseRow>
-            <Button
-              type="submit"
-              size="lg"
-              // An answer that is not ready is explained, not graded
-              disabled={isAnswered}
-              className="min-w-32"
-            >
-              提交
-            </Button>
+            {/* Enter in a field submits, as the form's only submit button. The
+                two are as wide as each other. */}
+            <div className="grid w-full max-w-64 grid-cols-2 gap-2">
+              <Button
+                type="submit"
+                size="lg"
+                // An answer that is not ready is explained, not graded
+                disabled={isAnswered}
+              >
+                提交
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  setRound(revealAnswer(round));
+                  setFocusRequest({ target: 'moveOn' });
+                }}
+                disabled={isAnswered}
+              >
+                睇答案
+              </Button>
+            </div>
           </form>
           {/* Kept in place before the answer, so that nothing moves once it is
               given. Until then, it holds what keeps the answer from being given. */}

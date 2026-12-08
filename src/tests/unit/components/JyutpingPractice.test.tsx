@@ -44,6 +44,7 @@ const getField = (index: number) => getFields()[index]!;
 const getTyped = () =>
   getFields().map((field) => (field as HTMLInputElement).value);
 const getSubmit = () => screen.getByRole('button', { name: '提交' });
+const getReveal = () => screen.getByRole('button', { name: '睇答案' });
 
 // How each syllable of an answer turned out, and the right one when it was wrong
 const getMarks = () =>
@@ -341,6 +342,52 @@ describe('JyutpingPractice', () => {
     // The marks take the place of the fields
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(getSubmit()).toBeDisabled();
+    expect(getReveal()).toBeDisabled();
+  });
+
+  it('should show the answer to a reader who does not know it, as a wrong one', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const reading = readings.get(phrase)!.split(' ');
+    await user.click(getField(0));
+    await user.keyboard('mai4');
+
+    await user.click(getReveal());
+
+    expect(getMarks()).toEqual([
+      { typed: 'mai4', result: 'right', expected: undefined },
+      { typed: '', result: 'wrong', expected: reading[1] },
+      { typed: '', result: 'wrong', expected: reading[2] },
+    ]);
+    expect(screen.getByText('答錯！')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下一題' })).toHaveFocus();
+  });
+
+  it('should submit with Enter, rather than show the answer', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getField(0));
+
+    await user.keyboard('mai4{Enter}');
+
+    expect(getFields()).toHaveLength(3);
+    expect(getReveal()).toBeEnabled();
+    expect(screen.queryByText('答錯！')).not.toBeInTheDocument();
+  });
+
+  it('should report the reading for a syllable not typed', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const [, second, third] = readings.get(phrase)!.split(' ');
+    await user.click(getField(0));
+    await user.keyboard('mai3');
+    await user.click(getReveal());
+
+    const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
+    const body = new URL(link.getAttribute('href')!).searchParams.get('body')!;
+
+    expect(body).toContain(`正確嘅粵拼：mai3 ${second} ${third}，`);
   });
 
   it('should offer to report a wrong reading once answered', async () => {
@@ -446,6 +493,23 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
       screen.getByRole('heading', { level: 2, name: phrase }),
     ).toBeInTheDocument();
     expect(screen.getByRole('group', { name: phrase })).toBeInTheDocument();
+  });
+
+  it('should announce the reading of each syllable not typed once the answer is shown', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const characters = [...phrase];
+    const [first, second, third] = readings.get(phrase)!.split(' ');
+    await user.click(getField(0));
+    await user.keyboard('mai3');
+
+    await user.click(getReveal());
+
+    expect(getStatus()).toHaveTextContent(
+      new RegExp(
+        `^答錯！「${characters[0]}」係 ${first}，唔係 mai3。「${characters[1]}」係 ${second}。「${characters[2]}」係 ${third}。$`,
+      ),
+    );
   });
 
   it('should mark each syllable with more than a colour', async () => {

@@ -4,6 +4,7 @@ import {
   moveOn,
   startRound,
   moveTo,
+  revealAnswer,
   shownProblems,
   submit,
   typeSyllables,
@@ -302,6 +303,39 @@ describe('submit', () => {
     expect(typeSyllables(answered, 0, 'aa2 zai2')).toBe(answered);
     expect(moveTo(answered, 1)).toBe(answered);
     expect(submit(answered)).toBe(answered);
+  });
+});
+
+describe('revealAnswer', () => {
+  it('should show the reading with nothing typed, as a wrong answer', () => {
+    const round = asking(startRound(createPhrases(10)));
+    const right = moveOn(submit(typeSyllables(round, 0, 'jat1')));
+
+    expect(revealAnswer(right)).toMatchObject({
+      phase: 'answered',
+      isRight: false,
+      marks: [{ typed: '', expected: 'jat1', isRight: false }],
+      answeredCount: 2,
+      score: 1,
+      streak: 0,
+    });
+  });
+
+  it('should grade what is typed, even an answer that is not ready', () => {
+    expect(revealAnswer(typeSyllables(startOne(), 0, 'aa2 za'))).toMatchObject({
+      phase: 'answered',
+      isRight: false,
+      marks: [
+        { typed: 'aa2', expected: 'aa2', isRight: true },
+        { typed: 'za', expected: 'zai2', isRight: false },
+      ],
+    });
+  });
+
+  it('should do nothing once answered', () => {
+    const answered = submit(typeSyllables(startOne(), 0, 'aa3 zai2'));
+
+    expect(revealAnswer(answered)).toBe(answered);
   });
 });
 
