@@ -69,7 +69,7 @@ describe('GuessingGame', () => {
       screen.getByRole('heading', { level: 2, name: '估一估' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('歇後語上半句係謎面，揀出啱嘅下半句！'),
+      screen.getByText('透過歇後語嘅謎面，揀出正確嘅謎底'),
     ).toBeInTheDocument();
     expect(container.querySelector('#guess')).toBeInTheDocument();
   });

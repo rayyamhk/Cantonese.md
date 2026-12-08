@@ -314,7 +314,7 @@ test.describe('guessing game', () => {
     await expect(options.getByRole('button')).toHaveCount(4);
 
     // Into the game from the subtitle above it
-    await game.getByText('歇後語上半句係謎面，揀出啱嘅下半句！').click();
+    await game.getByText('透過歇後語嘅謎面，揀出正確嘅謎底').click();
     await page.keyboard.press('Tab');
     await expect(options.getByRole('button').first()).toBeFocused();
 

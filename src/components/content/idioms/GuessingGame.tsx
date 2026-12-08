@@ -71,7 +71,7 @@ export const GuessingGame = () => {
           )}
         </div>
       }
-      subtitle="歇後語上半句係謎面，揀出啱嘅下半句！"
+      subtitle="透過歇後語嘅謎面，揀出正確嘅謎底"
       // The hero above already leaves room, and the header covers the top
       className="scroll-mt-16 pt-0 md:pt-0 lg:pt-0"
     >
