@@ -50,14 +50,14 @@ const createRandomId = (length = 12) => {
 };
 
 export const toTemplate = (templateObject: TemplateObject) => {
-  templateObject.id = createRandomId();
-
   let template = '---\n';
 
-  Object.entries(templateObject).forEach(([key, value]) => {
-    const computedValue = !!value ? ` ${value}` : '';
-    template += `${key}:${computedValue}\n`;
-  });
+  Object.entries({ ...templateObject, id: createRandomId() }).forEach(
+    ([key, value]) => {
+      const computedValue = !!value ? ` ${value}` : '';
+      template += `${key}:${computedValue}\n`;
+    },
+  );
   template += '---\n\n';
 
   return template;

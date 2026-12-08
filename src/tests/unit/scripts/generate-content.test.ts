@@ -135,4 +135,12 @@ d:
 `;
     expect(template).toBe(expectedTemplate);
   });
+
+  it('should leave the template object as it was', () => {
+    const templateObject = { id: '', a: 'test1' };
+
+    toTemplate(templateObject);
+
+    expect(templateObject).toEqual({ id: '', a: 'test1' });
+  });
 });
