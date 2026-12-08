@@ -16,6 +16,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
+import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
@@ -340,19 +341,7 @@ const Round = ({
               <span className="shrink-0">
                 第 {number}/{total} 題
               </span>
-              <div
-                role="progressbar"
-                aria-label="答題進度"
-                aria-valuemin={0}
-                aria-valuemax={total}
-                aria-valuenow={answeredCount}
-                className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
-              >
-                <div
-                  className="bg-primary h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
-                  style={{ width: `${(answeredCount / total) * 100}%` }}
-                />
-              </div>
+              <ProgressBar answeredCount={answeredCount} total={total} />
               <span className="shrink-0">估中 {score} 題</span>
             </div>
             <div
