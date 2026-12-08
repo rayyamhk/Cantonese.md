@@ -15,7 +15,11 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
-import { FeatBadge, StreakBadge } from '@/components/features/games/FeatBadge';
+import {
+  formatBestScore,
+  RoundBestScore,
+} from '@/components/features/games/BestScore';
+import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { Confetti } from '@/components/features/games/Confetti';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
@@ -67,7 +71,7 @@ export const GuessingGame = () => {
               variant="secondary"
               className="absolute top-1/2 left-full ms-2 -translate-y-1/2 md:ms-3"
             >
-              {formatBestScore(bestScore)}
+              {formatBestScore(bestScore, ROUND_LENGTH)}
             </Badge>
           )}
         </div>
@@ -147,8 +151,6 @@ const Board = ({
 const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
-const formatBestScore = (score: number) => `最高分：${score}/${ROUND_LENGTH}`;
-
 type RoundProps = {
   entries: Idiom[];
   bestScore: number | null;
@@ -208,14 +210,11 @@ const Round = ({
               <Typography variant="h4" as="p">
                 {message}
               </Typography>
-              {bestScore !== null && (
-                <div className="flex items-center gap-2 text-sm">
-                  {isNewBest && <FeatBadge>新紀錄！</FeatBadge>}
-                  <span className="text-muted-foreground">
-                    {formatBestScore(bestScore)}
-                  </span>
-                </div>
-              )}
+              <RoundBestScore
+                bestScore={bestScore}
+                isNewBest={isNewBest}
+                roundLength={ROUND_LENGTH}
+              />
               <Button size="xl" onClick={onRestart}>
                 再玩一次
               </Button>
