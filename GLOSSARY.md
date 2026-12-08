@@ -72,6 +72,10 @@ _Avoid_: Pronunciation, romanisation
 The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
+**Jyutping reference**:
+The table under the Jyutping practice, 粵拼對照表: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters and their syllables.
+_Avoid_: Cheat sheet, help
+
 **Round**:
 One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score.
 _Avoid_: Game, session, level
