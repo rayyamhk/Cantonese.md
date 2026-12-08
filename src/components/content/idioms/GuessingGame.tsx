@@ -16,7 +16,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
-import { useEntrySummariesQuery } from '@/hooks/useQuery';
+import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
 import {
   readBestScore,
@@ -37,10 +37,10 @@ type Idiom = EntrySummary<'idioms'>;
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
-  const { data, isError, refetch, isFetching } = useEntrySummariesQuery({
-    contentType: 'idioms',
-  });
+  const { state, retry } = useEntrySummaries('idioms');
   const [roundNumber, setRoundNumber] = useState(0);
+  // The button that had the focus is gone once the entries arrive
+  const [hasRetried, setHasRetried] = useState(false);
   // The server has no storage, so the page's HTML has no best score
   const bestScore = useSyncExternalStore(
     subscribeToBestScore,
@@ -69,25 +69,28 @@ export const GuessingGame = () => {
       // The hero above already leaves room, and the header covers the top
       className="scroll-mt-16 pt-0 md:pt-0 lg:pt-0"
     >
-      {data ? (
+      {state.status === 'ready' ? (
         // A new key starts a new round, with nothing kept from the last one
         <Round
           key={roundNumber}
-          entries={data}
+          entries={state.summaries}
           bestScore={bestScore}
           onRestart={() => setRoundNumber((number) => number + 1)}
           // Only a round the reader asked for takes the focus, not the first one
-          isFocusedOnStart={roundNumber > 0}
+          isFocusedOnStart={roundNumber > 0 || hasRetried}
         />
-      ) : isError ? (
+      ) : state.status === 'failed' ? (
         <Board
           paper={
             <Paper className={paperClassNames}>
               <LoadError />
               <Button
                 variant="outline"
-                onClick={() => refetch()}
-                disabled={isFetching}
+                onClick={() => {
+                  setHasRetried(true);
+                  void retry();
+                }}
+                disabled={state.isRetrying}
                 focusableWhenDisabled
               >
                 再試

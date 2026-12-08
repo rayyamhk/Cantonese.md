@@ -340,6 +340,36 @@ describe('GuessingGame by keyboard and screen reader', () => {
     expect(document.activeElement).toHaveTextContent(await findTerm());
     expect(getStatus()).toBeEmptyDOMElement();
   });
+
+  const failToLoad = async () => {
+    setupFetchMock({ scenario: 'error' });
+    render(<GuessingGame />);
+    await screen.findByRole('alert');
+    return screen.getByRole('button', { name: '再試' });
+  };
+
+  it('should keep the failure and the focus while trying again', async () => {
+    const button = await failToLoad();
+    setupFetchMock({ scenario: 'loading' });
+    await user.click(button);
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveFocus();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '載入失敗，遲啲再試下。',
+    );
+  });
+
+  it('should move the focus to the first question once it loads after a failure', async () => {
+    const button = await failToLoad();
+    setupFetchMock({ scenario: 'success', summaries });
+    await user.click(button);
+    const term = await screen.findByRole('heading', { level: 3 });
+
+    // The whole page holds the term too, so the focus must be nearer to it
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toContainElement(term);
+  });
 });
 
 describe('GuessingGame effects', () => {
