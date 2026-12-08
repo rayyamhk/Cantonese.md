@@ -471,12 +471,15 @@ test.describe('jyutping practice', () => {
     ]),
   );
 
-  const getPhrase = async (page: Page) =>
-    (await page.getByRole('heading', { level: 2 }).getAttribute('aria-label'))!;
-
   // The card and what holds it, which keep one size
   const getBoard = (page: Page) =>
     page.getByRole('main').locator('[data-slot=card]').locator('..');
+
+  // Within the board, since the page may have other headings
+  const getPhrase = async (page: Page) =>
+    (await getBoard(page)
+      .getByRole('heading', { level: 2 })
+      .getAttribute('aria-label'))!;
 
   const getBoardHeight = (page: Page) =>
     getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
