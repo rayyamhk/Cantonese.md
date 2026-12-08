@@ -63,6 +63,8 @@ export const Header = () => {
 
 const navItems = [
   { label: '首頁', href: addresses.home.path },
+  // After the menu of content types
+  { label: '粵拼練習', href: addresses.jyutpingPractice.path },
   { label: '關於我哋', href: addresses.aboutUs.path },
   { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;

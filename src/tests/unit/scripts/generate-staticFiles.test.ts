@@ -45,10 +45,10 @@ describe('generate-sitemap', () => {
     const exitCode = main(createOptions());
 
     expect(console.log).toHaveBeenCalledWith(
-      '✅ Generated sitemap at public/sitemap.xml (6 URLs)',
+      '✅ Generated sitemap at public/sitemap.xml (7 URLs)',
     );
     expect(console.log).toHaveBeenCalledWith(
-      '✅ Generated Cloudflare _headers file to public/_headers (6 entries)',
+      '✅ Generated Cloudflare _headers file to public/_headers (7 entries)',
     );
     expect(exitCode).toBe(0);
   });
@@ -70,6 +70,11 @@ describe('generate-sitemap', () => {
   </url>
   <url>
     <loc>https://cantonese.md/contribute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cantonese.md/jyutping</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -113,6 +118,10 @@ describe('generate-sitemap', () => {
   Cloudflare-CDN-Cache-Control: max-age=604800
 
 /contribute
+  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
+  Cloudflare-CDN-Cache-Control: max-age=604800
+
+/jyutping
   Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
   Cloudflare-CDN-Cache-Control: max-age=604800
 

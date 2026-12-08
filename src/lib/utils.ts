@@ -23,6 +23,10 @@ export const getGithubMarkdownUrl = (
     fileName,
   )}.md`;
 
+// A new issue, filled in for the reader to send or change
+export const getGithubNewIssueUrl = (title: string, body: string) =>
+  `${homepage}/issues/new?${new URLSearchParams({ title, body })}`;
+
 export const getGithubProfileUrl = (username: string) =>
   `https://github.com/${username}`;
 

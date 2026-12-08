@@ -35,6 +35,7 @@ export const addresses = {
   home: createAddress(),
   aboutUs: createAddress('about-us'),
   contribute: createAddress('contribute'),
+  jyutpingPractice: createAddress('jyutping'),
   list: (contentType: ContentType) => createAddress(contentType),
   entry: (entry: { contentType: ContentType; fileName: string }) =>
     createAddress(entry.contentType, entry.fileName),
@@ -44,6 +45,7 @@ export const staticPageAddresses = [
   addresses.home,
   addresses.aboutUs,
   addresses.contribute,
+  addresses.jyutpingPractice,
 ];
 
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;

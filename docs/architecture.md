@@ -25,7 +25,7 @@ src/
 ├── components/      # UI components
 │   ├── content/     # Components for entries that every content type uses (e.g., EntryList, Pagination, Suggestions)
 │   │   └── <type>/  # Components that only one content type uses (e.g., idioms/IdiomCard)
-│   ├── features/    # Site-wide features (search, theme)
+│   ├── features/    # Features that belong to no content type (search, theme, the Jyutping practice)
 │   └── ui/          # Core UI primitives (mostly from Shadcn)
 ├── configurations/  # Content type registry, data providers, route handlers, renderers
 │   └── schemas/     # Zod validation schemas (base + per content type)
@@ -52,7 +52,7 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Entry summaries (`src/hooks/useEntrySummaries.ts`)**: The only place that loads entry summaries in the browser, from the public JSON. It says whether the summaries of one content type, or of all of them, are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
 - **Theme (`src/lib/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
 - **Guessing game (`src/lib/guessingGame.ts`)**: The rules of a round of 估一估 on the idioms list page: which options each question offers, how the score and the streak count, and when the round is over. A round is plain data that each answer and each move turns into the next, so the rules are tested without a page. The game on the page shows the round, and handles the focus, the keys and what screen readers hear.
-- **Jyutping practice (`src/lib/jyutpingGame.ts`)**: The rules of a round of 粵拼練習: which phrases it asks about, how the typed input splits into syllables and when it can be submitted, how each syllable is graded against the reading, how the score and the streak count, and when the round is over. Like the guessing game's, a round is plain data that each move turns into the next. The rules know nothing about where a phrase comes from.
+- **Jyutping practice (`src/lib/jyutpingGame.ts`)**: The rules of a round of 粵拼練習: which phrases it asks about, how the typed input splits into syllables and when it can be submitted, how each syllable is graded against the reading, how the score and the streak count, and when the round is over. Like the guessing game's, a round is plain data that each move turns into the next. The rules know nothing about where a phrase comes from. The game on the static page `/jyutping` (`src/components/features/jyutpingPractice/`) shows the round and keeps its best score.
 - **Jyutping practice phrases (`src/lib/jyutpingPhrases.ts`)**: Turns the terms and answers of idioms into phrases for the Jyutping practice, leaving out those the game cannot ask about and those it would ask twice. Phrases from another content type would come from a module beside it.
 - **Best score (`src/lib/bestScore.ts`)**: The only place that keeps a game's best score, in the reader's browser and nowhere else. Each game names its own key and round length, so the best scores of two games never mix. It treats blocked storage or an invalid value as no best score, and tells the game when another tab saves a new one.
 - **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
@@ -70,6 +70,8 @@ The project leverages an extensible registry pattern for content management. Pri
 Each content type owns its pages: a list page at `src/pages/<type>/index.tsx` and an entry page at `src/pages/<type>/[fileName].tsx`, both built from shared components and the route handlers. Content types share the data layer but not a page template, so one content type can look and behave differently from another (see [ADR 0001](./adr/0001-content-types-own-their-pages.md)).
 
 Every markdown file at `src/contents/<type>/<fileName>.md` is statically generated at the `/<type>/<fileName>` URL path, because the entry page's `getStaticPaths` lists every entry of its content type.
+
+Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/` and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
 
 ### Content Entry Format
 

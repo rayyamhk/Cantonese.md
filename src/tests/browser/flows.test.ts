@@ -11,6 +11,7 @@ type Idiom = {
   term: string;
   termJyutping: string;
   answer: string;
+  answerJyutping: string;
   content: string;
 };
 
@@ -456,6 +457,165 @@ test.describe('guessing game', () => {
     await game.getByRole('link', { name: '深入瞭解' }).click();
 
     await expectEntryPage(page, term);
+  });
+});
+
+test.describe('jyutping practice', () => {
+  const practicePath = addresses.jyutpingPractice.path;
+
+  // Every phrase has one reading, so the reading of what shows is known
+  const readings = new Map(
+    idioms.flatMap(({ term, termJyutping, answer, answerJyutping }) => [
+      [term, termJyutping],
+      [answer, answerJyutping],
+    ]),
+  );
+
+  const getPhrase = async (page: Page) =>
+    (await page.getByRole('heading', { level: 2 }).getAttribute('aria-label'))!;
+
+  // The card and what holds it, which keep one size
+  const getBoard = (page: Page) =>
+    page.getByRole('main').locator('[data-slot=card]').locator('..');
+
+  const getBoardHeight = (page: Page) =>
+    getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
+
+  // What is cut off or pushed out sideways, which nothing may be, even on the
+  // narrowest phone. The text box scrolls what is typed, which shows in full
+  // under the phrase.
+  const getOverflows = (page: Page) =>
+    getBoard(page).evaluate((board) =>
+      [board, ...board.querySelectorAll(':not(input)')]
+        .filter(
+          (part) =>
+            part.scrollHeight > part.clientHeight + 1 ||
+            part.scrollWidth > part.clientWidth + 1,
+        )
+        .map((part) => part.outerHTML.slice(0, 200)),
+    );
+
+  const typeAnswer = async (page: Page, isRight: boolean) => {
+    const reading = readings.get(await getPhrase(page))!;
+    // A wrong tone on every syllable shows the most under the phrase
+    const typed = isRight
+      ? reading
+      : reading.replace(/\d/g, (tone) => (tone === '1' ? '2' : '1'));
+    await page.getByRole('textbox', { name: '粵拼' }).fill(typed);
+    await page.getByRole('button', { name: '提交' }).click();
+  };
+
+  test('should be linked from the header, after 歇後語', async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, addresses.home.path);
+    if (isMobile) {
+      // The menu, at the start of the header
+      await page.getByRole('banner').getByRole('button').first().click();
+    }
+    const nav = page.getByRole(isMobile ? 'dialog' : 'banner');
+    const link = nav.getByRole('link', { name: '粵拼練習' });
+    // Across the header on a wide screen, and down the menu on a phone
+    const placeOf = async (item: Locator) => {
+      const box = (await item.boundingBox())!;
+      return isMobile ? box.y : box.x;
+    };
+    const before = isMobile
+      ? nav.getByRole('link', { name: '歇後語' })
+      : nav.getByRole('button', { name: '粵語文化' });
+    const after = nav.getByRole('link', { name: '關於我哋' });
+
+    expect(await placeOf(before)).toBeLessThan(await placeOf(link));
+    expect(await placeOf(link)).toBeLessThan(await placeOf(after));
+
+    await link.click();
+    await expect(page).toHaveURL(practicePath);
+    await expect(
+      page.getByRole('heading', { level: 1, name: '粵拼練習' }),
+    ).toBeVisible();
+  });
+
+  test('should play a round without changing size, and start another', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    const height = await getBoardHeight(page);
+    const heights = new Set<number>();
+    const phrases = new Set<string>();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+      phrases.add(await getPhrase(page));
+
+      await typeAnswer(page, true);
+      await expect(page.getByText('答啱！')).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      heights.add(await getBoardHeight(page));
+
+      await page
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(page.getByText('10/10', { exact: true })).toBeVisible();
+    await expect(page.getByText('粵拼大師！')).toBeVisible();
+    // The first round of a new browser is always a new best score
+    await expect(page.getByText('新紀錄！')).toBeVisible();
+    heights.add(await getBoardHeight(page));
+
+    expect(phrases.size).toBe(10);
+    expect([...heights]).toEqual([height]);
+
+    await page.getByRole('button', { name: '再玩一次' }).click();
+    await expect(page.getByText('第 1/10 題')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeEnabled();
+  });
+
+  test('should fit the longest phrases, answered wrong', async ({ page }) => {
+    // Only the longest phrases the game asks about: an idiom with one becomes
+    // an idiom of that phrase alone, which the game asks about once
+    await page.route('**/api/idioms.json', async (route) => {
+      const response = await route.fetch();
+      const summaries: Idiom[] = await response.json();
+      const isLong = (text: string, jyutping: string) =>
+        /^\p{Script=Han}+$/u.test(text) && jyutping.split(' ').length >= 7;
+      const longest = summaries.flatMap((summary) =>
+        [
+          [summary.term, summary.termJyutping],
+          [summary.answer, summary.answerJyutping],
+        ]
+          .filter(([text, jyutping]) => isLong(text!, jyutping!))
+          .map(([text, jyutping]) => ({
+            ...summary,
+            term: text,
+            termJyutping: jyutping,
+            answer: text,
+            answerJyutping: jyutping,
+          })),
+      );
+      expect(longest.length).toBeGreaterThan(0);
+      await route.fulfill({ response, json: longest });
+    });
+    await open(page, practicePath);
+    await expect(page.getByRole('textbox', { name: '粵拼' })).toBeVisible();
+    const height = await getBoardHeight(page);
+    const total = Number(
+      (await page.getByText(/^第 1\/\d+ 題$/).textContent())!.match(
+        /\/(\d+)/,
+      )![1],
+    );
+
+    for (let question = 1; question <= total; question++) {
+      await typeAnswer(page, false);
+      await expect(page.getByText('答錯！')).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      expect(await getBoardHeight(page)).toBe(height);
+      await page
+        .getByRole('button', { name: question < total ? '下一題' : '睇結果' })
+        .click();
+    }
   });
 });
 

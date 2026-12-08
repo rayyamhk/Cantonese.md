@@ -1,0 +1,313 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { JyutpingPractice } from '@/components/features/jyutpingPractice/JyutpingPractice';
+import { setupFetchMock } from '../mocks/fetch';
+import { createSummary } from '../mocks/summaries';
+import { render, screen } from './test-utils';
+
+// 6 idioms give 12 phrases, each with its own text and reading
+const numbers = [
+  ['一', 'jat1'],
+  ['二', 'ji6'],
+  ['三', 'saam1'],
+  ['四', 'sei3'],
+  ['五', 'ng5'],
+  ['六', 'luk6'],
+] as const;
+const summaries = numbers.map(([character, syllable]) =>
+  createSummary(`謎面${character}`, {
+    term: `謎面${character}`,
+    termJyutping: `mai4 min6 ${syllable}`,
+    answer: `謎底${character}`,
+    answerJyutping: `mai4 dai2 ${syllable}`,
+  }),
+);
+const readings = new Map(
+  summaries.flatMap((summary) => [
+    [summary.term, summary.termJyutping],
+    [summary.answer, summary.answerJyutping],
+  ]),
+);
+
+// The heading is named after the phrase alone, without the syllables under it
+const findPhrase = async () =>
+  (await screen.findByRole('heading', { level: 2 })).getAttribute(
+    'aria-label',
+  )!;
+
+// What shows under each character of the phrase
+const getSyllablesShown = () =>
+  [
+    ...screen
+      .getByRole('heading', { level: 2 })
+      .querySelectorAll('[data-syllable]'),
+  ].map((syllable) => syllable.textContent!.trim());
+
+const getInput = () => screen.getByRole('textbox', { name: '粵拼' });
+const getSubmit = () => screen.getByRole('button', { name: '提交' });
+
+// How each syllable of an answer turned out, and the right one when it was wrong
+const getMarks = () =>
+  [
+    ...screen
+      .getByRole('heading', { level: 2 })
+      .querySelectorAll('[data-syllable]'),
+  ].map((syllable) => ({
+    typed: syllable.querySelector('[data-result]')?.textContent,
+    result: syllable
+      .querySelector('[data-result]')
+      ?.getAttribute('data-result'),
+    expected: syllable.querySelector('[data-expected]')?.textContent,
+  }));
+
+// Types the reading of the phrase, with its last syllable wrong if asked
+const answer = async (isRight: boolean) => {
+  const phrase = await findPhrase();
+  const reading = readings.get(phrase)!;
+  const typed = isRight
+    ? reading
+    : reading.replace(/\d$/, (tone) => (tone === '1' ? '2' : '1'));
+  await user.type(getInput(), typed);
+  await user.click(getSubmit());
+  return { phrase, reading, typed };
+};
+
+let user: ReturnType<typeof userEvent.setup>;
+
+beforeEach(() => {
+  localStorage.clear(); // Finished rounds save a best score
+  user = userEvent.setup();
+  setupFetchMock({ scenario: 'success', summaries });
+});
+
+describe('JyutpingPractice', () => {
+  it('should show a placeholder until the idioms arrive', () => {
+    setupFetchMock({ scenario: 'loading' });
+    render(<JyutpingPractice />);
+
+    expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it('should ask for the reading of a phrase, without giving it away', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+
+    expect(readings.has(phrase)).toBe(true);
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+    expect(screen.queryByText(/mai4/)).not.toBeInTheDocument();
+  });
+
+  it('should report a failure and try again', async () => {
+    setupFetchMock({ scenario: 'error' });
+    render(<JyutpingPractice />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '載入失敗，遲啲再試下。',
+    );
+
+    setupFetchMock({ scenario: 'success', summaries });
+    await user.click(screen.getByRole('button', { name: '再試' }));
+
+    expect(readings.has(await findPhrase())).toBe(true);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('should take Jyutping as typed, without a phone keyboard changing it', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+
+    expect(getInput()).toHaveAttribute('autocomplete', 'off');
+    expect(getInput()).toHaveAttribute('autocorrect', 'off');
+    expect(getInput()).toHaveAttribute('autocapitalize', 'off');
+    expect(getInput()).toHaveAttribute('spellcheck', 'false');
+  });
+
+  it('should show each syllable under its character as it is typed', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+
+    expect(getSyllablesShown()).toEqual(['', '', '']);
+    expect(screen.getByText('0/3 個字')).toBeInTheDocument();
+
+    await user.type(getInput(), 'MAI4min');
+
+    expect(getSyllablesShown()).toEqual(['mai4', 'min', '']);
+    expect(screen.getByText('2/3 個字')).toBeInTheDocument();
+  });
+
+  it('should allow submitting once each character has a syllable with a tone', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+
+    expect(getSubmit()).toBeDisabled();
+
+    await user.type(getInput(), 'mai4 min');
+    expect(getSubmit()).toBeDisabled();
+
+    await user.clear(getInput());
+    await user.type(getInput(), readings.get(phrase)!);
+    expect(getSubmit()).toBeEnabled();
+  });
+
+  it('should mark every syllable of a right answer', async () => {
+    render(<JyutpingPractice />);
+    const { reading } = await answer(true);
+
+    expect(getMarks()).toEqual(
+      reading.split(' ').map((syllable) => ({
+        typed: syllable,
+        result: 'right',
+        expected: undefined,
+      })),
+    );
+    expect(screen.getByText('答啱！')).toBeInTheDocument();
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
+  });
+
+  it('should mark the wrong syllable of a wrong answer, with the right one', async () => {
+    render(<JyutpingPractice />);
+    const { reading, typed } = await answer(false);
+    const [first, second, third] = reading.split(' ');
+
+    expect(getMarks()).toEqual([
+      { typed: first, result: 'right', expected: undefined },
+      { typed: second, result: 'right', expected: undefined },
+      { typed: typed.split(' ')[2], result: 'wrong', expected: third },
+    ]);
+    expect(screen.getByText('答錯！')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+  });
+
+  it('should allow one try only', async () => {
+    render(<JyutpingPractice />);
+    await answer(false);
+
+    expect(getInput()).toBeDisabled();
+    expect(getSubmit()).toBeDisabled();
+  });
+
+  it('should offer to report a wrong reading once answered', async () => {
+    render(<JyutpingPractice />);
+    expect(
+      screen.queryByRole('link', { name: '讀音有錯？話我哋知' }),
+    ).not.toBeInTheDocument();
+
+    const { phrase, reading, typed } = await answer(false);
+    const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
+    const url = new URL(link.getAttribute('href')!);
+    const source = summaries.find(
+      ({ term, answer }) => term === phrase || answer === phrase,
+    )!;
+
+    expect(`${url.origin}${url.pathname}`).toBe(
+      'https://github.com/rayyamhk/Cantonese.md/issues/new',
+    );
+    expect(url.searchParams.get('title')).toBe(`讀音有錯：${phrase}`);
+    const body = url.searchParams.get('body')!;
+    expect(body).toContain(phrase);
+    expect(body).toContain(reading);
+    expect(body).toContain(typed);
+    expect(body).toContain(
+      `https://github.com/rayyamhk/Cantonese.md/blob/main/src/contents/idioms/${encodeURIComponent(source.fileName)}.md`,
+    );
+  });
+
+  it('should report the syllables as they were graded', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const reading = readings.get(phrase)!;
+    await user.type(
+      getInput(),
+      `  ${reading.toUpperCase().replaceAll(' ', '')}`,
+    );
+    await user.click(getSubmit());
+
+    const link = screen.getByRole('link', { name: '讀音有錯？話我哋知' });
+    const body = new URL(link.getAttribute('href')!).searchParams.get('body')!;
+
+    expect(body).toContain(`我打嘅讀音：${reading}\n`);
+  });
+
+  it('should move on to another phrase, with nothing typed', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(screen.getByRole('button', { name: '下一題' })).toBeDisabled();
+    const { phrase } = await answer(true);
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+
+    expect(await findPhrase()).not.toBe(phrase);
+    expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
+    expect(getInput()).toBeEnabled();
+    expect(getInput()).toHaveValue('');
+  });
+});
+
+const playRound = async (rightAnswers: number) => {
+  for (let question = 1; question <= 10; question++) {
+    await answer(question <= rightAnswers);
+    await user.click(
+      screen.getByRole('button', { name: question < 10 ? '下一題' : '睇結果' }),
+    );
+  }
+};
+
+describe('JyutpingPractice at the end of a round', () => {
+  const KEY = 'jyutping-best-score';
+
+  it('should show the score and its message, and start a new round', async () => {
+    render(<JyutpingPractice />);
+    await playRound(7);
+
+    expect(screen.getByText('7/10')).toBeInTheDocument();
+    expect(screen.getByText('唔錯，繼續練！')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+
+    expect(readings.has(await findPhrase())).toBe(true);
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+  });
+
+  it('should save the first round as a new best, under its own key', async () => {
+    localStorage.setItem('guess-best-score', '3');
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
+
+    await playRound(7);
+
+    expect(screen.getByText('新紀錄！')).toBeInTheDocument();
+    expect(screen.getAllByText('最高分：7/10').length).toBeGreaterThan(0);
+    expect(localStorage.getItem(KEY)).toBe('7');
+    expect(localStorage.getItem('guess-best-score')).toBe('3');
+  });
+
+  it('should keep a higher best score', async () => {
+    localStorage.setItem(KEY, '9');
+    render(<JyutpingPractice />);
+    expect(await screen.findByText('最高分：9/10')).toBeInTheDocument();
+
+    await playRound(7);
+
+    expect(screen.queryByText('新紀錄！')).not.toBeInTheDocument();
+    expect(screen.getAllByText('最高分：9/10').length).toBeGreaterThan(0);
+    expect(localStorage.getItem(KEY)).toBe('9');
+  });
+
+  it('should show no best score in the HTML from the server, which has no storage', () => {
+    localStorage.setItem(KEY, '9');
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <JyutpingPractice />
+      </QueryClientProvider>,
+    );
+
+    expect(html).toContain('data-slot="skeleton"');
+    expect(html).not.toContain('最高分');
+  });
+});
