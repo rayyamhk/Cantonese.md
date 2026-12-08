@@ -30,8 +30,8 @@ src/
 ├── configurations/  # Content type registry, data providers, route handlers, renderers
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
-├── hooks/           # Custom React hooks (e.g., useSearch, useQuery)
-├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, api fetchers, Jyutping of an article, theme)
+├── hooks/           # Custom React hooks (e.g., useSearch, useEntrySummaries)
+├── lib/             # Shared utilities (cn, site addresses, entries, entry history, entry selection, entry search, Jyutping of an article, theme)
 ├── pages/           # Next.js routes using the Page Router (SSG), with a folder of pages for each content type
 ├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
@@ -49,6 +49,7 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Entry history (`src/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
 - **Entry selection (`src/lib/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
 - **Entry search (`src/lib/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON.
+- **Entry summaries (`src/hooks/useEntrySummaries.ts`)**: The only place that loads entry summaries in the browser, from the public JSON. It says whether the summaries of one content type, or of all of them, are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
 - **Theme (`src/lib/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
 - **Registry (`src/configurations/registry.ts`)**: The central configuration hub that maps each registered content type to its respective Zod schema, rendering labels, file name rule, and configuration metadata.
 - **Schemas (`src/configurations/schemas/`)**: Defines the strict frontmatter shape for each content type. All schemas **must** extend `BaseFrontmatterSchema` to ensure core fields like `id` are consistently present.
