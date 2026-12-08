@@ -16,6 +16,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
+import { Status } from '@/components/features/games/Status';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
 import { createBestScore } from '@/lib/bestScore';
@@ -428,13 +429,6 @@ const Round = ({
     </>
   );
 };
-
-// Read out by screen readers whenever it changes
-const Status = ({ children }: { children: ReactNode }) => (
-  <p role="status" className="sr-only">
-    {children}
-  </p>
-);
 
 // A tick or a cross on the corner of an option, so that colour is not the only sign
 const Mark = ({ result }: { result: Result }) => (
