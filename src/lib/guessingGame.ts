@@ -58,13 +58,19 @@ export const createRound = (
     options: pickOptions(entry, entries, random),
   }));
 
+// A share of right answers that deserves confetti
+const CELEBRATED_SHARE = 0.8;
+
+export const isCelebrated = (score: number, total: number) =>
+  score / total >= CELEBRATED_SHARE;
+
 export const getScoreMessage = (score: number, total: number) => {
   const share = score / total;
 
   if (share === 1) {
     return '歇後語大師！';
   }
-  if (share >= 0.8) {
+  if (share >= CELEBRATED_SHARE) {
     return '好犀利！差少少就全中';
   }
   if (share >= 0.5) {

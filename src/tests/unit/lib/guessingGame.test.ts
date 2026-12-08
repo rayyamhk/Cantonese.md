@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createRound,
   getScoreMessage,
+  isCelebrated,
   pickOptions,
   ROUND_LENGTH,
 } from '@/lib/guessingGame';
@@ -163,5 +164,21 @@ describe('getScoreMessage', () => {
   it('should judge a short round by its share of right answers', () => {
     expect(getScoreMessage(6, 6)).toBe('歇後語大師！');
     expect(getScoreMessage(3, 6)).toBe('唔錯喎，再接再厲！');
+  });
+});
+
+describe('isCelebrated', () => {
+  it.each([
+    [10, true],
+    [8, true],
+    [7, false],
+    [0, false],
+  ])('should celebrate a score of %i out of 10: %s', (score, expected) => {
+    expect(isCelebrated(score, 10)).toBe(expected);
+  });
+
+  it('should judge a short round by its share of right answers', () => {
+    expect(isCelebrated(5, 6)).toBe(true);
+    expect(isCelebrated(4, 6)).toBe(false);
   });
 });

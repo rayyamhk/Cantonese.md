@@ -338,3 +338,67 @@ describe('GuessingGame by keyboard and screen reader', () => {
     expect(getStatus()).toBeEmptyDOMElement();
   });
 });
+
+describe('GuessingGame effects', () => {
+  const getProgress = () =>
+    screen.getByRole('progressbar', { name: '答題進度' });
+
+  const answerAndMoveOn = async (isRight: boolean) => {
+    await answer(isRight);
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+  };
+
+  it('should count the answered questions in the progress bar', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+
+    expect(getProgress()).toHaveAttribute('aria-valuenow', '0');
+    expect(getProgress()).toHaveAttribute('aria-valuemax', '10');
+
+    await answer(true);
+    expect(getProgress()).toHaveAttribute('aria-valuenow', '1');
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+    expect(getProgress()).toHaveAttribute('aria-valuenow', '1');
+  });
+
+  it('should count a streak from two right answers in a row', async () => {
+    render(<GuessingGame />);
+
+    await answer(true);
+    expect(screen.queryByText(/連中/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+    await answer(true);
+    expect(screen.getByText('連中 2 題 🔥')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+    // Still on show while the next question waits for its answer
+    expect(screen.getByText('連中 2 題 🔥')).toBeInTheDocument();
+
+    await answer(true);
+    expect(screen.getByText('連中 3 題 🔥')).toBeInTheDocument();
+  });
+
+  it('should end a streak on a wrong answer', async () => {
+    render(<GuessingGame />);
+    await answerAndMoveOn(true);
+    await answerAndMoveOn(true);
+    await answer(false);
+
+    expect(screen.queryByText(/連中/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [8, true],
+    [10, true],
+    [7, false],
+  ])('should throw confetti for a score of %i: %s', async (score, isThrown) => {
+    render(<GuessingGame />);
+    await playRound(score);
+
+    expect(document.querySelector('#guess [data-confetti]') !== null).toBe(
+      isThrown,
+    );
+  });
+});

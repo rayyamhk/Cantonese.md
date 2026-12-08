@@ -334,6 +334,95 @@ test.describe('guessing game', () => {
     });
   });
 
+  // Answers the question on show, rightly or not, and returns the option chosen
+  const answerQuestion = async (page: Page, isRight: boolean) => {
+    const game = getGame(page);
+    const term = (await game.getByRole('heading', { level: 3 }).textContent())!;
+    const { answer } = idioms.find((idiom) => idiom.term === term)!;
+    const options = game.getByRole('group', { name: '答案選項' });
+    const option = isRight
+      ? options.getByRole('button', { name: answer, exact: true })
+      : options.getByRole('button').filter({ hasNotText: answer }).first();
+    await option.click();
+    return option;
+  };
+
+  const winRound = async (page: Page) => {
+    const game = getGame(page);
+    for (let question = 1; question <= 10; question++) {
+      await answerQuestion(page, true);
+      await game
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+    await expect(game.getByText('10/10', { exact: true })).toBeVisible();
+  };
+
+  // Keyframe animations, and transitions of position or size. Buttons fade their
+  // colours too, which reduce motion allows.
+  const countMovements = (locator: Locator) =>
+    locator.evaluate(
+      (element) =>
+        element
+          .getAnimations({ subtree: true })
+          .filter(
+            (animation) =>
+              !(animation instanceof CSSTransition) ||
+              /^(transform|translate|scale|rotate|width|height|top|left)$/.test(
+                animation.transitionProperty,
+              ),
+          ).length,
+    );
+
+  test('should pop a right answer and shake a wrong one', async ({ page }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+
+    const right = await answerQuestion(page, true);
+    expect(await countMovements(right)).toBeGreaterThan(0);
+    await game.getByRole('button', { name: '下一題' }).click();
+
+    const wrong = await answerQuestion(page, false);
+    expect(await countMovements(wrong)).toBeGreaterThan(0);
+  });
+
+  test('should throw confetti for a winning round', async ({ page }) => {
+    await open(page, listPath);
+    await winRound(page);
+
+    const confetti = getGame(page).locator('[data-confetti]');
+    await expect(confetti).toBeVisible();
+    expect(await countMovements(confetti)).toBeGreaterThan(0);
+  });
+
+  test('should keep still with reduce motion, but still mark the answers', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, listPath);
+    const game = getGame(page);
+
+    const right = await answerQuestion(page, true);
+    await expect(right).toHaveAttribute('data-result', 'right');
+    await game.getByRole('button', { name: '下一題' }).click();
+    const wrong = await answerQuestion(page, false);
+    await expect(wrong).toHaveAttribute('data-result', 'wrong');
+    expect(await countMovements(game)).toBe(0);
+    await game.getByRole('button', { name: '下一題' }).click();
+
+    // Eight more questions, all right, for a score that deserves confetti
+    for (let question = 3; question <= 10; question++) {
+      await answerQuestion(page, true);
+      await game
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(game.getByText('9/10', { exact: true })).toBeVisible();
+    await expect(game.locator('[data-confetti]')).toBeHidden();
+    expect(await countMovements(game)).toBe(0);
+  });
+
   test('should lead from an answer to its entry', async ({ page }) => {
     await open(page, listPath);
     const game = getGame(page);

@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -15,7 +16,7 @@ import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
 import { useEntrySummariesQuery } from '@/hooks/useQuery';
 import { addresses } from '@/lib/addresses';
-import { createRound, getScoreMessage } from '@/lib/guessingGame';
+import { createRound, getScoreMessage, isCelebrated } from '@/lib/guessingGame';
 import { cn } from '@/lib/utils';
 import type { EntrySummary } from '@/configurations/types';
 
@@ -118,6 +119,7 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<string>();
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0); // Right answers in a row
 
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
@@ -141,13 +143,20 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
         <Board
           paper={
             <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-              <Typography className="text-muted-foreground">
+              {isCelebrated(score, total) && <Confetti />}
+              {/* Positioned, so that the score shows above the confetti */}
+              <Typography className="text-muted-foreground relative">
                 你估中咗
               </Typography>
-              <Typography as="p" className="text-5xl font-bold md:text-6xl">
+              <Typography
+                as="p"
+                className="relative text-5xl font-bold md:text-6xl"
+              >
                 {score}/{total}
               </Typography>
-              <Typography className="text-muted-foreground">題</Typography>
+              <Typography className="text-muted-foreground relative">
+                題
+              </Typography>
             </Paper>
           }
           panel={
@@ -169,11 +178,15 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
   const isAnswered = choice !== undefined;
   const isRight = choice === entry.answer;
   const isLast = index === total - 1;
+  const answeredCount = index + (isAnswered ? 1 : 0);
 
   const choose = (option: string) => {
     setChoice(option);
     if (option === entry.answer) {
       setScore((score) => score + 1);
+      setStreak((streak) => streak + 1);
+    } else {
+      setStreak(0);
     }
     moveFocus();
   };
@@ -225,6 +238,15 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
         onKeyDown={handleKeyDown}
         paper={
           <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
+            {streak >= 2 && (
+              // A new key for each count, so that it pops again
+              <span
+                key={streak}
+                className="motion-safe:animate-pop absolute top-3 right-3 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300"
+              >
+                {`連中 ${streak} 題 🔥`}
+              </span>
+            )}
             <Typography variant="h3" className="font-bold">
               {entry.term}
             </Typography>
@@ -238,7 +260,7 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
               ── {isAnswered ? entry.answer : '？'}
             </Typography>
             {isAnswered && (
-              <>
+              <div className="motion-safe:animate-in motion-safe:fade-in flex flex-col items-center gap-3 motion-safe:duration-300">
                 <Typography className="text-muted-foreground text-sm md:text-sm">
                   {entry.explanation}
                 </Typography>
@@ -250,17 +272,30 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
                   深入瞭解
                   <IconArrowRight />
                 </ButtonLink>
-              </>
+              </div>
             )}
           </Paper>
         }
         panel={
           <>
-            <div className="text-muted-foreground flex justify-between text-sm">
-              <span>
+            <div className="text-muted-foreground flex items-center gap-3 text-sm">
+              <span className="shrink-0">
                 第 {index + 1}/{total} 題
               </span>
-              <span>估中 {score} 題</span>
+              <div
+                role="progressbar"
+                aria-label="答題進度"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={answeredCount}
+                className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
+              >
+                <div
+                  className="bg-primary h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
+                  style={{ width: `${(answeredCount / total) * 100}%` }}
+                />
+              </div>
+              <span className="shrink-0">估中 {score} 題</span>
             </div>
             <div
               role="group"
@@ -283,8 +318,12 @@ const Round = ({ entries, onRestart, isFocusedOnStart }: RoundProps) => {
                       isAnswered && 'disabled:opacity-40',
                       result === 'right' &&
                         'border-green-600 bg-green-600/10 text-green-700 disabled:opacity-100 dark:text-green-400',
+                      // Only the chosen option moves: a pop when right, a shake when wrong
+                      result === 'right' &&
+                        isRight &&
+                        'motion-safe:animate-pop',
                       result === 'wrong' &&
-                        'border-destructive bg-destructive/10 text-destructive disabled:opacity-100',
+                        'border-destructive bg-destructive/10 text-destructive motion-safe:animate-shake disabled:opacity-100',
                     )}
                   >
                     {/* Only where there is likely a keyboard */}
@@ -356,4 +395,60 @@ const Mark = ({ result }: { result: Result }) => (
       <IconX className="size-4" stroke={3} />
     )}
   </span>
+);
+
+const CONFETTI_COLOURS = [
+  '#16a34a',
+  '#dc2626',
+  '#f59e0b',
+  '#0ea5e9',
+  '#ec4899',
+];
+
+// A low-discrepancy sequence spreads the pieces like random ones would, while
+// keeping every render the same
+const spread = (index: number, step: number) => (index * step) % 1;
+
+const CONFETTI_SHAPES = [
+  'h-3 w-1.5 rounded-[1px]',
+  'size-2 rounded-[1px]',
+  'size-2 rounded-full',
+];
+
+const confettiPieces = Array.from({ length: 40 }, (_, index) => {
+  // Mostly upwards, up to 80° either side of straight up
+  const angle = (spread(index, 0.618034) - 0.5) * ((160 * Math.PI) / 180);
+  const distance = 4 + spread(index, 0.414214) * 6;
+
+  return {
+    className: CONFETTI_SHAPES[index % CONFETTI_SHAPES.length],
+    style: {
+      backgroundColor: CONFETTI_COLOURS[index % CONFETTI_COLOURS.length],
+      '--confetti-x': `${(Math.sin(angle) * distance * 1.4).toFixed(2)}rem`,
+      '--confetti-y': `${(-Math.cos(angle) * distance).toFixed(2)}rem`,
+      '--confetti-delay': `${(spread(index, 0.732051) * 0.15).toFixed(2)}s`,
+      '--confetti-duration': `${(1.6 + spread(index, 0.236068) * 0.8).toFixed(2)}s`,
+      '--confetti-spin': `${(index % 2 ? 1 : -1) * (240 + (index % 5) * 90)}deg`,
+    } as CSSProperties,
+  };
+});
+
+// Bursts once from behind the score. With reduce motion, there is none.
+const Confetti = () => (
+  <div
+    aria-hidden
+    data-confetti
+    className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+  >
+    {confettiPieces.map(({ className, style }, index) => (
+      <span
+        key={index}
+        className={cn(
+          'motion-safe:animate-confetti absolute top-1/2 left-1/2 opacity-0',
+          className,
+        )}
+        style={style}
+      />
+    ))}
+  </div>
 );

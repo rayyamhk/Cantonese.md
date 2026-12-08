@@ -133,6 +133,59 @@
   --tracking-normal: 0em;
 }
 
+/* Effects of the guessing game, used with motion-safe: so that reduce motion stops them */
+@theme {
+  --animate-pop: pop 300ms ease-out;
+  --animate-shake: shake 400ms ease-in-out;
+  --animate-confetti: confetti var(--confetti-duration, 1.8s)
+    var(--confetti-delay, 0s) both;
+
+  @keyframes pop {
+    50% {
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
+  /* Bursts out from the middle of the paper, then drifts down, turning and fading */
+  @keyframes confetti {
+    0% {
+      transform: translate(0, 0) rotate(0) scale(0.3);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+    }
+    5% {
+      opacity: 1;
+    }
+    30% {
+      transform: translate(var(--confetti-x), var(--confetti-y))
+        rotate(calc(var(--confetti-spin) / 3)) scale(1);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(
+          calc(var(--confetti-x) * 1.3),
+          calc(var(--confetti-y) + 16rem)
+        )
+        rotate(var(--confetti-spin));
+      opacity: 0;
+    }
+  }
+}
+
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
