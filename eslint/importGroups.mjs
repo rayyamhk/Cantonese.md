@@ -21,9 +21,13 @@ const groupOf = (node) => {
   return 1;
 };
 
-// What imports are sorted by within a group, whatever the case of the letters.
-// Characters compare by their code, the same on every computer.
-const sortKeyOf = (node) => String(node.source.value).toLowerCase();
+// What imports are sorted by within a group: a package without a scope before
+// every package with one, then alphabetically, whatever the case of the
+// letters. Characters compare by their code, the same on every computer.
+const sortKeyOf = (node) => {
+  const source = String(node.source.value).toLowerCase();
+  return `${source.startsWith('@') ? 1 : 0}${source}`;
+};
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);

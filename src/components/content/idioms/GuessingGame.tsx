@@ -1,5 +1,5 @@
-import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Paper } from '@/components/content/idioms/Paper';
 import { LoadFailure } from '@/components/content/LoadFailure';
 import { formatBestScore } from '@/components/features/games/BestScore';

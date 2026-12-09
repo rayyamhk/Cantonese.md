@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ListPage from '@/pages/idioms';
 import { render, screen, waitFor, within } from '../components/test-utils';
 import { setupFetchMock } from '../mocks/fetch';

@@ -1,5 +1,5 @@
-import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
 import { Fragment } from 'react';
+import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';

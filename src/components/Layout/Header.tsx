@@ -1,5 +1,5 @@
-import { IconMenu2, IconSearch } from '@tabler/icons-react';
 import { useEffect, useEffectEvent, useState } from 'react';
+import { IconMenu2, IconSearch } from '@tabler/icons-react';
 import { Container } from '@/components/Container';
 import { SearchBar } from '@/components/features/search/SearchBar';
 import { SearchModal } from '@/components/features/search/SearchModal';

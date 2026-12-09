@@ -1,4 +1,5 @@
 // Shadcn Component
+import * as React from 'react';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import {
   IconSelector,
@@ -6,7 +7,6 @@ import {
   IconChevronUp,
   IconChevronDown,
 } from '@tabler/icons-react';
-import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const Select = SelectPrimitive.Root;

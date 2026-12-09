@@ -1,6 +1,6 @@
 // Shadcn component
-import { Toggle as TogglePrimitive } from '@base-ui/react/toggle';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Toggle as TogglePrimitive } from '@base-ui/react/toggle';
 import { cn } from '@/lib/utils';
 
 export const toggleVariants = cva(

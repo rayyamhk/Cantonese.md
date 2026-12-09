@@ -1,7 +1,6 @@
 // Shadcn component
-import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { type VariantProps, cva } from 'class-variance-authority';
-
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(

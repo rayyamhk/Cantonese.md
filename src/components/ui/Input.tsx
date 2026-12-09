@@ -1,6 +1,6 @@
 // Shadcn component
-import { Input as InputPrimitive } from '@base-ui/react/input';
 import type { ComponentProps } from 'react';
+import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cn } from '@/lib/utils';
 
 export const Input = ({

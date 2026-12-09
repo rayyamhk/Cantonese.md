@@ -1,5 +1,5 @@
-import { IconCheck, IconX } from '@tabler/icons-react';
 import type { ComponentProps } from 'react';
+import { IconCheck, IconX } from '@tabler/icons-react';
 
 // A tick or a cross, so that colour is not the only sign
 export const ResultMark = ({

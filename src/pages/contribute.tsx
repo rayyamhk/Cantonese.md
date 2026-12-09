@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   IconBook,
   IconPalette,
@@ -5,7 +6,6 @@ import {
   IconBrandGithub,
   IconMail,
 } from '@tabler/icons-react';
-import { Fragment } from 'react';
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';

@@ -27,6 +27,7 @@ ruleTester.run('import-groups', importGroups, {
       "import path from 'path';",
       "import { cva } from 'class-variance-authority';",
       "import { z } from 'zod';",
+      "import { IconCheck } from '@tabler/icons-react';",
       "import { Button } from '@/components/ui/Button';",
       "import { cn } from '@/lib/utils';",
       "import { Paper } from '../Paper';",
@@ -95,6 +96,18 @@ ruleTester.run('import-groups', importGroups, {
         "import fs from 'node:fs';",
         "import { z } from 'zod';",
         "import { Board } from './Board';",
+      ),
+    },
+    {
+      // A package without a scope goes before every package with one
+      code: lines(
+        "import { IconCheck } from '@tabler/icons-react';",
+        "import { useState } from 'react';",
+      ),
+      errors: [sortError('react', '@tabler/icons-react')],
+      output: lines(
+        "import { useState } from 'react';",
+        "import { IconCheck } from '@tabler/icons-react';",
       ),
     },
     {

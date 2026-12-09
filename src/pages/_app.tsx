@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AppProps } from 'next/app';
 import { Noto_Sans_TC, JetBrains_Mono } from 'next/font/google';
 import Head from 'next/head';
 import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@/styles/globals.css';
 
 // Variable fonts, which have every weight in one file for each range of

@@ -2,8 +2,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Locator, Page } from '@playwright/test';
 import matter from 'gray-matter';
+import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test, waitForReact } from './fixtures';
 

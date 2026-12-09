@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCalendar,
@@ -6,7 +7,6 @@ import {
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
-import { useState, type ReactNode } from 'react';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';

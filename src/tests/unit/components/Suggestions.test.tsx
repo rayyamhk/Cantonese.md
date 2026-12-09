@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Suggestions } from '@/components/content/Suggestions';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries, createSummary } from '../mocks/summaries';

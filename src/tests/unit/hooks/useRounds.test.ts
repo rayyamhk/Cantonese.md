@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { EntrySummary } from '@/configurations/types';
 import { useRounds } from '@/hooks/useRounds';
 import { createRounds, ROUND_LENGTH, type Round } from '@/lib/round';

@@ -1,7 +1,7 @@
 // Shadcn component
-import { IconSearch } from '@tabler/icons-react';
 import { Command as CommandPrimitive } from 'cmdk';
 import type { ComponentProps } from 'react';
+import { IconSearch } from '@tabler/icons-react';
 import { InputGroup, InputGroupAddon } from '@/components/ui/InputGroup';
 import { cn } from '@/lib/utils';
 

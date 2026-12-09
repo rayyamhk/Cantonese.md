@@ -1,7 +1,7 @@
 // Searches two content types, of which the second exists only in these tests
 
-import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { createSummary } from '../mocks/summaries';
 import { render, screen, waitFor } from './test-utils';

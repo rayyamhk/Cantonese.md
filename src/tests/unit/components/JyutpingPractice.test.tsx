@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import userEvent from '@testing-library/user-event';
 import { JyutpingPractice } from '@/components/features/jyutpingPractice/JyutpingPractice';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummary } from '../mocks/summaries';

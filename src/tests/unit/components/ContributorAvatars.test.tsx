@@ -1,5 +1,5 @@
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { ContributorAvatars } from '@/components/content/ContributorAvatars';
 import { render, screen, waitFor } from './test-utils';
 
