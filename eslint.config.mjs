@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { includeIgnoreFile } from '@eslint/compat';
-import { defineConfig } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
+import { defineConfig } from 'eslint/config';
 import { importGroups } from './eslint/importGroups.mjs';
 import { serverOnlyImports } from './eslint/serverOnly.mjs';
 

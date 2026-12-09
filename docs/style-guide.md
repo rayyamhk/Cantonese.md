@@ -22,6 +22,8 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 4. **Relative Imports:** `./`, `..`, etc.
 5. **Side Effects:** `"@/styles/globals.css"`
 
+Within each group, sort the imports alphabetically by what they import, whatever the case of the letters, so `../` comes before `./`. Side effects keep their order, since it can matter. `pnpm lint --fix` sorts them.
+
 ## Addresses
 
 - Get every on-site page address from `@/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
