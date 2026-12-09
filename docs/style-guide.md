@@ -23,6 +23,7 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 ## Addresses
 
 - Get every on-site page address from `@/lib/addresses`; never build one by hand.
+- Get the address of a data file that the build writes, such as a content type's entry summaries, from `dataAddresses` in the same module.
 
 ## Exports
 

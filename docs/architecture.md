@@ -20,7 +20,7 @@
 
 ```text
 public/
-├── api/             # Static JSON files generated at build-time that serve as API response
+├── api/             # Each content type's entry summaries, written at build time to where `dataAddresses` says
 src/
 ├── components/      # UI components
 │   ├── content/     # Components for entries that every content type uses (e.g., EntryList, Pagination, Suggestions, LoadFailure when entries fail to load)
