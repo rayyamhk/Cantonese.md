@@ -1,5 +1,4 @@
 import { IconArrowsSort } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
 import {
   Select,
   SelectContent,
@@ -13,7 +12,7 @@ import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { CardGrid } from './CardGrid';
-import { LoadError } from './LoadError';
+import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';
 
 type EntryListProps<T extends ContentType> = {
@@ -66,15 +65,7 @@ export const EntryList = <T extends ContentType>({
       </div>
       {failure ? (
         <div className="flex flex-col items-center gap-4 py-12">
-          <LoadError />
-          <Button
-            variant="outline"
-            onClick={failure.retry}
-            disabled={failure.isRetrying}
-            focusableWhenDisabled
-          >
-            再試
-          </Button>
+          <LoadFailure {...failure} />
         </div>
       ) : (
         <CardGrid contentType={contentType} entries={entries} />
