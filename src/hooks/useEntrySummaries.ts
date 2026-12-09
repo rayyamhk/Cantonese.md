@@ -3,6 +3,7 @@
 // error, or when it fetches.
 
 import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { dataAddresses } from '@/lib/addresses';
 import { contentTypes, type ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 
@@ -18,7 +19,7 @@ export type EntrySummariesState<T extends ContentType = ContentType> =
   | { status: 'ready'; summaries: EntrySummary<T>[] };
 
 const fetchEntrySummaries = async <T extends ContentType>(contentType: T) => {
-  const response = await fetch(`/api/${contentType}.json`);
+  const response = await fetch(dataAddresses.entrySummaries(contentType));
   if (!response.ok) {
     throw new Error(`Failed to fetch ${contentType} entry summaries`);
   }
