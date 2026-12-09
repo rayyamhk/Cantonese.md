@@ -1,6 +1,5 @@
-import { addresses } from '@/lib/addresses';
+import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageLanguage, pageSeo, type SeoMeta } from '@/lib/pageSeo';
-import { getGithubProfileUrl } from '@/lib/utils';
 import { contentRegistry, type ContentType } from './registry';
 import type { Entry } from './types';
 
@@ -65,7 +64,7 @@ export const seoProviders: SeoProviders = {
             modifiedTime: entry.updatedAt,
             authors: entry.contributors
               .filter((contributor) => 'login' in contributor)
-              .map(({ login }) => getGithubProfileUrl(login)),
+              .map(({ login }) => githubAddresses.profile(login)),
           },
         });
       },

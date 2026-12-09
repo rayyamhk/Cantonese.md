@@ -15,8 +15,8 @@ import { Typography } from '@/components/ui/Typography';
 import type { ContentType } from '@/configurations/registry';
 import type { Entry } from '@/configurations/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
-import { addresses } from '@/lib/addresses';
-import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
+import { addresses, githubAddresses } from '@/lib/addresses';
+import { getDateString } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
 import {
   JyutpingFailure,
@@ -66,10 +66,7 @@ export const HeroSection = <T extends ContentType>({
           )}
           {isCopied ? '已複製' : '分享'}
         </Button>
-        <ButtonLink
-          href={getGithubMarkdownUrl(entry.contentType, entry.fileName)}
-          variant="outline"
-        >
+        <ButtonLink href={githubAddresses.entrySource(entry)} variant="outline">
           <IconBrandGithub />
           編輯
         </ButtonLink>

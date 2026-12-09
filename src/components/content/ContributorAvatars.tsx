@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/Popover';
 import type { Contributor } from '@/configurations/types';
-import { getGithubProfilePicUrl, getGithubProfileUrl } from '@/lib/utils';
+import { githubAddresses } from '@/lib/addresses';
 
 type ContributorAvatarsProps = {
   contributors: Contributor[];
@@ -33,9 +33,9 @@ export const ContributorAvatars = ({
 );
 
 const AccountAvatar = ({ login }: { login: string }) => (
-  <Link href={getGithubProfileUrl(login)} hideExternalIcon>
+  <Link href={githubAddresses.profile(login)} hideExternalIcon>
     <Avatar>
-      <AvatarImage src={getGithubProfilePicUrl(login)} alt={login} />
+      <AvatarImage src={githubAddresses.profilePicture(login)} alt={login} />
       <AvatarFallback>{login.slice(0, 2).toUpperCase()}</AvatarFallback>
     </Avatar>
   </Link>

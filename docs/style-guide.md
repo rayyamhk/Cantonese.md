@@ -28,6 +28,7 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 - Get every on-site page address from `@/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
 - Get the address of a data file that the build writes, such as a content type's entry summaries, from `dataAddresses` in the same module.
+- Get an address on GitHub, such as the repository, an entry's Markdown file or a new issue, from `githubAddresses` in the same module.
 
 ## Server and Browser
 

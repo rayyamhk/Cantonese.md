@@ -1,4 +1,5 @@
 import type { ContentType } from '@/configurations/registry';
+import { homepage } from '../../package.json';
 
 const ORIGIN = 'https://cantonese.md';
 
@@ -56,6 +57,22 @@ export const dataAddresses = {
   directory: DATA_DIRECTORY,
   entrySummaries: (contentType: ContentType) =>
     `${DATA_DIRECTORY}/${contentType}.json`,
+};
+
+// Where the site leads readers on GitHub: the repository, the source of an
+// entry, a new issue and the accounts of contributors.
+export const githubAddresses = {
+  repository: homepage,
+  entrySource: (entry: { contentType: ContentType; fileName: string }) =>
+    `${homepage}/blob/main/src/contents/${entry.contentType}/${encodeURIComponent(
+      entry.fileName,
+    )}.md`,
+  // From a template in .github/ISSUE_TEMPLATE, filled in for the reader to
+  // send or change
+  newIssue: (issue: { template: string; title: string; body: string }) =>
+    `${homepage}/issues/new?${new URLSearchParams(issue)}`,
+  profile: (login: string) => `https://github.com/${login}`,
+  profilePicture: (login: string) => `https://github.com/${login}.png?size=32`,
 };
 
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;

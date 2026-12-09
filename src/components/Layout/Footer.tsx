@@ -3,7 +3,7 @@ import { Logo } from '@/components/Logo';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { getGithubHomepageUrl } from '@/lib/utils';
+import { githubAddresses } from '@/lib/addresses';
 
 export const Footer = () => {
   return (
@@ -16,7 +16,11 @@ export const Footer = () => {
         </div>
 
         <div className="flex items-center gap-6">
-          <ButtonLink href={getGithubHomepageUrl()} variant="link" size="sm">
+          <ButtonLink
+            href={githubAddresses.repository}
+            variant="link"
+            size="sm"
+          >
             GitHub
           </ButtonLink>
           <span>© {new Date().getFullYear()} Cantonese.md</span>

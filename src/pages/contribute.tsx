@@ -13,9 +13,8 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon } from '@/components/ui/Icon';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { addresses } from '@/lib/addresses';
+import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
-import { getGithubHomepageUrl } from '@/lib/utils';
 
 const contributions = [
   {
@@ -58,7 +57,7 @@ export default function ContributePage() {
           Cantonese.md 係一個開源計劃，以下幾個方向都歡迎你嚟幫手
         </Typography>
         <div className="flex flex-col gap-4 md:flex-row">
-          <ButtonLink href={getGithubHomepageUrl()} size="xl">
+          <ButtonLink href={githubAddresses.repository} size="xl">
             <IconBrandGithub className="mr-2 size-5" />
             前往 GitHub 貢獻
           </ButtonLink>

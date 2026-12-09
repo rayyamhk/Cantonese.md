@@ -3,8 +3,12 @@
 // here, so that every title ends with the name of the site exactly once, and
 // every page describes itself and its place in the site the same way.
 
-import { addresses, logoImageUrl, type Address } from '@/lib/addresses';
-import { getGithubHomepageUrl } from '@/lib/utils';
+import {
+  addresses,
+  githubAddresses,
+  logoImageUrl,
+  type Address,
+} from '@/lib/addresses';
 
 export const siteName = 'Cantonese.md';
 
@@ -85,7 +89,7 @@ const toSiteNodes = (description: string): JsonLdNode[] => {
       url: canonicalUrl,
       name: siteName,
       logo: logoImageUrl,
-      sameAs: [getGithubHomepageUrl()],
+      sameAs: [githubAddresses.repository],
     },
   ];
 };

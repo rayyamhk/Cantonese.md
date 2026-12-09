@@ -1,11 +1,11 @@
+import { githubAddresses } from '@/lib/addresses';
 import type { Mark, Phrase, Problem } from '@/lib/games/jyutpingGame';
-import { getGithubNewIssueUrl } from '@/lib/utils';
 
 // An issue that says which reading looks wrong. What the reader typed is likely
 // what they think is right, and they can change it before sending. A syllable
 // they did not type is given as shown.
 export const getReportUrl = ({ text, jyutping }: Phrase, marks: Mark[]) =>
-  getGithubNewIssueUrl({
+  githubAddresses.newIssue({
     template: 'jyutping_error.md',
     title: `粵拼錯誤：${text}`,
     body: [

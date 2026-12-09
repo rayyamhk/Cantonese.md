@@ -8,6 +8,7 @@ import {
   addresses,
   bannerImageUrl,
   dataAddresses,
+  githubAddresses,
   staticPageAddresses,
 } from '@/lib/addresses';
 
@@ -84,6 +85,49 @@ describe('dataAddresses', () => {
         .every((path) => path.startsWith(`${dataAddresses.directory}/`)),
     ).toBe(true);
     expect(dataAddresses.directory).toBe('/api');
+  });
+});
+
+describe('githubAddresses', () => {
+  const REPOSITORY = 'https://github.com/rayyamhk/Cantonese.md';
+
+  it('should be the repository in package.json', () => {
+    expect(githubAddresses.repository).toBe(REPOSITORY);
+  });
+
+  it('should lead to the Markdown file of an entry on main, escaped', () => {
+    expect(
+      githubAddresses.entrySource({
+        contentType: 'idioms',
+        fileName: '菠蘿雞',
+      }),
+    ).toBe(
+      `${REPOSITORY}/blob/main/src/contents/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E.md`,
+    );
+  });
+
+  it('should fill in a new issue from a template', () => {
+    const url = new URL(
+      githubAddresses.newIssue({
+        template: 'report.yml',
+        title: '問題 & 錯誤',
+        body: 'a=b',
+      }),
+    );
+
+    expect(`${url.origin}${url.pathname}`).toBe(`${REPOSITORY}/issues/new`);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      template: 'report.yml',
+      title: '問題 & 錯誤',
+      body: 'a=b',
+    });
+  });
+
+  it('should lead to an account and its small picture', () => {
+    expect(githubAddresses.profile('alice')).toBe('https://github.com/alice');
+    expect(githubAddresses.profilePicture('alice')).toBe(
+      'https://github.com/alice.png?size=32',
+    );
   });
 });
 
