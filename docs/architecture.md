@@ -23,10 +23,10 @@ public/
 ├── api/             # Static JSON files generated at build-time that serve as API response
 src/
 ├── components/      # UI components
-│   ├── content/     # Components for entries that every content type uses (e.g., EntryList, Pagination, Suggestions)
+│   ├── content/     # Components for entries that every content type uses (e.g., EntryList, Pagination, Suggestions, LoadFailure when entries fail to load)
 │   │   └── <type>/  # Components that only one content type uses (e.g., idioms/IdiomCard)
 │   ├── features/    # Features that belong to no content type (search, theme, the Jyutping practice)
-│   │   └── games/   # What every game shows the same way (load failure, progress bar, streak badge, score at the end of a round, confetti, best score)
+│   │   └── games/   # What every game shows the same way (progress bar, streak badge, score at the end of a round, confetti, best score)
 │   └── ui/          # Core UI primitives (mostly from Shadcn)
 ├── configurations/  # Content type registry, data providers, route handlers, renderers
 │   └── schemas/     # Zod validation schemas (base + per content type)
