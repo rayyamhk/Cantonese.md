@@ -1,11 +1,8 @@
 import { addresses } from '@/lib/addresses';
-import { pageLanguage, pageSeo, siteName, type SeoMeta } from '@/lib/pageSeo';
+import { pageLanguage, pageSeo, type SeoMeta } from '@/lib/pageSeo';
 import { getGithubProfileUrl } from '@/lib/utils';
 import { contentRegistry, type ContentType } from './registry';
 import type { Entry } from './types';
-
-export const toTitle = (title: string) =>
-  title.endsWith(`| ${siteName}`) ? title : `${title} | ${siteName}`;
 
 type SeoProviders = {
   [K in ContentType]: {

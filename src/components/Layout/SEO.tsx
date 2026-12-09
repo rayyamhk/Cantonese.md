@@ -1,7 +1,6 @@
 import Head from 'next/head';
 import { bannerImageUrl } from '@/lib/addresses';
 import { siteName, type SeoMeta } from '@/lib/pageSeo';
-import { toTitle } from '@/configurations/seoProviders';
 
 export type SEOProps = SeoMeta;
 
@@ -12,8 +11,6 @@ export const SEO = ({
   jsonLd,
   ...rest
 }: SeoMeta) => {
-  title = toTitle(title);
-
   return (
     <Head>
       <title>{title}</title>
