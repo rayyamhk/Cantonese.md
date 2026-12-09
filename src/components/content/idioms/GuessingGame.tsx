@@ -7,17 +7,11 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
 import { Paper } from '@/components/content/idioms/Paper';
-import {
-  formatBestScore,
-  RoundBestScore,
-} from '@/components/features/games/BestScore';
+import { formatBestScore } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { LoadFailure } from '@/components/content/LoadFailure';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
-import {
-  RoundScore,
-  RoundStatus,
-} from '@/components/features/games/RoundScore';
+import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
@@ -133,45 +127,26 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   const moveFocus = () => requestFocus('paper');
 
   if (round.phase === 'finished') {
-    const { score, total, isCelebrated } = round;
-    const message = getScoreMessage(score, total);
     return (
-      <>
-        <RoundStatus
-          verb="估中"
-          score={score}
-          total={total}
-          message={message}
-          isNewBest={isNewBest}
-        />
-        <Board
-          paper={
-            <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-              <RoundScore
-                verb="估中"
-                score={score}
-                total={total}
-                isCelebrated={isCelebrated}
-              />
-            </Paper>
-          }
-          panel={
-            <div className="flex flex-col items-center gap-6 text-center">
-              <Typography variant="h4" as="p">
-                {message}
-              </Typography>
-              <RoundBestScore
-                bestScore={bestScore}
-                isNewBest={isNewBest}
-                roundLength={ROUND_LENGTH}
-              />
-              <Button size="xl" onClick={restart}>
-                再玩一次
-              </Button>
-            </div>
-          }
-        />
-      </>
+      <RoundEnd
+        verb="估中"
+        round={round}
+        message={getScoreMessage(round.score, round.total)}
+        bestScore={bestScore}
+        isNewBest={isNewBest}
+        restart={restart}
+      >
+        {({ score, summary }) => (
+          <Board
+            paper={
+              <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
+                {score}
+              </Paper>
+            }
+            panel={summary}
+          />
+        )}
+      </RoundEnd>
     );
   }
 

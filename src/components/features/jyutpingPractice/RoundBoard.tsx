@@ -1,11 +1,11 @@
 import { useId } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
+import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
 import { AnswerFooter } from '@/components/features/jyutpingPractice/AnswerFooter';
 import { BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { CharacterColumn } from '@/components/features/jyutpingPractice/CharacterColumn';
-import { FinishedBoard } from '@/components/features/jyutpingPractice/FinishedBoard';
 import {
   announceResult,
   explainProblem,
@@ -17,6 +17,7 @@ import { SyllableField } from '@/components/features/jyutpingPractice/SyllableFi
 import { useBoardFocus } from '@/components/features/jyutpingPractice/useBoardFocus';
 import type { ReadyRounds } from '@/hooks/useRounds';
 import {
+  getScoreMessage,
   moveOn,
   moveTo,
   revealAnswer,
@@ -37,13 +38,22 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
 
   if (round.phase === 'finished') {
     return (
-      <FinishedBoard
+      <RoundEnd
+        verb="答啱"
         round={round}
+        message={getScoreMessage(round.score, round.total)}
         bestScore={bestScore}
         isNewBest={isNewBest}
-        onRestart={restart}
+        restart={restart}
         restartRef={restartRef}
-      />
+      >
+        {({ score, summary }) => (
+          <BoardCard className="relative items-center justify-center px-6 text-center">
+            {score}
+            {summary}
+          </BoardCard>
+        )}
+      </RoundEnd>
     );
   }
 
