@@ -22,8 +22,7 @@ import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { Confetti } from '@/components/features/games/Confetti';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
-import { useBestScore } from '@/hooks/useBestScore';
-import { useEntrySummaries } from '@/hooks/useEntrySummaries';
+import { useRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
 import { createBestScore } from '@/lib/bestScore';
 import {
@@ -33,12 +32,10 @@ import {
   resultOf,
   startRound,
   type Result,
+  type Round as GuessingRound,
 } from '@/lib/guessingGame';
 import { ROUND_LENGTH } from '@/lib/round';
 import { cn } from '@/lib/utils';
-import type { EntrySummary } from '@/configurations/types';
-
-type Idiom = EntrySummary<'idioms'>;
 
 // Best scores saved by earlier versions of the site are under this key too
 const bestScoreStore = createBestScore('guess-best-score');
@@ -46,11 +43,12 @@ const bestScoreStore = createBestScore('guess-best-score');
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
-  const { state, retry } = useEntrySummaries('idioms');
-  const [roundNumber, setRoundNumber] = useState(0);
-  // The button that had the focus is gone once the entries arrive
-  const [hasRetried, setHasRetried] = useState(false);
-  const bestScore = useBestScore(bestScoreStore);
+  const rounds = useRounds({
+    contentType: 'idioms',
+    startRound,
+    bestScore: bestScoreStore,
+  });
+  const { bestScore } = rounds;
 
   return (
     <Section
@@ -73,28 +71,25 @@ export const GuessingGame = () => {
       // The hero above already leaves room, and the header covers the top
       className="scroll-mt-16 pt-0 md:pt-0 lg:pt-0"
     >
-      {state.status === 'ready' ? (
-        // A new key starts a new round, with nothing kept from the last one
+      {rounds.status === 'ready' ? (
         <Round
-          key={roundNumber}
-          entries={state.summaries}
+          key={rounds.roundKey}
+          round={rounds.round}
+          play={rounds.play}
+          isNewBest={rounds.isNewBest}
           bestScore={bestScore}
-          onRestart={() => setRoundNumber((number) => number + 1)}
-          // Only a round the reader asked for takes the focus, not the first one
-          isFocusedOnStart={roundNumber > 0 || hasRetried}
+          onRestart={rounds.restart}
+          isFocusedOnStart={rounds.isFocusedOnStart}
         />
-      ) : state.status === 'failed' ? (
+      ) : rounds.status === 'failed' ? (
         <Board
           paper={
             <Paper className={paperClassNames}>
               <LoadError />
               <Button
                 variant="outline"
-                onClick={() => {
-                  setHasRetried(true);
-                  void retry();
-                }}
-                disabled={state.isRetrying}
+                onClick={rounds.retry}
+                disabled={rounds.isRetrying}
                 focusableWhenDisabled
               >
                 再試
@@ -145,22 +140,22 @@ const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
 type RoundProps = {
-  entries: Idiom[];
+  round: GuessingRound;
+  play: (move: (round: GuessingRound) => GuessingRound) => void;
+  isNewBest: boolean;
   bestScore: number | null;
   onRestart: () => void;
   isFocusedOnStart: boolean;
 };
 
 const Round = ({
-  entries,
+  round,
+  play,
+  isNewBest,
   bestScore,
   onRestart,
   isFocusedOnStart,
 }: RoundProps) => {
-  // The questions are picked once, when the round starts
-  const [round, setRound] = useState(() => startRound(entries));
-  const [isNewBest, setIsNewBest] = useState(false);
-
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
@@ -226,24 +221,19 @@ const Round = ({
   const isAnswered = round.phase === 'answered';
   const isRight = isAnswered && round.isRight;
 
+  // The focus follows only a move that changes the round
   const pick = (option: string) => {
-    const answered = choose(round, option);
-    if (answered !== round) {
-      setRound(answered);
+    if (choose(round, option) !== round) {
+      play((round) => choose(round, option));
       moveFocus();
     }
   };
 
   const next = () => {
-    const nextRound = moveOn(round);
-    if (nextRound === round) {
-      return;
+    if (moveOn(round) !== round) {
+      play(moveOn);
+      moveFocus();
     }
-    if (nextRound.phase === 'finished') {
-      setIsNewBest(bestScoreStore.save(nextRound.score));
-    }
-    setRound(nextRound);
-    moveFocus();
   };
 
   // Keys 1 to 4 pick an option, and Enter moves on unless it presses a button or a link
