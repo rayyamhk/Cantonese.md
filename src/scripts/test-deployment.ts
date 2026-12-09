@@ -1,6 +1,6 @@
 // Runs with Node alone, so that CI can run it without installing anything
 
-import { addresses } from '../lib/addresses.ts';
+import { addresses, dataAddresses } from '../lib/addresses.ts';
 
 type Expected = {
   status: number;
@@ -104,9 +104,10 @@ const findProblems = async (origin: string, timeout: number) => {
   };
 
   const list = addresses.list('idioms');
+  const summariesPath = dataAddresses.entrySummaries('idioms');
   const [home, entries] = await Promise.all([
     check(addresses.home.path, page),
-    check('/api/idioms.json', json),
+    check(summariesPath, json),
     check(list.path, page),
     check(addresses.aboutUs.path, page),
     check(addresses.contribute.path, page),
@@ -130,7 +131,7 @@ const findProblems = async (origin: string, timeout: number) => {
   ]);
 
   if (entries !== undefined && !entry) {
-    problems.push('/api/idioms.json: no entry to check');
+    problems.push(`${summariesPath}: no entry to check`);
   }
   if (home !== undefined && !scriptPath) {
     problems.push('/: no script to check');

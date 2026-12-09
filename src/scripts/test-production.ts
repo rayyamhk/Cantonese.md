@@ -1,7 +1,7 @@
 // Runs with Node alone, so that CI can run it without installing anything.
 // Requests cantonese.md, so run it only after the second purge: see docs/deployment.md.
 
-import { addresses } from '../lib/addresses.ts';
+import { addresses, dataAddresses } from '../lib/addresses.ts';
 
 type Options = {
   args?: string[]; // The deployment, and optionally another production address
@@ -52,7 +52,7 @@ const parseEntries = (json: string) => {
 const readDeployment = async (origin: string, timeout: number) => {
   const [home, json] = await Promise.all([
     readBuildId(new URL(addresses.home.path, origin), timeout),
-    getText(new URL('/api/idioms.json', origin), timeout),
+    getText(new URL(dataAddresses.entrySummaries('idioms'), origin), timeout),
   ]);
 
   const [entry] = 'text' in json ? parseEntries(json.text) : [];
