@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { bannerImageUrl } from '@/lib/addresses';
-import { siteName, toTitle, type SeoMeta } from '@/configurations/seoProviders';
+import { siteName, type SeoMeta } from '@/lib/pageSeo';
+import { toTitle } from '@/configurations/seoProviders';
 
 export type SEOProps = SeoMeta;
 

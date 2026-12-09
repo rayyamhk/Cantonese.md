@@ -2,11 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { addresses } from '@/lib/addresses';
-import {
-  homePageSeo,
-  seoProviders,
-  type SeoMeta,
-} from '@/configurations/seoProviders';
+import type { SeoMeta } from '@/lib/pageSeo';
+import { homePageSeo, seoProviders } from '@/configurations/seoProviders';
 import type { Entry } from '@/configurations/types';
 
 const idiom: Entry<'idioms'> = {

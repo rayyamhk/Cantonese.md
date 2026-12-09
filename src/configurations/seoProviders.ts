@@ -1,31 +1,11 @@
 import { addresses, logoImageUrl } from '@/lib/addresses';
+import { siteName, type SeoMeta } from '@/lib/pageSeo';
 import { getGithubHomepageUrl, getGithubProfileUrl } from '@/lib/utils';
 import { type ContentType } from './registry';
 import type { Entry } from './types';
 
-export const siteName = 'Cantonese.md';
 export const toTitle = (title: string) =>
   title.endsWith(`| ${siteName}`) ? title : `${title} | ${siteName}`;
-
-export type SeoMeta = {
-  title: string;
-  description: string;
-  canonicalUrl: string;
-  jsonLd?: {
-    '@context': 'https://schema.org';
-    '@graph': Record<string, unknown>[];
-  };
-} & (
-  | {
-      ogType: 'website';
-    }
-  | {
-      ogType: 'article';
-      publishedTime: string;
-      modifiedTime: string;
-      authors: string[];
-    }
-);
 
 type SeoProviders = {
   [K in ContentType]: {
