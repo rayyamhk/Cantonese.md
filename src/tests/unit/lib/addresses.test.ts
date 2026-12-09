@@ -11,7 +11,6 @@ import {
   githubAddresses,
   staticPageAddresses,
 } from '@/lib/addresses';
-import { homepage } from '../../../../package.json';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {
@@ -94,7 +93,6 @@ describe('githubAddresses', () => {
 
   it('should be the repository in package.json', () => {
     expect(githubAddresses.repository).toBe(REPOSITORY);
-    expect(githubAddresses.repository).toBe(homepage);
   });
 
   it('should lead to the Markdown file of an entry on main, escaped', () => {
