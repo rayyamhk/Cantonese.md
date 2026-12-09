@@ -7,9 +7,9 @@ import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { useBestScore } from '@/hooks/useBestScore';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
-import { ROUND_LENGTH } from '@/lib/jyutpingGame';
 import { createBestScore } from '@/lib/bestScore';
 import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
+import { ROUND_LENGTH } from '@/lib/round';
 import { cn } from '@/lib/utils';
 
 const bestScoreStore = createBestScore({

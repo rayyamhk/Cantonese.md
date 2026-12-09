@@ -1,7 +1,11 @@
 // The rules of a round of 粵拼練習. They know nothing about where a phrase comes
 // from, so other content types can supply phrases too.
 
-import { sample } from '@/lib/sample';
+import {
+  CELEBRATED_SHARE,
+  createRounds,
+  type Round as RoundOf,
+} from '@/lib/round';
 import type { ContentType } from '@/configurations/registry';
 import { jyutpingSyllable } from '@/configurations/schemas/baseSchema';
 
@@ -23,20 +27,6 @@ const chineseText = /^\p{Script=Han}+$/u;
 // each has a syllable to show under it, and the phrase fits the board
 export const isPlayable = (phrase: Phrase) =>
   chineseText.test(phrase.text) && readingOf(phrase).length <= MAX_SYLLABLES;
-
-export const ROUND_LENGTH = 10;
-
-// What a question of a round shows, however far the reader has got with it
-type Progress = {
-  phrases: Phrase[];
-  phrase: Phrase;
-  number: number; // From 1
-  total: number;
-  isLast: boolean;
-  answeredCount: number;
-  score: number;
-  streak: number; // Right answers in a row
-};
 
 // What keeps what is typed from being a syllable: letters, then a tone
 export type Problem =
@@ -60,32 +50,23 @@ export type Mark = {
   isRight: boolean;
 };
 
-// A round moves from asking to answered for each phrase, then finishes
-export type Round =
-  | ({
-      phase: 'asking';
-      syllables: TypedSyllable[]; // One for each character
-      current: number; // The character being typed, from 0
-      canSubmit: boolean;
-      hasTriedToSubmit: boolean; // Before it could
-    } & Progress)
-  | ({
-      phase: 'answered';
-      marks: Mark[];
-      isRight: boolean; // Every syllable is
-    } & Progress)
-  | {
-      phase: 'finished';
-      score: number;
-      total: number;
-      message: string;
-      isCelebrated: boolean;
-    };
+// What the reader has typed under the characters while asking
+type Asking = {
+  syllables: TypedSyllable[]; // One for each character
+  current: number; // The character being typed, from 0
+  canSubmit: boolean;
+  hasTriedToSubmit: boolean; // Before it could
+};
 
-// A share of right answers that deserves confetti
-const CELEBRATED_SHARE = 0.8;
+// What an answered phrase keeps: a mark for each syllable
+type Answered = { marks: Mark[] };
 
-const getScoreMessage = (share: number) => {
+// A round of the Jyutping practice, whose questions are phrases
+export type Round = RoundOf<Phrase, Asking, Answered>;
+
+export const getScoreMessage = (score: number, total: number) => {
+  const share = score / total;
+
   if (share === 1) {
     return '粵拼大師！';
   }
@@ -97,44 +78,6 @@ const getScoreMessage = (share: number) => {
   }
   return '慢慢嚟，睇下對照表！'; // The reference below the board
 };
-
-const ask = (
-  phrases: Phrase[],
-  index: number,
-  score: number,
-  streak: number,
-): Round => {
-  const total = phrases.length;
-  const phrase = phrases[index];
-
-  if (!phrase) {
-    return {
-      phase: 'finished',
-      score,
-      total,
-      message: getScoreMessage(score / total),
-      isCelebrated: score / total >= CELEBRATED_SHARE,
-    };
-  }
-  return {
-    phase: 'asking',
-    phrases,
-    phrase,
-    number: index + 1,
-    total,
-    isLast: index === total - 1,
-    answeredCount: index,
-    score,
-    streak,
-    syllables: readingOf(phrase).map(() => untyped),
-    current: 0,
-    canSubmit: false,
-    hasTriedToSubmit: false,
-  };
-};
-
-export const startRound = (phrases: Phrase[], random = Math.random) =>
-  ask(sample(phrases, ROUND_LENGTH, random), 0, 0, 0);
 
 // Spelt as the readings of entries are. A syllable that does not exist, such
 // as zeoi2, is still one, and is graded wrong rather than refused.
@@ -179,6 +122,19 @@ const unfinished = new Set<Problem>(['empty', 'noTone']);
 
 const untyped: TypedSyllable = { typed: '', problem: 'empty' };
 
+const rounds = createRounds<Phrase, Phrase, Asking, Answered>({
+  toQuestion: (phrase) => phrase,
+  // Nothing typed under any character, from the first
+  startAsking: (phrase) => ({
+    syllables: readingOf(phrase).map(() => untyped),
+    current: 0,
+    canSubmit: false,
+    hasTriedToSubmit: false,
+  }),
+});
+
+export const startRound = rounds.start;
+
 // Types under a character. What is typed may hold several syllables, such as
 // a pasted reading, which go under the characters after it, as far as the
 // last. The reader moves on once a syllable is complete or a space ends it.
@@ -186,38 +142,36 @@ export const typeSyllables = (
   round: Round,
   index: number,
   text: string,
-): Round => {
-  if (round.phase !== 'asking') {
-    return round;
-  }
-  const last = round.syllables.length - 1;
-  const typed = splitSyllables(text).slice(0, last - index + 1);
-  const syllables = round.syllables.with(index, untyped);
-  typed.forEach((syllable, offset) => {
-    syllables[index + offset] = {
-      typed: syllable,
-      problem: findProblem(syllable),
+): Round =>
+  rounds.update(round, (asking) => {
+    const last = asking.syllables.length - 1;
+    const typed = splitSyllables(text).slice(0, last - index + 1);
+    const syllables = asking.syllables.with(index, untyped);
+    typed.forEach((syllable, offset) => {
+      syllables[index + offset] = {
+        typed: syllable,
+        problem: findProblem(syllable),
+      };
+    });
+    const lastTyped = index + Math.max(typed.length - 1, 0);
+    const isEnded =
+      typed.length > 0 &&
+      (syllables[lastTyped]!.problem === null || /\s$/.test(text));
+
+    return {
+      ...asking,
+      syllables,
+      current: Math.min(lastTyped + (isEnded ? 1 : 0), last),
+      // A slip that is not a spelling, such as a missing tone, does not use up the try
+      canSubmit: syllables.every(({ problem }) => problem === null),
     };
   });
-  const lastTyped = index + Math.max(typed.length - 1, 0);
-  const isEnded =
-    typed.length > 0 &&
-    (syllables[lastTyped]!.problem === null || /\s$/.test(text));
-
-  return {
-    ...round,
-    syllables,
-    current: Math.min(lastTyped + (isEnded ? 1 : 0), last),
-    // A slip that is not a spelling, such as a missing tone, does not use up the try
-    canSubmit: syllables.every(({ problem }) => problem === null),
-  };
-};
 
 // The problem shown under each character while asking
 export const shownProblems = (round: Round): (Problem | null)[] =>
   round.phase === 'asking'
-    ? round.syllables.map(({ problem }) =>
-        problem && (round.hasTriedToSubmit || !unfinished.has(problem))
+    ? round.asking.syllables.map(({ problem }) =>
+        problem && (round.asking.hasTriedToSubmit || !unfinished.has(problem))
           ? problem
           : null,
       )
@@ -225,32 +179,21 @@ export const shownProblems = (round: Round): (Problem | null)[] =>
 
 // Moves to the character the reader picks
 export const moveTo = (round: Round, index: number): Round =>
-  round.phase === 'asking' ? { ...round, current: index } : round;
+  rounds.update(round, (asking) => ({ ...asking, current: index }));
 
 // Grades each syllable as typed against the reading
 const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
-  const reading = readingOf(round.phrase);
-  const marks = round.syllables.map(({ typed }, index) => ({
+  const reading = readingOf(round.question);
+  const marks = round.asking.syllables.map(({ typed }, index) => ({
     typed,
     expected: reading[index]!,
     isRight: typed === reading[index],
   }));
-  const isRight = marks.every((mark) => mark.isRight);
-  const { phrases, phrase, number, total, isLast, score, streak } = round;
-
-  return {
-    phase: 'answered',
-    phrases,
-    phrase,
-    number,
-    total,
-    isLast,
-    marks,
-    isRight,
-    answeredCount: number,
-    score: score + (isRight ? 1 : 0),
-    streak: isRight ? streak + 1 : 0,
-  };
+  return rounds.answer(
+    round,
+    { marks },
+    marks.every((mark) => mark.isRight),
+  );
 };
 
 // Grades the answer. An answer cannot change. One that is not ready is not
@@ -259,12 +202,12 @@ export const submit = (round: Round): Round => {
   if (round.phase !== 'asking') {
     return round;
   }
-  if (!round.canSubmit) {
-    return {
-      ...round,
+  if (!round.asking.canSubmit) {
+    return rounds.update(round, (asking) => ({
+      ...asking,
       hasTriedToSubmit: true,
-      current: round.syllables.findIndex(({ problem }) => problem !== null),
-    };
+      current: asking.syllables.findIndex(({ problem }) => problem !== null),
+    }));
   }
   return grade(round);
 };
@@ -274,8 +217,5 @@ export const submit = (round: Round): Round => {
 export const revealAnswer = (round: Round): Round =>
   round.phase === 'asking' ? grade(round) : round;
 
-// Moves on from an answered phrase to the next
-export const moveOn = (round: Round): Round =>
-  round.phase === 'answered'
-    ? ask(round.phrases, round.number, round.score, round.streak)
-    : round;
+// Moves on from an answered phrase to the next, or to the score
+export const moveOn = rounds.moveOn;

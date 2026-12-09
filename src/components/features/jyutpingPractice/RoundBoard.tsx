@@ -83,17 +83,18 @@ export const RoundBoard = ({
   const type = (index: number, text: string) => {
     const typed = typeSyllables(round, index, text);
     setRound(typed);
-    if (typed.phase === 'asking' && typed.current !== index) {
-      requestFocus({ target: 'field', index: typed.current });
+    if (typed.phase === 'asking' && typed.asking.current !== index) {
+      requestFocus({ target: 'field', index: typed.asking.current });
     }
   };
 
-  const { phrase, isLast } = round;
+  const { question: phrase, progress } = round;
   const characters = [...phrase.text];
-  const marks = round.phase === 'answered' ? round.marks : null;
+  const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
-  const typedSyllables = round.phase === 'asking' ? round.syllables : null;
-  const currentIndex = round.phase === 'asking' ? round.current : -1;
+  const typedSyllables =
+    round.phase === 'asking' ? round.asking.syllables : null;
+  const currentIndex = round.phase === 'asking' ? round.asking.current : -1;
   const firstWrongIndex = marks?.findIndex(({ isRight }) => !isRight) ?? -1;
   // Each field with a problem shows it, and the first one is explained
   const problems = shownProblems(round);
@@ -108,11 +109,11 @@ export const RoundBoard = ({
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
       >
         <RoundProgress
-          streak={round.streak}
-          number={round.number}
-          total={round.total}
-          answeredCount={round.answeredCount}
-          score={round.score}
+          streak={progress.streak}
+          number={progress.number}
+          total={progress.total}
+          answeredCount={progress.answeredCount}
+          score={progress.score}
         />
         {/* The fields under it are named after each character */}
         <Typography variant="h2" id={phraseId} className="sr-only">
@@ -127,7 +128,7 @@ export const RoundBoard = ({
             setRound(submitted);
             requestFocus(
               submitted.phase === 'asking'
-                ? { target: 'field', index: submitted.current }
+                ? { target: 'field', index: submitted.asking.current }
                 : { target: 'moveOn' },
             );
           }}
@@ -207,11 +208,11 @@ export const RoundBoard = ({
             round.phase === 'answered'
               ? {
                   isRight: round.isRight,
-                  reportUrl: getReportUrl(phrase, round.marks),
+                  reportUrl: getReportUrl(phrase, round.answered.marks),
                 }
               : null
           }
-          isLast={isLast}
+          isLast={progress.isLast}
           onMoveOn={next}
           moveOnRef={moveOnRef}
         />

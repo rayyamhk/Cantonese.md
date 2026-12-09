@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getScoreMessage,
   isPlayable,
   moveOn,
   startRound,
@@ -24,11 +25,12 @@ const createPhrases = (count: number) =>
     createPhrase(String(index + 1).padStart(3, '0'), 'jat1'),
   );
 
-const asking = (round: Round) => {
+// What the reader has typed, while asking
+const askingOf = (round: Round) => {
   if (round.phase !== 'asking') {
     throw new Error(`The round is ${round.phase}, not asking`);
   }
-  return round;
+  return round.asking;
 };
 
 describe('isPlayable', () => {
@@ -52,75 +54,26 @@ describe('isPlayable', () => {
   });
 });
 
-describe('startRound', () => {
-  it('should ask about 10 different phrases, from the first', () => {
-    for (let i = 0; i < 50; i++) {
-      const round = asking(startRound(createPhrases(30)));
-      const texts = round.phrases.map(({ text }) => text);
-
-      expect(texts).toHaveLength(10);
-      expect(new Set(texts).size).toBe(10);
-      expect(round).toMatchObject({
-        phrase: round.phrases[0],
-        number: 1,
-        total: 10,
-        score: 0,
-        streak: 0,
-        syllables: [{ typed: '', problem: 'empty' }],
-        current: 0,
-        canSubmit: false,
-      });
-    }
-  });
-
-  it('should pick by the random numbers it is given', () => {
-    const round = asking(startRound(createPhrases(30), () => 0.999));
-
-    expect(round.phrases.map(({ text }) => text)).toEqual([
-      '030',
-      '029',
-      '028',
-      '027',
-      '026',
-      '025',
-      '024',
-      '023',
-      '022',
-      '021',
-    ]);
-  });
-
-  it('should ask about every phrase when there are fewer than 10', () => {
-    const round = asking(startRound(createPhrases(6)));
-
-    expect(round.phrases.map(({ text }) => text).toSorted()).toEqual([
-      '001',
-      '002',
-      '003',
-      '004',
-      '005',
-      '006',
-    ]);
-    expect(round.total).toBe(6);
-  });
-});
-
 // A round of one phrase, 啞仔 aa2 zai2
 const startOne = () => startRound([createPhrase('啞仔', 'aa2 zai2')]);
 
 // What is typed under each character
 const getTyped = (round: Round) =>
-  asking(round).syllables.map(({ typed }) => typed);
+  askingOf(round).syllables.map(({ typed }) => typed);
 
 describe('typeSyllables', () => {
   it('should start with nothing under any character, at the first', () => {
-    expect(asking(startOne())).toMatchObject({
-      syllables: [
-        { typed: '', problem: 'empty' },
-        { typed: '', problem: 'empty' },
-      ],
-      current: 0,
-      canSubmit: false,
+    expect(startOne()).toMatchObject({
+      phase: 'asking',
+      question: { text: '啞仔' },
+      asking: {
+        syllables: [
+          { typed: '', problem: 'empty' },
+          { typed: '', problem: 'empty' },
+        ],
+        current: 0,
+        canSubmit: false,
+      },
     });
   });
 
@@ -162,7 +115,7 @@ describe('typeSyllables', () => {
     ['a-a2', 'notLetters'],
     ['aé2', 'notLetters'],
   ])('should find what keeps %o from being a syllable: %s', (text, problem) => {
-    expect(asking(typeSyllables(startOne(), 0, text)).syllables[0]).toEqual({
+    expect(askingOf(typeSyllables(startOne(), 0, text)).syllables[0]).toEqual({
       typed: text,
       problem,
     });
@@ -180,7 +133,7 @@ describe('shownProblems', () => {
   it.each(['aa7', 'aaaaaaaa', '1', 'a-'])(
     'should show at once what typing more cannot fix, such as %o',
     (text) => {
-      const [problem] = asking(typeFirst(text)).syllables.map(
+      const [problem] = askingOf(typeFirst(text)).syllables.map(
         ({ problem }) => problem,
       );
       expect(shownProblems(typeFirst(text))).toEqual([problem, null]);
@@ -214,11 +167,11 @@ describe('current', () => {
     ['aa2 zai2', 1, 'nor past the last character'],
     ['aa2 za', 1, 'the last syllable typed is the one being typed'],
   ])('should be %i after %o: %s', (text, current) => {
-    expect(asking(typeSyllables(startOne(), 0, text)).current).toBe(current);
+    expect(askingOf(typeSyllables(startOne(), 0, text)).current).toBe(current);
   });
 
   it('should move to a character the reader picks', () => {
-    expect(asking(moveTo(startOne(), 1)).current).toBe(1);
+    expect(askingOf(moveTo(startOne(), 1)).current).toBe(1);
   });
 });
 
@@ -226,7 +179,7 @@ describe('canSubmit', () => {
   it.each(['aa2 zai2', 'aa2zai2', 'AA2 ZAI2', 'zeoi2 zai2', 'aa1 zai6'])(
     'should allow %o, a syllable with a tone for each character',
     (text) => {
-      expect(asking(typeSyllables(startOne(), 0, text)).canSubmit).toBe(true);
+      expect(askingOf(typeSyllables(startOne(), 0, text)).canSubmit).toBe(true);
     },
   );
 
@@ -239,7 +192,7 @@ describe('canSubmit', () => {
     ['2 zai2', 'a tone alone'],
     ['a-a2 zai2', 'a sign that is no letter'],
   ])('should not allow %o: %s', (text) => {
-    expect(asking(typeSyllables(startOne(), 0, text)).canSubmit).toBe(false);
+    expect(askingOf(typeSyllables(startOne(), 0, text)).canSubmit).toBe(false);
   });
 });
 
@@ -251,13 +204,13 @@ describe('submit', () => {
     expect(answer(startOne(), 'AA2zai2')).toMatchObject({
       phase: 'answered',
       isRight: true,
-      marks: [
-        { typed: 'aa2', expected: 'aa2', isRight: true },
-        { typed: 'zai2', expected: 'zai2', isRight: true },
-      ],
-      answeredCount: 1,
-      score: 1,
-      streak: 1,
+      answered: {
+        marks: [
+          { typed: 'aa2', expected: 'aa2', isRight: true },
+          { typed: 'zai2', expected: 'zai2', isRight: true },
+        ],
+      },
+      progress: { score: 1 },
     });
   });
 
@@ -271,13 +224,13 @@ describe('submit', () => {
     expect(answer(startOne(), input)).toMatchObject({
       phase: 'answered',
       isRight: false,
-      marks: [
-        { typed: first, expected: 'aa2', isRight: false },
-        { typed: 'zai2', expected: 'zai2', isRight: true },
-      ],
-      answeredCount: 1,
-      score: 0,
-      streak: 0,
+      answered: {
+        marks: [
+          { typed: first, expected: 'aa2', isRight: false },
+          { typed: 'zai2', expected: 'zai2', isRight: true },
+        ],
+      },
+      progress: { score: 0 },
     });
   });
 
@@ -288,12 +241,14 @@ describe('submit', () => {
 
     expect(submit(round)).toMatchObject({
       phase: 'asking',
-      syllables: [
-        { typed: 'aa2', problem: null },
-        { typed: 'zai', problem: 'noTone' },
-      ],
-      current: 1,
-      answeredCount: 0,
+      asking: {
+        syllables: [
+          { typed: 'aa2', problem: null },
+          { typed: 'zai', problem: 'noTone' },
+        ],
+        current: 1,
+      },
+      progress: { answeredCount: 0 },
     });
   });
 
@@ -308,16 +263,14 @@ describe('submit', () => {
 
 describe('revealAnswer', () => {
   it('should show the reading with nothing typed, as a wrong answer', () => {
-    const round = asking(startRound(createPhrases(10)));
+    const round = startRound(createPhrases(10));
     const right = moveOn(submit(typeSyllables(round, 0, 'jat1')));
 
     expect(revealAnswer(right)).toMatchObject({
       phase: 'answered',
       isRight: false,
-      marks: [{ typed: '', expected: 'jat1', isRight: false }],
-      answeredCount: 2,
-      score: 1,
-      streak: 0,
+      answered: { marks: [{ typed: '', expected: 'jat1', isRight: false }] },
+      progress: { answeredCount: 2, score: 1, streak: 0 },
     });
   });
 
@@ -325,10 +278,12 @@ describe('revealAnswer', () => {
     expect(revealAnswer(typeSyllables(startOne(), 0, 'aa2 za'))).toMatchObject({
       phase: 'answered',
       isRight: false,
-      marks: [
-        { typed: 'aa2', expected: 'aa2', isRight: true },
-        { typed: 'za', expected: 'zai2', isRight: false },
-      ],
+      answered: {
+        marks: [
+          { typed: 'aa2', expected: 'aa2', isRight: true },
+          { typed: 'za', expected: 'zai2', isRight: false },
+        ],
+      },
     });
   });
 
@@ -349,71 +304,41 @@ const play = (answers: boolean[], total = answers.length) =>
 
 describe('moveOn', () => {
   it('should ask the next phrase, with nothing typed', () => {
-    const round = asking(startRound(createPhrases(10)));
+    // Picking the first phrase left asks them in order
+    const round = startRound(createPhrases(10), () => 0);
     const next = moveOn(answer(round, 'jat1'));
 
     expect(next).toMatchObject({
       phase: 'asking',
-      phrase: round.phrases[1],
-      number: 2,
-      answeredCount: 1,
-      score: 1,
-      syllables: [{ typed: '', problem: 'empty' }],
-      current: 0,
-      canSubmit: false,
+      question: { text: '002' },
+      asking: {
+        syllables: [{ typed: '', problem: 'empty' }],
+        current: 0,
+        canSubmit: false,
+      },
     });
   });
+});
 
-  it('should not move on before an answer', () => {
-    const round = startRound(createPhrases(10));
-
-    expect(moveOn(round)).toBe(round);
-  });
-
-  it('should count right answers in a row, from 0 after a wrong one', () => {
-    const answers = [true, true, false, true];
-    const streaks = answers.map(
-      (_, index) => asking(play(answers.slice(0, index + 1), 10)).streak,
-    );
-
-    expect(streaks).toEqual([1, 2, 0, 1]);
-  });
-
-  it('should say which question is the last', () => {
-    expect(asking(play([], 10)).isLast).toBe(false);
-    expect(asking(play(Array(8).fill(true), 10)).isLast).toBe(false);
-    expect(asking(play(Array(9).fill(true), 10)).isLast).toBe(true);
+describe('getScoreMessage', () => {
+  it.each([
+    [10, '粵拼大師！'],
+    [9, '好掂！'],
+    [8, '好掂！'],
+    [7, '唔錯，繼續練！'],
+    [5, '唔錯，繼續練！'],
+    [4, '慢慢嚟，睇下對照表！'],
+    [0, '慢慢嚟，睇下對照表！'],
+  ])('should praise a score of %i out of 10 with %o', (score, message) => {
+    expect(getScoreMessage(score, 10)).toBe(message);
   });
 });
 
 describe('the end of a round', () => {
-  it.each([
-    [10, '粵拼大師！', true],
-    [9, '好掂！', true],
-    [8, '好掂！', true],
-    [7, '唔錯，繼續練！', false],
-    [5, '唔錯，繼續練！', false],
-    [4, '慢慢嚟，睇下對照表！', false],
-    [0, '慢慢嚟，睇下對照表！', false],
-  ])(
-    'should score %i out of 10 with %o, and confetti: %s',
-    (score, message, isCelebrated) => {
-      const answers = Array.from({ length: 10 }, (_, index) => index < score);
-
-      expect(play(answers)).toEqual({
-        phase: 'finished',
-        score,
-        total: 10,
-        message,
-        isCelebrated,
-      });
-    },
-  );
-
-  it('should not move on from the end', () => {
+  it('should take no answer once the round is over', () => {
     const round = play(Array(10).fill(true));
 
-    expect(moveOn(round)).toBe(round);
     expect(submit(typeSyllables(round, 0, 'jat1'))).toBe(round);
+    expect(revealAnswer(round)).toBe(round);
   });
 });
