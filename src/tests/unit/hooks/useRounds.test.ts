@@ -1,6 +1,8 @@
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useRounds } from '@/hooks/useRounds';
-import { createBestScore } from '@/lib/bestScore';
 import { createRounds, ROUND_LENGTH, type Round } from '@/lib/round';
 import type { EntrySummary } from '@/configurations/types';
 import { setupFetchMock } from '../mocks/fetch';
@@ -18,7 +20,6 @@ const rounds = createRounds<Idiom, string, null, null>({
 });
 
 const KEY = 'test-rounds-best-score';
-const store = createBestScore(KEY);
 
 const answer = (isRight: boolean) => (round: GameRound) =>
   rounds.answer(round, null, isRight);
@@ -37,7 +38,7 @@ const renderRounds = (
       contentType: 'idioms',
       toPool,
       startRound: (pool) => rounds.start(pool),
-      bestScore: store,
+      bestScoreKey: KEY,
     }),
   );
 };
@@ -85,6 +86,36 @@ describe('useRounds', () => {
       isNewBest: false,
       bestScore: null,
     });
+  });
+
+  it('should give the best score saved', async () => {
+    localStorage.setItem(KEY, '7');
+    const { result } = renderRounds();
+
+    expect(await ready(result)).toMatchObject({ bestScore: 7 });
+  });
+
+  // The server has no storage
+  it('should have no best score in the page’s HTML', () => {
+    localStorage.setItem(KEY, '7');
+    const Rounds = () => {
+      const { status, bestScore } = useRounds({
+        contentType: 'idioms',
+        startRound: (pool: Idiom[]) => rounds.start(pool),
+        bestScoreKey: KEY,
+      });
+      return `${status} ${bestScore}`;
+    };
+
+    expect(
+      renderToString(
+        createElement(
+          QueryClientProvider,
+          { client: new QueryClient() },
+          createElement(Rounds),
+        ),
+      ),
+    ).toBe('loading null');
   });
 
   it('should make the pool from the entries', async () => {
@@ -194,15 +225,17 @@ describe('useRounds', () => {
   });
 
   it('should save each round once', async () => {
-    const save = vi.spyOn(store, 'save');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const { result, rerender } = renderRounds();
 
     await playRound(result, Array(10).fill(true));
+    // So that saving again would show
+    localStorage.removeItem(KEY);
     const { play } = await ready(result);
     act(() => play(rounds.moveOn));
     rerender();
 
-    expect(save).toHaveBeenCalledTimes(1);
+    expect(setItem.mock.calls.filter(([key]) => key === KEY)).toHaveLength(1);
   });
 
   it('should still play, without a best score, when the storage is blocked', async () => {

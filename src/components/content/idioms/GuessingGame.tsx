@@ -27,7 +27,6 @@ import {
 import { Status } from '@/components/features/games/Status';
 import { useRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
-import { createBestScore } from '@/lib/bestScore';
 import {
   choose,
   getScoreMessage,
@@ -40,16 +39,14 @@ import {
 import { ROUND_LENGTH } from '@/lib/round';
 import { cn } from '@/lib/utils';
 
-// Best scores saved by earlier versions of the site are under this key too
-const bestScoreStore = createBestScore('guess-best-score');
-
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
   const rounds = useRounds({
     contentType: 'idioms',
     startRound,
-    bestScore: bestScoreStore,
+    // Best scores saved by earlier versions of the site are under this key too
+    bestScoreKey: 'guess-best-score',
   });
   const { bestScore } = rounds;
 

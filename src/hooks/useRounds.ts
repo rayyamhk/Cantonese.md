@@ -3,10 +3,15 @@
 // on it; its score is saved once it is over; and another round can start. The
 // game keeps only its layout, and what it does with the focus and the keys.
 
-import { useEffect, useRef, useState } from 'react';
-import { useBestScore } from '@/hooks/useBestScore';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
-import type { createBestScore } from '@/lib/bestScore';
+import { createBestScore } from '@/lib/bestScore';
 import type { Round } from '@/lib/round';
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
@@ -19,8 +24,8 @@ type RoundsOptions<T extends ContentType, Item, R extends AnyRound> = {
   // unless the game says otherwise.
   toPool?: (summaries: EntrySummary<T>[]) => Item[];
   startRound: (pool: Item[]) => R;
-  // The game's best score, made once for the whole page
-  bestScore: ReturnType<typeof createBestScore>;
+  // Where the game keeps its best score, apart from every other game's
+  bestScoreKey: string;
 };
 
 export type Rounds<R extends AnyRound> = { bestScore: number | null } & (
@@ -47,10 +52,17 @@ export const useRounds = <T extends ContentType, Item, R extends AnyRound>({
   contentType,
   toPool = (summaries) => summaries as Item[],
   startRound,
-  bestScore: store,
+  bestScoreKey,
 }: RoundsOptions<T, Item, R>): Rounds<R> => {
   const { state, retry } = useEntrySummaries(contentType);
-  const bestScore = useBestScore(store);
+  // Kept up to date as it is saved, here or in another tab. The server has no
+  // storage, so the page's HTML has no best score.
+  const store = useMemo(() => createBestScore(bestScoreKey), [bestScoreKey]);
+  const bestScore = useSyncExternalStore(
+    store.subscribe,
+    store.read,
+    () => null,
+  );
   // The button that had the focus is gone once the entries arrive
   const [hasRetried, setHasRetried] = useState(false);
   const [current, setCurrent] = useState<Current<R>>({

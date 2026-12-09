@@ -4,12 +4,9 @@ import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { LoadFailure } from '@/components/features/games/LoadFailure';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { useRounds } from '@/hooks/useRounds';
-import { createBestScore } from '@/lib/bestScore';
 import { startRound } from '@/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
 import { cn } from '@/lib/utils';
-
-const bestScoreStore = createBestScore('jyutping-best-score');
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
@@ -18,7 +15,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
     contentType: 'idioms',
     toPool: phrasesFromIdioms,
     startRound,
-    bestScore: bestScoreStore,
+    bestScoreKey: 'jyutping-best-score',
   });
 
   return (
