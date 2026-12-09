@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { entries } from '@/lib/entries';
-import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
-import { createSummary } from '../mocks/summaries';
+import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
+import { createSummary } from '../../mocks/summaries';
 
 describe('phrasesFromIdioms', () => {
   it('should make a phrase of the term and one of the answer', () => {

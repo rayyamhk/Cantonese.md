@@ -3,7 +3,7 @@ import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
-} from '@/lib/round';
+} from '@/lib/games/round';
 import { sample } from '@/lib/sample';
 
 type Idiom = EntrySummary<'idioms'>;

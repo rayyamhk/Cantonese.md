@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { EntrySummary } from '@/configurations/types';
 import { useRounds } from '@/hooks/useRounds';
-import { createRounds, ROUND_LENGTH, type Round } from '@/lib/round';
+import { createRounds, ROUND_LENGTH, type Round } from '@/lib/games/round';
 import { act, renderHook, waitFor } from '../components/test-utils';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries } from '../mocks/summaries';

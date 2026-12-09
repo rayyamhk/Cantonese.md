@@ -25,8 +25,8 @@ import {
   type Question as GuessingQuestion,
   type Result,
   type Round as GuessingRound,
-} from '@/lib/guessingGame';
-import { ROUND_LENGTH } from '@/lib/round';
+} from '@/lib/games/guessingGame';
+import { ROUND_LENGTH } from '@/lib/games/round';
 import { cn } from '@/lib/utils';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,

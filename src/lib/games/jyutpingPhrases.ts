@@ -2,7 +2,7 @@
 // the readings checked in each entry
 
 import type { EntrySummary } from '@/configurations/types';
-import { isPlayable, type Phrase } from '@/lib/jyutpingGame';
+import { isPlayable, type Phrase } from '@/lib/games/jyutpingGame';
 
 export const phrasesFromIdioms = (idioms: EntrySummary<'idioms'>[]) => {
   const phrases = idioms

@@ -11,7 +11,7 @@ import {
   typeSyllables,
   type Phrase,
   type Round,
-} from '@/lib/jyutpingGame';
+} from '@/lib/games/jyutpingGame';
 
 const createPhrase = (text: string, jyutping: string): Phrase => ({
   text,

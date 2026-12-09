@@ -13,8 +13,8 @@ import {
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
-import { createBestScore } from '@/lib/bestScore';
-import type { Round } from '@/lib/round';
+import { createBestScore } from '@/lib/games/bestScore';
+import type { Round } from '@/lib/games/round';
 
 type AnyRound = Round<unknown, unknown, unknown>;
 

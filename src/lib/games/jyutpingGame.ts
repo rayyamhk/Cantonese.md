@@ -7,7 +7,7 @@ import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
-} from '@/lib/round';
+} from '@/lib/games/round';
 
 export type Phrase = {
   text: string;

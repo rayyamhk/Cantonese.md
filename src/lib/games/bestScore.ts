@@ -1,7 +1,7 @@
 // The best score of a game, kept in the reader's browser only. Storage may be
 // blocked or hold anything, and then there is no best score.
 
-import { ROUND_LENGTH } from '@/lib/round';
+import { ROUND_LENGTH } from '@/lib/games/round';
 
 // The key is where the game keeps its best score in the browser
 export const createBestScore = (key: string) => {

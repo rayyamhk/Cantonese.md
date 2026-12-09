@@ -6,7 +6,7 @@ import {
 } from '@/components/features/games/RoundScore';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
-import { ROUND_LENGTH } from '@/lib/round';
+import { ROUND_LENGTH } from '@/lib/games/round';
 
 type RoundEndProps = {
   // What the reader did to score: 估中 or 答啱

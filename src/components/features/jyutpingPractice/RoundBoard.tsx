@@ -25,7 +25,7 @@ import {
   submit,
   typeSyllables,
   type Round,
-} from '@/lib/jyutpingGame';
+} from '@/lib/games/jyutpingGame';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {

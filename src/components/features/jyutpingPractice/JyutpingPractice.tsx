@@ -4,8 +4,8 @@ import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRounds } from '@/hooks/useRounds';
-import { startRound } from '@/lib/jyutpingGame';
-import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
+import { startRound } from '@/lib/games/jyutpingGame';
+import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
 import { cn } from '@/lib/utils';
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only

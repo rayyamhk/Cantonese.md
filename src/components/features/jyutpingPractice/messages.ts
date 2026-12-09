@@ -1,4 +1,4 @@
-import type { Mark, Phrase, Problem } from '@/lib/jyutpingGame';
+import type { Mark, Phrase, Problem } from '@/lib/games/jyutpingGame';
 import { getGithubNewIssueUrl } from '@/lib/utils';
 
 // An issue that says which reading looks wrong. What the reader typed is likely

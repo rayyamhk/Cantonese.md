@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRounds, ROUND_LENGTH, type Round } from '@/lib/round';
+import { createRounds, ROUND_LENGTH, type Round } from '@/lib/games/round';
 
 // A made-up game: each question is a number, typed out while asking, and
 // answered with what was typed

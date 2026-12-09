@@ -7,8 +7,8 @@ import {
   resultOf,
   startRound,
   type Round,
-} from '@/lib/guessingGame';
-import { createSummaries, createSummary } from '../mocks/summaries';
+} from '@/lib/games/guessingGame';
+import { createSummaries, createSummary } from '../../mocks/summaries';
 
 // Entries named after their answers, so a test can read which answers were offered
 const withAnswers = (answers: string[]) =>
