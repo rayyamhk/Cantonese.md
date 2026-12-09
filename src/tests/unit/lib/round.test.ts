@@ -34,29 +34,49 @@ const play = (answers: boolean[], size = 20) =>
     rounds.start(pool(size), inOrder),
   );
 
+// The items a round asks about, in the order it asks them
+const askAll = (size: number) => {
+  const asked: number[] = [];
+  let round = rounds.start(pool(size));
+  while (round.phase !== 'finished') {
+    asked.push(round.question.value);
+    round = rounds.moveOn(answer(round, true));
+  }
+  return asked;
+};
+
 describe('createRounds', () => {
   it('should ask about 10 different items', () => {
     for (let i = 0; i < 50; i++) {
-      const asked = new Set<number>();
-      let round = rounds.start(pool(30));
-      while (round.phase !== 'finished') {
-        asked.add(round.question.value);
-        round = rounds.moveOn(answer(round, true));
-      }
-      expect(asked.size).toBe(ROUND_LENGTH);
+      const asked = askAll(30);
+      expect(asked).toHaveLength(ROUND_LENGTH);
+      expect(new Set(asked).size).toBe(ROUND_LENGTH);
     }
+  });
+
+  it('should ask about every item when there are fewer than 10', () => {
+    expect(askAll(6).toSorted()).toEqual(pool(6));
+  });
+
+  it('should give every item the same chance', () => {
+    const counts = new Map<number, number>();
+
+    for (let i = 0; i < 2000; i++) {
+      askAll(20).forEach((value) =>
+        counts.set(value, (counts.get(value) ?? 0) + 1),
+      );
+    }
+
+    // Each item is in half of the rounds: 1000 times, give or take
+    expect(counts.size).toBe(20);
+    counts.forEach((count) => expect(count).toBeGreaterThan(850));
+    counts.forEach((count) => expect(count).toBeLessThan(1150));
   });
 
   it('should pick by the random numbers it is given', () => {
     const round = asking(rounds.start(pool(20), () => 0.99));
 
     expect(round.question).toEqual({ value: 19 });
-  });
-
-  it('should ask about every item when there are fewer than 10', () => {
-    const round = asking(rounds.start(pool(6)));
-
-    expect(round.progress.total).toBe(6);
   });
 
   it('should make each question from its item, the pool and the random numbers', () => {

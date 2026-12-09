@@ -28,12 +28,13 @@ import { addresses } from '@/lib/addresses';
 import { createBestScore } from '@/lib/bestScore';
 import {
   choose,
+  getScoreMessage,
   moveOn,
   resultOf,
-  ROUND_LENGTH,
   startRound,
   type Result,
 } from '@/lib/guessingGame';
+import { ROUND_LENGTH } from '@/lib/round';
 import { cn } from '@/lib/utils';
 import type { EntrySummary } from '@/configurations/types';
 
@@ -175,7 +176,8 @@ const Round = ({
   const moveFocus = () => setFocusRequest((request) => request + 1);
 
   if (round.phase === 'finished') {
-    const { score, total, message } = round;
+    const { score, total } = round;
+    const message = getScoreMessage(score, total);
     return (
       <>
         <Status>
@@ -222,12 +224,7 @@ const Round = ({
 
   const {
     question: { entry, options },
-    number,
-    total,
-    isLast,
-    answeredCount,
-    score,
-    streak,
+    progress: { number, total, isLast, answeredCount, score, streak },
   } = round;
   const isAnswered = round.phase === 'answered';
   const isRight = isAnswered && round.isRight;

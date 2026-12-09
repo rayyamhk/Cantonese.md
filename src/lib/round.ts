@@ -8,7 +8,7 @@ import { sample } from '@/lib/sample';
 export const ROUND_LENGTH = 10;
 
 // A share of right answers that deserves confetti
-const CELEBRATED_SHARE = 0.8;
+export const CELEBRATED_SHARE = 0.8;
 
 // How far a round has got, as a question shows it
 export type Progress = {

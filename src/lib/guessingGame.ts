@@ -1,3 +1,8 @@
+import {
+  CELEBRATED_SHARE,
+  createRounds,
+  type Round as RoundOf,
+} from '@/lib/round';
 import { sample } from '@/lib/sample';
 import type { EntrySummary } from '@/configurations/types';
 
@@ -7,8 +12,6 @@ export type Question = {
   entry: Idiom;
   options: string[]; // Answers to choose from, the right one among them
 };
-
-export const ROUND_LENGTH = 10;
 
 const OPTION_COUNT = 4;
 
@@ -42,21 +45,6 @@ export const pickOptions = (
   return sample([entry.answer, ...close, ...rest], OPTION_COUNT, random);
 };
 
-export const createRound = (
-  entries: Idiom[],
-  random = Math.random,
-): Question[] =>
-  sample(entries, ROUND_LENGTH, random).map((entry) => ({
-    entry,
-    options: pickOptions(entry, entries, random),
-  }));
-
-// A share of right answers that deserves confetti
-const CELEBRATED_SHARE = 0.8;
-
-export const isCelebrated = (score: number, total: number) =>
-  score / total >= CELEBRATED_SHARE;
-
 export const getScoreMessage = (score: number, total: number) => {
   const share = score / total;
 
@@ -75,86 +63,33 @@ export const getScoreMessage = (score: number, total: number) => {
   return '唔緊要，睇吓解釋再試過！';
 };
 
-// What a question of a round shows, however far the reader has got with it
-type Progress = {
-  questions: Question[];
-  question: Question;
-  number: number; // From 1
-  total: number;
-  isLast: boolean;
-  answeredCount: number;
-  score: number;
-  streak: number; // Right answers in a row
-};
+type Answered = { choice: string }; // The option the reader chose
 
-// A round moves from asking to answered for each question, then finishes
-export type Round =
-  | ({ phase: 'asking' } & Progress)
-  | ({ phase: 'answered'; choice: string; isRight: boolean } & Progress)
-  | {
-      phase: 'finished';
-      score: number;
-      total: number;
-      message: string;
-      isCelebrated: boolean;
-    };
+// A round of the guessing game, which keeps nothing of its own while asking
+export type Round = RoundOf<Question, null, Answered>;
 
-const ask = (
-  questions: Question[],
-  index: number,
-  score: number,
-  streak: number,
-): Round => {
-  const total = questions.length;
-  const question = questions[index];
+const rounds = createRounds<Idiom, Question, null, Answered>({
+  toQuestion: (entry, entries, random) => ({
+    entry,
+    options: pickOptions(entry, entries, random),
+  }),
+  startAsking: () => null,
+});
 
-  if (!question) {
-    return {
-      phase: 'finished',
-      score,
-      total,
-      message: getScoreMessage(score, total),
-      isCelebrated: isCelebrated(score, total),
-    };
-  }
-  return {
-    phase: 'asking',
-    questions,
-    question,
-    number: index + 1,
-    total,
-    isLast: index === total - 1,
-    answeredCount: index,
-    score,
-    streak,
-  };
-};
-
-export const startRound = (entries: Idiom[], random = Math.random) =>
-  ask(createRound(entries, random), 0, 0, 0);
+export const startRound = rounds.start;
 
 // Answers the question with one of its options. An answer cannot change.
-export const choose = (round: Round, option: string): Round => {
-  if (round.phase !== 'asking' || !round.question.options.includes(option)) {
-    return round;
-  }
-  const isRight = option === round.question.entry.answer;
-  return {
-    ...round,
-    phase: 'answered',
-    choice: option,
-    isRight,
-    answeredCount: round.number,
-    score: round.score + (isRight ? 1 : 0),
-    streak: isRight ? round.streak + 1 : 0,
-  };
-};
+export const choose = (round: Round, option: string): Round =>
+  round.phase === 'asking' && round.question.options.includes(option)
+    ? rounds.answer(
+        round,
+        { choice: option },
+        option === round.question.entry.answer,
+      )
+    : round;
 
 // Moves on from an answered question to the next, or to the score
-export const moveOn = (round: Round): Round =>
-  round.phase === 'answered'
-    ? ask(round.questions, round.number, round.score, round.streak)
-    : round;
+export const moveOn = rounds.moveOn;
 
 export type Result = 'right' | 'wrong';
 
@@ -166,5 +101,5 @@ export const resultOf = (round: Round, option: string): Result | undefined => {
   if (option === round.question.entry.answer) {
     return 'right';
   }
-  return option === round.choice ? 'wrong' : undefined;
+  return option === round.answered.choice ? 'wrong' : undefined;
 };

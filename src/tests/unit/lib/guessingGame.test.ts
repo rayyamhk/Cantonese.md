@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   choose,
-  createRound,
   getScoreMessage,
-  isCelebrated,
   moveOn,
   pickOptions,
   resultOf,
-  ROUND_LENGTH,
   startRound,
   type Round,
 } from '@/lib/guessingGame';
@@ -19,51 +16,13 @@ const withAnswers = (answers: string[]) =>
     createSummary(`${index + 1}`.padStart(3, '0'), { answer }),
   );
 
-describe('createRound', () => {
-  it('should ask about 10 different entries', () => {
-    const entries = createSummaries(30);
-
-    for (let i = 0; i < 50; i++) {
-      const fileNames = createRound(entries).map(({ entry }) => entry.fileName);
-      expect(fileNames).toHaveLength(ROUND_LENGTH);
-      expect(new Set(fileNames).size).toBe(ROUND_LENGTH);
-    }
-  });
-
-  it('should ask about every entry when there are fewer than 10', () => {
-    const fileNames = createRound(createSummaries(6)).map(
-      ({ entry }) => entry.fileName,
-    );
-    expect(fileNames.toSorted()).toEqual([
-      '001',
-      '002',
-      '003',
-      '004',
-      '005',
-      '006',
-    ]);
-  });
-
-  it('should give every entry the same chance', () => {
-    const entries = createSummaries(20);
-    const counts = new Map<string, number>();
-
-    for (let i = 0; i < 2000; i++) {
-      createRound(entries).forEach(({ entry }) =>
-        counts.set(entry.fileName, (counts.get(entry.fileName) ?? 0) + 1),
-      );
-    }
-
-    // Each entry is in half of the rounds: 1000 times, give or take
-    expect(counts.size).toBe(20);
-    counts.forEach((count) => expect(count).toBeGreaterThan(850));
-    counts.forEach((count) => expect(count).toBeLessThan(1150));
-  });
-
+describe('startRound', () => {
   it('should offer the answer of each entry among its options', () => {
-    createRound(createSummaries(30)).forEach(({ entry, options }) =>
-      expect(options).toContain(entry.answer),
-    );
+    let round = startRound(createSummaries(30));
+    while (round.phase !== 'finished') {
+      expect(round.question.options).toContain(round.question.entry.answer);
+      round = moveOn(choose(round, round.question.entry.answer));
+    }
   });
 });
 
@@ -172,22 +131,6 @@ describe('getScoreMessage', () => {
   });
 });
 
-describe('isCelebrated', () => {
-  it.each([
-    [10, true],
-    [8, true],
-    [7, false],
-    [0, false],
-  ])('should celebrate a score of %i out of 10: %s', (score, expected) => {
-    expect(isCelebrated(score, 10)).toBe(expected);
-  });
-
-  it('should judge a short round by its share of right answers', () => {
-    expect(isCelebrated(5, 6)).toBe(true);
-    expect(isCelebrated(4, 6)).toBe(false);
-  });
-});
-
 describe('a round', () => {
   // Different answers of the same length, so that every question has 4 options
   const entries = withAnswers(
@@ -213,52 +156,23 @@ describe('a round', () => {
       startRound(entries),
     );
 
-  it('should start by asking the first of 10 questions', () => {
-    expect(startRound(entries)).toMatchObject({
-      phase: 'asking',
-      number: 1,
-      total: ROUND_LENGTH,
-      isLast: false,
-      answeredCount: 0,
-      score: 0,
-      streak: 0,
-    });
-  });
-
-  it('should count a right answer', () => {
+  it('should take a right choice', () => {
     const round = startRound(entries);
     expect(answer(round, true)).toMatchObject({
       phase: 'answered',
-      choice: rightOf(round),
+      answered: { choice: rightOf(round) },
       isRight: true,
-      answeredCount: 1,
-      score: 1,
-      streak: 1,
+      progress: { score: 1 },
     });
   });
 
-  it('should not count a wrong answer', () => {
+  it('should take a wrong choice', () => {
     const round = startRound(entries);
     expect(answer(round, false)).toMatchObject({
       phase: 'answered',
-      choice: wrongOf(round),
+      answered: { choice: wrongOf(round) },
       isRight: false,
-      answeredCount: 1,
-      score: 0,
-      streak: 0,
-    });
-  });
-
-  it('should count a streak of right answers in a row', () => {
-    expect(play([true, true, true])).toMatchObject({ score: 3, streak: 3 });
-  });
-
-  it('should end a streak on a wrong answer, keeping the score', () => {
-    const round = answer(play([true, true]), false);
-    expect(round).toMatchObject({ score: 2, streak: 0 });
-    expect(moveOn(answer(moveOn(round), true))).toMatchObject({
-      score: 3,
-      streak: 1,
+      progress: { score: 0 },
     });
   });
 
@@ -272,50 +186,8 @@ describe('a round', () => {
     expect(choose(round, '冇呢個答案')).toBe(round);
   });
 
-  it('should not move on before an answer', () => {
-    const round = startRound(entries);
-    expect(moveOn(round)).toBe(round);
-  });
-
-  it('should move on to another question', () => {
-    const first = startRound(entries);
-    const second = moveOn(answer(first, true));
-
-    expect(second).toMatchObject({
-      phase: 'asking',
-      number: 2,
-      answeredCount: 1,
-      score: 1,
-      streak: 1,
-    });
-    expect(asked(second).entry).not.toBe(asked(first).entry);
-  });
-
-  it('should finish after the last question with a score', () => {
-    const last = play(Array.from({ length: 9 }, () => true));
-    expect(last).toMatchObject({ phase: 'asking', number: 10, isLast: true });
-
-    expect(moveOn(answer(last, false))).toEqual({
-      phase: 'finished',
-      score: 9,
-      total: 10,
-      message: getScoreMessage(9, 10),
-      isCelebrated: true,
-    });
-  });
-
-  it('should not celebrate a low score', () => {
-    const round = play(Array.from({ length: 10 }, (_, index) => index < 3));
-    expect(round).toMatchObject({
-      phase: 'finished',
-      score: 3,
-      isCelebrated: false,
-    });
-  });
-
-  it('should stay finished', () => {
+  it('should take no choice once the round is over', () => {
     const round = play(Array.from({ length: 10 }, () => true));
-    expect(moveOn(round)).toBe(round);
     expect(choose(round, '答案10')).toBe(round);
   });
 
