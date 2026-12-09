@@ -12,7 +12,7 @@ import {
   RoundBestScore,
 } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
-import { LoadFailure } from '@/components/features/games/LoadFailure';
+import { LoadFailure } from '@/components/content/LoadFailure';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import {
   RoundScore,

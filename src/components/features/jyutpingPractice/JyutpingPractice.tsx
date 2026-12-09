@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Section } from '@/components/Section';
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
-import { LoadFailure } from '@/components/features/games/LoadFailure';
+import { LoadFailure } from '@/components/content/LoadFailure';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { useRounds } from '@/hooks/useRounds';
 import { startRound } from '@/lib/jyutpingGame';
