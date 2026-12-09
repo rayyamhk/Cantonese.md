@@ -1,7 +1,14 @@
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 
-export type EntryOrder = 'newest' | 'oldest' | 'jyutping-asc' | 'jyutping-desc';
+export const entryOrders = [
+  'newest',
+  'oldest',
+  'jyutping-asc',
+  'jyutping-desc',
+] as const;
+
+export type EntryOrder = (typeof entryOrders)[number];
 
 type Comparator = (a: EntrySummary, b: EntrySummary) => number;
 
