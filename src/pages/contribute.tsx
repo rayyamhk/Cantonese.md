@@ -14,6 +14,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 import { getGithubHomepageUrl } from '@/lib/utils';
 
 const contributions = [
@@ -43,13 +44,12 @@ const contributions = [
 export default function ContributePage() {
   return (
     <Layout
-      seo={{
+      seo={pageSeo({
+        address: addresses.contribute,
         title: '點樣貢獻',
         description:
           '暸解點樣為 Cantonese.md 出一分力。歡迎任何人一齊參與，用開源方式保育粵語文化。',
-        canonicalUrl: addresses.contribute.canonicalUrl,
-        ogType: 'website',
-      }}
+      })}
     >
       <Section className="flex max-w-full flex-col items-center gap-6 text-center md:max-w-lg">
         <Backdrop />

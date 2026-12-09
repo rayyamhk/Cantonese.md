@@ -8,6 +8,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 
 const mission = [
   {
@@ -36,13 +37,12 @@ const mission = [
 export default function AboutUsPage() {
   return (
     <Layout
-      seo={{
+      seo={pageSeo({
+        address: addresses.aboutUs,
         title: '關於我哋',
         description:
           '暸解 Cantonese.md 嘅理念。我哋專注保育粵語文化，同時建立高質素嘅開源 AI 訓練語料庫。',
-        canonicalUrl: addresses.aboutUs.canonicalUrl,
-        ogType: 'website',
-      }}
+      })}
     >
       <Section className="flex max-w-2xl flex-col items-center gap-6 text-center">
         <Backdrop />

@@ -202,6 +202,17 @@ describe('JSON-LD', () => {
     expect(toPaths(problems)).toEqual([]);
   });
 
+  it('should describe every page as one web page at its canonical address', () => {
+    const problems = pages.filter((page) => {
+      const webPages = getJsonLdNodes(page).filter(isOfType('WebPage'));
+      return !(
+        webPages.length === 1 && webPages[0]!['url'] === page.canonicalUrl
+      );
+    });
+
+    expect(toPaths(problems)).toEqual([]);
+  });
+
   it('should only refer to nodes that exist', () => {
     const ids = getIds(nodes);
 
