@@ -21,15 +21,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
   return (
     <Section className={cn('pt-0 md:pt-0 lg:pt-0', className)}>
       {rounds.status === 'ready' ? (
-        <RoundBoard
-          key={rounds.roundKey}
-          round={rounds.round}
-          play={rounds.play}
-          isNewBest={rounds.isNewBest}
-          bestScore={rounds.bestScore}
-          onRestart={rounds.restart}
-          isFocusedOnStart={rounds.isFocusedOnStart}
-        />
+        <RoundBoard key={rounds.roundKey} rounds={rounds} />
       ) : rounds.status === 'failed' ? (
         <BoardCard className="items-center justify-center gap-3 px-6 text-center">
           <LoadFailure retry={rounds.retry} isRetrying={rounds.isRetrying} />

@@ -20,7 +20,7 @@ import {
 } from '@/components/features/games/RoundScore';
 import { Status } from '@/components/features/games/Status';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
-import { useRounds } from '@/hooks/useRounds';
+import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
 import {
   choose,
@@ -67,15 +67,7 @@ export const GuessingGame = () => {
       className="scroll-mt-16 pt-0 md:pt-0 lg:pt-0"
     >
       {rounds.status === 'ready' ? (
-        <Round
-          key={rounds.roundKey}
-          round={rounds.round}
-          play={rounds.play}
-          isNewBest={rounds.isNewBest}
-          bestScore={bestScore}
-          onRestart={rounds.restart}
-          isFocusedOnStart={rounds.isFocusedOnStart}
-        />
+        <Round key={rounds.roundKey} rounds={rounds} />
       ) : rounds.status === 'failed' ? (
         <Board
           paper={
@@ -129,23 +121,9 @@ const Board = ({
 const paperClassNames =
   'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
 
-type RoundProps = {
-  round: GuessingRound;
-  play: (move: (round: GuessingRound) => GuessingRound) => void;
-  isNewBest: boolean;
-  bestScore: number | null;
-  onRestart: () => void;
-  isFocusedOnStart: boolean;
-};
-
-const Round = ({
-  round,
-  play,
-  isNewBest,
-  bestScore,
-  onRestart,
-  isFocusedOnStart,
-}: RoundProps) => {
+const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
+  const { round, play, isNewBest, bestScore, restart, isFocusedOnStart } =
+    rounds;
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
@@ -187,7 +165,7 @@ const Round = ({
                 isNewBest={isNewBest}
                 roundLength={ROUND_LENGTH}
               />
-              <Button size="xl" onClick={onRestart}>
+              <Button size="xl" onClick={restart}>
                 再玩一次
               </Button>
             </div>

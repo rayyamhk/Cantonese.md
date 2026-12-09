@@ -15,6 +15,7 @@ import { PhraseRow } from '@/components/features/jyutpingPractice/PhraseRow';
 import { RoundProgress } from '@/components/features/jyutpingPractice/RoundProgress';
 import { SyllableField } from '@/components/features/jyutpingPractice/SyllableField';
 import { useBoardFocus } from '@/components/features/jyutpingPractice/useBoardFocus';
+import type { ReadyRounds } from '@/hooks/useRounds';
 import {
   moveOn,
   moveTo,
@@ -25,25 +26,10 @@ import {
   type Round,
 } from '@/lib/jyutpingGame';
 
-type RoundBoardProps = {
-  round: Round;
-  // Plays a move on the round
-  play: (move: (round: Round) => Round) => void;
-  isNewBest: boolean;
-  bestScore: number | null;
-  onRestart: () => void;
-  isFocusedOnStart: boolean;
-};
-
 // A round, from its first phrase to its score
-export const RoundBoard = ({
-  round,
-  play,
-  isNewBest,
-  bestScore,
-  onRestart,
-  isFocusedOnStart,
-}: RoundBoardProps) => {
+export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
+  const { round, play, isNewBest, bestScore, restart, isFocusedOnStart } =
+    rounds;
   const phraseId = useId();
   const problemId = useId();
   const { fieldRef, moveOnRef, restartRef, requestFocus, moveBetweenFields } =
@@ -55,7 +41,7 @@ export const RoundBoard = ({
         round={round}
         bestScore={bestScore}
         isNewBest={isNewBest}
-        onRestart={onRestart}
+        onRestart={restart}
         restartRef={restartRef}
       />
     );

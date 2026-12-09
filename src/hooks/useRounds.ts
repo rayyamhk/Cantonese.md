@@ -46,6 +46,12 @@ export type Rounds<R extends AnyRound> = { bestScore: number | null } & (
     }
 );
 
+// What a game's board takes once a round is on
+export type ReadyRounds<R extends AnyRound> = Extract<
+  Rounds<R>,
+  { status: 'ready' }
+>;
+
 type Current<R> = { key: number; round: R | null; isNewBest: boolean };
 
 export const useRounds = <T extends ContentType, Item, R extends AnyRound>({
