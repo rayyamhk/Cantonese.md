@@ -4,6 +4,7 @@ import { defineConfig } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import { importGroups } from './eslint/importGroups.mjs';
+import { serverOnlyImports } from './eslint/serverOnly.mjs';
 
 const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url));
 
@@ -27,6 +28,13 @@ const eslintConfig = defineConfig([
             'A link that looks like a button is a ButtonLink, so that it is announced as a link.',
         },
       ],
+    },
+  },
+  {
+    // What runs in the browser
+    files: ['src/components/**', 'src/hooks/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', serverOnlyImports],
     },
   },
   {
