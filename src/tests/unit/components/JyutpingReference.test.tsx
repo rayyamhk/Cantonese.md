@@ -1,6 +1,11 @@
 import { renderToString } from 'react-dom/server';
+import ToJyutping from 'to-jyutping';
 import { describe, expect, it } from 'vitest';
-import { JyutpingReference } from '@/components/features/jyutpingPractice/JyutpingReference';
+import {
+  JyutpingReference,
+  TONES,
+  TRICKY_SPELLINGS,
+} from '@/components/features/jyutpingPractice/JyutpingReference';
 import { render, screen, within } from './test-utils';
 
 describe('JyutpingReference', () => {
@@ -56,6 +61,16 @@ describe('JyutpingReference', () => {
       expect.stringMatching(/^-p、-t、-k 結尾/),
     ]);
   });
+
+  // A typo in the table would teach a wrong spelling
+  it.each([...TONES, ...TRICKY_SPELLINGS.flatMap(({ examples }) => examples)])(
+    'should read $character as $syllable, as to-jyutping does',
+    ({ character, syllable }) => {
+      expect(ToJyutping.getJyutpingList(character)).toEqual([
+        [character, syllable],
+      ]);
+    },
+  );
 
   it("should link to LSHK's full Jyutping chart", () => {
     render(<JyutpingReference />);
