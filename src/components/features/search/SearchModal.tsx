@@ -1,7 +1,6 @@
 import { useRef, type ComponentProps } from 'react';
 import { useRouter } from 'next/router';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import {
   Command,
   CommandGroup,
@@ -26,6 +25,7 @@ import {
 } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
+import { RetryButton } from '@/components/content/LoadFailure';
 import {
   useSearch,
   type SearchScope,
@@ -149,14 +149,10 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
               onKeyDown={keepKeyFromCommand}
               className="flex justify-center pb-10"
             >
-              <Button
-                variant="outline"
-                onClick={handleRetry}
-                disabled={state.isRetrying}
-                focusableWhenDisabled
-              >
-                再試
-              </Button>
+              <RetryButton
+                retry={() => void handleRetry()}
+                isRetrying={state.isRetrying}
+              />
             </div>
           )}
 
