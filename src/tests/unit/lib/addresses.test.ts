@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addresses,
   bannerImageUrl,
+  dataAddresses,
   staticPageAddresses,
 } from '@/lib/addresses';
 import { contentTypes } from '@/configurations/registry';
@@ -68,6 +69,21 @@ describe('addresses', () => {
 
   it('should give the banner image an absolute URL', () => {
     expect(bannerImageUrl).toBe('https://cantonese.md/assets/brand_banner.png');
+  });
+});
+
+describe('dataAddresses', () => {
+  it('should put the entry summaries of each content type in its own file', () => {
+    expect(dataAddresses.entrySummaries('idioms')).toBe('/api/idioms.json');
+  });
+
+  it('should keep every data file in one folder', () => {
+    expect(
+      contentTypes
+        .map(dataAddresses.entrySummaries)
+        .every((path) => path.startsWith(`${dataAddresses.directory}/`)),
+    ).toBe(true);
+    expect(dataAddresses.directory).toBe('/api');
   });
 });
 

@@ -48,6 +48,16 @@ export const staticPageAddresses = [
   addresses.jyutpingPractice,
 ];
 
+// The data that the build writes for the browser to load. They are not
+// pages, so they have no canonical address of their own.
+const DATA_DIRECTORY = '/api';
+
+export const dataAddresses = {
+  directory: DATA_DIRECTORY,
+  entrySummaries: (contentType: ContentType) =>
+    `${DATA_DIRECTORY}/${contentType}.json`,
+};
+
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
 
 export const logoImageUrl = `${ORIGIN}/assets/brand.webp`;
