@@ -53,7 +53,7 @@ Integrate the new content type systematically across the application by updating
 
 1. **`src/configurations/renderers.tsx`**: Add what shared components need, such as the card in a list, the item in search results and the title of the suggestions.
 2. **`src/configurations/searchProviders.ts`**: List the parts of an entry that the global search looks at, in reading order with the term first, each with its Jyutping.
-3. **`src/configurations/seoProviders.ts`**: Declare specific SEO and metadata logic (e.g., Open Graph attributes) for the new content type routes.
+3. **`src/configurations/seoProviders.ts`**: Give `pageSeo` what is particular to the list and detail pages: their titles and descriptions, what each page is about in JSON-LD, and the dates and authors of an entry. `pageSeo` adds the rest, such as the name of the site and the breadcrumb.
 4. **`src/configurations/templateProviders.ts`**: Define the default Markdown template structure, establishing a boilerplate for the content generation script.
 
 ## Step 4: Create the Pages

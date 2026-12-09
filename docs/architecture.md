@@ -32,7 +32,7 @@ src/
 │   └── schemas/     # Zod validation schemas (base + per content type)
 ├── contents/        # Primary data storage (Markdown files with frontmatter)
 ├── hooks/           # Custom React hooks (e.g., useSearch, useEntrySummaries, useList, useRounds, useFocusRequest)
-├── lib/             # Shared utilities (cn, site addresses, random samples, entries, entry history, entry selection, a list's address, entry search, Jyutping of an article, theme, the round of a game, the guessing game, the Jyutping practice and its phrases, the best score of a game)
+├── lib/             # Shared utilities (cn, site addresses, the SEO of a page, random samples, entries, entry history, entry selection, a list's address, entry search, Jyutping of an article, theme, the round of a game, the guessing game, the Jyutping practice and its phrases, the best score of a game)
 ├── pages/           # Next.js routes using the Page Router (SSG), with a folder of pages for each content type
 ├── scripts/         # Developer tooling (e.g., content generator, API generator, local server)
 ├── styles/          # Global CSS and Tailwind 4 configuration
@@ -66,7 +66,8 @@ The project leverages an extensible registry pattern for content management. Pri
 - **Route Handlers (`src/configurations/routeHandlers.ts`)**: Provides the `getStaticPaths` and `getStaticProps` that each content type's pages use, given that content type.
 - **Renderers (`src/configurations/renderers.tsx`)**: What shared components need from every content type, such as its card in a list, in search and in suggestions. Anything that only one page shows belongs in that page instead.
 - **Search Providers (`src/configurations/searchProviders.ts`)**: Lists the parts of an entry that a search looks at, such as its term and answer, each with its Jyutping.
-- **SEO Providers (`src/configurations/seoProviders.ts`)**: Declares per-content-type SEO metadata (title, description, canonical URL, Open Graph, JSON-LD) for both list and detail pages, and for the home page, whose JSON-LD names the site and its logo.
+- **Page SEO (`src/lib/pageSeo.ts`)**: The only place that gives a page its SEO: the title, which it ends with the name of the site, the description, the canonical address, the Open Graph type, and the JSON-LD. It describes every page as a WebPage, gives it a breadcrumb from the home page when asked, links it to what the page is about, and on the home page alone describes the site and its publisher. A page gives it only what is its own.
+- **SEO Providers (`src/configurations/seoProviders.ts`)**: What each content type gives `pageSeo` for its list and detail pages: the title and description, what each page is about in JSON-LD (such as a term set and its terms), and the dates and authors of an entry.
 - **Template Providers (`src/configurations/templateProviders.ts`)**: Defines the default frontmatter skeleton for each content type, used by the `pnpm gen:content` CLI to scaffold new `.md` files with a random `id`.
 - **Validation (`src/lib/entries.ts`, `src/tests/unit/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem. The test suite also checks that each content type is fully registered.
 - **Management**: A developer CLI tool (`pnpm gen:content <type> <term>`) that automates the generation of compliant `.md` files using predefined template providers.
@@ -77,7 +78,7 @@ Each content type owns its pages: a list page at `src/pages/<type>/index.tsx` an
 
 Every markdown file at `src/contents/<type>/<fileName>.md` is statically generated at the `/<type>/<fileName>` URL path, because the entry page's `getStaticPaths` lists every entry of its content type.
 
-Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/` and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
+Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/`, which gets its SEO from `pageSeo`, and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
 
 ### Content Entry Format
 
