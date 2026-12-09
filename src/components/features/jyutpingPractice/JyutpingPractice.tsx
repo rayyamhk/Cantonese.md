@@ -1,13 +1,12 @@
-import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Section } from '@/components/Section';
 import { LoadError } from '@/components/content/LoadError';
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
-import { useBestScore } from '@/hooks/useBestScore';
-import { useEntrySummaries } from '@/hooks/useEntrySummaries';
+import { useRounds } from '@/hooks/useRounds';
 import { createBestScore } from '@/lib/bestScore';
+import { startRound } from '@/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
 import { cn } from '@/lib/utils';
 
@@ -16,39 +15,32 @@ const bestScoreStore = createBestScore('jyutping-best-score');
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
 export const JyutpingPractice = ({ className }: { className?: string }) => {
-  const { state, retry } = useEntrySummaries('idioms');
-  const phrases = useMemo(
-    () => (state.status === 'ready' ? phrasesFromIdioms(state.summaries) : []),
-    [state],
-  );
-  const [roundNumber, setRoundNumber] = useState(0);
-  // The button that had the focus is gone once the idioms arrive
-  const [hasRetried, setHasRetried] = useState(false);
-  const bestScore = useBestScore(bestScoreStore);
+  const rounds = useRounds({
+    contentType: 'idioms',
+    toPool: phrasesFromIdioms,
+    startRound,
+    bestScore: bestScoreStore,
+  });
 
   return (
     <Section className={cn('pt-0 md:pt-0 lg:pt-0', className)}>
-      {state.status === 'ready' ? (
-        // A new key starts a new round, with nothing kept from the last one
+      {rounds.status === 'ready' ? (
         <RoundBoard
-          key={roundNumber}
-          phrases={phrases}
-          bestScore={bestScore}
-          saveScore={bestScoreStore.save}
-          onRestart={() => setRoundNumber((number) => number + 1)}
-          // Only a round the reader asked for takes the focus, not the first one
-          isFocusedOnStart={roundNumber > 0 || hasRetried}
+          key={rounds.roundKey}
+          round={rounds.round}
+          play={rounds.play}
+          isNewBest={rounds.isNewBest}
+          bestScore={rounds.bestScore}
+          onRestart={rounds.restart}
+          isFocusedOnStart={rounds.isFocusedOnStart}
         />
-      ) : state.status === 'failed' ? (
+      ) : rounds.status === 'failed' ? (
         <BoardCard className="items-center justify-center gap-3 px-6 text-center">
           <LoadError />
           <Button
             variant="outline"
-            onClick={() => {
-              setHasRetried(true);
-              void retry();
-            }}
-            disabled={state.isRetrying}
+            onClick={rounds.retry}
+            disabled={rounds.isRetrying}
             focusableWhenDisabled
           >
             再試

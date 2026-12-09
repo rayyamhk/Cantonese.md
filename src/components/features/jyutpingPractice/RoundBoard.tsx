@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/components/features/games/Status';
@@ -20,33 +20,30 @@ import {
   moveTo,
   revealAnswer,
   shownProblems,
-  startRound,
   submit,
   typeSyllables,
-  type Phrase,
   type Round,
 } from '@/lib/jyutpingGame';
 
 type RoundBoardProps = {
-  phrases: Phrase[];
+  round: Round;
+  // Plays a move on the round
+  play: (move: (round: Round) => Round) => void;
+  isNewBest: boolean;
   bestScore: number | null;
-  // Saves the score of a round over, and says whether it is a new best
-  saveScore: (score: number) => boolean;
   onRestart: () => void;
   isFocusedOnStart: boolean;
 };
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({
-  phrases,
+  round,
+  play,
+  isNewBest,
   bestScore,
-  saveScore,
   onRestart,
   isFocusedOnStart,
 }: RoundBoardProps) => {
-  // The phrases are picked once, when the round starts
-  const [round, setRound] = useState<Round>(() => startRound(phrases));
-  const [isNewBest, setIsNewBest] = useState(false);
   const phraseId = useId();
   const problemId = useId();
   const { fieldRef, moveOnRef, restartRef, requestFocus, moveBetweenFields } =
@@ -64,13 +61,10 @@ export const RoundBoard = ({
     );
   }
 
-  // Moves on, and saves the score once the round is over
+  // Moves on, to the next phrase or to the score
   const next = () => {
     const nextRound = moveOn(round);
-    if (nextRound.phase === 'finished') {
-      setIsNewBest(saveScore(nextRound.score));
-    }
-    setRound(nextRound);
+    play(moveOn);
     requestFocus(
       nextRound.phase === 'finished'
         ? { target: 'restart' }
@@ -82,7 +76,7 @@ export const RoundBoard = ({
   // the syllables typed
   const type = (index: number, text: string) => {
     const typed = typeSyllables(round, index, text);
-    setRound(typed);
+    play((round) => typeSyllables(round, index, text));
     if (typed.phase === 'asking' && typed.asking.current !== index) {
       requestFocus({ target: 'field', index: typed.asking.current });
     }
@@ -125,7 +119,7 @@ export const RoundBoard = ({
             event.preventDefault();
             // To the button that moves on, or to the first problem
             const submitted = submit(round);
-            setRound(submitted);
+            play(submit);
             requestFocus(
               submitted.phase === 'asking'
                 ? { target: 'field', index: submitted.asking.current }
@@ -165,7 +159,7 @@ export const RoundBoard = ({
                       value={typedSyllables[index]!.typed}
                       onChange={(event) => type(index, event.target.value)}
                       onKeyDown={(event) => moveBetweenFields(index, event)}
-                      onFocus={() => setRound((round) => moveTo(round, index))}
+                      onFocus={() => play((round) => moveTo(round, index))}
                     />
                   )
                 }
@@ -188,7 +182,7 @@ export const RoundBoard = ({
               variant="outline"
               size="lg"
               onClick={() => {
-                setRound(revealAnswer(round));
+                play(revealAnswer);
                 requestFocus({ target: 'moveOn' });
               }}
               disabled={isAnswered}
