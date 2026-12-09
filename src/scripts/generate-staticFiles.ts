@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { addresses, staticPageAddresses } from '@/lib/addresses';
+import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { entries as siteEntries, type Entries } from '@/lib/entries';
 
@@ -90,7 +90,7 @@ const generateCloudflareHeaders = (outputDirectory: string) => {
       const { path } = addresses.list(contentType);
       return [path, `${path}/*`];
     }),
-    '/api/*',
+    `${dataAddresses.directory}/*`,
   ];
   const lines = paths.flatMap((path) => [
     `${path}`,
