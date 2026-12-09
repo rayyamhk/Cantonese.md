@@ -22,6 +22,7 @@ import {
   moveOn,
   resultOf,
   startRound,
+  type Question as GuessingQuestion,
   type Result,
   type Round as GuessingRound,
 } from '@/lib/guessingGame';
@@ -203,34 +204,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
         onKeyDown={handleKeyDown}
         paper={
           <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-            <StreakBadge streak={streak} className="absolute top-3 right-3" />
-            <Typography variant="h3" className="font-bold">
-              {entry.term}
-            </Typography>
-            <Typography
-              as="p"
-              className={cn(
-                'text-xl font-semibold md:text-2xl',
-                !isAnswered && 'text-muted-foreground',
-              )}
-            >
-              ── {isAnswered ? entry.answer : '？'}
-            </Typography>
-            {isAnswered && (
-              <div className="motion-safe:animate-in motion-safe:fade-in flex flex-col items-center gap-3 motion-safe:duration-300">
-                <Typography className="text-muted-foreground text-sm md:text-sm">
-                  {entry.explanation}
-                </Typography>
-                <ButtonLink
-                  href={addresses.entry(entry).path}
-                  variant="link"
-                  size="sm"
-                >
-                  深入瞭解
-                  <IconArrowRight />
-                </ButtonLink>
-              </div>
-            )}
+            <Question entry={entry} streak={streak} isAnswered={isAnswered} />
           </Paper>
         }
         panel={
@@ -242,80 +216,150 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
               <ProgressBar answeredCount={answeredCount} total={total} />
               <span className="shrink-0">估中 {score} 題</span>
             </div>
-            <div
-              role="group"
-              aria-label="答案選項"
-              className="grid grid-cols-2 gap-2 sm:gap-3"
-            >
-              {options.map((option, optionIndex) => {
-                const result = resultOf(round, option);
-                const key = `${optionIndex + 1}`;
-                return (
-                  <Button
-                    key={option}
-                    variant="outline"
-                    aria-keyshortcuts={key}
-                    data-result={result}
-                    disabled={isAnswered}
-                    onClick={() => pick(option)}
-                    className={cn(
-                      'relative h-auto min-h-11 px-3 py-2 text-sm whitespace-normal sm:min-h-12 sm:px-4 sm:text-base pointer-fine:px-9',
-                      isAnswered && 'disabled:opacity-40',
-                      result === 'right' &&
-                        'border-green-600 bg-green-600/10 text-green-700 disabled:opacity-100 dark:text-green-400',
-                      // Only the chosen option moves: a pop when right, a shake when wrong
-                      result === 'right' &&
-                        isRight &&
-                        'motion-safe:animate-pop',
-                      result === 'wrong' &&
-                        'border-destructive bg-destructive/10 text-destructive motion-safe:animate-shake disabled:opacity-100',
-                    )}
-                  >
-                    {/* Only where there is likely a keyboard */}
-                    <span
-                      aria-hidden
-                      className="border-border text-muted-foreground absolute top-1/2 left-3 hidden size-5 -translate-y-1/2 place-items-center rounded-full border text-xs pointer-fine:grid"
-                    >
-                      {key}
-                    </span>
-                    {option}
-                    {result && <Mark result={result} />}
-                  </Button>
-                );
-              })}
-            </div>
-            {/* Kept in place before the answer, so that nothing moves once it is given */}
-            <div
-              className={cn(
-                'flex items-center justify-between gap-4',
-                !isAnswered && 'invisible',
-              )}
-            >
-              {/* The status above already reads it out */}
-              <Typography
-                as="span"
-                aria-hidden
-                className={cn(
-                  'flex items-center gap-1.5 font-semibold',
-                  isRight
-                    ? 'text-green-700 dark:text-green-400'
-                    : 'text-destructive',
-                )}
-              >
-                {isAnswered && (isRight ? <IconCheck /> : <IconX />)}
-                {isAnswered && (isRight ? '估中咗！' : '估錯咗！')}
-              </Typography>
-              <Button onClick={next} disabled={!isAnswered}>
-                {isLast ? '睇結果' : '下一題'}
-                <IconArrowRight />
-              </Button>
-            </div>
+            <Options round={round} onPick={pick} />
+            <Verdict
+              isAnswered={isAnswered}
+              isRight={isRight}
+              isLast={isLast}
+              onNext={next}
+            />
           </>
         }
       />
     </>
   );
 };
+
+// The idiom asked about, and its answer once it is given
+const Question = ({
+  entry,
+  streak,
+  isAnswered,
+}: {
+  entry: GuessingQuestion['entry'];
+  streak: number;
+  isAnswered: boolean;
+}) => (
+  <>
+    <StreakBadge streak={streak} className="absolute top-3 right-3" />
+    <Typography variant="h3" className="font-bold">
+      {entry.term}
+    </Typography>
+    <Typography
+      as="p"
+      className={cn(
+        'text-xl font-semibold md:text-2xl',
+        !isAnswered && 'text-muted-foreground',
+      )}
+    >
+      ── {isAnswered ? entry.answer : '？'}
+    </Typography>
+    {isAnswered && (
+      <div className="motion-safe:animate-in motion-safe:fade-in flex flex-col items-center gap-3 motion-safe:duration-300">
+        <Typography className="text-muted-foreground text-sm md:text-sm">
+          {entry.explanation}
+        </Typography>
+        <ButtonLink href={addresses.entry(entry).path} variant="link" size="sm">
+          深入瞭解
+          <IconArrowRight />
+        </ButtonLink>
+      </div>
+    )}
+  </>
+);
+
+// The answers to choose from, each showing how it turned out
+const Options = ({
+  round,
+  onPick,
+}: {
+  round: Exclude<GuessingRound, { phase: 'finished' }>;
+  onPick: (option: string) => void;
+}) => {
+  const isAnswered = round.phase === 'answered';
+  const isRight = isAnswered && round.isRight;
+
+  return (
+    <div
+      role="group"
+      aria-label="答案選項"
+      className="grid grid-cols-2 gap-2 sm:gap-3"
+    >
+      {round.question.options.map((option, optionIndex) => {
+        const result = resultOf(round, option);
+        const key = `${optionIndex + 1}`;
+        return (
+          <Button
+            key={option}
+            variant="outline"
+            aria-keyshortcuts={key}
+            data-result={result}
+            disabled={isAnswered}
+            onClick={() => onPick(option)}
+            className={cn(
+              'relative h-auto min-h-11 px-3 py-2 text-sm whitespace-normal sm:min-h-12 sm:px-4 sm:text-base pointer-fine:px-9',
+              isAnswered && 'disabled:opacity-40',
+              result === 'right' &&
+                'border-green-600 bg-green-600/10 text-green-700 disabled:opacity-100 dark:text-green-400',
+              // Only the chosen option moves: a pop when right, a shake when wrong
+              result === 'right' && isRight && 'motion-safe:animate-pop',
+              result === 'wrong' &&
+                'border-destructive bg-destructive/10 text-destructive motion-safe:animate-shake disabled:opacity-100',
+            )}
+          >
+            {/* Only where there is likely a keyboard */}
+            <span
+              aria-hidden
+              className="border-border text-muted-foreground absolute top-1/2 left-3 hidden size-5 -translate-y-1/2 place-items-center rounded-full border text-xs pointer-fine:grid"
+            >
+              {key}
+            </span>
+            {option}
+            {result && <Mark result={result} />}
+          </Button>
+        );
+      })}
+    </div>
+  );
+};
+
+// Whether the choice was right, and the button that moves on. It is kept in
+// place before the answer, so that nothing moves once it is given.
+const Verdict = ({
+  isAnswered,
+  isRight,
+  isLast,
+  onNext,
+}: {
+  isAnswered: boolean;
+  isRight: boolean;
+  isLast: boolean;
+  onNext: () => void;
+}) => (
+  <div
+    className={cn(
+      'flex items-center justify-between gap-4',
+      !isAnswered && 'invisible',
+    )}
+  >
+    {/* The status of the round already reads it out */}
+    <Typography
+      as="span"
+      aria-hidden
+      className={cn(
+        'flex items-center gap-1.5 font-semibold',
+        isRight ? 'text-green-700 dark:text-green-400' : 'text-destructive',
+      )}
+    >
+      {isAnswered && (isRight ? <IconCheck /> : <IconX />)}
+      {isAnswered && (isRight ? '估中咗！' : '估錯咗！')}
+    </Typography>
+    <Button onClick={onNext} disabled={!isAnswered}>
+      {isLast ? '睇結果' : '下一題'}
+      <IconArrowRight />
+    </Button>
+  </div>
+);
 
 // A tick or a cross on the corner of an option, so that colour is not the only sign
 const Mark = ({ result }: { result: Result }) => (
