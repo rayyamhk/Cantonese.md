@@ -12,7 +12,6 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/Section';
-import { LoadError } from '@/components/content/LoadError';
 import { Paper } from '@/components/content/idioms/Paper';
 import {
   formatBestScore,
@@ -20,6 +19,7 @@ import {
 } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { Confetti } from '@/components/features/games/Confetti';
+import { LoadFailure } from '@/components/features/games/LoadFailure';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { Status } from '@/components/features/games/Status';
 import { useRounds } from '@/hooks/useRounds';
@@ -85,15 +85,10 @@ export const GuessingGame = () => {
         <Board
           paper={
             <Paper className={paperClassNames}>
-              <LoadError />
-              <Button
-                variant="outline"
-                onClick={rounds.retry}
-                disabled={rounds.isRetrying}
-                focusableWhenDisabled
-              >
-                再試
-              </Button>
+              <LoadFailure
+                retry={rounds.retry}
+                isRetrying={rounds.isRetrying}
+              />
             </Paper>
           }
         />

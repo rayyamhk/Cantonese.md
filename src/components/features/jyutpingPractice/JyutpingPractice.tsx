@@ -1,8 +1,7 @@
-import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Section } from '@/components/Section';
-import { LoadError } from '@/components/content/LoadError';
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
+import { LoadFailure } from '@/components/features/games/LoadFailure';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { useRounds } from '@/hooks/useRounds';
 import { createBestScore } from '@/lib/bestScore';
@@ -36,15 +35,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
         />
       ) : rounds.status === 'failed' ? (
         <BoardCard className="items-center justify-center gap-3 px-6 text-center">
-          <LoadError />
-          <Button
-            variant="outline"
-            onClick={rounds.retry}
-            disabled={rounds.isRetrying}
-            focusableWhenDisabled
-          >
-            再試
-          </Button>
+          <LoadFailure retry={rounds.retry} isRetrying={rounds.isRetrying} />
         </BoardCard>
       ) : (
         <Board>
