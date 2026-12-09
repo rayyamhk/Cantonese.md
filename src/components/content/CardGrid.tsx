@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
-import type { EntrySummary } from '@/configurations/types';
 import type { ContentType } from '@/configurations/registry';
 import { renderers } from '@/configurations/renderers';
+import type { EntrySummary } from '@/configurations/types';
 
 type CardGridProps<T extends ContentType> = {
   contentType: T;

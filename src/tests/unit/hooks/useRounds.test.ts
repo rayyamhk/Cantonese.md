@@ -1,13 +1,13 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { EntrySummary } from '@/configurations/types';
 import { useRounds } from '@/hooks/useRounds';
 import { createRounds, ROUND_LENGTH, type Round } from '@/lib/round';
-import type { EntrySummary } from '@/configurations/types';
+import { act, renderHook, waitFor } from '../components/test-utils';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries } from '../mocks/summaries';
-import { act, renderHook, waitFor } from '../components/test-utils';
 
 // A made-up game: each question is the term of an entry, answered right or
 // wrong with nothing else to keep

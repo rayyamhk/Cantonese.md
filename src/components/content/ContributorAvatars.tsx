@@ -11,8 +11,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/Popover';
-import { getGithubProfilePicUrl, getGithubProfileUrl } from '@/lib/utils';
 import type { Contributor } from '@/configurations/types';
+import { getGithubProfilePicUrl, getGithubProfileUrl } from '@/lib/utils';
 
 type ContributorAvatarsProps = {
   contributors: Contributor[];

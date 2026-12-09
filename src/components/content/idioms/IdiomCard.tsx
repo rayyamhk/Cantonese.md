@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
 import { buttonVariants } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
+import type { EntrySummary } from '@/configurations/types';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
-import type { EntrySummary } from '@/configurations/types';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {

@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
 import type { VariantProps } from 'class-variance-authority';
+import type { ComponentProps } from 'react';
 import { buttonVariants } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { cn } from '@/lib/utils';

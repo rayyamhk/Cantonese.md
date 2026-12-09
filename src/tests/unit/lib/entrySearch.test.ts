@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { findMatches } from '@/lib/entrySearch';
 import type { EntrySummary } from '@/configurations/types';
+import { findMatches } from '@/lib/entrySearch';
 import { createSummary } from '../mocks/summaries';
 
 const 啞仔 = createSummary('啞仔食黃蓮', {

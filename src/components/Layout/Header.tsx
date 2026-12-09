@@ -1,5 +1,10 @@
-import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { Container } from '@/components/Container';
+import { SearchBar } from '@/components/features/search/SearchBar';
+import { SearchModal } from '@/components/features/search/SearchModal';
+import { ThemeSwitch } from '@/components/features/theme/ThemeSwitch';
+import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
@@ -19,13 +24,8 @@ import {
   SheetTrigger,
 } from '@/components/ui/Sheet';
 import { Typography } from '@/components/ui/Typography';
-import { Container } from '@/components/Container';
-import { Logo } from '@/components/Logo';
-import { SearchModal } from '@/components/features/search/SearchModal';
-import { SearchBar } from '@/components/features/search/SearchBar';
-import { ThemeSwitch } from '@/components/features/theme/ThemeSwitch';
-import { addresses } from '@/lib/addresses';
 import { contentRegistry } from '@/configurations/registry';
+import { addresses } from '@/lib/addresses';
 
 export const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);

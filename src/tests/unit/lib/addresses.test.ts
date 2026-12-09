@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { contentTypes } from '@/configurations/registry';
 import {
   addresses,
   bannerImageUrl,
   dataAddresses,
   staticPageAddresses,
 } from '@/lib/addresses';
-import { contentTypes } from '@/configurations/registry';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {

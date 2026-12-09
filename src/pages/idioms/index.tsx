@@ -1,9 +1,9 @@
-import { Typography } from '@/components/ui/Typography';
 import { Backdrop } from '@/components/Backdrop';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
 import { EntryList } from '@/components/content/EntryList';
 import { GuessingGame } from '@/components/content/idioms/GuessingGame';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
+import { Typography } from '@/components/ui/Typography';
 import { contentRegistry } from '@/configurations/registry';
 import {
   routeHandlers,

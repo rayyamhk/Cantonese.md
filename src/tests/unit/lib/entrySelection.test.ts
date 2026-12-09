@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { EntrySummary } from '@/configurations/types';
 import {
   getPage,
   getSuggestions,
@@ -7,7 +8,6 @@ import {
   sortEntries,
   type EntryOrder,
 } from '@/lib/entrySelection';
-import type { EntrySummary } from '@/configurations/types';
 import { createSummaries, createSummary } from '../mocks/summaries';
 
 const getFileNames = (summaries: EntrySummary[]) =>

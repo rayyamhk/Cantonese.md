@@ -1,7 +1,7 @@
 // Shadcn component
 import { NavigationMenu as NavigationMenuPrimitive } from '@base-ui/react/navigation-menu';
-import { cva } from 'class-variance-authority';
 import { IconChevronDown } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const NavigationMenu = ({

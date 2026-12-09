@@ -1,6 +1,4 @@
 import { useId } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Typography } from '@/components/ui/Typography';
 import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
 import { AnswerFooter } from '@/components/features/jyutpingPractice/AnswerFooter';
@@ -15,6 +13,8 @@ import { PhraseRow } from '@/components/features/jyutpingPractice/PhraseRow';
 import { RoundProgress } from '@/components/features/jyutpingPractice/RoundProgress';
 import { SyllableField } from '@/components/features/jyutpingPractice/SyllableField';
 import { useBoardFocus } from '@/components/features/jyutpingPractice/useBoardFocus';
+import { Button } from '@/components/ui/Button';
+import { Typography } from '@/components/ui/Typography';
 import type { ReadyRounds } from '@/hooks/useRounds';
 import {
   getScoreMessage,

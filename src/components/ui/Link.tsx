@@ -1,7 +1,6 @@
-import type { ComponentProps } from 'react';
-import NextLink from 'next/link';
 import { IconExternalLink } from '@tabler/icons-react';
-
+import NextLink from 'next/link';
+import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 type LinkProps = Omit<ComponentProps<typeof NextLink>, 'target' | 'rel'> & {

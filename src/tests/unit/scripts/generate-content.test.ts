@@ -2,12 +2,12 @@
 
 import fs from 'node:fs';
 import { beforeEach, afterEach, expect, it, vi, describe } from 'vitest';
-import { main } from '@/scripts/generate-content';
 import { contentTypes } from '@/configurations/registry';
 import {
   templateProviders,
   toTemplate,
 } from '@/configurations/templateProviders';
+import { main } from '@/scripts/generate-content';
 
 vi.mock('node:fs', () => ({
   default: {

@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { formatProblems } from '@/lib/entries';
 import { templateProviders } from '@/configurations/templateProviders';
+import { formatProblems } from '@/lib/entries';
 import { createTestEntries } from '@/tests/unit/mocks/entries';
 
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';

@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import {
   IconBook,
   IconPalette,
@@ -6,13 +5,14 @@ import {
   IconBrandGithub,
   IconMail,
 } from '@tabler/icons-react';
+import { Fragment } from 'react';
+import { Backdrop } from '@/components/Backdrop';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon } from '@/components/ui/Icon';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { Backdrop } from '@/components/Backdrop';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
 import { getGithubHomepageUrl } from '@/lib/utils';

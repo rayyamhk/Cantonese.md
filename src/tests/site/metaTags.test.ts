@@ -2,9 +2,9 @@
 
 import { isDeepStrictEqual } from 'node:util';
 import { expect, it } from 'vitest';
-import { addresses } from '@/lib/addresses';
 import { contentTypes } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
+import { addresses } from '@/lib/addresses';
 import {
   fileUrls,
   getJsonLdNodes,

@@ -1,10 +1,10 @@
+import type { EntrySummary } from '@/configurations/types';
 import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
 } from '@/lib/round';
 import { sample } from '@/lib/sample';
-import type { EntrySummary } from '@/configurations/types';
 
 type Idiom = EntrySummary<'idioms'>;
 

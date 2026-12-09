@@ -1,8 +1,7 @@
 // Shadcn component
-import type { ComponentProps } from 'react';
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { IconX } from '@tabler/icons-react';
-
+import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 

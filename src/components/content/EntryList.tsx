@@ -1,4 +1,5 @@
 import { IconArrowsSort } from '@tabler/icons-react';
+import { Container } from '@/components/Container';
 import {
   Select,
   SelectContent,
@@ -6,11 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import { Container } from '@/components/Container';
-import { useList } from '@/hooks/useList';
-import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
+import { useList } from '@/hooks/useList';
+import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import { CardGrid } from './CardGrid';
 import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';

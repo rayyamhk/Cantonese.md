@@ -1,5 +1,5 @@
-import { Typography } from '@/components/ui/Typography';
 import { Container } from '@/components/Container';
+import { Typography } from '@/components/ui/Typography';
 import { cn } from '@/lib/utils';
 
 type SectionProps = {

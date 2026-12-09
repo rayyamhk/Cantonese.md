@@ -1,4 +1,7 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
+import { Suggestions } from '@/components/content/Suggestions';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
   Card,
@@ -9,15 +12,12 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Typography } from '@/components/ui/Typography';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
-import { Suggestions } from '@/components/content/Suggestions';
-import { addresses } from '@/lib/addresses';
-import { pageSeo } from '@/lib/pageSeo';
 import {
   routeHandlers,
   type HomePageProps,
 } from '@/configurations/routeHandlers';
+import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 
 export default function Home({ suggestions }: HomePageProps) {
   return (

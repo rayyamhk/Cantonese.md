@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { main } from '@/scripts/generate-api';
 import { contentTypes } from '@/configurations/registry';
 import { entryHistory } from '@/lib/entryHistory';
+import { main } from '@/scripts/generate-api';
 import {
   createTemporaryDirectory,
   createTestEntries,

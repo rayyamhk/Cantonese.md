@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getEntryFilePath } from '@/lib/entries';
 import { contentRegistry } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
 import { templateProviders } from '@/configurations/templateProviders';
+import { getEntryFilePath } from '@/lib/entries';
 
 const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);

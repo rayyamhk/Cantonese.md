@@ -1,10 +1,10 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { addresses } from '@/lib/addresses';
-import type { SeoMeta } from '@/lib/pageSeo';
 import { seoProviders } from '@/configurations/seoProviders';
 import type { Entry } from '@/configurations/types';
+import { addresses } from '@/lib/addresses';
+import type { SeoMeta } from '@/lib/pageSeo';
 
 const idiom: Entry<'idioms'> = {
   id: 'aaaaaaaaaaaa',

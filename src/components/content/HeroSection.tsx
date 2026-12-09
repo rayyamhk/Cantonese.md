@@ -1,4 +1,3 @@
-import { useState, type ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCalendar,
@@ -7,16 +6,17 @@ import {
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
+import { useState, type ReactNode } from 'react';
+import { Backdrop } from '@/components/Backdrop';
+import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
-import { Backdrop } from '@/components/Backdrop';
-import { Section } from '@/components/Section';
-import { addresses } from '@/lib/addresses';
-import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
 import type { ContentType } from '@/configurations/registry';
 import type { Entry } from '@/configurations/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
+import { addresses } from '@/lib/addresses';
+import { getDateString, getGithubMarkdownUrl } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
 import {
   JyutpingFailure,

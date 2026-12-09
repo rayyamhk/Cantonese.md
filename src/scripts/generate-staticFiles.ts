@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
+import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import { entries as siteEntries, type Entries } from '@/lib/entries';
 
 type SitemapEntry = {

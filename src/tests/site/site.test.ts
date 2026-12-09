@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { addresses, staticPageAddresses } from '@/lib/addresses';
 import { contentTypes, type ContentType } from '@/configurations/registry';
+import { addresses, staticPageAddresses } from '@/lib/addresses';
 import {
   fontFaces,
   getInternalPaths,

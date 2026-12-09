@@ -3,9 +3,9 @@
 // error, or when it fetches.
 
 import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { dataAddresses } from '@/lib/addresses';
 import { contentTypes, type ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
+import { dataAddresses } from '@/lib/addresses';
 
 // One content type, or every one of them
 type Scope = ContentType | 'all';

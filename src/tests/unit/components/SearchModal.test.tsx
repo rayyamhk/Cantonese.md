@@ -1,5 +1,5 @@
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { contentRegistry } from '@/configurations/registry';
 import { setupFetchMock } from '../mocks/fetch';

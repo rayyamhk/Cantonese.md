@@ -5,8 +5,8 @@ import {
   useEntrySummaries,
   useLoadEntrySummaries,
 } from '@/hooks/useEntrySummaries';
-import { createSummary } from '../mocks/summaries';
 import { act, renderHook, waitFor } from '../components/test-utils';
+import { createSummary } from '../mocks/summaries';
 
 vi.mock(import('@/configurations/registry'), async (importOriginal) => {
   const { idioms } = (await importOriginal()).contentRegistry;

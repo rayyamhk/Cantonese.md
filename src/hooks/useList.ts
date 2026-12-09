@@ -1,12 +1,12 @@
 import { useRouter } from 'next/router';
+import type { ContentType } from '@/configurations/registry';
+import type { ListPageProps } from '@/configurations/routeHandlers';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import {
   changeListAddress,
   defaultListAddress,
   readListAddress,
 } from '@/lib/listAddress';
-import type { ContentType } from '@/configurations/registry';
-import type { ListPageProps } from '@/configurations/routeHandlers';
 import { useEntrySummaries } from './useEntrySummaries';
 
 // The entries of a list page, in the order and on the page its address asks for

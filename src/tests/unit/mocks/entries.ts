@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
-import { createEntries } from '@/lib/entries';
 import type { EntryHistory } from '@/configurations/types';
+import { createEntries } from '@/lib/entries';
 
 type TestIdiom = {
   id?: string;

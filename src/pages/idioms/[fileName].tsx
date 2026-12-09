@@ -1,14 +1,14 @@
-import { Typography } from '@/components/ui/Typography';
 import { Container } from '@/components/Container';
-import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { Layout } from '@/components/Layout';
-import { Suggestions } from '@/components/content/Suggestions';
 import { HeroSection } from '@/components/content/HeroSection';
-import { seoProviders } from '@/configurations/seoProviders';
+import { Suggestions } from '@/components/content/Suggestions';
+import { Layout } from '@/components/Layout';
+import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import { Typography } from '@/components/ui/Typography';
 import {
   routeHandlers,
   type DetailPageProps,
 } from '@/configurations/routeHandlers';
+import { seoProviders } from '@/configurations/seoProviders';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 

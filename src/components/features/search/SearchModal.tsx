@@ -1,5 +1,6 @@
-import { useRef, type ComponentProps } from 'react';
 import { useRouter } from 'next/router';
+import { useRef, type ComponentProps } from 'react';
+import { RetryButton } from '@/components/content/LoadFailure';
 import { Badge } from '@/components/ui/Badge';
 import {
   Command,
@@ -25,16 +26,15 @@ import {
 } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { RetryButton } from '@/components/content/LoadFailure';
+import { contentRegistry, type ContentType } from '@/configurations/registry';
+import { renderers } from '@/configurations/renderers';
+import type { EntrySummary } from '@/configurations/types';
 import {
   useSearch,
   type SearchScope,
   type SearchState,
 } from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
-import { contentRegistry, type ContentType } from '@/configurations/registry';
-import { renderers } from '@/configurations/renderers';
-import type { EntrySummary } from '@/configurations/types';
 import { cn } from '@/lib/utils';
 
 type SearchModalProps = {

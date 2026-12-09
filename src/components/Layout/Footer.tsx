@@ -1,8 +1,8 @@
+import { Container } from '@/components/Container';
+import { Logo } from '@/components/Logo';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { Container } from '@/components/Container';
-import { Logo } from '@/components/Logo';
 import { getGithubHomepageUrl } from '@/lib/utils';
 
 export const Footer = () => {
