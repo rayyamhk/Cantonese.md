@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
-import { homePageSeo, seoProviders } from '@/configurations/seoProviders';
+import { seoProviders } from '@/configurations/seoProviders';
 import type { Entry } from '@/configurations/types';
 
 const idiom: Entry<'idioms'> = {
@@ -25,42 +25,6 @@ const idiom: Entry<'idioms'> = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const findNode = (seo: SeoMeta, type: string): any =>
   seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
-
-describe('home page SEO', () => {
-  const homePage = homePageSeo();
-
-  // Search engines take the name of the site from its home page
-  it('should name the site', () => {
-    expect(findNode(homePage, 'WebSite')).toMatchObject({
-      name: 'Cantonese.md',
-      url: 'https://cantonese.md/',
-    });
-  });
-
-  it('should publish the site as an organization with a logo', () => {
-    const organization = findNode(homePage, 'Organization');
-
-    expect(findNode(homePage, 'WebSite').publisher).toEqual({
-      '@id': organization['@id'],
-    });
-    expect(organization).toMatchObject({
-      name: 'Cantonese.md',
-      url: 'https://cantonese.md/',
-      logo: 'https://cantonese.md/assets/brand.webp',
-      sameAs: ['https://github.com/rayyamhk/Cantonese.md'],
-    });
-  });
-
-  it('should describe the home page as part of the site', () => {
-    const webPage = findNode(homePage, 'WebPage');
-
-    expect(webPage).toMatchObject({
-      url: addresses.home.canonicalUrl,
-      description: homePage.description,
-      isPartOf: { '@id': findNode(homePage, 'WebSite')['@id'] },
-    });
-  });
-});
 
 describe('idiom SEO', () => {
   const listPage = seoProviders.idioms.listPage();

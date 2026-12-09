@@ -13,7 +13,7 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Suggestions } from '@/components/content/Suggestions';
 import { addresses } from '@/lib/addresses';
-import { homePageSeo } from '@/configurations/seoProviders';
+import { pageSeo } from '@/lib/pageSeo';
 import {
   routeHandlers,
   type HomePageProps,
@@ -21,7 +21,7 @@ import {
 
 export default function Home({ suggestions }: HomePageProps) {
   return (
-    <Layout seo={homePageSeo()}>
+    <Layout seo={seo}>
       <HeroSection />
       <IntroductionSection />
       <Suggestions contentType="idioms" initialEntries={suggestions} />
@@ -30,6 +30,13 @@ export default function Home({ suggestions }: HomePageProps) {
 }
 
 export const getStaticProps = routeHandlers.getHomePageStaticProps;
+
+const seo = pageSeo({
+  address: addresses.home,
+  title: '開源粵語知識庫',
+  description:
+    '一個開源嘅粵語知識庫，收錄歇後語、俗語同文化。所有內容用 Markdown 格式保存，為粵語保育同 AI 訓練提供高質素嘅數據。',
+});
 
 const features = [
   {

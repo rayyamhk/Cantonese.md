@@ -9,7 +9,7 @@ import { getGithubHomepageUrl } from '@/lib/utils';
 export const siteName = 'Cantonese.md';
 
 // The language of every page
-const language = 'yue-Hant';
+export const pageLanguage = 'yue-Hant';
 
 export type JsonLdNode = { '@id': string } & Record<string, unknown>;
 
@@ -76,7 +76,7 @@ const toSiteNodes = (description: string): JsonLdNode[] => {
       url: canonicalUrl,
       name: siteName,
       description,
-      inLanguage: language,
+      inLanguage: pageLanguage,
       publisher: { '@id': jsonLdId('organization') },
     },
     {
@@ -111,7 +111,7 @@ export const pageSeo = ({
     url: canonicalUrl,
     name: title,
     description,
-    inLanguage: language,
+    inLanguage: pageLanguage,
     ...(isHome && { isPartOf: { '@id': siteNodes[0]!['@id'] } }),
     ...(breadcrumbList && { breadcrumb: { '@id': breadcrumbList['@id'] } }),
     ...(mainEntity && { mainEntity: { '@id': mainEntity['@id'] } }),
