@@ -41,10 +41,7 @@ import type { EntrySummary } from '@/configurations/types';
 type Idiom = EntrySummary<'idioms'>;
 
 // Best scores saved by earlier versions of the site are under this key too
-const bestScoreStore = createBestScore({
-  key: 'guess-best-score',
-  roundLength: ROUND_LENGTH,
-});
+const bestScoreStore = createBestScore('guess-best-score');
 
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.

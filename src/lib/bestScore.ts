@@ -1,14 +1,10 @@
 // The best score of a game, kept in the reader's browser only. Storage may be
 // blocked or hold anything, and then there is no best score.
 
-type BestScoreOptions = {
-  // Where the game keeps its best score in the browser
-  key: string;
-  // The most a round can score
-  roundLength: number;
-};
+import { ROUND_LENGTH } from '@/lib/round';
 
-export const createBestScore = ({ key, roundLength }: BestScoreOptions) => {
+// The key is where the game keeps its best score in the browser
+export const createBestScore = (key: string) => {
   // One for each game, so a save wakes only that game
   const change = `bestscorechange:${key}`;
 
@@ -16,7 +12,7 @@ export const createBestScore = ({ key, roundLength }: BestScoreOptions) => {
     try {
       const saved = localStorage.getItem(key);
       const score = Number(saved);
-      return saved && /^\d+$/.test(saved) && score <= roundLength
+      return saved && /^\d+$/.test(saved) && score <= ROUND_LENGTH
         ? score
         : null;
     } catch {

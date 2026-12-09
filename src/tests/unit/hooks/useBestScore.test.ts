@@ -6,7 +6,7 @@ import { createBestScore } from '@/lib/bestScore';
 import { act, renderHook } from '../components/test-utils';
 
 const KEY = 'test-best-score';
-const store = createBestScore({ key: KEY, roundLength: 10 });
+const store = createBestScore(KEY);
 
 afterEach(() => {
   localStorage.clear();

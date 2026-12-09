@@ -9,13 +9,9 @@ import { useBestScore } from '@/hooks/useBestScore';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { createBestScore } from '@/lib/bestScore';
 import { phrasesFromIdioms } from '@/lib/jyutpingPhrases';
-import { ROUND_LENGTH } from '@/lib/round';
 import { cn } from '@/lib/utils';
 
-const bestScoreStore = createBestScore({
-  key: 'jyutping-best-score',
-  roundLength: ROUND_LENGTH,
-});
+const bestScoreStore = createBestScore('jyutping-best-score');
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.

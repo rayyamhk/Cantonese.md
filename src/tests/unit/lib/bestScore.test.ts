@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBestScore } from '@/lib/bestScore';
+import { ROUND_LENGTH } from '@/lib/round';
 
 const KEY = 'guess-best-score';
 const {
   read: readBestScore,
   save: saveBestScore,
   subscribe: subscribeToBestScore,
-} = createBestScore({ key: KEY, roundLength: 10 });
+} = createBestScore(KEY);
 
 afterEach(() => {
   localStorage.clear();
@@ -23,13 +24,14 @@ describe('readBestScore', () => {
     expect(readBestScore()).toBeNull();
   });
 
-  it.each(['0', '7', '10'])('should read %s', (saved) => {
+  it.each(['0', '7', String(ROUND_LENGTH)])('should read %s', (saved) => {
     localStorage.setItem(KEY, saved);
 
     expect(readBestScore()).toBe(Number(saved));
   });
 
-  it.each(['', 'nonsense', '-1', '11', '3.5', ' 7', '7x'])(
+  // A round cannot score more than it asks
+  it.each(['', 'nonsense', '-1', String(ROUND_LENGTH + 1), '3.5', ' 7', '7x'])(
     'should have none when %o is saved',
     (saved) => {
       localStorage.setItem(KEY, saved);
@@ -117,7 +119,7 @@ describe('subscribeToBestScore', () => {
 });
 
 describe('two games', () => {
-  const other = createBestScore({ key: 'other-best-score', roundLength: 10 });
+  const other = createBestScore('other-best-score');
 
   it('should keep a best score for each', () => {
     saveBestScore(4);
@@ -133,16 +135,6 @@ describe('two games', () => {
     other.save(9);
 
     expect(saveBestScore(5)).toBe(true);
-  });
-
-  it('should read only scores that its own round can reach', () => {
-    const short = createBestScore({ key: 'short-best-score', roundLength: 5 });
-
-    localStorage.setItem('short-best-score', '5');
-    expect(short.read()).toBe(5);
-
-    localStorage.setItem('short-best-score', '6');
-    expect(short.read()).toBeNull();
   });
 
   it('should tell only the game that saved a new best', () => {
