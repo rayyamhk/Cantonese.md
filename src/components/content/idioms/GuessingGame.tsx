@@ -18,9 +18,12 @@ import {
   RoundBestScore,
 } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
-import { Confetti } from '@/components/features/games/Confetti';
 import { LoadFailure } from '@/components/features/games/LoadFailure';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
+import {
+  RoundScore,
+  RoundStatus,
+} from '@/components/features/games/RoundScore';
 import { Status } from '@/components/features/games/Status';
 import { useRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
@@ -163,30 +166,26 @@ const Round = ({
   const moveFocus = () => setFocusRequest((request) => request + 1);
 
   if (round.phase === 'finished') {
-    const { score, total } = round;
+    const { score, total, isCelebrated } = round;
     const message = getScoreMessage(score, total);
     return (
       <>
-        <Status>
-          {`你估中咗 ${score}/${total} 題。${message}${isNewBest ? '新紀錄！' : ''}`}
-        </Status>
+        <RoundStatus
+          verb="估中"
+          score={score}
+          total={total}
+          message={message}
+          isNewBest={isNewBest}
+        />
         <Board
           paper={
             <Paper ref={paperRef} tabIndex={-1} className={paperClassNames}>
-              {round.isCelebrated && <Confetti />}
-              {/* Positioned, so that the score shows above the confetti */}
-              <Typography className="text-muted-foreground relative">
-                你估中咗
-              </Typography>
-              <Typography
-                as="p"
-                className="relative text-5xl font-bold md:text-6xl"
-              >
-                {score}/{total}
-              </Typography>
-              <Typography className="text-muted-foreground relative">
-                題
-              </Typography>
+              <RoundScore
+                verb="估中"
+                score={score}
+                total={total}
+                isCelebrated={isCelebrated}
+              />
             </Paper>
           }
           panel={
