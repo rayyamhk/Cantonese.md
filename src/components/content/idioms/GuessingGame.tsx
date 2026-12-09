@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +19,7 @@ import {
   RoundStatus,
 } from '@/components/features/games/RoundScore';
 import { Status } from '@/components/features/games/Status';
+import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
 import {
@@ -154,13 +149,10 @@ const Round = ({
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
-  const [focusRequest, setFocusRequest] = useState(isFocusedOnStart ? 1 : 0);
-  useEffect(() => {
-    if (focusRequest > 0) {
-      paperRef.current?.focus();
-    }
-  }, [focusRequest]);
-  const moveFocus = () => setFocusRequest((request) => request + 1);
+  const requestFocus = useFocusRequest(isFocusedOnStart ? 'paper' : null, () =>
+    paperRef.current?.focus(),
+  );
+  const moveFocus = () => requestFocus('paper');
 
   if (round.phase === 'finished') {
     const { score, total, isCelebrated } = round;
