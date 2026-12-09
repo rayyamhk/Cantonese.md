@@ -11,6 +11,11 @@ import {
   createTestEntries,
 } from '@/tests/unit/mocks/entries';
 
+// Where the site serves a content type's entry summaries, written out here so
+// that a mistake in the addresses cannot change what is expected
+const getApiPath = (outputDirectory: string, contentType: string) =>
+  path.join(outputDirectory, 'api', `${contentType}.json`);
+
 describe('main', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -26,12 +31,12 @@ describe('main', () => {
 
   it('should write an API file for each content type', () => {
     const { entries } = createTestEntries({ 賣魚佬沖涼: {}, 菠蘿雞: {} });
-    const outputDirectory = path.join(createTemporaryDirectory(), 'api');
+    const outputDirectory = createTemporaryDirectory();
 
     expect(main({ entries, outputDirectory })).toBe(0);
 
     contentTypes.forEach((contentType) => {
-      const outputPath = path.join(outputDirectory, `${contentType}.json`);
+      const outputPath = getApiPath(outputDirectory, contentType);
       expect(fs.readFileSync(outputPath, 'utf8')).toBe(
         JSON.stringify(entries.list(contentType)),
       );
@@ -47,7 +52,7 @@ describe('main', () => {
 
     main({ entries, outputDirectory });
 
-    const outputPath = path.join(outputDirectory, 'idioms.json');
+    const outputPath = getApiPath(outputDirectory, 'idioms');
     expect(fs.readFileSync(outputPath, 'utf8')).toBe(
       JSON.stringify([
         {
@@ -72,11 +77,11 @@ describe('main', () => {
       賣魚佬沖涼: {},
       菠蘿雞: { termJyutping: 'invalid', content: '' },
     });
-    const outputDirectory = path.join(createTemporaryDirectory(), 'api');
+    const outputDirectory = createTemporaryDirectory();
 
     expect(main({ entries, outputDirectory })).toBe(1);
 
-    expect(fs.existsSync(outputDirectory)).toBe(false);
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
     expect(console.error).toHaveBeenCalledWith(
       [
         `❌ ${getRelativePath('菠蘿雞')}`,
@@ -95,7 +100,7 @@ describe('main', () => {
 
     expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
 
-    const outputPath = path.join(outputDirectory, 'idioms.json');
+    const outputPath = getApiPath(outputDirectory, 'idioms');
     const summaries = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
     expect(summaries).toEqual([
       expect.objectContaining({ fileName: '賣魚佬沖涼' }),
@@ -107,12 +112,12 @@ describe('main', () => {
 
   it('should report incomplete history and write nothing', () => {
     const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
-    const outputDirectory = path.join(createTemporaryDirectory(), 'api');
+    const outputDirectory = createTemporaryDirectory();
     vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
 
     expect(main({ entries, outputDirectory })).toBe(1);
 
-    expect(fs.existsSync(outputDirectory)).toBe(false);
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
     expect(console.error).toHaveBeenCalledExactlyOnceWith('❌ No history');
   });
 
@@ -137,7 +142,7 @@ describe('main', () => {
 
     expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
 
-    expect(fs.existsSync(path.join(outputDirectory, 'idioms.json'))).toBe(true);
+    expect(fs.existsSync(getApiPath(outputDirectory, 'idioms'))).toBe(true);
     expect(console.error).toHaveBeenCalledExactlyOnceWith('❌ No history');
   });
 });

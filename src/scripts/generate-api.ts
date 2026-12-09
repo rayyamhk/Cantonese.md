@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { contentTypes } from '@/configurations/registry';
+import { dataAddresses } from '@/lib/addresses';
 import {
   entries as siteEntries,
   formatProblems,
@@ -11,13 +12,13 @@ import { entryHistory } from '@/lib/entryHistory';
 
 type Options = {
   entries?: Entries;
-  outputDirectory?: string;
+  outputDirectory?: string; // What the site serves, which holds the data files
   skipInvalid?: boolean;
 };
 
 export const main = ({
   entries = siteEntries,
-  outputDirectory = path.join(process.cwd(), 'public', 'api'),
+  outputDirectory = path.join(process.cwd(), 'public'),
   skipInvalid = false,
 }: Options = {}) => {
   const problems = entries.problems();
@@ -39,16 +40,20 @@ export const main = ({
     console.error('Continuing without the entries above.');
   }
 
-  fs.mkdirSync(outputDirectory, { recursive: true });
+  fs.mkdirSync(path.join(outputDirectory, dataAddresses.directory), {
+    recursive: true,
+  });
 
   contentTypes.forEach((contentType) => {
-    const outputPath = path.join(outputDirectory, `${contentType}.json`);
+    const address = dataAddresses.entrySummaries(contentType);
     const summaries = entries.list(contentType, { skipInvalid });
 
-    fs.writeFileSync(outputPath, JSON.stringify(summaries), 'utf8');
-    console.log(
-      `✅ Generated ${contentType} API at public/api/${contentType}.json`,
+    fs.writeFileSync(
+      path.join(outputDirectory, address),
+      JSON.stringify(summaries),
+      'utf8',
     );
+    console.log(`✅ Generated ${contentType} API at public${address}`);
   });
 
   return 0;
