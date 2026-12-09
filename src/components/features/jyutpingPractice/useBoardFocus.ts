@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
+import { useFocusRequest } from '@/hooks/useFocusRequest';
 
 export type FocusTarget =
   { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
@@ -40,22 +41,20 @@ export const useBoardFocus = (isFocusedOnStart: boolean) => {
   const fields = useRef<(HTMLInputElement | null)[]>([]);
   const moveOnRef = useRef<HTMLButtonElement>(null);
   const restartRef = useRef<HTMLButtonElement>(null);
-  // A new request is a new object, so asking twice for the same place still
-  // moves the focus there
-  const [request, setRequest] = useState<FocusTarget | null>(
+  const requestFocus = useFocusRequest<FocusTarget>(
     isFocusedOnStart ? { target: 'field', index: 0 } : null,
-  );
-  useEffect(() => {
-    if (request?.target === 'field') {
-      const field = fields.current[request.index];
-      if (field) {
-        focusField(field);
+    (request) => {
+      if (request.target === 'field') {
+        const field = fields.current[request.index];
+        if (field) {
+          focusField(field);
+        }
+      } else {
+        const targets = { moveOn: moveOnRef, restart: restartRef };
+        targets[request.target].current?.focus();
       }
-    } else if (request) {
-      const targets = { moveOn: moveOnRef, restart: restartRef };
-      targets[request.target].current?.focus();
-    }
-  }, [request]);
+    },
+  );
 
   const fieldRef = (index: number) => (field: HTMLInputElement | null) => {
     fields.current[index] = field;
@@ -77,7 +76,7 @@ export const useBoardFocus = (isFocusedOnStart: boolean) => {
     fieldRef,
     moveOnRef,
     restartRef,
-    requestFocus: setRequest,
+    requestFocus,
     moveBetweenFields,
   };
 };
