@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     plugins: { local: { rules: { 'import-groups': importGroups } } },
     rules: {
       'local/import-groups': 'error',
+      'func-style': ['error', 'expression'],
       // Base UI announces such an element as a button, even when it is a link.
       // Tests cannot see it inside a closed menu, which Base UI does not render.
       'no-restricted-syntax': [
@@ -27,6 +28,11 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // Next.js pages may be function declarations
+    files: ['src/pages/**'],
+    rules: { 'func-style': 'off' },
   },
 ]);
 

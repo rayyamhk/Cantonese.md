@@ -7,7 +7,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 
-function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
   return (
     <nav
       role="navigation"
@@ -17,12 +17,12 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
       {...props}
     />
   );
-}
+};
 
-function PaginationContent({
+const PaginationContent = ({
   className,
   ...props
-}: React.ComponentProps<'ul'>) {
+}: React.ComponentProps<'ul'>) => {
   return (
     <ul
       data-slot="pagination-content"
@@ -30,21 +30,21 @@ function PaginationContent({
       {...props}
     />
   );
-}
+};
 
-function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
+const PaginationItem = ({ ...props }: React.ComponentProps<'li'>) => {
   return <li data-slot="pagination-item" {...props} />;
-}
+};
 
 type PaginationLinkProps = React.ComponentProps<typeof Button> & {
   isActive?: boolean;
 };
 
-function PaginationLink({
+const PaginationLink = ({
   isActive,
   size = 'icon',
   ...props
-}: PaginationLinkProps) {
+}: PaginationLinkProps) => {
   return (
     <Button
       variant={isActive ? 'outline' : 'ghost'}
@@ -55,13 +55,13 @@ function PaginationLink({
       {...props}
     />
   );
-}
+};
 
-function PaginationPrevious({
+const PaginationPrevious = ({
   className,
   text = '上一頁',
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) => {
   return (
     <PaginationLink
       aria-label="去上一頁"
@@ -73,13 +73,13 @@ function PaginationPrevious({
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   );
-}
+};
 
-function PaginationNext({
+const PaginationNext = ({
   className,
   text = '下一頁',
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) => {
   return (
     <PaginationLink
       aria-label="去下一頁"
@@ -91,12 +91,12 @@ function PaginationNext({
       <IconChevronRight data-icon="inline-end" />
     </PaginationLink>
   );
-}
+};
 
-function PaginationEllipsis({
+const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<'span'>) {
+}: React.ComponentProps<'span'>) => {
   return (
     <span
       aria-hidden
@@ -111,7 +111,7 @@ function PaginationEllipsis({
       <span className="sr-only">更多頁數</span>
     </span>
   );
-}
+};
 
 type PaginationRangeItem =
   | {
@@ -129,11 +129,11 @@ type PaginationRangeProps = {
   children: (item: PaginationRangeItem) => React.ReactNode;
 };
 
-function PaginationRange({
+const PaginationRange = ({
   totalPages,
   currentPage,
   children: renderer,
-}: PaginationRangeProps) {
+}: PaginationRangeProps) => {
   const rangeItems = React.useMemo(
     () =>
       Array.from(
@@ -167,7 +167,7 @@ function PaginationRange({
       ))}
     </>
   );
-}
+};
 
 export {
   Pagination,
