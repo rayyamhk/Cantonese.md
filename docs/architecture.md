@@ -19,6 +19,7 @@
 ## Folder Structure
 
 ```text
+eslint/              # The project's own lint rules, such as the order of imports (see the style guide)
 public/
 ├── api/             # Each content type's entry summaries, written at build time to where `dataAddresses` says
 src/

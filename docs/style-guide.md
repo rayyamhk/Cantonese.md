@@ -2,17 +2,19 @@
 
 > Single source of truth for coding conventions, naming rules, import order, and commit message format.
 
+`pnpm lint` checks the rules marked _(lint)_. The project's own lint rules live in `eslint/`.
+
 ## Component Development
 
 - **Primitive Components**: Always check for or add new primitives to `src/components/ui/` using Shadcn first.
 - **Buttons and Links**: Use `Button` for what acts on the page, and `ButtonLink` for what leads to another page and looks like a button. A `Button` rendered as a link is announced as a button.
 - **Naming**: Use PascalCase for components and camelCase for functions/variables.
 - **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/lib/utils` for conditional classes.
-- **Arrow Functions**: Always use arrow functions for component definitions and utility functions, except for Next.js pages.
+- **Arrow Functions**: Always use arrow functions for component definitions and utility functions, except for Next.js pages. This includes components added from Shadcn, which often declare functions. _(lint)_
 
 ## Import Conventions
 
-Use the `@/` alias for the `src/` directory. Group import statements in the following order:
+Use the `@/` alias for the `src/` directory. Group import statements in the following order _(lint)_:
 
 1. **Node.js Built-ins:** `fs`, `path`, `process`, etc.
 2. **External Packages:** `react`, `zod`, etc.
@@ -22,8 +24,13 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 
 ## Addresses
 
-- Get every on-site page address from `@/lib/addresses`; never build one by hand.
+- Get every on-site page address from `@/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
 - Get the address of a data file that the build writes, such as a content type's entry summaries, from `dataAddresses` in the same module.
+
+## Server and Browser
+
+- A module that reads files or the Git history starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
+- Components and hooks run in the browser, so they may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
 
 ## Exports
 
