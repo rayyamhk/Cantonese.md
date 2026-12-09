@@ -7,7 +7,7 @@ import { pageSeo, type SeoMeta } from '@/lib/pageSeo';
 // Read like a crawler reads JSON-LD, without knowing the shape of each node
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const findNode = (seo: SeoMeta, type: string): any =>
-  seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
+  seo.jsonLd['@graph'].find((node) => node['@type'] === type);
 
 const aboutUs = pageSeo({
   address: addresses.aboutUs,
@@ -43,7 +43,7 @@ describe('pageSeo', () => {
   });
 
   it('should leave out a breadcrumb and a main entity it was not given', () => {
-    expect(aboutUs.jsonLd?.['@graph']).toHaveLength(1);
+    expect(aboutUs.jsonLd['@graph']).toHaveLength(1);
   });
 
   describe('of a page under others', () => {

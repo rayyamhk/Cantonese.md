@@ -24,7 +24,7 @@ const idiom: Entry<'idioms'> = {
 // Read like a crawler reads JSON-LD, without knowing the shape of each node
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const findNode = (seo: SeoMeta, type: string): any =>
-  seo.jsonLd?.['@graph'].find((node) => node['@type'] === type);
+  seo.jsonLd['@graph'].find((node) => node['@type'] === type);
 
 describe('idiom SEO', () => {
   const listPage = seoProviders.idioms.listPage();

@@ -17,7 +17,7 @@ export type SeoMeta = {
   title: string; // Ends with the name of the site
   description: string;
   canonicalUrl: string;
-  jsonLd?: {
+  jsonLd: {
     '@context': 'https://schema.org';
     '@graph': Record<string, unknown>[];
   };
