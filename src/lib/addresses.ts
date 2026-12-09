@@ -1,7 +1,10 @@
 import type { ContentType } from '@/configurations/registry';
-import { homepage } from '../../package.json';
 
 const ORIGIN = 'https://cantonese.md';
+
+// The homepage in package.json. Not imported from there, because the checks of
+// a deployment load this module with Node, which would need { type: 'json' }.
+const REPOSITORY = 'https://github.com/rayyamhk/Cantonese.md';
 
 export type Address = {
   /** For links and navigation within the site. */
@@ -62,15 +65,15 @@ export const dataAddresses = {
 // Where the site leads readers on GitHub: the repository, the source of an
 // entry, a new issue and the accounts of contributors.
 export const githubAddresses = {
-  repository: homepage,
+  repository: REPOSITORY,
   entrySource: (entry: { contentType: ContentType; fileName: string }) =>
-    `${homepage}/blob/main/src/contents/${entry.contentType}/${encodeURIComponent(
+    `${REPOSITORY}/blob/main/src/contents/${entry.contentType}/${encodeURIComponent(
       entry.fileName,
     )}.md`,
   // From a template in .github/ISSUE_TEMPLATE, filled in for the reader to
   // send or change
   newIssue: (issue: { template: string; title: string; body: string }) =>
-    `${homepage}/issues/new?${new URLSearchParams(issue)}`,
+    `${REPOSITORY}/issues/new?${new URLSearchParams(issue)}`,
   profile: (login: string) => `https://github.com/${login}`,
   profilePicture: (login: string) => `https://github.com/${login}.png?size=32`,
 };
