@@ -103,7 +103,8 @@ export const seoProviders: SeoProviders = {
     ];
     return {
       listPage: () => {
-        const title = toTitle('廣東話歇後語大全：解構粵語民間智慧、意思與由來');
+        const name = '廣東話歇後語大全：解構粵語民間智慧、意思與由來';
+        const title = toTitle(name);
         const description =
           '收錄超過 200 個粵語歇後語，提供精準意思解釋、典故由來及生活化例句。暸解粵語文化必備手冊，助你探索和掌握最道地嘅粵語民間智慧。';
         const definedTermSetId = listPageAddress.jsonLdId('defined_term_set');
@@ -138,7 +139,7 @@ export const seoProviders: SeoProviders = {
               {
                 '@type': 'DefinedTermSet',
                 '@id': definedTermSetId,
-                name: title,
+                name,
                 description,
                 url: listPageAddress.canonicalUrl,
                 inLanguage: language,

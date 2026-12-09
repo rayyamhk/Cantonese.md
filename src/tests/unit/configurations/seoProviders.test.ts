@@ -82,6 +82,13 @@ describe('idiom SEO', () => {
     expect(term.inDefinedTermSet).toEqual({ '@id': termSet['@id'] });
   });
 
+  // The set is the idioms, not the page that lists them
+  it('should name the term set without the name of the site', () => {
+    expect(findNode(listPage, 'DefinedTermSet').name).toBe(
+      '廣東話歇後語大全：解構粵語民間智慧、意思與由來',
+    );
+  });
+
   it('should list the canonical address of every breadcrumb', () => {
     const breadcrumb = findNode(detailPage, 'BreadcrumbList');
     const items = breadcrumb.itemListElement.map(
