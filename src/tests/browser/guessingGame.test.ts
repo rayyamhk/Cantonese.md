@@ -1,0 +1,254 @@
+import type { Page } from '@playwright/test';
+import { expect, test, waitForReact } from './fixtures';
+import {
+  countMovements,
+  expectEntryPage,
+  getCards,
+  idioms,
+  listPath,
+  open,
+} from './helpers';
+
+test.describe('guessing game', () => {
+  const getGame = (page: Page) => page.locator('#guess');
+
+  // The paper and the options beside or below it, which keep one size
+  const getBoard = (page: Page) =>
+    getGame(page).locator('[data-slot=card]').locator('..');
+
+  const getBoardHeight = (page: Page) =>
+    getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
+
+  // Nothing may be cut off by the paper or squeezed out of the options
+  const fitsInBoard = (page: Page) =>
+    getBoard(page).evaluate((board) =>
+      [board, ...board.children].every(
+        (part) => part.scrollHeight <= part.clientHeight,
+      ),
+    );
+
+  const getListTop = (page: Page) =>
+    getCards(page)
+      .first()
+      .evaluate((card) => card.getBoundingClientRect().top + window.scrollY);
+
+  test('should be in view at #guess', async ({ page }) => {
+    await open(page, `${listPath}#guess`);
+    await expect(
+      page.getByRole('heading', { level: 2, name: '估一估' }),
+    ).toBeInViewport();
+  });
+
+  test('should play a round without moving the cards below, and start another', async ({
+    page,
+  }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+    const options = game.getByRole('group', { name: '答案選項' });
+    await expect(options.getByRole('button')).toHaveCount(4);
+
+    const height = await getBoardHeight(page);
+    const listTop = await getListTop(page);
+    const heights = new Set<number>();
+    const listTops = new Set<number>();
+    const terms = new Set<string>();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(game.getByText(`第 ${question}/10 題`)).toBeVisible();
+      const term = (await game
+        .getByRole('heading', { level: 3 })
+        .textContent())!;
+      const { answer } = idioms.find((idiom) => idiom.term === term)!;
+      terms.add(term);
+
+      await options.getByRole('button', { name: answer, exact: true }).click();
+      await expect(
+        game.locator('span', { hasText: /^估中咗！$/ }),
+      ).toBeVisible();
+      await expect(game.getByRole('status')).toHaveText('估中咗！');
+      await expect(
+        game.getByText(`── ${answer}`, { exact: true }),
+      ).toBeVisible();
+      expect(await fitsInBoard(page)).toBe(true);
+
+      const next = game.getByRole('button', {
+        name: question < 10 ? '下一題' : '睇結果',
+      });
+      heights.add(await getBoardHeight(page));
+      listTops.add(await getListTop(page));
+      await next.click();
+    }
+
+    await expect(game.getByText('10/10', { exact: true })).toBeVisible();
+    await expect(game.getByText('歇後語大師！', { exact: true })).toBeVisible();
+    // The first round of a new browser is always a new best score
+    await expect(game.getByRole('status')).toHaveText(
+      '你估中咗 10/10 題。歇後語大師！新紀錄！',
+    );
+    heights.add(await getBoardHeight(page));
+    listTops.add(await getListTop(page));
+
+    expect(terms.size).toBe(10);
+    expect([...heights]).toEqual([height]);
+    expect([...listTops]).toEqual([listTop]);
+
+    await game.getByRole('button', { name: '再玩一次' }).click();
+    await expect(game.getByText('第 1/10 題')).toBeVisible();
+    await expect(options.getByRole('button')).toHaveCount(4);
+  });
+
+  test('should play a round by keyboard alone', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await open(page, listPath);
+    const game = getGame(page);
+    const paper = game.locator('[data-slot=card]');
+    const options = game.getByRole('group', { name: '答案選項' });
+    await expect(options.getByRole('button')).toHaveCount(4);
+
+    // Into the game from the subtitle above it
+    await game.getByText('透過歇後語嘅謎面，揀出正確嘅謎底').click();
+    await page.keyboard.press('Tab');
+    await expect(options.getByRole('button').first()).toBeFocused();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(game.getByText(`第 ${question}/10 題`)).toBeVisible();
+      await page.keyboard.press(`${(question % 4) + 1}`);
+      await expect(paper).toBeFocused();
+      await expect(paper.getByRole('link', { name: '深入瞭解' })).toBeVisible();
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(paper).toBeFocused();
+    await expect(paper).toContainText('你估中咗');
+    await page.keyboard.press('Tab');
+    await expect(game.getByRole('button', { name: '再玩一次' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(game.getByText('第 1/10 題')).toBeVisible();
+    await expect(paper).toBeFocused();
+    await expect(paper).toContainText('── ？');
+  });
+
+  test('should number the options only where there is likely a keyboard', async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, listPath);
+    const option = getGame(page)
+      .getByRole('group', { name: '答案選項' })
+      .getByRole('button')
+      .first();
+
+    await expect(option.getByText('1', { exact: true })).toBeVisible({
+      visible: !isMobile,
+    });
+  });
+
+  // Answers the question on show, rightly or not, and returns the option chosen
+  const answerQuestion = async (page: Page, isRight: boolean) => {
+    const game = getGame(page);
+    const term = (await game.getByRole('heading', { level: 3 }).textContent())!;
+    const { answer } = idioms.find((idiom) => idiom.term === term)!;
+    const options = game.getByRole('group', { name: '答案選項' });
+    const option = isRight
+      ? options.getByRole('button', { name: answer, exact: true })
+      : options.getByRole('button').filter({ hasNotText: answer }).first();
+    await option.click();
+    return option;
+  };
+
+  const winRound = async (page: Page) => {
+    const game = getGame(page);
+    for (let question = 1; question <= 10; question++) {
+      await answerQuestion(page, true);
+      await game
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+    await expect(game.getByText('10/10', { exact: true })).toBeVisible();
+  };
+
+  test('should pop a right answer and shake a wrong one', async ({ page }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+
+    const right = await answerQuestion(page, true);
+    expect(await countMovements(right)).toBeGreaterThan(0);
+    await game.getByRole('button', { name: '下一題' }).click();
+
+    const wrong = await answerQuestion(page, false);
+    expect(await countMovements(wrong)).toBeGreaterThan(0);
+  });
+
+  test('should throw confetti for a winning round', async ({ page }) => {
+    await open(page, listPath);
+    await winRound(page);
+
+    const confetti = getGame(page).locator('[data-confetti]');
+    await expect(confetti).toBeVisible();
+    expect(await countMovements(confetti)).toBeGreaterThan(0);
+  });
+
+  test('should keep still with reduce motion, but still mark the answers', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, listPath);
+    const game = getGame(page);
+
+    const right = await answerQuestion(page, true);
+    await expect(right).toHaveAttribute('data-result', 'right');
+    await game.getByRole('button', { name: '下一題' }).click();
+    const wrong = await answerQuestion(page, false);
+    await expect(wrong).toHaveAttribute('data-result', 'wrong');
+    expect(await countMovements(game)).toBe(0);
+    await game.getByRole('button', { name: '下一題' }).click();
+
+    // Eight more questions, all right, for a score that deserves confetti
+    for (let question = 3; question <= 10; question++) {
+      await answerQuestion(page, true);
+      await game
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(game.getByText('9/10', { exact: true })).toBeVisible();
+    await expect(game.locator('[data-confetti]')).toBeHidden();
+    expect(await countMovements(game)).toBe(0);
+  });
+
+  test('should remember the best score after a reload, without problems', async ({
+    page,
+    problems,
+  }) => {
+    await open(page, listPath);
+    await expect(getGame(page).getByText(/最高分/)).toHaveCount(0);
+
+    await winRound(page);
+    await expect(
+      getGame(page).getByText('新紀錄！', { exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    await waitForReact(page);
+    await expect(getGame(page).getByText('最高分：10/10')).toBeVisible();
+    // The page's HTML has no best score, so React must not complain when it adds one
+    expect(problems).toEqual([]);
+  });
+
+  test('should lead from an answer to its entry', async ({ page }) => {
+    await open(page, listPath);
+    const game = getGame(page);
+    const term = (await game.getByRole('heading', { level: 3 }).textContent())!;
+
+    await game
+      .getByRole('group', { name: '答案選項' })
+      .getByRole('button')
+      .first()
+      .click();
+    await game.getByRole('link', { name: '深入瞭解' }).click();
+
+    await expectEntryPage(page, term);
+  });
+});

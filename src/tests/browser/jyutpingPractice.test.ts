@@ -1,0 +1,584 @@
+import type { Locator, Page } from '@playwright/test';
+import { addresses } from '@/lib/addresses';
+import { expect, test } from './fixtures';
+import { countMovements, type Idiom, idioms, open } from './helpers';
+
+test.describe('jyutping practice', () => {
+  const practicePath = addresses.jyutpingPractice.path;
+
+  // Every phrase has one reading, so the reading of what shows is known
+  const readings = new Map(
+    idioms.flatMap(({ term, termJyutping, answer, answerJyutping }) => [
+      [term, termJyutping],
+      [answer, answerJyutping],
+    ]),
+  );
+
+  // The card and what holds it, which keep one size
+  const getBoard = (page: Page) =>
+    page.getByRole('main').locator('[data-slot=card]').locator('..');
+
+  // Within the board, since the page may have other headings
+  const getPhrase = async (page: Page) =>
+    (await getBoard(page).getByRole('heading', { level: 2 }).textContent())!;
+
+  // The field under a character, the first one unless asked
+  const getField = (page: Page, index = 0) =>
+    getBoard(page).getByRole('textbox').nth(index);
+
+  const getBoardHeight = (page: Page) =>
+    getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
+
+  // What is cut off or pushed out sideways once nothing moves, which nothing
+  // may be, even on the narrowest phone. A shake moves a syllable sideways for
+  // a moment. The phrase's row scrolls sideways to the character typed, and
+  // its heading is read out but not shown.
+  const getOverflows = (page: Page) =>
+    getBoard(page).evaluate(async (board) => {
+      // An animation cut short, such as a fade that restarts, has moved too
+      await Promise.all(
+        board
+          .getAnimations({ subtree: true })
+          .map(({ finished }) => finished.catch(() => undefined)),
+      );
+      return [board, ...board.querySelectorAll(':not(h2)')]
+        .filter(
+          (part) =>
+            part.scrollHeight > part.clientHeight + 1 ||
+            (part.scrollWidth > part.clientWidth + 1 &&
+              part.getAttribute('role') !== 'group'),
+        )
+        .map((part) => part.outerHTML.slice(0, 200));
+    });
+
+  // What of the end screen the confetti covers, which none of it may be. The
+  // confetti lets the mouse through, so it is caught for a moment to find out.
+  const getUnderConfetti = (page: Page) =>
+    getBoard(page).evaluate((board) => {
+      const confetti = board.querySelector<HTMLElement>('[data-confetti]')!;
+      confetti.style.pointerEvents = 'auto';
+      const covered = [
+        ...board.querySelectorAll('p, button, [data-slot=badge], span'),
+      ]
+        .filter((part) => part.closest('[data-confetti]') === null)
+        .filter((part) => {
+          const box = part.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          );
+          return !part.contains(top);
+        })
+        .map((part) => part.textContent);
+      confetti.style.pointerEvents = '';
+      return covered;
+    });
+
+  // Only the phrases the game asks about with as many syllables as wanted: an
+  // idiom with one becomes an idiom of that phrase alone, which the game asks
+  // about once
+  const servePhrases = (page: Page, isWanted: (length: number) => boolean) =>
+    page.route('**/api/idioms.json', async (route) => {
+      const response = await route.fetch();
+      const summaries: Idiom[] = await response.json();
+      const isServed = (text: string, jyutping: string) =>
+        /^\p{Script=Han}+$/u.test(text) && isWanted(jyutping.split(' ').length);
+      const served = summaries.flatMap((summary) =>
+        [
+          [summary.term, summary.termJyutping],
+          [summary.answer, summary.answerJyutping],
+        ]
+          .filter(([text, jyutping]) => isServed(text!, jyutping!))
+          .map(([text, jyutping]) => ({
+            ...summary,
+            term: text,
+            termJyutping: jyutping,
+            answer: text,
+            answerJyutping: jyutping,
+          })),
+      );
+      expect(served.length).toBeGreaterThan(0);
+      await route.fulfill({ response, json: served });
+    });
+
+  // The longest phrases the game asks about
+  const serveLongestPhrases = (page: Page) =>
+    servePhrases(page, (length) => length >= 7);
+
+  // The phrase, a row of characters that scrolls sideways
+  const getRow = (page: Page) => getBoard(page).getByRole('group');
+
+  // How far a character is from the middle of the row, in pixels
+  const getOffCentre = (page: Page, index: number) =>
+    getRow(page).evaluate((row, index) => {
+      const middle = ({ x, width }: DOMRect) => x + width / 2;
+      return Math.abs(
+        middle(row.children[index]!.getBoundingClientRect()) -
+          middle(row.getBoundingClientRect()),
+      );
+    }, index);
+
+  const expectCentred = (page: Page, index: number) =>
+    expect.poll(() => getOffCentre(page, index)).toBeLessThan(1);
+
+  // The edges of the row that fade, and how the mask fades them
+  const getFades = (page: Page) =>
+    getRow(page).evaluate((row) => ({
+      start: row.hasAttribute('data-fade-start'),
+      end: row.hasAttribute('data-fade-end'),
+      isMasked: getComputedStyle(row).maskImage.includes('rgba(0, 0, 0, 0)'),
+    }));
+
+  const typeAnswer = async (page: Page, isRight: boolean) => {
+    const reading = readings.get(await getPhrase(page))!;
+    // A wrong tone on every syllable shows the most under the phrase
+    const typed = isRight
+      ? reading
+      : reading.replace(/\d/g, (tone) => (tone === '1' ? '2' : '1'));
+    // Pasted, which fills the fields from the first
+    await getField(page).fill(typed);
+    await page.getByRole('button', { name: '提交' }).click();
+  };
+
+  test('should be linked from the header, after 歇後語', async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, addresses.home.path);
+    if (isMobile) {
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: '開啟選單' })
+        .click();
+    }
+    const nav = page.getByRole(isMobile ? 'dialog' : 'banner');
+    const link = nav.getByRole('link', { name: '粵拼練習' });
+    // Across the header on a wide screen, and down the menu on a phone
+    const placeOf = async (item: Locator) => {
+      const box = (await item.boundingBox())!;
+      return isMobile ? box.y : box.x;
+    };
+    const before = isMobile
+      ? nav.getByRole('link', { name: '歇後語' })
+      : nav.getByRole('button', { name: '粵語文化' });
+    const after = nav.getByRole('link', { name: '關於我哋' });
+
+    expect(await placeOf(before)).toBeLessThan(await placeOf(link));
+    expect(await placeOf(link)).toBeLessThan(await placeOf(after));
+
+    await link.click();
+    await expect(page).toHaveURL(practicePath);
+    await expect(
+      page.getByRole('heading', { level: 1, name: '粵拼練習' }),
+    ).toBeVisible();
+  });
+
+  test('should play a round without changing size, and start another', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const height = await getBoardHeight(page);
+    const heights = new Set<number>();
+    const phrases = new Set<string>();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+      phrases.add(await getPhrase(page));
+
+      await typeAnswer(page, true);
+      await expect(getBoard(page).getByText('答啱！')).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      heights.add(await getBoardHeight(page));
+
+      await page
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(page.getByText('10/10', { exact: true })).toBeVisible();
+    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
+    // The first round of a new browser is always a new best score
+    await expect(getBoard(page).getByText('新紀錄！')).toBeVisible();
+    const confetti = getBoard(page).locator('[data-confetti]');
+    await expect(confetti).toBeVisible();
+    expect(await countMovements(confetti)).toBeGreaterThan(0);
+    expect(await getUnderConfetti(page)).toEqual([]);
+    heights.add(await getBoardHeight(page));
+
+    expect(phrases.size).toBe(10);
+    expect([...heights]).toEqual([height]);
+
+    await page.getByRole('button', { name: '再玩一次' }).click();
+    await expect(page.getByText('第 1/10 題')).toBeVisible();
+    await expect(getField(page)).toBeVisible();
+  });
+
+  test('should play a round by keyboard alone', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+
+    // Into the game from the heading above it
+    await page.getByRole('heading', { level: 1, name: '粵拼練習' }).click();
+    await page.keyboard.press('Tab');
+    await expect(getField(page)).toBeFocused();
+
+    for (let question = 1; question <= 10; question++) {
+      await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+      await page.keyboard.type(readings.get(await getPhrase(page))!);
+      await page.keyboard.press('Enter');
+      await expect(
+        page.getByRole('button', { name: question < 10 ? '下一題' : '睇結果' }),
+      ).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
+    await expect(page.getByRole('button', { name: '再玩一次' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('第 1/10 題')).toBeVisible();
+    await expect(getField(page)).toBeFocused();
+  });
+
+  test('should keep the text in the fields big enough that a phone does not zoom in', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+
+    const sizes = await getBoard(page)
+      .getByRole('textbox')
+      .evaluateAll((fields) =>
+        fields.map((field) => parseFloat(getComputedStyle(field).fontSize)),
+      );
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+
+  test('should fit the longest syllables in a field', async ({ page }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const syllables = new Set(
+      [...readings.values()].flatMap((reading) => reading.split(' ')),
+    );
+    const longest = Math.max(...[...syllables].map(({ length }) => length));
+
+    for (const syllable of syllables) {
+      if (syllable.length === longest) {
+        // Typed in the last field, which keeps the focus
+        const field = getBoard(page).getByRole('textbox').last();
+        await field.fill(syllable);
+        await expect(field).toHaveValue(syllable);
+        expect(
+          await field.evaluate(
+            (field) => field.scrollWidth <= field.clientWidth,
+          ),
+        ).toBe(true);
+      }
+    }
+  });
+
+  test('should explain an answer that is not ready, with nothing moving', async ({
+    page,
+  }) => {
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const height = await getBoardHeight(page);
+    const submitButton = page.getByRole('button', { name: '提交' });
+    const place = (await submitButton.boundingBox())!;
+
+    // The longest explanation
+    await getField(page).fill('lou');
+    await submitButton.click();
+
+    await expect(getBoard(page).getByText(/未有聲調/)).toBeVisible();
+    await expect(getField(page)).toBeFocused();
+    expect(await getOverflows(page)).toEqual([]);
+    expect(await getBoardHeight(page)).toBe(height);
+    expect(await submitButton.boundingBox()).toEqual(place);
+  });
+
+  test('should put 提交 first, as wide as 睇答案', async ({ page }) => {
+    await open(page, practicePath);
+    const submitButton = (await page
+      .getByRole('button', { name: '提交' })
+      .boundingBox())!;
+    const reveal = (await page
+      .getByRole('button', { name: '睇答案' })
+      .boundingBox())!;
+
+    expect(submitButton.x).toBeLessThan(reveal.x);
+    expect(submitButton.y).toBe(reveal.y);
+    expect(submitButton.width).toBe(reveal.width);
+  });
+
+  test('should pop right syllables and shake wrong ones', async ({ page }) => {
+    await open(page, practicePath);
+    const board = getBoard(page);
+
+    // Which animation each has, even once it has finished
+    const getAnimationNames = (result: 'right' | 'wrong') =>
+      board
+        .locator(`[data-result=${result}]`)
+        .evaluateAll((syllables) =>
+          syllables.map((syllable) => getComputedStyle(syllable).animationName),
+        );
+
+    await typeAnswer(page, true);
+    await expect(board.locator('[data-result=right]').first()).toBeVisible();
+    expect(new Set(await getAnimationNames('right'))).toEqual(new Set(['pop']));
+    await page.getByRole('button', { name: '下一題' }).click();
+
+    await typeAnswer(page, false);
+    await expect(board.locator('[data-result=wrong]').first()).toBeVisible();
+    expect(new Set(await getAnimationNames('wrong'))).toEqual(
+      new Set(['shake']),
+    );
+  });
+
+  test('should keep still with reduce motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, practicePath);
+    const board = getBoard(page);
+
+    // One wrong, then the rest right, for a streak, a full progress bar and
+    // confetti. The syllables are still marked.
+    for (let question = 1; question <= 10; question++) {
+      await typeAnswer(page, question > 1);
+      await expect(
+        board.locator(`[data-result=${question > 1 ? 'right' : 'wrong'}]`),
+      ).not.toHaveCount(0);
+      expect(await countMovements(board)).toBe(0);
+      await page
+        .getByRole('button', { name: question < 10 ? '下一題' : '睇結果' })
+        .click();
+    }
+
+    await expect(getBoard(page).getByText('好掂！')).toBeVisible();
+    await expect(board.locator('[data-confetti]')).toBeHidden();
+    expect(await countMovements(board)).toBe(0);
+  });
+
+  // The longest phrases, on a window as wide or as narrow as given: wide
+  // enough for any of them, or as narrow as phones get, where none fits
+  const openLongest = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 800 });
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    return readings.get(await getPhrase(page))!.split(' ');
+  };
+
+  const getScroll = (page: Page) =>
+    getRow(page).evaluate((row) => ({
+      left: row.scrollLeft,
+      end: row.scrollWidth - row.clientWidth,
+    }));
+
+  test('should keep a phrase that fits still, in the middle of the row', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 1280);
+    const phraseOffCentre = () =>
+      getRow(page).evaluate((row) => {
+        const { x, width } = row.getBoundingClientRect();
+        const left = row.firstElementChild!.getBoundingClientRect().left;
+        const right = row.lastElementChild!.getBoundingClientRect().right;
+        return Math.abs((left + right) / 2 - (x + width / 2));
+      });
+
+    expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
+    expect(await phraseOffCentre()).toBeLessThan(1);
+    for (let index = 1; index <= syllables.length; index++) {
+      await getField(page).fill(syllables.slice(0, index).join(' '));
+      expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
+      expect(await getFades(page)).toEqual({
+        start: false,
+        end: false,
+        isMasked: false,
+      });
+    }
+  });
+
+  test('should keep a phrase of 4 characters still on most phones', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await servePhrases(page, (length) => length === 4);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+
+    expect(await getScroll(page)).toEqual({ left: 0, end: 0 });
+  });
+
+  test('should scroll a phrase too long for the row to the character being typed', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 320);
+    const middle = Math.floor(syllables.length / 2);
+
+    // From its start, as far as the row can, then to the middle
+    expect((await getScroll(page)).left).toBe(0);
+    expect((await getScroll(page)).end).toBeGreaterThan(0);
+    await getField(page).fill(`${syllables.slice(0, middle).join(' ')} `);
+    await expectCentred(page, middle);
+
+    // Swiped away, and back with the next key
+    await getRow(page).evaluate((row) =>
+      row.scrollBy({ left: -1000, behavior: 'instant' }),
+    );
+    expect(await getOffCentre(page, middle)).toBeGreaterThan(10);
+    await page.keyboard.press('a');
+    await expectCentred(page, middle);
+
+    // To its end, as far as the row can
+    await getField(page).fill(syllables.join(' '));
+    await expect
+      .poll(async () => {
+        const { left, end } = await getScroll(page);
+        return end - left;
+      })
+      .toBeLessThan(1);
+
+    // Answered with every tone wrong, back at the first wrong syllable
+    await typeAnswer(page, false);
+    await expect.poll(async () => (await getScroll(page)).left).toBe(0);
+
+    // A new phrase starts at its start at once
+    await getRow(page).evaluate((row) =>
+      row.scrollBy({ left: 1000, behavior: 'instant' }),
+    );
+    await page.getByRole('button', { name: '下一題' }).click();
+    await expect(getField(page)).toHaveValue('');
+    expect((await getScroll(page)).left).toBe(0);
+  });
+
+  test('should fade the row only on the side with more characters', async ({
+    page,
+  }) => {
+    const syllables = await openLongest(page, 320);
+
+    await expect
+      .poll(() => getFades(page))
+      .toEqual({ start: false, end: true, isMasked: true });
+
+    await getField(page).fill(syllables.join(' '));
+    await expect
+      .poll(() => getFades(page))
+      .toEqual({ start: true, end: false, isMasked: true });
+  });
+
+  test('should let a keyboard scroll the row once answered', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
+    await openLongest(page, 320);
+    await typeAnswer(page, false);
+    await expect(page.getByRole('button', { name: '下一題' })).toBeFocused();
+
+    // Back past the link to report the reading
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(getRow(page)).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(async () => (await getScroll(page)).left)
+      .toBeGreaterThan(0);
+  });
+
+  test('should jump to the character being typed with reduce motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const syllables = await openLongest(page, 320);
+    const middle = Math.floor(syllables.length / 2);
+
+    await getField(page).fill(`${syllables.slice(0, middle).join(' ')} `);
+    expect(await getOffCentre(page, middle)).toBeLessThan(1);
+  });
+
+  test('should keep the streak clear of the top row, on the longest phrases', async ({
+    page,
+  }) => {
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const streak = page.getByText(/^連中 \d+ 題/);
+    const topRow = page.getByText(/^第 \d+\/\d+ 題$/);
+
+    for (let question = 1; question <= 3; question++) {
+      await typeAnswer(page, true);
+      await expect(getBoard(page).getByText('答啱！')).toBeVisible();
+      if (question >= 2) {
+        const corner = (await streak.boundingBox())!;
+        expect(corner.y + corner.height).toBeLessThanOrEqual(
+          (await topRow.boundingBox())!.y,
+        );
+      }
+      await page.getByRole('button', { name: '下一題' }).click();
+    }
+  });
+
+  test('should show the reference below the board, fitting a phone', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    // What holds the tables, under its heading
+    const tones = page.getByRole('table', { name: '六個聲調' });
+    await expect(tones).toBeVisible();
+    const reference = tones.locator('..');
+    const heading = reference.getByRole('heading', {
+      level: 2,
+      name: '粵拼對照表',
+    });
+    await expect(heading).toBeVisible();
+    const board = (await getBoard(page).boundingBox())!;
+
+    // Directly below the board
+    expect((await heading.boundingBox())!.y).toBeGreaterThan(
+      board.y + board.height,
+    );
+
+    // Nothing in it is cut off or pushed out sideways, even on a phone
+    expect(
+      await reference.evaluate((element) =>
+        [element, ...element.querySelectorAll('*')]
+          .filter(
+            (part) =>
+              part.scrollWidth > part.clientWidth + 1 ||
+              part.getBoundingClientRect().right >
+                document.documentElement.clientWidth,
+          )
+          .map((part) => part.outerHTML.slice(0, 200)),
+      ),
+    ).toEqual([]);
+  });
+
+  test('should fit the longest phrases, answered wrong', async ({ page }) => {
+    await serveLongestPhrases(page);
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const height = await getBoardHeight(page);
+    const total = Number(
+      (await page.getByText(/^第 1\/\d+ 題$/).textContent())!.match(
+        /\/(\d+)/,
+      )![1],
+    );
+
+    for (let question = 1; question <= total; question++) {
+      await typeAnswer(page, false);
+      await expect(getBoard(page).getByText('答錯！')).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      expect(await getBoardHeight(page)).toBe(height);
+      await page
+        .getByRole('button', { name: question < total ? '下一題' : '睇結果' })
+        .click();
+    }
+  });
+});
