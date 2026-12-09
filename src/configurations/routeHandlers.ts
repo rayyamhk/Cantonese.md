@@ -3,6 +3,7 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import { entries } from '@/lib/entries';
 import { getPage, getSuggestions } from '@/lib/entrySelection';
+import { defaultListAddress } from '@/lib/listAddress';
 import type { ContentType } from './registry';
 import type { Entry, EntrySummary } from './types';
 
@@ -52,7 +53,8 @@ export const routeHandlers: RouterHandlers = {
 
     return {
       props: {
-        firstPage: getPage(summaries, { order: 'newest', page: 1 }),
+        // What the list shows until the browser reads the address
+        firstPage: getPage(summaries, defaultListAddress),
         entryCount: summaries.length,
       },
     };
