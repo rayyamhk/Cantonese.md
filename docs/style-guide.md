@@ -22,7 +22,7 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 4. **Relative Imports:** `./`, `..`, etc.
 5. **Side Effects:** `"@/styles/globals.css"`
 
-Within each group, sort the imports alphabetically by what they import, whatever the case of the letters, so `../` comes before `./`. Side effects keep their order, since it can matter. `pnpm lint --fix` sorts them.
+Within each group, sort the imports alphabetically by what they import, whatever the case of the letters, so `../` comes before `./`. A package without a scope, such as `react`, goes before every package with one, such as `@tabler/icons-react`. Side effects keep their order, since it can matter. `pnpm lint --fix` sorts them.
 
 ## Addresses
 
