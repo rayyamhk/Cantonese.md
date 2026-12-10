@@ -12,7 +12,7 @@ import {
   getThemeChoice,
   subscribeToTheme,
   type ThemeChoice,
-} from './theme';
+} from '@/features/theme/lib/theme';
 
 const choices = [
   { value: 'light', label: '淺色', Icon: IconSun },

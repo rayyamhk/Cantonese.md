@@ -3,7 +3,7 @@ import { IconMenu2, IconSearch } from '@tabler/icons-react';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { SearchBar } from '@/features/search/components/SearchBar';
 import { SearchModal } from '@/features/search/components/SearchModal';
-import { ThemeSwitch } from '@/features/theme/ThemeSwitch';
+import { ThemeSwitch } from '@/features/theme/components/ThemeSwitch';
 import { addresses } from '@/lib/addresses';
 import { Button } from './Button';
 import { ButtonLink } from './ButtonLink';
