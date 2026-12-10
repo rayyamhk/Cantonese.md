@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
 import type { JyutpingState } from '@/features/idioms/hooks/useJyutping';
-import type { Entry } from '@/features/idioms/lib/types';
+import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
@@ -28,7 +28,7 @@ export const HeroSection = ({
   jyutping,
   children,
 }: {
-  entry: Entry;
+  entry: IdiomEntry;
   jyutping: JyutpingState;
   children: ReactNode; // The heading, which differs between content types
 }) => {

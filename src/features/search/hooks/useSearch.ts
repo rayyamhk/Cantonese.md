@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { idiomSearchParts } from '@/features/idioms/lib/idiomSearchParts';
 import { findMatches } from '@/features/search/lib/entrySearch';
 
 const LIMIT = 50;
@@ -23,7 +22,7 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
   const summaries = loadState.status === 'ready' ? loadState.summaries : [];
 
   const getState = (): SearchState => {
-    const matches = findMatches(summaries, query, idiomSearchParts);
+    const matches = findMatches(summaries, query);
     if (!matches) {
       return { status: 'idle' };
     }

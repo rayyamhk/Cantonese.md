@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { findMatches } from '@/features/search/lib/entrySearch';
 import { formatProblems } from './entries';
 import { idiomEntries } from './idiomEntries';
-import { idiomSearchParts } from './idiomSearchParts';
 
 describe('Entries', () => {
   it('should have no problems', () => {
@@ -40,9 +39,7 @@ describe('Search', () => {
   ])('should find every entry by its %s', (_, getQuery) => {
     const missing = summaries.filter(
       (summary) =>
-        !findMatches(summaries, getQuery(summary), idiomSearchParts)!.includes(
-          summary,
-        ),
+        !findMatches(summaries, getQuery(summary))!.includes(summary),
     );
     expect(missing.map(({ term }) => term)).toEqual([]);
   });
@@ -52,10 +49,7 @@ describe('Search', () => {
       [...term].map((_, index, all) => all.slice(0, index + 1).join('')),
     );
     const misplaced = queries.filter(
-      (query) =>
-        !findMatches(summaries, query, idiomSearchParts)![0]!.term.startsWith(
-          query,
-        ),
+      (query) => !findMatches(summaries, query)![0]!.term.startsWith(query),
     );
     expect(misplaced).toEqual([]);
   });

@@ -29,7 +29,7 @@ const isRejected = async (code: string, filePath: string) => {
 };
 
 const importEntries =
-  "import { createEntries } from '@/features/idioms/lib/entries';\nexport const e = createEntries;\n";
+  "import { createIdiomEntries } from '@/features/idioms/lib/entries';\nexport const e = createIdiomEntries;\n";
 
 describe('the lint rule on server-only modules', () => {
   it.each([

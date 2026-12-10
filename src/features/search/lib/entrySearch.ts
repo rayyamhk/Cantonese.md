@@ -1,11 +1,23 @@
 import { sortEntries } from '@/features/idioms/lib/entrySelection';
-import type { EntrySummary } from '@/features/idioms/lib/types';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
-// A piece of an entry that a search looks at, such as its term
-export type SearchPart = {
+// A piece of an idiom that a search looks at, such as its term
+type SearchPart = {
   text: string;
   jyutping: string;
 };
+
+// What a search looks at in an idiom, the most important first: the term,
+// then the answer
+const getSearchParts = ({
+  term,
+  termJyutping,
+  answer,
+  answerJyutping,
+}: Idiom): SearchPart[] => [
+  { text: term, jyutping: termJyutping },
+  { text: answer, jyutping: answerJyutping },
+];
 
 type Range = {
   start: number;
@@ -18,12 +30,7 @@ type JyutpingQuery = {
 };
 
 // The matches, best first, or undefined when there is nothing to search for.
-// Each entry gives its parts in reading order, the most important first.
-export const findMatches = <S extends EntrySummary>(
-  entries: S[],
-  query: string,
-  toSearchParts: (entry: S) => SearchPart[],
-) => {
+export const findMatches = (idioms: Idiom[], query: string) => {
   const textQuery = normalizeText(query);
   const jyutpingQuery = parseJyutping(query);
 
@@ -31,14 +38,14 @@ export const findMatches = <S extends EntrySummary>(
     return undefined;
   }
 
-  return sortEntries(entries, 'newest')
-    .map((entry) => ({
-      entry,
-      rank: getRank(toSearchParts(entry), textQuery, jyutpingQuery),
+  return sortEntries(idioms, 'newest')
+    .map((idiom) => ({
+      idiom,
+      rank: getRank(getSearchParts(idiom), textQuery, jyutpingQuery),
     }))
     .filter(({ rank }) => rank !== NO_MATCH)
     .toSorted((a, b) => a.rank - b.rank)
-    .map(({ entry }) => entry);
+    .map(({ idiom }) => idiom);
 };
 
 const NO_MATCH = Infinity;

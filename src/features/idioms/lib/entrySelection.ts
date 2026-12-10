@@ -1,4 +1,4 @@
-import type { EntrySummary } from './types';
+import type { Idiom } from './idiomSchema';
 
 export const entryOrders = [
   'newest',
@@ -9,7 +9,7 @@ export const entryOrders = [
 
 export type EntryOrder = (typeof entryOrders)[number];
 
-type Comparator = (a: EntrySummary, b: EntrySummary) => number;
+type Comparator = (a: Idiom, b: Idiom) => number;
 
 const PAGE_SIZE = 8;
 
@@ -30,10 +30,7 @@ const comparators: Record<EntryOrder, Comparator> = {
 };
 
 // Many entries were added at the same time, so ties are settled by file name
-export const sortEntries = <S extends EntrySummary>(
-  entries: S[],
-  order: EntryOrder,
-) =>
+export const sortEntries = (entries: Idiom[], order: EntryOrder) =>
   entries.toSorted(
     (a, b) => comparators[order](a, b) || compareText(a.fileName, b.fileName),
   );
@@ -41,8 +38,8 @@ export const sortEntries = <S extends EntrySummary>(
 export const getTotalPages = (entryCount: number) =>
   Math.ceil(entryCount / PAGE_SIZE);
 
-export const getPage = <S extends EntrySummary>(
-  entries: S[],
+export const getPage = (
+  entries: Idiom[],
   { order, page }: { order: EntryOrder; page: number },
 ) =>
   sortEntries(entries, order).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -55,10 +52,7 @@ const SUGGESTION_COUNT = 4;
 const SUGGESTION_STEPS = [1, 4, 16, 64];
 
 // The newest entries or, given the current entry, a fixed choice that differs per entry
-export const getSuggestions = <S extends EntrySummary>(
-  entries: S[],
-  currentFileName?: string,
-) => {
+export const getSuggestions = (entries: Idiom[], currentFileName?: string) => {
   const sorted = sortEntries(entries, 'newest');
   const currentIndex = sorted.findIndex(
     ({ fileName }) => fileName === currentFileName,
@@ -78,8 +72,8 @@ export const getSuggestions = <S extends EntrySummary>(
   return [...new Set([...stepped, ...others])].slice(0, SUGGESTION_COUNT);
 };
 
-export const sampleSuggestions = <S extends EntrySummary>(
-  entries: S[],
+export const sampleSuggestions = (
+  entries: Idiom[],
   currentFileName?: string,
   random = Math.random,
 ) => {

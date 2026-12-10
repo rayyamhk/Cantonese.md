@@ -8,9 +8,9 @@ import {
   sortEntries,
   type EntryOrder,
 } from './entrySelection';
-import type { EntrySummary } from './types';
+import type { Idiom } from './idiomSchema';
 
-const getFileNames = (summaries: EntrySummary[]) =>
+const getFileNames = (summaries: Idiom[]) =>
   summaries.map(({ fileName }) => fileName);
 
 describe('sortEntries', () => {

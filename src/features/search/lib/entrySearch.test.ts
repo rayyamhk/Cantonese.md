@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { idiomSearchParts } from '@/features/idioms/lib/idiomSearchParts';
 import { createSummary } from '@/testing/mocks/summaries';
 import { findMatches } from './entrySearch';
 
@@ -33,11 +32,9 @@ const 牡丹 = createSummary('牛𡁻牡丹', {
 });
 
 const search = (query: string) =>
-  findMatches(
-    [啞仔, 賣魚佬, 石罅米, 卡拉OK, 牡丹],
-    query,
-    idiomSearchParts,
-  )?.map(({ term }) => term);
+  findMatches([啞仔, 賣魚佬, 石罅米, 卡拉OK, 牡丹], query)?.map(
+    ({ term }) => term,
+  );
 
 describe('query', () => {
   it.each(['', ' ', '　', '，', '──', '...'])(
@@ -135,7 +132,6 @@ describe('order', () => {
         }),
       ),
       query,
-      idiomSearchParts,
     )?.map(({ fileName }) => fileName);
 
   // From the worst to the best, each newer than the next one
@@ -254,7 +250,7 @@ describe('order', () => {
 
   it('should leave the original list alone', () => {
     const entries = [石罅米, 卡拉OK, 啞仔];
-    findMatches(entries, '石', idiomSearchParts);
+    findMatches(entries, '石');
     expect(entries).toEqual([石罅米, 卡拉OK, 啞仔]);
   });
 });

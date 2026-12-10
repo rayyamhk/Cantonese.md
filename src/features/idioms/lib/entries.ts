@@ -3,14 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import type z from 'zod';
 import { sortEntries } from './entrySelection';
-import type {
-  BaseFrontmatter,
-  Entry,
-  EntryHistory,
-  EntrySummary,
-} from './types';
+import {
+  IdiomFrontmatterSchema,
+  type Idiom,
+  type IdiomEntry,
+} from './idiomSchema';
+import type { EntryHistory } from './types';
 
 export type EntryProblem = {
   path: string; // Relative to the project root
@@ -25,12 +24,13 @@ type EntryFile = {
   messages: string[]; // Problems found in this file alone
 };
 
-type EntriesConfig<F extends BaseFrontmatter> = {
-  directory: string; // Holds the Markdown files of one content type
-  schema: z.ZodType<F>;
-  fileNameField: keyof F & string; // The frontmatter field that the file name must equal
+type IdiomEntriesConfig = {
+  directory: string; // Holds the Markdown files of the idioms
   getHistory: (filePath: string) => EntryHistory;
 };
+
+// The frontmatter field that the file name must equal
+const fileNameField = 'term';
 
 const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);
@@ -67,13 +67,11 @@ const findProblems = (
   return [...noEntries, ...fileProblems];
 };
 
-// The entries of one content type, read from its folder of Markdown files
-export const createEntries = <F extends BaseFrontmatter>({
+// The idioms, read from their folder of Markdown files
+export const createIdiomEntries = ({
   directory,
-  schema,
-  fileNameField,
   getHistory,
-}: EntriesConfig<F>) => {
+}: IdiomEntriesConfig) => {
   const readEntryFile = (fileName: string): EntryFile => {
     const filePath = path.join(directory, `${fileName}.md`);
     const file = { fileName, path: filePath };
@@ -92,9 +90,11 @@ export const createEntries = <F extends BaseFrontmatter>({
 
     const { data: frontmatter, content } = parsed;
 
-    schema.safeParse(frontmatter).error?.issues.forEach((issue) => {
-      messages.push([...issue.path, issue.message].join(': '));
-    });
+    IdiomFrontmatterSchema.safeParse(frontmatter).error?.issues.forEach(
+      (issue) => {
+        messages.push([...issue.path, issue.message].join(': '));
+      },
+    );
 
     const expectedFileName = frontmatter[fileNameField];
     if (typeof expectedFileName === 'string' && expectedFileName !== fileName) {
@@ -127,8 +127,8 @@ export const createEntries = <F extends BaseFrontmatter>({
     return { files, problems: findProblems(files, directory) };
   };
 
-  const toSummary = (file: EntryFile): EntrySummary<F> => ({
-    ...schema.parse(file.frontmatter),
+  const toSummary = (file: EntryFile): Idiom => ({
+    ...IdiomFrontmatterSchema.parse(file.frontmatter),
     ...getHistory(file.path),
     fileName: file.fileName,
   });
@@ -138,7 +138,7 @@ export const createEntries = <F extends BaseFrontmatter>({
 
     problems: () => read().problems,
 
-    get: (fileName: string): Entry<F> | undefined => {
+    get: (fileName: string): IdiomEntry | undefined => {
       const { files, problems } = read();
       const file = files.find((file) => file.fileName === fileName);
 
@@ -158,7 +158,7 @@ export const createEntries = <F extends BaseFrontmatter>({
     },
 
     // Newest first
-    list: ({ skipInvalid = false } = {}): EntrySummary<F>[] => {
+    list: ({ skipInvalid = false } = {}): Idiom[] => {
       const { files, problems } = read();
 
       if (problems.length > 0 && !skipInvalid) {
@@ -176,6 +176,4 @@ export const createEntries = <F extends BaseFrontmatter>({
   };
 };
 
-export type Entries<F extends BaseFrontmatter = BaseFrontmatter> = ReturnType<
-  typeof createEntries<F>
->;
+export type IdiomEntries = ReturnType<typeof createIdiomEntries>;

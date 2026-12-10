@@ -1,9 +1,8 @@
 // Server only
 
 import path from 'node:path';
-import { createEntries } from './entries';
+import { createIdiomEntries } from './entries';
 import { entryHistory } from './entryHistory';
-import { IdiomFrontmatterSchema } from './idiomSchema';
 
 const getIdiomsDirectory = () =>
   path.join(process.cwd(), 'src', 'contents', 'idioms');
@@ -12,9 +11,7 @@ const getIdiomsDirectory = () =>
 export const getIdiomFilePath = (fileName: string) =>
   path.join(getIdiomsDirectory(), `${fileName}.md`);
 
-export const idiomEntries = createEntries({
+export const idiomEntries = createIdiomEntries({
   directory: getIdiomsDirectory(),
-  schema: IdiomFrontmatterSchema,
-  fileNameField: 'term',
   getHistory: entryHistory.get,
 });

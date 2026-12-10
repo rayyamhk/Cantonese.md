@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
-import { createEntries } from '@/features/idioms/lib/entries';
-import { IdiomFrontmatterSchema } from '@/features/idioms/lib/idiomSchema';
+import { createIdiomEntries } from '@/features/idioms/lib/entries';
 import type { EntryHistory } from '@/features/idioms/lib/types';
 
 type TestIdiom = {
@@ -72,10 +71,8 @@ ${content}`,
     writeIdiom(fileName, idiom),
   );
 
-  const entries = createEntries({
+  const entries = createIdiomEntries({
     directory: path.join(directory, 'idioms'),
-    schema: IdiomFrontmatterSchema,
-    fileNameField: 'term',
     getHistory: (filePath) => histories.get(filePath)!,
   });
 

@@ -6,19 +6,3 @@ export type EntryHistory = {
   createdAt: string;
   updatedAt: string;
 };
-
-// What code for any content type reads from the frontmatter: the id, and the
-// Jyutping of the term, which the entries are sorted by
-export type BaseFrontmatter = { id: string; termJyutping: string };
-
-// The frontmatter of an entry, with its history and the name of its file. Each
-// content type has frontmatter of its own.
-export type EntrySummary<F extends BaseFrontmatter = BaseFrontmatter> = F &
-  EntryHistory & {
-    fileName: string;
-  };
-
-export type Entry<F extends BaseFrontmatter = BaseFrontmatter> =
-  EntrySummary<F> & {
-    content: string;
-  };

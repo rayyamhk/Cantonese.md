@@ -1,13 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatProblems, type Entries } from '@/features/idioms/lib/entries';
+import {
+  formatProblems,
+  type IdiomEntries,
+} from '@/features/idioms/lib/entries';
 import { entryHistory } from '@/features/idioms/lib/entryHistory';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
-  entries?: Entries;
+  entries?: IdiomEntries;
   outputDirectory?: string; // What the site serves, which holds the data files
   skipInvalid?: boolean;
 };

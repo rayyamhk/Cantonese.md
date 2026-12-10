@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Entries } from '@/features/idioms/lib/entries';
+import type { IdiomEntries } from '@/features/idioms/lib/entries';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 
@@ -13,13 +13,13 @@ type SitemapEntry = {
 };
 
 type Options = {
-  entries?: Entries;
+  entries?: IdiomEntries;
   outputDirectory?: string;
 };
 
 const indent = (str: string, level: number) => '  '.repeat(level) + str;
 
-const generateSitemap = (entries: Entries, outputDirectory: string) => {
+const generateSitemap = (entries: IdiomEntries, outputDirectory: string) => {
   const outputPath = path.join(outputDirectory, 'sitemap.xml');
   const urls: SitemapEntry[] = [];
 
