@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { addresses } from '@/lib/addresses';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdioms } from '@/testing/mocks/idioms';
-import { render, screen } from '@/testing/test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 import { Header } from './Header';
 
 vi.mock('next/router', () => ({
@@ -49,5 +50,47 @@ describe('Header search shortcut', () => {
     await user.keyboard(keys);
 
     expect(querySearchBox()).not.toBeInTheDocument();
+  });
+});
+
+// What is shown on which screen is tested in a browser
+describe('Header links', () => {
+  const getNames = (items: Iterable<Element>) =>
+    Array.from(items, (item) => item.textContent.trim());
+
+  it('should put 粵拼 after the menu of 粵語文化, on a wide screen', () => {
+    render(<Header />);
+    const [nav] = screen.getAllByRole('navigation');
+
+    expect(getNames(nav!.querySelectorAll('a, button'))).toEqual([
+      '首頁',
+      '粵語文化',
+      '粵拼',
+      '關於我哋',
+      '點樣貢獻',
+    ]);
+    expect(within(nav!).getByRole('link', { name: '粵拼' })).toHaveAttribute(
+      'href',
+      addresses.jyutping.path,
+    );
+  });
+
+  it('should put 粵拼 after 歇後語, in the menu of a phone', async () => {
+    render(<Header />);
+    await user.click(screen.getByRole('button', { name: '開啟選單' }));
+    const menu = screen.getByRole('dialog');
+
+    expect(getNames(within(menu).getAllByRole('link'))).toEqual([
+      'Cantonese.md',
+      '首頁',
+      '歇後語',
+      '粵拼',
+      '關於我哋',
+      '點樣貢獻',
+    ]);
+    expect(within(menu).getByRole('link', { name: '粵拼' })).toHaveAttribute(
+      'href',
+      addresses.jyutping.path,
+    );
   });
 });

@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
 import { countMovements, type Idiom, idioms, open } from './helpers';
@@ -139,39 +139,6 @@ test.describe('jyutping practice', () => {
     await getField(page).fill(typed);
     await page.getByRole('button', { name: '提交' }).click();
   };
-
-  test('should be linked from the header, after 歇後語', async ({
-    page,
-    isMobile,
-  }) => {
-    await open(page, addresses.home.path);
-    if (isMobile) {
-      await page
-        .getByRole('banner')
-        .getByRole('button', { name: '開啟選單' })
-        .click();
-    }
-    const nav = page.getByRole(isMobile ? 'dialog' : 'banner');
-    const link = nav.getByRole('link', { name: '粵拼', exact: true });
-    // Across the header on a wide screen, and down the menu on a phone
-    const placeOf = async (item: Locator) => {
-      const box = (await item.boundingBox())!;
-      return isMobile ? box.y : box.x;
-    };
-    const before = isMobile
-      ? nav.getByRole('link', { name: '歇後語' })
-      : nav.getByRole('button', { name: '粵語文化' });
-    const after = nav.getByRole('link', { name: '關於我哋' });
-
-    expect(await placeOf(before)).toBeLessThan(await placeOf(link));
-    expect(await placeOf(link)).toBeLessThan(await placeOf(after));
-
-    await link.click();
-    await expect(page).toHaveURL(practicePath);
-    await expect(
-      page.getByRole('heading', { level: 1, name: '粵拼練習' }),
-    ).toBeVisible();
-  });
 
   test('should play a round without changing size, and start another', async ({
     page,
