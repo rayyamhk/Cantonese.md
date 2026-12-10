@@ -36,25 +36,25 @@
 
 ## Build and Test Commands
 
-| Command                              | Description                                                           |
-| :----------------------------------- | :-------------------------------------------------------------------- |
-| `pnpm dev`                           | Start development server at `http://localhost:3000`                   |
-| `pnpm build`                         | Build the static export into `out/`                                   |
-| `pnpm start`                         | Serve the last build in `out/` at `http://localhost:4000`             |
-| `pnpm check`                         | Run the same checks as CI, including the build, in the same order     |
-| `pnpm typecheck`                     | Check the types of all TypeScript code, including tests               |
-| `pnpm lint`                          | Run ESLint to check for code quality issues                           |
-| `pnpm format`                        | Run Prettier to format the codebase                                   |
-| `pnpm format:check`                  | Check the formatting without changing any file                        |
-| `pnpm test:unit`                     | Run the unit tests, which need only the code                          |
-| `pnpm test:site`                     | Run the site tests, which check the last build in `out/`              |
-| `pnpm test:browser`                  | Run the browser tests, which open the last build in Chromium          |
-| `pnpm test:deployment <url>`         | Check that a deployment answers with the right statuses and headers   |
-| `pnpm test:production <url>`         | Check that cantonese.md serves the build of the deployment at `<url>` |
-| `pnpm gen:content <type> <fileName>` | Create a new entry template                                           |
-| `pnpm gen:api`                       | Generate API files to `public/api/`; fail if any entry has problems   |
-| `pnpm gen:api --skip-invalid`        | Same, but report problems and leave those entries out                 |
-| `pnpm gen:staticFiles`               | Generate static files to `public/`, include sitemap.xml and \_headers |
+| Command                       | Description                                                           |
+| :---------------------------- | :-------------------------------------------------------------------- |
+| `pnpm dev`                    | Start development server at `http://localhost:3000`                   |
+| `pnpm build`                  | Build the static export into `out/`                                   |
+| `pnpm start`                  | Serve the last build in `out/` at `http://localhost:4000`             |
+| `pnpm check`                  | Run the same checks as CI, including the build, in the same order     |
+| `pnpm typecheck`              | Check the types of all TypeScript code, including tests               |
+| `pnpm lint`                   | Run ESLint to check for code quality issues                           |
+| `pnpm format`                 | Run Prettier to format the codebase                                   |
+| `pnpm format:check`           | Check the formatting without changing any file                        |
+| `pnpm test:unit`              | Run the unit tests, which need only the code                          |
+| `pnpm test:site`              | Run the site tests, which check the last build in `out/`              |
+| `pnpm test:browser`           | Run the browser tests, which open the last build in Chromium          |
+| `pnpm test:deployment <url>`  | Check that a deployment answers with the right statuses and headers   |
+| `pnpm test:production <url>`  | Check that cantonese.md serves the build of the deployment at `<url>` |
+| `pnpm gen:content <term>`     | Create the file of a new idiom                                        |
+| `pnpm gen:api`                | Generate API files to `public/api/`; fail if any entry has problems   |
+| `pnpm gen:api --skip-invalid` | Same, but report problems and leave those entries out                 |
+| `pnpm gen:staticFiles`        | Generate static files to `public/`, include sitemap.xml and \_headers |
 
 ### Browser Tests
 

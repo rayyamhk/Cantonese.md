@@ -2,7 +2,6 @@
 
 import fs from 'node:fs';
 import { beforeEach, afterEach, expect, it, vi, describe } from 'vitest';
-import { contentTypes } from '@/configurations/registry';
 import { idiomTemplate } from '@/features/idioms/idiomTemplate';
 import { main, toTemplate } from '@/scripts/generate-content';
 
@@ -35,61 +34,38 @@ describe('main', () => {
     vi.restoreAllMocks();
   });
 
-  it('should return 1 when content type is missing', () => {
-    const exitCode = main(undefined, 'testFileName');
+  it('should return 1 when the term is missing', () => {
+    const exitCode = main(undefined);
     expect(exitCode).toBe(1);
     expect(console.error).toHaveBeenCalledWith(
-      'Error: You must provide a content type and a file name as arguments.',
+      'Error: You must provide the term of the idiom.',
     );
     expect(console.error).toHaveBeenCalledWith(
-      'Example: pnpm run gen:content idioms 賣魚佬沖涼, which will generate a new file at src/contents/idioms/賣魚佬沖涼.md.',
-    );
-  });
-
-  it('should return 1 when file name is missing', () => {
-    const exitCode = main('testContentType', undefined);
-    expect(exitCode).toBe(1);
-    expect(console.error).toHaveBeenCalledWith(
-      'Error: You must provide a content type and a file name as arguments.',
-    );
-    expect(console.error).toHaveBeenCalledWith(
-      'Example: pnpm run gen:content idioms 賣魚佬沖涼, which will generate a new file at src/contents/idioms/賣魚佬沖涼.md.',
-    );
-  });
-
-  it('should return 1 when content type is invalid', () => {
-    const exitCode = main('invalidContentType', 'testFileName');
-    expect(exitCode).toBe(1);
-    expect(console.error).toHaveBeenCalledWith('Error: Invalid content type.');
-    expect(console.error).toHaveBeenCalledWith(
-      'Available content types: idioms',
+      'Example: pnpm run gen:content 賣魚佬沖涼, which will generate a new file at src/contents/idioms/賣魚佬沖涼.md.',
     );
   });
 
   it('should return 1 when file already exists', () => {
     existsSyncMock.mockReturnValueOnce(true);
-    const exitCode = main('idioms', 'testFileName');
+    const exitCode = main('testFileName');
     expect(exitCode).toBe(1);
     expect(console.error).toHaveBeenCalledWith(
       'Error: File "testFileName.md" already exists at src/contents/idioms/testFileName.md.',
     );
   });
 
-  it.each(contentTypes)(
-    'should return 0 when content type "%s" and file name are provided',
-    (contentType) => {
-      const exitCode = main(contentType, 'testFileName');
-      expect(exitCode).toBe(0);
-      expect(writeFileSyncMock).toHaveBeenCalledWith(
-        `/mock-cwd/src/contents/${contentType}/testFileName.md`,
-        toTemplate(idiomTemplate),
-        'utf8',
-      );
-      expect(console.log).toHaveBeenCalledWith(
-        `New ${contentType} generated at src/contents/${contentType}/testFileName.md.`,
-      );
-    },
-  );
+  it('should return 0 when the term is provided', () => {
+    const exitCode = main('testFileName');
+    expect(exitCode).toBe(0);
+    expect(writeFileSyncMock).toHaveBeenCalledWith(
+      '/mock-cwd/src/contents/idioms/testFileName.md',
+      toTemplate(idiomTemplate),
+      'utf8',
+    );
+    expect(console.log).toHaveBeenCalledWith(
+      'New idiom generated at src/contents/idioms/testFileName.md.',
+    );
+  });
 });
 
 describe('toTemplate', () => {

@@ -22,7 +22,7 @@ description: Use when creating new Cantonese idiom (歇後語) content — cover
 用 CLI command 開新 file：
 
 ```bash
-pnpm gen:content idioms <term>
+pnpm gen:content <term>
 ```
 
 依個 command 會自動喺 `src/contents/idioms/<term>.md` 建立一個有齊 blank frontmatter 嘅 markdown file。
