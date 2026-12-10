@@ -64,6 +64,24 @@ describe('Search', () => {
   });
 });
 
+// There is code for idioms only. A new content type needs its own code, not
+// only a folder of entries.
+describe('src/contents', () => {
+  it('should hold only the idioms', () => {
+    const folders = fs
+      .readdirSync(path.join(process.cwd(), 'src', 'contents'), {
+        withFileTypes: true,
+      })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+
+    expect(
+      folders,
+      'Each content type has code of its own: see docs/adr/0002-organize-by-feature-without-a-content-type-registry.md',
+    ).toEqual(['idioms']);
+  });
+});
+
 describe('Content type registration completeness', () => {
   const contentDirectory = path.join(process.cwd(), 'src', 'contents');
   const contentTypeDirectories = fs
