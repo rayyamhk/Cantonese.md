@@ -17,7 +17,7 @@ describe('src/contents', () => {
 
     expect(
       folders,
-      'Each content type has code of its own: see docs/adr/0002-organize-by-feature-without-a-content-type-registry.md',
+      'A new content type needs code of its own, not only a folder of entries',
     ).toEqual(['idioms']);
   });
 });

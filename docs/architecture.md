@@ -13,7 +13,7 @@ The site is fully static, which is why it uses the Page Router. Shadcn uses Base
 
 ## Folder Structure
 
-The code is organized by feature, and each test sits beside the code it tests (see [ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md) and the [style guide](./style-guide.md#folders-and-tests)).
+The code is organized by feature, and each test sits beside the code it tests (see the [style guide](./style-guide.md#folders-and-tests)).
 
 ```text
 eslint/                  # The project's own lint rules, each with its test
@@ -45,7 +45,7 @@ Inside a feature, code is split into `pages/`, `components/`, `hooks/` and `lib/
 
 ## How Entries Become Pages
 
-Idioms are the only content type, and there is no code that is generic over content types (see [ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md)). A test fails when another folder appears in `src/contents/`, so a second content type starts with a decision of its own.
+Idioms are the only content type, and there is no code that is generic over content types. A test fails when another folder appears in `src/contents/`, so a second content type starts with a decision of its own.
 
 **At build time**, only the build reads the Markdown files and the Git history:
 
