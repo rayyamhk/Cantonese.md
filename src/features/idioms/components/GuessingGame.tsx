@@ -15,6 +15,7 @@ import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
 import { ROUND_LENGTH } from '@/features/games/lib/round';
+import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import {
   choose,
   getScoreMessage,
@@ -32,8 +33,14 @@ import { Paper } from './Paper';
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
+  const { state, retry } = useIdiomSummaries();
   const rounds = useRounds({
-    toPool: (idioms) => idioms, // It asks about the idioms themselves
+    // It asks about the idioms themselves
+    items: state.status === 'ready' ? state.summaries : undefined,
+    failure:
+      state.status === 'failed'
+        ? { isRetrying: state.isRetrying, retry: () => void retry() }
+        : null,
     startRound,
     // Best scores saved by earlier versions of the site are under this key too
     bestScoreKey: 'guess-best-score',

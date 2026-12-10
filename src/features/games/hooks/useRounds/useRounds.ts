@@ -1,5 +1,5 @@
-// The life of a game's rounds around its board: the entries load, or fail and
-// are tried again; a round starts from them; each move the game makes is played
+// The life of a game's rounds around its board: the items the game loads arrive,
+// or fail and are tried again; a round starts from them; each move the game makes is played
 // on it; its score is saved once it is over; and another round can start. The
 // game keeps only its layout, and what it does with the focus and the keys.
 
@@ -11,16 +11,18 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { Round } from '@/features/games/lib/round';
-import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
-import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { createBestScore } from './bestScore';
 
 type AnyRound = Round<unknown, unknown, unknown>;
 
+// Why a game has no items yet, when loading them failed
+type LoadFailure = { isRetrying: boolean; retry: () => void };
+
 type RoundsOptions<Item, R extends AnyRound> = {
-  // What a round asks about, made from the idioms
-  toPool: (idioms: Idiom[]) => Item[];
-  startRound: (pool: Item[]) => R;
+  // What a round asks about, as the game loads it: undefined until it arrives
+  items: Item[] | undefined;
+  failure: LoadFailure | null;
+  startRound: (items: Item[]) => R;
   // Where the game keeps its best score, apart from every other game's
   bestScoreKey: string;
 };
@@ -52,11 +54,11 @@ export type ReadyRounds<R extends AnyRound> = Extract<
 type Current<R> = { key: number; round: R | null; isNewBest: boolean };
 
 export const useRounds = <Item, R extends AnyRound>({
-  toPool,
+  items,
+  failure,
   startRound,
   bestScoreKey,
 }: RoundsOptions<Item, R>): Rounds<R> => {
-  const { state, retry } = useIdiomSummaries();
   // Kept up to date as it is saved, here or in another tab. The server has no
   // storage, so the page's HTML has no best score.
   const store = useMemo(() => createBestScore(bestScoreKey), [bestScoreKey]);
@@ -65,7 +67,7 @@ export const useRounds = <Item, R extends AnyRound>({
     store.read,
     () => null,
   );
-  // The button that had the focus is gone once the entries arrive
+  // The button that had the focus is gone once the items arrive
   const [hasRetried, setHasRetried] = useState(false);
   const [current, setCurrent] = useState<Current<R>>({
     key: 0,
@@ -80,24 +82,24 @@ export const useRounds = <Item, R extends AnyRound>({
     latest.current = current.round;
   }, [current.round]);
 
-  if (state.status === 'failed') {
+  if (!items && failure) {
     return {
       status: 'failed',
-      isRetrying: state.isRetrying,
+      isRetrying: failure.isRetrying,
       retry: () => {
         setHasRetried(true);
-        void retry();
+        failure.retry();
       },
       bestScore,
     };
   }
-  if (state.status === 'loading') {
+  if (!items) {
     return { status: 'loading', bestScore };
   }
 
-  const start = () => startRound(toPool(state.summaries));
+  const start = () => startRound(items);
 
-  // The first round starts as soon as the entries arrive
+  // The first round starts as soon as the items arrive
   if (current.round === null) {
     setCurrent({ ...current, round: start() });
     return { status: 'loading', bestScore };

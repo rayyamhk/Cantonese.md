@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRounds } from '@/features/games/hooks/useRounds';
+import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { startRound } from '@/features/jyutping/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { cn } from '@/lib/utils';
@@ -11,8 +13,16 @@ import { RoundBoard } from './RoundBoard';
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
 export const JyutpingPractice = ({ className }: { className?: string }) => {
+  const { state, retry } = useIdiomSummaries();
+  const idioms = state.status === 'ready' ? state.summaries : undefined;
+  // Made again only when other idioms arrive, not as the reader types
+  const phrases = useMemo(() => idioms && phrasesFromIdioms(idioms), [idioms]);
   const rounds = useRounds({
-    toPool: phrasesFromIdioms,
+    items: phrases,
+    failure:
+      state.status === 'failed'
+        ? { isRetrying: state.isRetrying, retry: () => void retry() }
+        : null,
     startRound,
     bestScoreKey: 'jyutping-best-score',
   });

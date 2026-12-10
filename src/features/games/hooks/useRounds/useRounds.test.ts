@@ -1,24 +1,20 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createRounds,
   ROUND_LENGTH,
   type Round,
 } from '@/features/games/lib/round';
-import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createTestIdioms } from '@/testing/mocks/idioms';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
 import { useRounds } from './useRounds';
 
-// A made-up game: each question is the term of an entry, answered right or
-// wrong with nothing else to keep
+// A made-up game: each item is its own question, answered right or wrong with
+// nothing else to keep
 type GameRound = Round<string, null, null>;
 
-const rounds = createRounds<Idiom, string, null, null>({
-  toQuestion: ({ term }) => term,
+const rounds = createRounds<string, string, null, null>({
+  toQuestion: (item) => item,
   startAsking: () => null,
 });
 
@@ -27,23 +23,25 @@ const KEY = 'test-rounds-best-score';
 const answer = (isRight: boolean) => (round: GameRound) =>
   rounds.answer(round, null, isRight);
 
-const summaries = createTestIdioms(12);
+const items = Array.from({ length: 12 }, (_, index) => `item ${index}`);
 
-const renderRounds = (
-  toPool: (idioms: Idiom[]) => Idiom[] = (idioms) => idioms,
-  scenario: 'success' | 'error' | 'loading' = 'success',
-) => {
-  setupFetchMock(
-    scenario === 'success' ? { scenario, summaries } : { scenario },
-  );
-  return renderHook(() =>
-    useRounds({
-      toPool,
-      startRound: (pool) => rounds.start(pool),
-      bestScoreKey: KEY,
-    }),
-  );
+type Loaded = {
+  items: string[] | undefined;
+  failure: { isRetrying: boolean; retry: () => void } | null;
 };
+
+// As the game gives them: the items, loaded, unless it says otherwise
+const renderRounds = (loaded: Partial<Loaded> = {}) =>
+  renderHook(
+    ({ items, failure }: Loaded) =>
+      useRounds({
+        items,
+        failure,
+        startRound: (items) => rounds.start(items),
+        bestScoreKey: KEY,
+      }),
+    { initialProps: { items, failure: null, ...loaded } },
+  );
 
 type Rendered = ReturnType<typeof renderRounds>['result'];
 
@@ -69,14 +67,16 @@ afterEach(() => {
 });
 
 describe('useRounds', () => {
-  it('should be loading until the entries arrive', () => {
-    const { result } = renderRounds(undefined, 'loading');
+  it('should be loading until the items arrive', () => {
+    const { result } = renderRounds({ items: undefined });
 
     expect(result.current).toEqual({ status: 'loading', bestScore: null });
   });
 
-  it('should start a round from the entries once they arrive', async () => {
-    const { result } = renderRounds();
+  it('should start a round from the items once they arrive', async () => {
+    const { result, rerender } = renderRounds({ items: undefined });
+
+    rerender({ items, failure: null });
 
     expect(await ready(result)).toMatchObject({
       round: {
@@ -102,42 +102,44 @@ describe('useRounds', () => {
     localStorage.setItem(KEY, '7');
     const Rounds = () => {
       const { status, bestScore } = useRounds({
-        toPool: (idioms) => idioms,
-        startRound: (pool: Idiom[]) => rounds.start(pool),
+        items: undefined, // As the browser loads them
+        failure: null,
+        startRound: (items: string[]) => rounds.start(items),
         bestScoreKey: KEY,
       });
       return `${status} ${bestScore}`;
     };
 
-    expect(
-      renderToString(
-        createElement(
-          QueryClientProvider,
-          { client: new QueryClient() },
-          createElement(Rounds),
-        ),
-      ),
-    ).toBe('loading null');
+    expect(renderToString(createElement(Rounds))).toBe('loading null');
   });
 
-  it('should make the pool from the entries', async () => {
-    const { result } = renderRounds((entries) => entries.slice(0, 3));
+  it('should ask about the items the game gives', async () => {
+    const { result } = renderRounds({ items: items.slice(0, 3) });
 
     expect((await ready(result)).round).toMatchObject({
       progress: { total: 3 },
     });
   });
 
-  it('should report a failure and try again, taking the focus once it loads', async () => {
-    const { result } = renderRounds(undefined, 'error');
+  it.each([false, true])(
+    'should report a failure, trying again: %s',
+    (isRetrying) => {
+      const failure = { isRetrying, retry: () => undefined };
+      const { result } = renderRounds({ items: undefined, failure });
 
-    await waitFor(() => expect(result.current.status).toBe('failed'));
-    expect(result.current).toMatchObject({ isRetrying: false });
+      expect(result.current).toMatchObject({ status: 'failed', isRetrying });
+    },
+  );
 
-    setupFetchMock({ scenario: 'success', summaries });
+  it('should try again, and take the focus once the items arrive', async () => {
+    const failure = { isRetrying: false, retry: vi.fn() };
+    const { result, rerender } = renderRounds({ items: undefined, failure });
     const failed = result.current;
     if (failed.status !== 'failed') throw new Error('Not failed');
+
     act(() => failed.retry());
+    expect(failure.retry).toHaveBeenCalledOnce();
+    rerender({ items, failure: null });
 
     expect(await ready(result)).toMatchObject({ isFocusedOnStart: true });
   });
@@ -235,7 +237,7 @@ describe('useRounds', () => {
     localStorage.removeItem(KEY);
     const { play } = await ready(result);
     act(() => play(rounds.moveOn));
-    rerender();
+    rerender({ items, failure: null });
 
     expect(setItem.mock.calls.filter(([key]) => key === KEY)).toHaveLength(1);
   });
