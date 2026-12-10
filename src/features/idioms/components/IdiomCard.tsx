@@ -5,10 +5,10 @@ import { ButtonLink } from '@/components/ButtonLink';
 import { CardContent } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Typography } from '@/components/Typography';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import type { Cards } from './CardGrid';
-import type { Idiom } from './idiomSchema';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {

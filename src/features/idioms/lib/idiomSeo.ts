@@ -1,7 +1,7 @@
-import type { IdiomEntry } from '@/features/idioms/idiomSchema';
-import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageLanguage, pageSeo } from '@/lib/pageSeo';
+import type { IdiomEntry } from './idiomSchema';
+import { idiomsLabel } from './idiomsLabel';
 
 const listAddress = addresses.idioms;
 const listCrumb = {

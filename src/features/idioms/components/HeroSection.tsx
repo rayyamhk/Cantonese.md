@@ -12,6 +12,8 @@ import { Button } from '@/components/Button';
 import { ButtonLink } from '@/components/ButtonLink';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
+import type { JyutpingState } from '@/features/idioms/hooks/useJyutping';
+import type { Entry } from '@/features/idioms/lib/types';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
@@ -20,8 +22,6 @@ import {
   JyutpingNote,
   JyutpingToggle,
 } from './JyutpingToggle';
-import type { Entry } from './types';
-import type { JyutpingState } from './useJyutping';
 
 export const HeroSection = ({
   entry,

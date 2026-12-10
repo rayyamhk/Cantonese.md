@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
-import { useIdiomSummaries } from '@/features/idioms/useIdiomSummaries';
+import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
+import { idiomSearchParts } from '@/features/idioms/lib/idiomSearchParts';
 import { findMatches } from './entrySearch';
 
 const LIMIT = 50;

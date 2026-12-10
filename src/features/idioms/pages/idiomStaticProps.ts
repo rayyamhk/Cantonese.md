@@ -1,10 +1,10 @@
 // Server only
 
 import type { GetStaticPaths, GetStaticProps } from 'next';
-import { idiomEntries } from '@/features/idioms/idiomEntries';
-import type { Idiom, IdiomEntry } from '@/features/idioms/idiomSchema';
-import { getPage, getSuggestions } from './entrySelection';
-import { defaultListAddress } from './listAddress';
+import { getPage, getSuggestions } from '@/features/idioms/lib/entrySelection';
+import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
+import type { Idiom, IdiomEntry } from '@/features/idioms/lib/idiomSchema';
+import { defaultListAddress } from '@/features/idioms/lib/listAddress';
 
 export type IdiomListPageProps = {
   firstPage: Idiom[];

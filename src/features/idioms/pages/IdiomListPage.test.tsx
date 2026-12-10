@@ -17,7 +17,7 @@ const router = vi.hoisted(() => ({
 vi.mock('next/router', () => ({ useRouter: () => router }));
 
 // The game has a placeholder and a failure message of its own, and its own tests
-vi.mock(import('./GuessingGame'), () => ({
+vi.mock(import('@/features/idioms/components/GuessingGame'), () => ({
   GuessingGame: () => <section id="guess" />,
 }));
 

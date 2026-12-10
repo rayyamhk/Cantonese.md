@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { vi } from 'vitest';
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
 const FIXTURES_DIR = path.resolve(__dirname, './api');
 

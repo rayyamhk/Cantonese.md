@@ -4,10 +4,10 @@
 // matches those comments.
 export const serverOnlyModules = [
   '@/features/home/pages/homeStaticProps',
-  '@/features/idioms/idiomEntries',
-  '@/features/idioms/idiomStaticProps',
-  '@/features/idioms/entries',
-  '@/features/idioms/entryHistory',
+  '@/features/idioms/lib/idiomEntries',
+  '@/features/idioms/pages/idiomStaticProps',
+  '@/features/idioms/lib/entries',
+  '@/features/idioms/lib/entryHistory',
 ];
 
 // Their files, which may use each other and Node.js

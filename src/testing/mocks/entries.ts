@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
-import { createEntries } from '@/features/idioms/entries';
-import { IdiomFrontmatterSchema } from '@/features/idioms/idiomSchema';
-import type { EntryHistory } from '@/features/idioms/types';
+import { createEntries } from '@/features/idioms/lib/entries';
+import { IdiomFrontmatterSchema } from '@/features/idioms/lib/idiomSchema';
+import type { EntryHistory } from '@/features/idioms/lib/types';
 
 type TestIdiom = {
   id?: string;

@@ -15,8 +15,6 @@ import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
 import { ROUND_LENGTH } from '@/features/games/lib/round';
-import { addresses } from '@/lib/addresses';
-import { cn } from '@/lib/utils';
 import {
   choose,
   getScoreMessage,
@@ -26,7 +24,9 @@ import {
   type Question as GuessingQuestion,
   type Result,
   type Round as GuessingRound,
-} from './guessingGameRound';
+} from '@/features/idioms/lib/guessingGame';
+import { addresses } from '@/lib/addresses';
+import { cn } from '@/lib/utils';
 import { Paper } from './Paper';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { loadJyutpingConverter } from './jyutping';
+import { loadJyutpingConverter } from '@/features/idioms/lib/jyutping';
 
 export type JyutpingState = ReturnType<typeof useJyutping>;
 

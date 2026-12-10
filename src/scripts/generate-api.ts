@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatProblems, type Entries } from '@/features/idioms/entries';
-import { entryHistory } from '@/features/idioms/entryHistory';
-import { idiomEntries } from '@/features/idioms/idiomEntries';
+import { formatProblems, type Entries } from '@/features/idioms/lib/entries';
+import { entryHistory } from '@/features/idioms/lib/entryHistory';
+import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { dataAddresses } from '@/lib/addresses';
 
 type Options = {

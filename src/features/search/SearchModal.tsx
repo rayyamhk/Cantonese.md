@@ -18,9 +18,9 @@ import {
 import { RetryButton } from '@/components/LoadFailure';
 import { Separator } from '@/components/Separator';
 import { Typography } from '@/components/Typography';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
-import { idiomsLabel } from '@/features/idioms/idiomsLabel';
+import { IdiomSearchCard } from '@/features/idioms/components/IdiomSearchCard';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
+import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { useSearch, type SearchState } from './useSearch';

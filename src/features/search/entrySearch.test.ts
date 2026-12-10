@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
+import { idiomSearchParts } from '@/features/idioms/lib/idiomSearchParts';
 import { createSummary } from '@/testing/mocks/summaries';
 import { findMatches } from './entrySearch';
 

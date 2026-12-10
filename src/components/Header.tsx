@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
-import { idiomsLabel } from '@/features/idioms/idiomsLabel';
+import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { SearchBar } from '@/features/search/SearchBar';
 import { SearchModal } from '@/features/search/SearchModal';
 import { ThemeSwitch } from '@/features/theme/ThemeSwitch';

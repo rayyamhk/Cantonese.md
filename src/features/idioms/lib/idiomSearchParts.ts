@@ -1,5 +1,5 @@
-import type { IdiomFrontmatter } from '@/features/idioms/idiomSchema';
 import type { SearchPart } from '@/features/search/entrySearch';
+import type { IdiomFrontmatter } from './idiomSchema';
 
 // What a search looks at in an idiom: the term first, then the answer
 export const idiomSearchParts = ({

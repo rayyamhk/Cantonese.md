@@ -1,13 +1,16 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { useJyutping } from '@/features/idioms/hooks/useJyutping';
+import {
+  loadJyutpingConverter,
+  type JyutpingConverter,
+} from '@/features/idioms/lib/jyutping';
 import { addresses } from '@/lib/addresses';
 import { createSummary } from '@/testing/mocks/summaries';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
-import { loadJyutpingConverter, type JyutpingConverter } from './jyutping';
-import { useJyutping } from './useJyutping';
 
-vi.mock(import('./jyutping'), async (importOriginal) => ({
+vi.mock(import('@/features/idioms/lib/jyutping'), async (importOriginal) => ({
   ...(await importOriginal()),
   loadJyutpingConverter: vi.fn(),
 }));

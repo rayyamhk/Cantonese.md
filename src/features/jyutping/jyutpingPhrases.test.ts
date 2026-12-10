@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { idiomEntries } from '@/features/idioms/idiomEntries';
+import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { createSummary } from '@/testing/mocks/summaries';
 import { phrasesFromIdioms } from './jyutpingPhrases';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { JyutpingConverter } from '@/features/idioms/lib/jyutping';
 import { render, screen } from '@/testing/test-utils';
-import type { JyutpingConverter } from './jyutping';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 // Gives every character a reading, even those that should get none, so that

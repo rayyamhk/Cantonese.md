@@ -1,4 +1,4 @@
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
 type IdiomSearchCardProps = {
   summary: Idiom;

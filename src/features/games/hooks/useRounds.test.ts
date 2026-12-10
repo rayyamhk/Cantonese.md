@@ -7,7 +7,7 @@ import {
   ROUND_LENGTH,
   type Round,
 } from '@/features/games/lib/round';
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createSummaries } from '@/testing/mocks/summaries';
 import { act, renderHook, waitFor } from '@/testing/test-utils';

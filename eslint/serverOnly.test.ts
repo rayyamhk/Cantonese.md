@@ -29,13 +29,13 @@ const isRejected = async (code: string, filePath: string) => {
 };
 
 const importEntries =
-  "import { createEntries } from '@/features/idioms/entries';\nexport const e = createEntries;\n";
+  "import { createEntries } from '@/features/idioms/lib/entries';\nexport const e = createEntries;\n";
 
 describe('the lint rule on server-only modules', () => {
   it.each([
     'src/components/Probe.tsx',
     'src/hooks/useProbe.ts',
-    'src/features/idioms/Probe.tsx',
+    'src/features/idioms/components/Probe.tsx',
     'src/lib/probe.ts',
   ])('should reject a server-only module in %s', async (filePath) => {
     expect(await isRejected(importEntries, filePath)).toBe(true);
@@ -43,21 +43,25 @@ describe('the lint rule on server-only modules', () => {
 
   it('should reject Node.js in what the browser runs', async () => {
     const code = "import fs from 'node:fs';\nexport const f = fs;\n";
-    expect(await isRejected(code, 'src/features/idioms/Probe.tsx')).toBe(true);
+    expect(
+      await isRejected(code, 'src/features/idioms/components/Probe.tsx'),
+    ).toBe(true);
   });
 
   it.each([
-    'src/features/idioms/idiomStaticProps.ts',
+    'src/features/idioms/pages/idiomStaticProps.ts',
     'src/pages/idioms/probe.tsx',
     'src/scripts/probe.ts',
-    'src/features/idioms/Probe.test.tsx',
+    'src/features/idioms/components/Probe.test.tsx',
   ])('should allow a server-only module in %s', async (filePath) => {
     expect(await isRejected(importEntries, filePath)).toBe(false);
   });
 
   it('should allow taking only its types', async () => {
     const code =
-      "import type { Entries } from '@/features/idioms/entries';\nexport type E = Entries;\n";
-    expect(await isRejected(code, 'src/features/idioms/Probe.tsx')).toBe(false);
+      "import type { Entries } from '@/features/idioms/lib/entries';\nexport type E = Entries;\n";
+    expect(
+      await isRejected(code, 'src/features/idioms/components/Probe.tsx'),
+    ).toBe(false);
   });
 });

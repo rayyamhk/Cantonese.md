@@ -8,7 +8,7 @@ import {
   resultOf,
   startRound,
   type Round,
-} from './guessingGameRound';
+} from './guessingGame';
 
 // Entries named after their answers, so a test can read which answers were offered
 const withAnswers = (answers: string[]) =>

@@ -11,7 +11,7 @@ import { Image } from '@/components/Image';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
-import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
+import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
 import type { HomePageProps } from './homeStaticProps';

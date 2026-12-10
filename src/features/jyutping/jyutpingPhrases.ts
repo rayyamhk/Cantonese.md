@@ -1,7 +1,7 @@
 // The phrases of 粵拼練習 that come from idioms: their terms and answers, with
 // the readings checked in each entry
 
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { isPlayable, type Phrase } from './jyutpingGame';
 
 export const phrasesFromIdioms = (idioms: Idiom[]) => {

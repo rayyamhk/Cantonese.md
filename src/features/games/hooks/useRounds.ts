@@ -12,8 +12,8 @@ import {
 } from 'react';
 import { createBestScore } from '@/features/games/lib/bestScore';
 import type { Round } from '@/features/games/lib/round';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { useIdiomSummaries } from '@/features/idioms/useIdiomSummaries';
+import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
 type AnyRound = Round<unknown, unknown, unknown>;
 

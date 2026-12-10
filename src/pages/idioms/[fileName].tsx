@@ -1,5 +1,5 @@
-export { IdiomPage as default } from '@/features/idioms/IdiomPage';
+export { IdiomPage as default } from '@/features/idioms/pages/IdiomPage';
 export {
   getIdiomStaticPaths as getStaticPaths,
   getIdiomStaticProps as getStaticProps,
-} from '@/features/idioms/idiomStaticProps';
+} from '@/features/idioms/pages/idiomStaticProps';

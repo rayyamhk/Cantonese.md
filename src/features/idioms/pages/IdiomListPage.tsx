@@ -2,11 +2,11 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
-import { EntryList } from './EntryList';
-import { GuessingGame } from './GuessingGame';
-import { idiomCards } from './IdiomCard';
-import { idiomListSeo } from './idiomSeo';
-import { idiomsLabel } from './idiomsLabel';
+import { EntryList } from '@/features/idioms/components/EntryList';
+import { GuessingGame } from '@/features/idioms/components/GuessingGame';
+import { idiomCards } from '@/features/idioms/components/IdiomCard';
+import { idiomListSeo } from '@/features/idioms/lib/idiomSeo';
+import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import type { IdiomListPageProps } from './idiomStaticProps';
 
 export const IdiomListPage = ({

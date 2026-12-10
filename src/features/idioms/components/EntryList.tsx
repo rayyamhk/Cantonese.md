@@ -8,11 +8,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/Select';
+import { useList } from '@/features/idioms/hooks/useList';
+import {
+  entryOrders,
+  type EntryOrder,
+} from '@/features/idioms/lib/entrySelection';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { CardGrid, type Cards } from './CardGrid';
-import { entryOrders, type EntryOrder } from './entrySelection';
-import type { Idiom } from './idiomSchema';
 import { Pagination } from './Pagination';
-import { useList } from './useList';
 
 type EntryListProps = {
   cards: Cards<Idiom>;

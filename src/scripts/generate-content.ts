@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getIdiomFilePath } from '@/features/idioms/idiomEntries';
-import { idiomTemplate } from '@/features/idioms/idiomTemplate';
+import { getIdiomFilePath } from '@/features/idioms/lib/idiomEntries';
+import { idiomTemplate } from '@/features/idioms/lib/idiomTemplate';
 
 type TemplateObject = {
   id: string;

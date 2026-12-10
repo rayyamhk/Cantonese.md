@@ -6,12 +6,15 @@ import { getHomeStaticProps } from './homeStaticProps';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
-vi.mock(import('@/features/idioms/idiomEntries'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  get idiomEntries() {
-    return site.entries as ReturnType<typeof createTestEntries>['entries'];
-  },
-}));
+vi.mock(
+  import('@/features/idioms/lib/idiomEntries'),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    get idiomEntries() {
+      return site.entries as ReturnType<typeof createTestEntries>['entries'];
+    },
+  }),
+);
 
 const createSite = () => {
   site.entries = createTestEntries({
