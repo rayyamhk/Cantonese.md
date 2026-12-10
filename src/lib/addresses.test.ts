@@ -29,6 +29,18 @@ describe('addresses', () => {
     );
   });
 
+  it('should put 粵拼練習 under the Jyutping hub', () => {
+    const { path, canonicalUrl, shareUrl, jsonLdId } =
+      addresses.jyutpingPractice;
+
+    expect(path).toBe('/jyutping/practice');
+    expect(canonicalUrl).toBe('https://cantonese.md/jyutping/practice');
+    expect(shareUrl).toBe('https://cantonese.md/jyutping/practice');
+    expect(jsonLdId('breadcrumb')).toBe(
+      'https://cantonese.md/#jyutping:practice:breadcrumb',
+    );
+  });
+
   it('should encode an idiom everywhere except its share link', () => {
     const { path, canonicalUrl, shareUrl, jsonLdId } =
       addresses.idiom('菠蘿雞');

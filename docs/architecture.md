@@ -25,7 +25,7 @@ src/
 ├── features/
 │   ├── appShell/        # What frames every page: layout, header, footer, SEO tags
 │   ├── idioms/          # Entries, schema, cards, the list and entry pages, the guessing game
-│   ├── jyutping/        # The /jyutping page: the Jyutping practice and the reference table
+│   ├── jyutping/        # The /jyutping hub, the Jyutping practice and the reference table
 │   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme

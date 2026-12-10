@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 import { countMovements, type Idiom, idioms, open } from './helpers';
 
 test.describe('jyutping practice', () => {
-  const practicePath = addresses.jyutping.path;
+  const practicePath = addresses.jyutpingPractice.path;
 
   // Every phrase has one reading, so the reading of what shows is known
   const readings = new Map(

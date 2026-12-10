@@ -56,8 +56,12 @@ _Avoid_: Solution, meaning
 The game on the idioms list page, 估一估, in which a reader picks the answer to a term.
 _Avoid_: Quiz, test
 
+**Jyutping hub**:
+The page at /jyutping, 粵拼, that leads to every Jyutping tool and shows the Jyutping reference. A tool gets a card there once it has shipped.
+_Avoid_: Jyutping index, landing page
+
 **Jyutping practice**:
-The game at its own page, 粵拼練習, in which a reader types the reading of a phrase.
+The game at its own page under the Jyutping hub, 粵拼練習, in which a reader types the reading of a phrase.
 _Avoid_: Jyutping quiz, typing game
 
 **Phrase**:
@@ -73,7 +77,7 @@ The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
 **Jyutping reference**:
-The table under the Jyutping practice, 粵拼對照表: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters and their syllables.
+The table under the Jyutping practice and on the Jyutping hub, 粵拼對照表: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters and their syllables.
 _Avoid_: Cheat sheet, help
 
 **Round**:

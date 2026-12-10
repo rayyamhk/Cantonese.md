@@ -8,7 +8,7 @@ const entryFiles = fs
   .filter((file) => file.endsWith('.md'));
 const term = path.basename(entryFiles[0]!, '.md');
 
-const { home, aboutUs, contribute, jyutping } = addresses;
+const { home, aboutUs, contribute, jyutping, jyutpingPractice } = addresses;
 const list = addresses.idioms;
 const entry = addresses.idiom(term);
 
@@ -18,9 +18,10 @@ const pages = [
   { name: 'entry page', path: entry.path, heading: term },
   { name: 'about page', path: aboutUs.path, heading: '關於我哋' },
   { name: 'contribute page', path: contribute.path, heading: '點樣貢獻' },
+  { name: 'Jyutping hub', path: jyutping.path, heading: '粵拼' },
   {
     name: 'Jyutping practice page',
-    path: jyutping.path,
+    path: jyutpingPractice.path,
     heading: '粵拼練習',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
