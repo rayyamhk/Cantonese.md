@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
+import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { findMatches } from '@/lib/entrySearch';
 import { useEntrySummaries } from './useEntrySummaries';
 
@@ -31,7 +32,7 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
       : [];
 
   const getState = (): SearchState => {
-    const matches = findMatches(summaries, query);
+    const matches = findMatches(summaries, query, idiomSearchParts);
     if (!matches) {
       return { status: 'idle' };
     }

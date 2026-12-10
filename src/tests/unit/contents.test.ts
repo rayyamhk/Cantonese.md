@@ -5,8 +5,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
-import { searchProviders } from '@/configurations/searchProviders';
 import { seoProviders } from '@/configurations/seoProviders';
+import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { entries, formatProblems } from '@/lib/entries';
 import { findMatches } from '@/lib/entrySearch';
 
@@ -44,7 +44,9 @@ describe('Search', () => {
   ])('should find every entry by its %s', (_, getQuery) => {
     const missing = summaries.filter(
       (summary) =>
-        !findMatches(summaries, getQuery(summary))!.includes(summary),
+        !findMatches(summaries, getQuery(summary), idiomSearchParts)!.includes(
+          summary,
+        ),
     );
     expect(missing.map(({ term }) => term)).toEqual([]);
   });
@@ -54,7 +56,10 @@ describe('Search', () => {
       [...term].map((_, index, all) => all.slice(0, index + 1).join('')),
     );
     const misplaced = queries.filter(
-      (query) => !findMatches(summaries, query)![0]!.term.startsWith(query),
+      (query) =>
+        !findMatches(summaries, query, idiomSearchParts)![0]!.term.startsWith(
+          query,
+        ),
     );
     expect(misplaced).toEqual([]);
   });
@@ -99,16 +104,6 @@ describe('Content type registration completeness', () => {
         missing,
         `Content type "${contentType}" is missing pages in src/pages/${contentType}`,
       ).toEqual([]);
-    },
-  );
-
-  it.each(contentTypeDirectories)(
-    'should ensure content type "%s" is registered in searchProviders',
-    (contentType) => {
-      expect(
-        contentType in searchProviders,
-        `Content type "${contentType}" is missing from searchProviders`,
-      ).toBe(true);
     },
   );
 

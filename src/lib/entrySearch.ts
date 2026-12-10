@@ -1,10 +1,12 @@
 import type { ContentType } from '@/configurations/registry';
-import {
-  searchProviders,
-  type SearchPart,
-} from '@/configurations/searchProviders';
 import type { EntrySummary } from '@/configurations/types';
 import { sortEntries } from './entrySelection';
+
+// A piece of an entry that a search looks at, such as its term
+export type SearchPart = {
+  text: string;
+  jyutping: string;
+};
 
 type Range = {
   start: number;
@@ -16,10 +18,12 @@ type JyutpingQuery = {
   split: RegExp; // Also finds them where they continue into the next syllable
 };
 
-// The matches, best first, or undefined when there is nothing to search for
+// The matches, best first, or undefined when there is nothing to search for.
+// Each entry gives its parts in reading order, the most important first.
 export const findMatches = <T extends ContentType>(
   entries: EntrySummary<T>[],
   query: string,
+  toSearchParts: (entry: EntrySummary<T>) => SearchPart[],
 ) => {
   const textQuery = normalizeText(query);
   const jyutpingQuery = parseJyutping(query);
@@ -31,16 +35,12 @@ export const findMatches = <T extends ContentType>(
   return sortEntries(entries, 'newest')
     .map((entry) => ({
       entry,
-      rank: getRank(getParts(entry), textQuery, jyutpingQuery),
+      rank: getRank(toSearchParts(entry), textQuery, jyutpingQuery),
     }))
     .filter(({ rank }) => rank !== NO_MATCH)
     .toSorted((a, b) => a.rank - b.rank)
     .map(({ entry }) => entry);
 };
-
-// A type-safe dispatch helper, see `renderSearchResult` in SearchModal
-const getParts = <T extends ContentType>(entry: EntrySummary<T>) =>
-  searchProviders[entry.contentType].toSearchParts(entry);
 
 const NO_MATCH = Infinity;
 

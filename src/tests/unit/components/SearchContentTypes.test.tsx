@@ -18,11 +18,6 @@ vi.mock(import('@/configurations/registry'), async (importOriginal) => {
   } as object;
 });
 
-vi.mock(import('@/configurations/searchProviders'), async (importOriginal) => {
-  const { idioms } = (await importOriginal()).searchProviders;
-  return { searchProviders: { idioms, slangs: idioms } } as object;
-});
-
 type Reply = 'loaded' | 'failed' | 'loading';
 
 const bodies: Record<string, unknown> = {

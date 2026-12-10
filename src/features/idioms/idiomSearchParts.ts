@@ -1,0 +1,13 @@
+import type { Frontmatter } from '@/configurations/types';
+import type { SearchPart } from '@/lib/entrySearch';
+
+// What a search looks at in an idiom: the term first, then the answer
+export const idiomSearchParts = ({
+  term,
+  termJyutping,
+  answer,
+  answerJyutping,
+}: Frontmatter<'idioms'>): SearchPart[] => [
+  { text: term, jyutping: termJyutping },
+  { text: answer, jyutping: answerJyutping },
+];
