@@ -29,15 +29,15 @@ describe('addresses', () => {
     );
   });
 
-  it('should put 粵拼練習 under the Jyutping hub', () => {
-    const { path, canonicalUrl, shareUrl, jsonLdId } =
-      addresses.jyutpingPractice;
-
-    expect(path).toBe('/jyutping/practice');
-    expect(canonicalUrl).toBe('https://cantonese.md/jyutping/practice');
-    expect(shareUrl).toBe('https://cantonese.md/jyutping/practice');
-    expect(jsonLdId('breadcrumb')).toBe(
-      'https://cantonese.md/#jyutping:practice:breadcrumb',
+  it.each([
+    [addresses.jyutpingPractice, 'practice'],
+    [addresses.jyutpingConverter, 'converter'],
+  ])('should put %o under the Jyutping hub', (address, name) => {
+    expect(address.path).toBe(`/jyutping/${name}`);
+    expect(address.canonicalUrl).toBe(`https://cantonese.md/jyutping/${name}`);
+    expect(address.shareUrl).toBe(`https://cantonese.md/jyutping/${name}`);
+    expect(address.jsonLdId('breadcrumb')).toBe(
+      `https://cantonese.md/#jyutping:${name}:breadcrumb`,
     );
   });
 

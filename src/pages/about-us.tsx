@@ -82,7 +82,7 @@ export default function AboutUsPage() {
       <Section className="flex max-w-3xl flex-col gap-4">
         <Typography variant="h3">鳴謝</Typography>
         <Typography variant="body" className="text-muted-foreground">
-          文章嘅粵拼由{' '}
+          文章嘅粵拼同粵拼轉換器，都用{' '}
           <Link
             href="https://github.com/CanCLID/to-jyutping"
             className="underline underline-offset-4"

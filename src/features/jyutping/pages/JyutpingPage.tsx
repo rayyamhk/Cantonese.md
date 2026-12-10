@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { IconKeyboard } from '@tabler/icons-react';
+import { IconKeyboard, IconLanguage } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import {
@@ -30,6 +30,12 @@ const tools: Tool[] = [
     title: '粵拼練習',
     description: '睇字打粵拼，一局十題，練熟聲母、韻母同聲調。',
     href: addresses.jyutpingPractice.path,
+  },
+  {
+    icon: <IconLanguage />,
+    title: '粵拼轉換器',
+    description: '貼入任何中文字或者句子，即刻轉做粵拼。',
+    href: addresses.jyutpingConverter.path,
   },
 ];
 

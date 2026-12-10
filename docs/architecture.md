@@ -25,12 +25,12 @@ src/
 ├── features/
 │   ├── appShell/        # What frames every page: layout, header, footer, SEO tags
 │   ├── idioms/          # Entries, schema, cards, the list and entry pages, the guessing game
-│   ├── jyutping/        # The /jyutping hub, the Jyutping practice and the reference table
+│   ├── jyutping/        # The /jyutping hub, the Jyutping practice and converter, the reference table
 │   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
 │   └── home/            # The home page
-├── lib/                 # Logic that no one feature owns: addresses, page SEO, the Jyutping format
+├── lib/                 # Logic that no one feature owns: addresses, page SEO, the Jyutping format, loading to-jyutping
 ├── pages/               # Next.js routes, which re-export a page and its getStaticProps
 ├── scripts/             # Developer tooling: gen:content, gen:api, the local server, the deployment checks
 ├── styles/              # Global CSS and Tailwind configuration
@@ -75,5 +75,6 @@ Each of these is the only place that decides its concern, so a change there chan
 | Running a game's rounds on the page, and saving the score  | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                        | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
 | What 粵拼轉換器 makes of any text                          | `jyutping/lib/jyutpingConversion.ts`                         |
+| Loading to-jyutping, once for every page                   | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
 
 Each game binds its own rules to the shared round, and loads its own items. The rest of what a module does is in its comments and tests.

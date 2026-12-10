@@ -76,6 +76,10 @@ _Avoid_: Pronunciation, romanisation
 The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
+**Jyutping converter**:
+The tool at its own page under the Jyutping hub, 粵拼轉換器, which turns any text a reader types into Jyutping with to-jyutping, and lets them choose another candidate for a character.
+_Avoid_: Jyutping lookup, transliterator
+
 **Candidate**:
 One of the readings to-jyutping knows for a character, such as hong4 or haang4 for 行. The Jyutping converter shows the one to-jyutping picks in context, and the reader may choose another.
 _Avoid_: Option, alternative
