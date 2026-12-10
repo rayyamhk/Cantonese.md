@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
+import { Container } from '@/components/Container';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
@@ -24,7 +25,6 @@ import { SearchBar } from '@/features/search/components/SearchBar';
 import { SearchModal } from '@/features/search/components/SearchModal';
 import { ThemeSwitch } from '@/features/theme/components/ThemeSwitch';
 import { addresses } from '@/lib/addresses';
-import { Container } from './Container';
 import { Logo } from './Logo';
 
 export const Header = () => {

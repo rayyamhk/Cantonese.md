@@ -5,11 +5,11 @@ import { LoadError } from '@/components/LoadError';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { IdiomCardGrid } from '@/features/idioms/components/IdiomCardGrid';
 import { useLoadIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { sampleSuggestions } from '@/features/idioms/lib/entrySelection';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
-import { IdiomCardGrid } from './IdiomCardGrid';
 
 type IdiomSuggestionsProps = {
   initialEntries: Idiom[];

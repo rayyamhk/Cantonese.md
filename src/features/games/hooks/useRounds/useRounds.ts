@@ -10,10 +10,10 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { createBestScore } from '@/features/games/lib/bestScore';
 import type { Round } from '@/features/games/lib/round';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
+import { createBestScore } from './bestScore';
 
 type AnyRound = Round<unknown, unknown, unknown>;
 

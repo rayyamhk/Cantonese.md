@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findMatches } from '@/features/search/lib/entrySearch';
+import { findMatches } from '@/features/search/hooks/useSearch/entrySearch';
 import { formatProblems } from './entries';
 import { idiomEntries } from './idiomEntries';
 

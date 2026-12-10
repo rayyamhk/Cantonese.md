@@ -8,13 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
+import { IdiomCardGrid } from '@/features/idioms/components/IdiomCardGrid';
 import { useIdiomList } from '@/features/idioms/hooks/useIdiomList';
 import {
   entryOrders,
   type EntryOrder,
 } from '@/features/idioms/lib/entrySelection';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { IdiomCardGrid } from './IdiomCardGrid';
 import { Pagination } from './Pagination';
 
 type IdiomListProps = {
