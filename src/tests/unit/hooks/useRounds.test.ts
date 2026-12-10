@@ -5,9 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { useRounds } from '@/hooks/useRounds';
 import { createRounds, ROUND_LENGTH, type Round } from '@/lib/games/round';
-import { act, renderHook, waitFor } from '../components/test-utils';
-import { setupFetchMock } from '../mocks/fetch';
-import { createSummaries } from '../mocks/summaries';
+import { setupFetchMock } from '@/testing/mocks/fetch';
+import { createSummaries } from '@/testing/mocks/summaries';
+import { act, renderHook, waitFor } from '@/testing/test-utils';
 
 // A made-up game: each question is the term of an entry, answered right or
 // wrong with nothing else to keep

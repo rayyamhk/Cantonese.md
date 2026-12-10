@@ -1,9 +1,9 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { SearchModal } from '@/components/features/search/SearchModal';
-import { setupFetchMock } from '../mocks/fetch';
-import { createSummaries } from '../mocks/summaries';
-import { act, render, screen, waitFor } from './test-utils';
+import { setupFetchMock } from '@/testing/mocks/fetch';
+import { createSummaries } from '@/testing/mocks/summaries';
+import { act, render, screen, waitFor } from '@/testing/test-utils';
 
 const mockPush = vi.fn();
 

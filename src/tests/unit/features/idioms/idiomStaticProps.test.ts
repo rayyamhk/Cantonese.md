@@ -5,7 +5,7 @@ import {
   getIdiomListStaticProps,
   getIdiomStaticProps,
 } from '@/features/idioms/idiomStaticProps';
-import { createTestEntries } from '@/tests/unit/mocks/entries';
+import { createTestEntries } from '@/testing/mocks/entries';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 

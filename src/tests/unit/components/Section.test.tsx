@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Section } from '@/components/Section';
-import { render, screen } from './test-utils';
+import { render, screen } from '@/testing/test-utils';
 
 describe('Section', () => {
   it('should make a string title its heading', () => {

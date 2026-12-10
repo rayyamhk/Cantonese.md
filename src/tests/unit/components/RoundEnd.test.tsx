@@ -2,7 +2,7 @@ import { createRef, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { RoundEnd } from '@/components/features/games/RoundEnd';
-import { render, screen } from './test-utils';
+import { render, screen } from '@/testing/test-utils';
 
 const renderRoundEnd = (
   props: Partial<Omit<ComponentProps<typeof RoundEnd>, 'children'>> = {},

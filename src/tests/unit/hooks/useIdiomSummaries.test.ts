@@ -3,8 +3,8 @@ import {
   useIdiomSummaries,
   useLoadIdiomSummaries,
 } from '@/hooks/useIdiomSummaries';
-import { act, renderHook, waitFor } from '../components/test-utils';
-import { createSummary } from '../mocks/summaries';
+import { createSummary } from '@/testing/mocks/summaries';
+import { act, renderHook, waitFor } from '@/testing/test-utils';
 
 type Reply = 'loaded' | 'failed' | 'loading';
 

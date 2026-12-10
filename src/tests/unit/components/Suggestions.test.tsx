@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
-import { setupFetchMock } from '../mocks/fetch';
-import { createSummaries, createSummary } from '../mocks/summaries';
-import { render, screen, waitFor } from './test-utils';
+import { setupFetchMock } from '@/testing/mocks/fetch';
+import { createSummaries, createSummary } from '@/testing/mocks/summaries';
+import { render, screen, waitFor } from '@/testing/test-utils';
 
 const initialEntries = ['甲', '乙', '丙', '丁'].map((name) =>
   createSummary(name),

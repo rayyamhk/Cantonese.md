@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { getHomeStaticProps } from '@/features/home/homeStaticProps';
-import { createTestEntries } from '@/tests/unit/mocks/entries';
+import { createTestEntries } from '@/testing/mocks/entries';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 

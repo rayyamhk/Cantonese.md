@@ -8,7 +8,7 @@ import { main } from '@/scripts/generate-api';
 import {
   createTemporaryDirectory,
   createTestEntries,
-} from '@/tests/unit/mocks/entries';
+} from '@/testing/mocks/entries';
 
 // Where the site serves the idiom summaries, written out here so that a mistake
 // in the addresses cannot change what is expected

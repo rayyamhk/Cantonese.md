@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { JyutpingPractice } from '@/components/features/jyutpingPractice/JyutpingPractice';
-import { setupFetchMock } from '../mocks/fetch';
-import { createSummary } from '../mocks/summaries';
-import { render, screen } from './test-utils';
+import { setupFetchMock } from '@/testing/mocks/fetch';
+import { createSummary } from '@/testing/mocks/summaries';
+import { render, screen } from '@/testing/test-utils';
 
 // 6 idioms give 12 phrases, each with its own text and reading
 const numbers = [

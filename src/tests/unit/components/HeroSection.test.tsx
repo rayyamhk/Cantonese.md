@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { HeroSection } from '@/components/content/HeroSection';
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { createSummary } from '../mocks/summaries';
-import { render, screen } from './test-utils';
+import { createSummary } from '@/testing/mocks/summaries';
+import { render, screen } from '@/testing/test-utils';
 
 const renderHero = (overrides: Partial<Idiom>) =>
   render(

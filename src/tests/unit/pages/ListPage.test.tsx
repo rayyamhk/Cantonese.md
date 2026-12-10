@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import ListPage from '@/pages/idioms';
-import { render, screen, waitFor, within } from '../components/test-utils';
-import { setupFetchMock } from '../mocks/fetch';
-import { createSummary } from '../mocks/summaries';
+import { setupFetchMock } from '@/testing/mocks/fetch';
+import { createSummary } from '@/testing/mocks/summaries';
+import { render, screen, waitFor, within } from '@/testing/test-utils';
 
 const router = vi.hoisted(() => ({
   isReady: true,

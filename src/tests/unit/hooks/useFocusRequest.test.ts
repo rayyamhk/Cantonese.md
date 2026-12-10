@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
-import { act, renderHook } from '../components/test-utils';
+import { act, renderHook } from '@/testing/test-utils';
 
 type Target = 'field' | 'button';
 

@@ -8,7 +8,7 @@ import {
   sortEntries,
   type EntryOrder,
 } from '@/lib/entrySelection';
-import { createSummaries, createSummary } from '../mocks/summaries';
+import { createSummaries, createSummary } from '@/testing/mocks/summaries';
 
 const getFileNames = (summaries: EntrySummary[]) =>
   summaries.map(({ fileName }) => fileName);

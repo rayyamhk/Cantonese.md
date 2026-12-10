@@ -4,8 +4,8 @@ import { HeroSection } from '@/components/content/HeroSection';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 import { loadJyutpingConverter, type JyutpingConverter } from '@/lib/jyutping';
-import { createSummary } from '../mocks/summaries';
-import { render, screen } from './test-utils';
+import { createSummary } from '@/testing/mocks/summaries';
+import { render, screen } from '@/testing/test-utils';
 
 vi.mock(import('@/lib/jyutping'), async (importOriginal) => ({
   ...(await importOriginal()),

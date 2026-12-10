@@ -6,7 +6,7 @@ import {
   TONES,
   TRICKY_SPELLINGS,
 } from '@/components/features/jyutpingPractice/JyutpingReference';
-import { render, screen, within } from './test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 
 describe('JyutpingReference', () => {
   // Like every section of the site: found by its heading, not as a landmark
