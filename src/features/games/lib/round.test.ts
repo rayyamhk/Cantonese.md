@@ -58,6 +58,15 @@ describe('createRounds', () => {
     expect(askAll(6).toSorted()).toEqual(pool(6));
   });
 
+  it('should finish at once without items, and not celebrate', () => {
+    expect(rounds.start([])).toEqual({
+      phase: 'finished',
+      score: 0,
+      total: 0,
+      isCelebrated: false,
+    });
+  });
+
   it('should give every item the same chance', () => {
     const counts = new Map<number, number>();
 
