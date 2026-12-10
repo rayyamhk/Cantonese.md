@@ -5,12 +5,12 @@ import { HeroSection } from '@/features/idioms/components/HeroSection';
 import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { MarkdownRenderer } from '@/features/idioms/components/MarkdownRenderer';
 import { useJyutping } from '@/features/idioms/hooks/useJyutping';
-import { idiomEntrySeo } from '@/features/idioms/lib/idiomSeo';
 import { addresses } from '@/lib/addresses';
-import type { IdiomPageProps } from './idiomStaticProps';
+import { idiomPageSeo } from './IdiomPageSeo';
+import type { IdiomPageProps } from './IdiomPageStaticProps';
 
 export const IdiomPage = ({ entry, suggestions }: IdiomPageProps) => {
-  const seo = idiomEntrySeo(entry);
+  const seo = idiomPageSeo(entry);
   const jyutping = useJyutping(addresses.idiom(entry.fileName).path);
 
   return (

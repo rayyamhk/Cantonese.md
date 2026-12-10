@@ -3,11 +3,13 @@
 // starts with a "// Server only" comment, and a test checks that this list
 // matches those comments.
 export const serverOnlyModules = [
-  '@/features/home/pages/homeStaticProps',
+  '@/features/home/pages/HomePageStaticProps',
   '@/features/idioms/lib/idiomEntries',
-  '@/features/idioms/pages/idiomStaticProps',
+  '@/features/idioms/pages/IdiomListPageStaticProps',
+  '@/features/idioms/pages/IdiomPageStaticProps',
   '@/features/idioms/lib/entries',
   '@/features/idioms/lib/entryHistory',
+  '@/features/idioms/lib/validIdioms',
 ];
 
 // Their files, which may use each other and Node.js

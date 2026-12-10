@@ -5,16 +5,16 @@ import { Typography } from '@/components/ui/Typography';
 import { EntryList } from '@/features/idioms/components/EntryList';
 import { GuessingGame } from '@/features/idioms/components/GuessingGame';
 import { idiomCards } from '@/features/idioms/components/IdiomCard';
-import { idiomListSeo } from '@/features/idioms/lib/idiomSeo';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
-import type { IdiomListPageProps } from './idiomStaticProps';
+import { idiomListPageSeo } from './IdiomListPageSeo';
+import type { IdiomListPageProps } from './IdiomListPageStaticProps';
 
 export const IdiomListPage = ({
   firstPage,
   entryCount,
 }: IdiomListPageProps) => {
   return (
-    <Layout seo={idiomListSeo()}>
+    <Layout seo={idiomListPageSeo()}>
       <Section className="flex max-w-4xl flex-col items-center gap-8">
         <Backdrop />
         <Typography variant="h1">{idiomsLabel}</Typography>

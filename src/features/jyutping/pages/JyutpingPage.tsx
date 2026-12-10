@@ -4,19 +4,11 @@ import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { JyutpingPractice } from '@/features/jyutping/components/JyutpingPractice';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
-import { addresses } from '@/lib/addresses';
-import { pageSeo } from '@/lib/pageSeo';
+import { jyutpingPageSeo } from './JyutpingPageSeo';
 
 export const JyutpingPage = () => {
   return (
-    <Layout
-      seo={pageSeo({
-        address: addresses.jyutping,
-        title: '粵拼練習',
-        description:
-          '睇字打粵拼，練熟聲母、韻母同六個聲調。每局十題，題目嚟自 Cantonese.md 嘅歇後語，讀音全部經人手核對。',
-      })}
-    >
+    <Layout seo={jyutpingPageSeo()}>
       <Section className="flex max-w-full flex-col items-center gap-6 text-center md:max-w-lg">
         <Backdrop />
         <Typography variant="h1">粵拼練習</Typography>

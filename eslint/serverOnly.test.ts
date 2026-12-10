@@ -49,7 +49,7 @@ describe('the lint rule on server-only modules', () => {
   });
 
   it.each([
-    'src/features/idioms/pages/idiomStaticProps.ts',
+    'src/features/idioms/pages/IdiomPageStaticProps.ts',
     'src/pages/idioms/probe.tsx',
     'src/scripts/probe.ts',
     'src/features/idioms/components/Probe.test.tsx',

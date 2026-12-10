@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { createTestEntries } from '@/testing/mocks/entries';
-import { getHomeStaticProps } from './homeStaticProps';
+import { getHomePageStaticProps } from './HomePageStaticProps';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
@@ -28,7 +28,7 @@ describe('home page', () => {
   it('should suggest the newest entries and leave out a draft', () => {
     createSite();
 
-    expect(getHomeStaticProps({})).toEqual({
+    expect(getHomePageStaticProps({})).toEqual({
       props: {
         suggestions: [
           expect.objectContaining({ fileName: '甲' }),

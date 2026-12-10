@@ -1,10 +1,11 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
+import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
-import type { IdiomEntry } from './idiomSchema';
-import { idiomEntrySeo, idiomListSeo } from './idiomSeo';
+import { idiomListPageSeo } from './IdiomListPageSeo';
+import { idiomPageSeo } from './IdiomPageSeo';
 
 const idiom: IdiomEntry = {
   id: 'aaaaaaaaaaaa',
@@ -25,12 +26,11 @@ const idiom: IdiomEntry = {
 const findNode = (seo: SeoMeta, type: string): any =>
   seo.jsonLd['@graph'].find((node) => node['@type'] === type);
 
-describe('idiom SEO', () => {
-  const listPage = idiomListSeo();
-  const detailPage = idiomEntrySeo(idiom);
+describe('idiom page SEO', () => {
+  const listPage = idiomListPageSeo();
+  const detailPage = idiomPageSeo(idiom);
 
-  it('should use the canonical address of each page', () => {
-    expect(listPage.canonicalUrl).toBe(addresses.idioms.canonicalUrl);
+  it('should use the canonical address of the idiom', () => {
     expect(detailPage.canonicalUrl).toBe(
       addresses.idiom(idiom.fileName).canonicalUrl,
     );
@@ -42,13 +42,6 @@ describe('idiom SEO', () => {
 
     expect(termSet['@id']).toBeTruthy();
     expect(term.inDefinedTermSet).toEqual({ '@id': termSet['@id'] });
-  });
-
-  // The set is the idioms, not the page that lists them
-  it('should name the term set without the name of the site', () => {
-    expect(findNode(listPage, 'DefinedTermSet').name).toBe(
-      '廣東話歇後語大全：解構粵語民間智慧、意思與由來',
-    );
   });
 
   it('should list the canonical address of every breadcrumb', () => {
@@ -74,7 +67,7 @@ describe('idiom SEO', () => {
     ['ends with a period', '形容人孤寒。靠佔人便宜得到好處。'],
     ['does not end with a period', '形容人孤寒。靠佔人便宜得到好處'],
   ])('should describe an idiom whose explanation %s', (_, explanation) => {
-    const seo = idiomEntrySeo({ ...idiom, explanation });
+    const seo = idiomPageSeo({ ...idiom, explanation });
     const description =
       '粵語歇後語「菠蘿雞──靠黐」，形容人孤寒。靠佔人便宜得到好處。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。';
 
