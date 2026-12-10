@@ -41,7 +41,8 @@ Within each group, sort the imports alphabetically by what they import, whatever
 - Name the files of a page after its component: `IdiomListPage.tsx` gets its SEO from `IdiomListPageSeo.ts` and its static props from `IdiomListPageStaticProps.ts`, one of each for each page.
 - Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types. See the [folder structure](./architecture.md#folder-structure).
 - Put a unit test beside what it tests, as `<name>.test.ts` or `<name>.test.tsx`. Site and browser tests go in `tests/site/` and `tests/browser/`.
-- Do not add barrel (`index.ts`) files: import each module by its own path.
+- When the files in `components/` or `lib/` serve only one component or hook, group them with it in a folder named after it, with their tests, and add an `index.ts` that re-exports only that component or hook, and its types. Code outside the folder imports the folder; files inside import each other by their own paths.
+- Do not add any other barrel (`index.ts`) files: import every other module by its own path.
 
 ## Exports
 

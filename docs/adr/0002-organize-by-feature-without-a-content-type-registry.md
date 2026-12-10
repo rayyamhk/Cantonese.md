@@ -22,7 +22,7 @@ The folders split code by kind (`components/`, `hooks/`, `lib/`, `configurations
 
 **Tests beside the code.** Unit and integration tests sit beside what they test as `<name>.test.ts(x)`, including the tests of the lint rules in `eslint/`. Tests of the built site and tests in the browser test no one module, so they live in a top-level `tests/` (`tests/site/`, `tests/browser/`). Shared test helpers live in `src/testing/`.
 
-**No barrel files.** Features import each other's files directly, such as `@/features/idioms/lib/entrySelection`. An `index.ts` that re-exported a module that only runs at build time would let a component pull it into the browser, past the lint rule that stops it.
+**No barrel files, except for a component's or hook's own folder.** Features import each other's files directly, such as `@/features/idioms/lib/entrySelection`. An `index.ts` that re-exported a module that only runs at build time would let a component pull it into the browser, past the lint rule that stops it. The one exception is a component or hook grouped in a folder with the files only it uses, such as `src/components/Layout/`: its `index.ts` re-exports that component or hook alone, which runs in the browser anyway.
 
 ## When a second content type arrives
 
