@@ -12,7 +12,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          // Beside the code, and in src/tests/unit until every test has moved
+          // Beside the code they test
           include: ['src/**/*.test.{ts,tsx}', 'eslint/**/*.test.ts'],
           exclude: [
             ...configDefaults.exclude,
