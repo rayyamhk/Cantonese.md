@@ -3,6 +3,7 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import { defineConfig } from 'eslint/config';
 import { includeIgnoreFile } from '@eslint/compat';
+import { writtenOutAddresses } from './eslint/addresses.mjs';
 import { importGroups } from './eslint/importGroups.mjs';
 import { serverOnlyFiles, serverOnlyImports } from './eslint/serverOnly.mjs';
 
@@ -27,19 +28,7 @@ const eslintConfig = defineConfig([
           message:
             'A link that looks like a button is a ButtonLink, so that it is announced as a link.',
         },
-        // A page's address written out, rather than taken from @/lib/addresses
-        ...[
-          "JSXAttribute[name.name='href'] > Literal",
-          "JSXAttribute[name.name='href'] > JSXExpressionContainer > Literal",
-          "JSXAttribute[name.name='href'] > JSXExpressionContainer > TemplateLiteral > TemplateElement:first-child",
-          "CallExpression[callee.object.name='router'][callee.property.name=/^(push|replace)$/] > Literal",
-          "CallExpression[callee.object.name='router'][callee.property.name=/^(push|replace)$/] > TemplateLiteral > TemplateElement:first-child",
-        ].map((target) => ({
-          // On the site, but not a file in public/assets
-          selector: `${target}[value=/^\\/(?!assets\\/)/], ${target}[value.raw=/^\\/(?!assets\\/)/]`,
-          message:
-            'Take the address of a page from @/lib/addresses, as docs/style-guide.md says.',
-        })),
+        ...writtenOutAddresses,
       ],
     },
   },
