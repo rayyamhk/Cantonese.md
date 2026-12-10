@@ -25,7 +25,8 @@ eslint/                  # The project's own lint rules, such as the order of im
 public/
 ├── api/                 # The idiom summaries, written at build time to where `dataAddresses` says
 src/
-├── components/          # Components that no one feature owns: Shadcn primitives, the layout, load failures
+├── components/          # Components that no one feature owns: the layout and load failures
+│   └── ui/              # The Shadcn primitives
 ├── contents/idioms/     # Primary data storage (Markdown files with frontmatter)
 ├── features/            # One folder for each feature, split by kind
 │   ├── idioms/          # Entries and their history, schema, cards, list and entry pages, SEO, the guessing game
@@ -48,32 +49,31 @@ Inside a feature, code is split by kind, each folder only where the feature has 
 
 ```text
 src/features/<feature>/
-├── pages/               # Page components, and the getStaticProps and getStaticPaths that src/pages re-exports
+├── pages/               # Each page component, with its <Page>Seo.ts and <Page>StaticProps.ts
 ├── components/          # React components
 ├── hooks/               # React hooks
 └── lib/                 # Logic with no UI
 ```
 
-Each test sits beside the code it tests. There are no barrel files: import each module by its own path. A file that only one feature uses goes in that feature, and one that several use goes in `src/components/` or `src/lib/`.
+A page `XPage.tsx` gets its SEO from `XPageSeo.ts`, and its `getStaticProps` and `getStaticPaths`, which `src/pages` re-exports, from `XPageStaticProps.ts`. Each test sits beside the code it tests. There are no barrel files: import each module by its own path. A file that only one feature uses goes in that feature, and one that several use goes in `src/components/` or `src/lib/`.
 
 ## Data & Content Architecture
 
-Idioms are the only content type. Their entries are Markdown files at `src/contents/idioms/`, each with strictly typed frontmatter. There is no registry of content types: the idioms feature holds everything about idioms, and modules that could serve any entry take what they need as arguments (see [ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md)). A test fails when another folder appears in `src/contents/`, so a second content type starts with a decision of its own.
+Idioms are the only content type. Their entries are Markdown files at `src/contents/idioms/`, each with strictly typed frontmatter. There is no registry of content types, and no code that is generic over them: the idioms feature holds everything about idioms, and the reading, selection and search of entries know they are idioms (see [ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md)). A test fails when another folder appears in `src/contents/`, so a second content type starts with a decision of its own.
 
 ### Idioms
 
-- **Schema (`src/features/idioms/lib/idiomSchema.ts`)**: The frontmatter of an idiom, which extends `BaseFrontmatterSchema` (`src/features/idioms/lib/frontmatterSchemas.ts`) for the `id` and the Jyutping of the term.
-- **Entries (`src/features/idioms/lib/idiomEntries.ts`)**: Reads the idioms with `createEntries`, given their folder, their schema and the field that each file name must equal.
-- **Pages (`src/features/idioms/pages/`)**: The list page with the guessing game, and the entry page, with the `getStaticProps` and `getStaticPaths` that `src/pages/idioms/` re-exports.
-- **SEO (`src/features/idioms/lib/idiomSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set and its terms), and the dates and authors of an entry.
-- **Search parts (`src/features/idioms/lib/idiomSearchParts.ts`)**: The parts of an idiom that a search looks at, its term and answer, each with its Jyutping.
+- **Schema (`src/features/idioms/lib/idiomSchema.ts`)**: The frontmatter of an idiom and the format of Jyutping, and the types of an idiom (`Idiom`, its summary) and of an idiom with its article (`IdiomEntry`).
+- **Entries (`src/features/idioms/lib/idiomEntries.ts`)**: Reads the idioms in `src/contents/idioms/` with `createIdiomEntries`. `listValidIdioms` (`src/features/idioms/lib/validIdioms.ts`) leaves out an idiom with problems, for every page but its own.
+- **Pages (`src/features/idioms/pages/`)**: The list page with the guessing game (`IdiomListPage`), and the page of one idiom (`IdiomPage`), each with its static props, which `src/pages/idioms/` re-exports.
+- **SEO (`src/features/idioms/pages/IdiomListPageSeo.ts`, `IdiomPageSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set, declared by the list page, and its terms), and the dates and authors of an idiom.
 - **Template (`src/features/idioms/lib/idiomTemplate.ts`)**: The frontmatter that `pnpm gen:content <term>` writes into a new idiom, with a random `id`.
 
 ### Entries at build time
 
 Only the build reads the markdown files and the Git history. The browser gets what it needs from the public JSON.
 
-- **Entries (`src/features/idioms/lib/entries.ts`)**: The only place that reads markdown files. `createEntries` validates every entry of one folder, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
+- **Entries (`src/features/idioms/lib/entries.ts`)**: The only place that reads markdown files. `createIdiomEntries` validates every idiom in its folder, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
 - **Entry history (`src/features/idioms/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
 - **Validation (`src/features/idioms/lib/entries.ts`, `src/features/idioms/lib/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem.
 
@@ -83,8 +83,8 @@ How a reader finds entries, in the HTML that the build writes and in the browser
 
 - **Idiom summaries (`src/features/idioms/hooks/useIdiomSummaries.ts`)**: The only place that loads the idiom summaries in the browser, from the public JSON. It says whether they are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
 - **Entry selection (`src/features/idioms/lib/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
-- **List address (`src/features/idioms/lib/listAddress.ts`)**: The only place that reads a list's order and page from its address (`sort` and `page`), and changes them. It leaves out whatever is the default, gives anything the list cannot show the default instead, goes back to the first page for a new order, and keeps the rest of the address. The build puts the entries of the default address in the HTML, and `useList` (`src/features/idioms/hooks/useList.ts`) shows the entries for the address in the browser.
-- **Entry search (`src/features/search/lib/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON, given the parts of each entry to look at.
+- **List address (`src/features/idioms/lib/listAddress.ts`)**: The only place that reads a list's order and page from its address (`sort` and `page`), and changes them. It leaves out whatever is the default, gives anything the list cannot show the default instead, goes back to the first page for a new order, and keeps the rest of the address. The build puts the entries of the default address in the HTML, and `useIdiomList` (`src/features/idioms/hooks/useIdiomList.ts`) shows the entries for the address in the browser.
+- **Entry search (`src/features/search/lib/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON, and looks at the term and answer of each idiom, each with its Jyutping.
 
 ### Every page
 
@@ -111,7 +111,7 @@ A file in `src/pages/` only re-exports a page component, and its `getStaticProps
 
 The idioms have a list page at `/idioms` and an entry page at `/idioms/<fileName>`. Every markdown file at `src/contents/idioms/<fileName>.md` is statically generated at its address, because the entry page's `getStaticPaths` lists every idiom.
 
-Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/`, which gets its SEO from `pageSeo`, and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
+Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/`, whose page component gets its SEO from `pageSeo` in its own `<Page>Seo.ts`, and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
 
 ### Content Entry Format
 

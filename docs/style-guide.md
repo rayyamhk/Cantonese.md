@@ -6,7 +6,7 @@
 
 ## Component Development
 
-- **Primitive Components**: Always check for or add new primitives to `src/components/` using Shadcn first.
+- **Primitive Components**: Always check for or add new primitives to `src/components/ui/` using Shadcn first.
 - **Buttons and Links**: Use `Button` for what acts on the page, and `ButtonLink` for what leads to another page and looks like a button. A `Button` rendered as a link is announced as a button.
 - **Naming**: Use PascalCase for components and camelCase for functions/variables.
 - **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/lib/utils` for conditional classes.
@@ -37,7 +37,9 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Folders and Tests
 
-- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/`, and logic in `src/lib/`. See the [folder structure](./architecture.md#folder-structure).
+- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`.
+- Name the files of a page after its component: `IdiomListPage.tsx` gets its SEO from `IdiomListPageSeo.ts` and its static props from `IdiomListPageStaticProps.ts`, one of each for each page.
+- Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types. See the [folder structure](./architecture.md#folder-structure).
 - Put a unit test beside what it tests, as `<name>.test.ts` or `<name>.test.tsx`. Site and browser tests go in `tests/site/` and `tests/browser/`.
 - Do not add barrel (`index.ts`) files: import each module by its own path.
 
