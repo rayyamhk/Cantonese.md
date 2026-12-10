@@ -62,6 +62,7 @@ beforeEach(() => {
 });
 
 describe('Address', () => {
+  // How each address reads is tested in listAddress.test.ts
   it.each([
     ['newest first by default', {}, '001'],
     ['the oldest first', { sort: 'oldest' }, '020'],
@@ -70,11 +71,8 @@ describe('Address', () => {
     ['a page', { page: '2' }, '009'],
     ['the last page', { page: '3' }, '017'],
     ['a page of an order', { sort: 'jyutping-asc', page: '2' }, '012'],
-    ['newest first for an unknown order', { sort: 'searchJyutping' }, '001'],
+    // Too high for the number of pages, which the page works out from the entries
     ['page 1 for a page that is too high', { page: '4' }, '001'],
-    ['page 1 for a page that is not a number', { page: 'x' }, '001'],
-    ['page 1 for a page that is not whole', { page: '1.5' }, '001'],
-    ['page 1 for a negative page', { page: '-1' }, '001'],
   ])('should show %s', async (_, query, firstCard) => {
     renderListPage(query);
     await waitForCards();
