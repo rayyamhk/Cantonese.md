@@ -6,15 +6,15 @@ import {
   IconBrandGithub,
   IconMail,
 } from '@tabler/icons-react';
-import { Backdrop } from '@/shared/layout/Backdrop';
-import { Layout } from '@/shared/layout/Layout';
-import { Section } from '@/shared/layout/Section';
+import { Backdrop } from '@/components/Backdrop';
+import { ButtonLink } from '@/components/ButtonLink';
+import { Icon } from '@/components/Icon';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
+import { Separator } from '@/components/Separator';
+import { Typography } from '@/components/Typography';
 import { addresses, githubAddresses } from '@/shared/lib/addresses';
 import { pageSeo } from '@/shared/lib/pageSeo';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Icon } from '@/shared/ui/Icon';
-import { Separator } from '@/shared/ui/Separator';
-import { Typography } from '@/shared/ui/Typography';
 
 const contributions = [
   {

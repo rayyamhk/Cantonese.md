@@ -13,9 +13,9 @@
   "iconLibrary": "tabler",
   "rtl": false,
   "aliases": {
-    "components": "@/shared",
+    "components": "@/components",
     "utils": "@/shared/lib/utils",
-    "ui": "@/shared/ui",
+    "ui": "@/components",
     "lib": "@/shared/lib",
     "hooks": "@/shared/lib"
   },

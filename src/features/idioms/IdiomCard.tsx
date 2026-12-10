@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
+import { buttonVariants } from '@/components/Button';
+import { ButtonLink } from '@/components/ButtonLink';
+import { CardContent } from '@/components/Card';
+import { Skeleton } from '@/components/Skeleton';
+import { Typography } from '@/components/Typography';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';
-import { buttonVariants } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { CardContent } from '@/shared/ui/Card';
-import { Skeleton } from '@/shared/ui/Skeleton';
-import { Typography } from '@/shared/ui/Typography';
 import type { Cards } from './CardGrid';
 import type { Idiom } from './idiomSchema';
 import { Paper } from './Paper';

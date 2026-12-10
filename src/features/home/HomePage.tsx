@@ -1,14 +1,19 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
+import { ButtonLink } from '@/components/ButtonLink';
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/Card';
+import { Icon } from '@/components/Icon';
+import { Image } from '@/components/Image';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
+import { Typography } from '@/components/Typography';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
-import { Layout } from '@/shared/layout/Layout';
-import { Section } from '@/shared/layout/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { pageSeo } from '@/shared/lib/pageSeo';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/Card';
-import { Icon } from '@/shared/ui/Icon';
-import { Image } from '@/shared/ui/Image';
-import { Typography } from '@/shared/ui/Typography';
 import type { HomePageProps } from './homeStaticProps';
 
 export const HomePage = ({ suggestions }: HomePageProps) => {

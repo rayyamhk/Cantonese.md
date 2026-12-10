@@ -1,9 +1,9 @@
-import { Backdrop } from '@/shared/layout/Backdrop';
-import { Layout } from '@/shared/layout/Layout';
-import { Section } from '@/shared/layout/Section';
+import { Backdrop } from '@/components/Backdrop';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
+import { Typography } from '@/components/Typography';
 import { addresses } from '@/shared/lib/addresses';
 import { pageSeo } from '@/shared/lib/pageSeo';
-import { Typography } from '@/shared/ui/Typography';
 import { JyutpingPractice } from './JyutpingPractice';
 import { JyutpingReference } from './JyutpingReference';
 

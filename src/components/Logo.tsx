@@ -1,5 +1,5 @@
 import { addresses } from '@/shared/lib/addresses';
-import { Link } from '@/shared/ui/Link';
+import { Link } from './Link';
 
 export const Logo = () => {
   return (

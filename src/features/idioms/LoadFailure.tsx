@@ -1,4 +1,4 @@
-import { Button } from '@/shared/ui/Button';
+import { Button } from '@/components/Button';
 import { LoadError } from './LoadError';
 
 type RetryProps = {

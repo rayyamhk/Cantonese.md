@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
-import { Section } from '@/shared/layout/Section';
+import { Button } from '@/components/Button';
+import { ButtonLink } from '@/components/ButtonLink';
+import { Section } from '@/components/Section';
 import { addresses } from '@/shared/lib/addresses';
-import { Button } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { CardGrid, type Cards } from './CardGrid';
 import { sampleSuggestions } from './entrySelection';
 import type { Idiom } from './idiomSchema';

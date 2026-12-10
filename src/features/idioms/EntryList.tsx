@@ -1,12 +1,12 @@
 import { IconArrowsSort } from '@tabler/icons-react';
-import { Container } from '@/shared/layout/Container';
+import { Container } from '@/components/Container';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shared/ui/Select';
+} from '@/components/Select';
 import { CardGrid, type Cards } from './CardGrid';
 import { entryOrders, type EntryOrder } from './entrySelection';
 import type { Idiom } from './idiomSchema';

@@ -1,8 +1,8 @@
+import { Section } from '@/components/Section';
+import { Skeleton } from '@/components/Skeleton';
 import { useRounds } from '@/features/games/useRounds';
 import { LoadFailure } from '@/features/idioms/LoadFailure';
-import { Section } from '@/shared/layout/Section';
 import { cn } from '@/shared/lib/utils';
-import { Skeleton } from '@/shared/ui/Skeleton';
 import { Board, BoardCard } from './Board';
 import { startRound } from './jyutpingGame';
 import { phrasesFromIdioms } from './jyutpingPhrases';

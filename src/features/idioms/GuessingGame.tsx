@@ -1,5 +1,11 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
+import { Badge } from '@/components/Badge';
+import { Button } from '@/components/Button';
+import { ButtonLink } from '@/components/ButtonLink';
+import { Section } from '@/components/Section';
+import { Skeleton } from '@/components/Skeleton';
+import { Typography } from '@/components/Typography';
 import { formatBestScore } from '@/features/games/BestScore';
 import { StreakBadge } from '@/features/games/FeatBadge';
 import { ProgressBar } from '@/features/games/ProgressBar';
@@ -8,14 +14,8 @@ import { RoundEnd } from '@/features/games/RoundEnd';
 import { Status } from '@/features/games/Status';
 import { useFocusRequest } from '@/features/games/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/useRounds';
-import { Section } from '@/shared/layout/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';
-import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Skeleton } from '@/shared/ui/Skeleton';
-import { Typography } from '@/shared/ui/Typography';
 import {
   choose,
   getScoreMessage,

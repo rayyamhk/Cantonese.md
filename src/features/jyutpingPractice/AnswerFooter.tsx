@@ -1,9 +1,9 @@
 import type { RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
+import { Button } from '@/components/Button';
+import { Link } from '@/components/Link';
+import { Typography } from '@/components/Typography';
 import { cn } from '@/shared/lib/utils';
-import { Button } from '@/shared/ui/Button';
-import { Link } from '@/shared/ui/Link';
-import { Typography } from '@/shared/ui/Typography';
 import { ResultMark } from './ResultMark';
 
 type AnswerFooterProps = {

@@ -5,9 +5,11 @@ import { SearchBar } from '@/features/search/SearchBar';
 import { SearchModal } from '@/features/search/SearchModal';
 import { ThemeSwitch } from '@/features/theme/ThemeSwitch';
 import { addresses } from '@/shared/lib/addresses';
-import { Button } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Link } from '@/shared/ui/Link';
+import { Button } from './Button';
+import { ButtonLink } from './ButtonLink';
+import { Container } from './Container';
+import { Link } from './Link';
+import { Logo } from './Logo';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -15,17 +17,15 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from '@/shared/ui/NavigationMenu';
+} from './NavigationMenu';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/shared/ui/Sheet';
-import { Typography } from '@/shared/ui/Typography';
-import { Container } from './Container';
-import { Logo } from './Logo';
+} from './Sheet';
+import { Typography } from './Typography';
 
 export const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);

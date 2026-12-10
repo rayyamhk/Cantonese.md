@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react';
-import { Button } from '@/shared/ui/Button';
-import { Typography } from '@/shared/ui/Typography';
+import { Button } from '@/components/Button';
+import { Typography } from '@/components/Typography';
 import { RoundBestScore } from './BestScore';
 import { ROUND_LENGTH } from './round';
 import { RoundScore, RoundStatus } from './RoundScore';

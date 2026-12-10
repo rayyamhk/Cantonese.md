@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
+import { Card } from '@/components/Card';
 import { cn } from '@/shared/lib/utils';
-import { Card } from '@/shared/ui/Card';
 
 // A card printed on paper, with 粵 and 語 in its corners, as idioms are shown.
 // The paper is blended with the card colour: unchanged on white, darkened on a dark page.

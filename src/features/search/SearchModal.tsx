@@ -1,28 +1,28 @@
 import { useRouter } from 'next/router';
 import { useRef, type ComponentProps } from 'react';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
-import { idiomsLabel } from '@/features/idioms/idiomsLabel';
-import { RetryButton } from '@/features/idioms/LoadFailure';
-import { addresses } from '@/shared/lib/addresses';
-import { cn } from '@/shared/lib/utils';
-import { Badge } from '@/shared/ui/Badge';
+import { Badge } from '@/components/Badge';
 import {
   Command,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/shared/ui/Command';
+} from '@/components/Command';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/shared/ui/Dialog';
-import { Separator } from '@/shared/ui/Separator';
-import { Typography } from '@/shared/ui/Typography';
+} from '@/components/Dialog';
+import { Separator } from '@/components/Separator';
+import { Typography } from '@/components/Typography';
+import type { Idiom } from '@/features/idioms/idiomSchema';
+import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
+import { idiomsLabel } from '@/features/idioms/idiomsLabel';
+import { RetryButton } from '@/features/idioms/LoadFailure';
+import { addresses } from '@/shared/lib/addresses';
+import { cn } from '@/shared/lib/utils';
 import { useSearch, type SearchState } from './useSearch';
 
 type SearchModalProps = {

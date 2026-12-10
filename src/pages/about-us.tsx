@@ -1,14 +1,14 @@
 import { Fragment } from 'react';
 import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
-import { Backdrop } from '@/shared/layout/Backdrop';
-import { Layout } from '@/shared/layout/Layout';
-import { Section } from '@/shared/layout/Section';
+import { Backdrop } from '@/components/Backdrop';
+import { Icon } from '@/components/Icon';
+import { Layout } from '@/components/Layout';
+import { Link } from '@/components/Link';
+import { Section } from '@/components/Section';
+import { Separator } from '@/components/Separator';
+import { Typography } from '@/components/Typography';
 import { addresses } from '@/shared/lib/addresses';
 import { pageSeo } from '@/shared/lib/pageSeo';
-import { Icon } from '@/shared/ui/Icon';
-import { Link } from '@/shared/ui/Link';
-import { Separator } from '@/shared/ui/Separator';
-import { Typography } from '@/shared/ui/Typography';
 
 const mission = [
   {

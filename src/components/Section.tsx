@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils';
-import { Typography } from '@/shared/ui/Typography';
 import { Container } from './Container';
+import { Typography } from './Typography';
 
 type SectionProps = {
   title?: React.ReactNode; // A string becomes the heading; anything else shows as it is
