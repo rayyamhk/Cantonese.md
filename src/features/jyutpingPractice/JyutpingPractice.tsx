@@ -1,12 +1,12 @@
-import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
-import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { LoadFailure } from '@/features/entries/LoadFailure';
 import { useRounds } from '@/features/games/useRounds';
-import { startRound } from '@/lib/games/jyutpingGame';
-import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
 import { Section } from '@/shared/layout/Section';
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/Skeleton';
+import { Board, BoardCard } from './Board';
+import { startRound } from './jyutpingGame';
+import { phrasesFromIdioms } from './jyutpingPhrases';
+import { RoundBoard } from './RoundBoard';
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.

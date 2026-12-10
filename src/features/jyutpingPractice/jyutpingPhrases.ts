@@ -2,7 +2,7 @@
 // the readings checked in each entry
 
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { isPlayable, type Phrase } from '@/lib/games/jyutpingGame';
+import { isPlayable, type Phrase } from './jyutpingGame';
 
 export const phrasesFromIdioms = (idioms: Idiom[]) => {
   const phrases = idioms

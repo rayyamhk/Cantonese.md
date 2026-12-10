@@ -1,19 +1,12 @@
 import { useId } from 'react';
-import { AnswerFooter } from '@/components/features/jyutpingPractice/AnswerFooter';
-import { BoardCard } from '@/components/features/jyutpingPractice/Board';
-import { CharacterColumn } from '@/components/features/jyutpingPractice/CharacterColumn';
-import {
-  announceResult,
-  explainProblem,
-  getReportUrl,
-} from '@/components/features/jyutpingPractice/messages';
-import { PhraseRow } from '@/components/features/jyutpingPractice/PhraseRow';
-import { RoundProgress } from '@/components/features/jyutpingPractice/RoundProgress';
-import { SyllableField } from '@/components/features/jyutpingPractice/SyllableField';
-import { useBoardFocus } from '@/components/features/jyutpingPractice/useBoardFocus';
 import { RoundEnd } from '@/features/games/RoundEnd';
 import { Status } from '@/features/games/Status';
 import type { ReadyRounds } from '@/features/games/useRounds';
+import { Button } from '@/shared/ui/Button';
+import { Typography } from '@/shared/ui/Typography';
+import { AnswerFooter } from './AnswerFooter';
+import { BoardCard } from './Board';
+import { CharacterColumn } from './CharacterColumn';
 import {
   getScoreMessage,
   moveOn,
@@ -23,9 +16,12 @@ import {
   submit,
   typeSyllables,
   type Round,
-} from '@/lib/games/jyutpingGame';
-import { Button } from '@/shared/ui/Button';
-import { Typography } from '@/shared/ui/Typography';
+} from './jyutpingGame';
+import { announceResult, explainProblem, getReportUrl } from './messages';
+import { PhraseRow } from './PhraseRow';
+import { RoundProgress } from './RoundProgress';
+import { SyllableField } from './SyllableField';
+import { useBoardFocus } from './useBoardFocus';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {

@@ -1,12 +1,12 @@
 import { renderToString } from 'react-dom/server';
 import ToJyutping from 'to-jyutping';
 import { describe, expect, it } from 'vitest';
+import { render, screen, within } from '@/testing/test-utils';
 import {
   JyutpingReference,
   TONES,
   TRICKY_SPELLINGS,
-} from '@/components/features/jyutpingPractice/JyutpingReference';
-import { render, screen, within } from '@/testing/test-utils';
+} from './JyutpingReference';
 
 describe('JyutpingReference', () => {
   // Like every section of the site: found by its heading, not as a landmark
