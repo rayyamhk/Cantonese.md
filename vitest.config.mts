@@ -14,11 +14,7 @@ export default defineConfig({
           name: 'unit',
           // Beside the code they test
           include: ['src/**/*.test.{ts,tsx}', 'eslint/**/*.test.ts'],
-          exclude: [
-            ...configDefaults.exclude,
-            'src/tests/site/**',
-            'src/tests/browser/**',
-          ],
+          exclude: [...configDefaults.exclude, 'src/tests/browser/**'],
           setupFiles: ['./src/testing/setup.ts'],
         },
       },
@@ -27,7 +23,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'site',
-          include: ['src/tests/site/**/*.test.ts'],
+          include: ['tests/site/**/*.test.ts'],
         },
       },
     ],
