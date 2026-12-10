@@ -62,7 +62,11 @@ describe('githubAddresses', () => {
   const REPOSITORY = 'https://github.com/rayyamhk/Cantonese.md';
 
   it('should be the repository in package.json', () => {
-    expect(githubAddresses.repository).toBe(REPOSITORY);
+    const { homepage } = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'),
+    );
+
+    expect(githubAddresses.repository).toBe(homepage);
   });
 
   it('should lead to the Markdown file of an idiom on main, escaped', () => {
