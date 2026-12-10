@@ -18,6 +18,14 @@ export default defineConfig({
         },
       },
       {
+        // Reads the Markdown files in src/contents, not code
+        extends: true,
+        test: {
+          name: 'contents',
+          include: ['tests/contents/**/*.test.ts'],
+        },
+      },
+      {
         // Reads the built site, so it needs `pnpm build` first
         extends: true,
         test: {

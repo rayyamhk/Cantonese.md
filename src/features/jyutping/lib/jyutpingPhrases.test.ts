@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { createSummary } from '@/testing/mocks/summaries';
 import { phrasesFromIdioms } from './jyutpingPhrases';
 
@@ -89,14 +88,5 @@ describe('phrasesFromIdioms', () => {
         .filter(({ text }) => text === '行行')
         .map(({ jyutping }) => jyutping),
     ).toEqual(['hang4 hang4', 'hong4 hong4']);
-  });
-
-  it('should give the real idioms one syllable for each character', () => {
-    const phrases = phrasesFromIdioms(idiomEntries.list({ skipInvalid: true }));
-
-    expect(phrases.length).toBeGreaterThan(0);
-    for (const { text, jyutping } of phrases) {
-      expect(jyutping.split(' '), text).toHaveLength([...text].length);
-    }
   });
 });
