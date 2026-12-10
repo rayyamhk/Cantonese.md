@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { configDefaults, defineConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -14,7 +14,6 @@ export default defineConfig({
           name: 'unit',
           // Beside the code they test
           include: ['src/**/*.test.{ts,tsx}', 'eslint/**/*.test.ts'],
-          exclude: [...configDefaults.exclude, 'src/tests/browser/**'],
           setupFiles: ['./src/testing/setup.ts'],
         },
       },

@@ -5,7 +5,7 @@ const isCI = !!process.env['CI'];
 
 // Opens the built site in a real browser, so it needs `pnpm build` first
 export default defineConfig({
-  testDir: 'src/tests/browser',
+  testDir: 'tests/browser',
   fullyParallel: true,
   forbidOnly: isCI,
   // Both as Playwright advises for CI

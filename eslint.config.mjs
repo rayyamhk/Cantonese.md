@@ -51,7 +51,6 @@ const eslintConfig = defineConfig([
       ...serverOnlyFiles,
       'src/pages/**',
       'src/scripts/**',
-      'src/tests/**',
       'src/testing/**',
       'src/**/*.test.{ts,tsx}',
     ],
