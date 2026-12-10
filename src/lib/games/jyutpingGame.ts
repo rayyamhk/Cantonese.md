@@ -1,8 +1,7 @@
 // The rules of a round of 粵拼練習. They know nothing about where a phrase comes
 // from, so other content types can supply phrases too.
 
-import type { ContentType } from '@/configurations/registry';
-import { jyutpingSyllable } from '@/configurations/schemas/baseSchema';
+import { jyutpingSyllable } from '@/features/entries/frontmatterSchemas';
 import {
   CELEBRATED_SHARE,
   createRounds,
@@ -12,8 +11,8 @@ import {
 export type Phrase = {
   text: string;
   jyutping: string; // Its reading: one syllable for each character
-  // Where a wrong reading can be fixed
-  source: { contentType: ContentType; fileName: string };
+  // The idiom it comes from, where a wrong reading can be fixed
+  source: { fileName: string };
 };
 
 const readingOf = ({ jyutping }: Phrase) => jyutping.split(' ');

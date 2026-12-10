@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   IdiomFrontmatterSchema,
   type IdiomFrontmatter,
-} from '@/configurations/schemas/idioms';
+} from '@/features/idioms/idiomSchema';
 
 const getProblems = (overrides: Partial<IdiomFrontmatter>) => {
   const { error } = IdiomFrontmatterSchema.safeParse({

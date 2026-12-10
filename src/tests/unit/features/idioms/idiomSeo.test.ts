@@ -1,19 +1,18 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import type { Entry } from '@/configurations/types';
+import type { IdiomEntry } from '@/features/idioms/idiomSchema';
 import { idiomEntrySeo, idiomListSeo } from '@/features/idioms/idiomSeo';
 import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
 
-const idiom: Entry<'idioms'> = {
+const idiom: IdiomEntry = {
   id: 'aaaaaaaaaaaa',
   term: '菠蘿雞',
   termJyutping: 'bo1 lo4 gai1',
   answer: '靠黐',
   answerJyutping: 'kaau3 ci1',
   explanation: '形容人靠佔人便宜得到好處。',
-  contentType: 'idioms',
   fileName: '菠蘿雞',
   contributors: [{ login: 'alice' }, { name: 'Bob' }, { login: 'carol' }],
   createdAt: '2026-04-02T00:00:00.000Z',

@@ -2,25 +2,22 @@
 
 import { isDeepStrictEqual } from 'node:util';
 import { expect, it } from 'vitest';
-import { contentTypes } from '@/configurations/registry';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import {
   fileUrls,
   getJsonLdNodes,
   getMeta,
-  getSummaries,
+  getIdiomSummaries,
   pages,
   type Page,
 } from './builtSite';
 
 const summaries = new Map(
-  contentTypes
-    .flatMap(getSummaries)
-    .map((summary) => [
-      addresses.idiom(summary.fileName).canonicalUrl,
-      summary,
-    ]),
+  getIdiomSummaries().map((summary) => [
+    addresses.idiom(summary.fileName).canonicalUrl,
+    summary,
+  ]),
 );
 
 const isEntryPage = ({ canonicalUrl }: Page) => summaries.has(canonicalUrl);
@@ -28,13 +25,13 @@ const isEntryPage = ({ canonicalUrl }: Page) => summaries.has(canonicalUrl);
 // No values, unless the page is that of an entry
 const getFromSummary = (
   { canonicalUrl }: Page,
-  getValues: (summary: EntrySummary) => string[],
+  getValues: (summary: Idiom) => string[],
 ) => {
   const summary = summaries.get(canonicalUrl);
   return summary ? getValues(summary) : [];
 };
 
-const getAuthors = ({ contributors }: EntrySummary) =>
+const getAuthors = ({ contributors }: Idiom) =>
   contributors
     .filter((contributor) => 'login' in contributor)
     .map(({ login }) => `https://github.com/${login}`);

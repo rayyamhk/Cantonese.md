@@ -1,12 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { idiomEntries } from '@/features/idioms/idiomEntries';
 import { dataAddresses } from '@/lib/addresses';
-import {
-  entries as siteEntries,
-  formatProblems,
-  type Entries,
-} from '@/lib/entries';
+import { formatProblems, type Entries } from '@/lib/entries';
 import { entryHistory } from '@/lib/entryHistory';
 
 type Options = {
@@ -16,7 +13,7 @@ type Options = {
 };
 
 export const main = ({
-  entries = siteEntries,
+  entries = idiomEntries,
   outputDirectory = path.join(process.cwd(), 'public'),
   skipInvalid = false,
 }: Options = {}) => {
@@ -46,7 +43,7 @@ export const main = ({
   const address = dataAddresses.idiomSummaries;
   fs.writeFileSync(
     path.join(outputDirectory, address),
-    JSON.stringify(entries.list('idioms', { skipInvalid })),
+    JSON.stringify(entries.list({ skipInvalid })),
     'utf8',
   );
   console.log(`✅ Generated idioms API at public${address}`);

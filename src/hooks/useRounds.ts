@@ -10,7 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 import { useEntrySummaries } from '@/hooks/useEntrySummaries';
 import { createBestScore } from '@/lib/games/bestScore';
 import type { Round } from '@/lib/games/round';

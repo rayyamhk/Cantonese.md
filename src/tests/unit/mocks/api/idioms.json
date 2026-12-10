@@ -9,8 +9,7 @@
     "contributors": [{ "login": "alice" }],
     "createdAt": "2026-04-05T22:59:35-04:00",
     "updatedAt": "2026-04-19T01:48:43-04:00",
-    "fileName": "啞仔食黃蓮",
-    "contentType": "idioms"
+    "fileName": "啞仔食黃蓮"
   },
   {
     "id": "iRNL7TmVZbOW",
@@ -22,8 +21,7 @@
     "contributors": [{ "login": "alice" }],
     "createdAt": "2026-04-05T22:59:35-04:00",
     "updatedAt": "2026-04-19T01:48:43-04:00",
-    "fileName": "阿茂整餅",
-    "contentType": "idioms"
+    "fileName": "阿茂整餅"
   },
   {
     "id": "6dL9qPWqEFlB",
@@ -35,7 +33,6 @@
     "contributors": [{ "login": "alice" }],
     "createdAt": "2026-04-05T22:59:35-04:00",
     "updatedAt": "2026-04-11T00:18:15-04:00",
-    "fileName": "賣魚佬沖涼",
-    "contentType": "idioms"
+    "fileName": "賣魚佬沖涼"
   }
 ]

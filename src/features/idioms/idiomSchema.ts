@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { BaseFrontmatterSchema, JyutpingSchema } from './baseSchema';
+import {
+  BaseFrontmatterSchema,
+  JyutpingSchema,
+} from '@/features/entries/frontmatterSchemas';
+import type { Entry, EntrySummary } from '@/features/entries/types';
 
 // Each Chinese character has one syllable, so a missing or extra syllable is
 // a mistake in the Jyutping that readers see and search by
@@ -38,3 +42,7 @@ export const IdiomFrontmatterSchema = BaseFrontmatterSchema.extend({
 });
 
 export type IdiomFrontmatter = z.infer<typeof IdiomFrontmatterSchema>;
+
+export type Idiom = EntrySummary<IdiomFrontmatter>;
+
+export type IdiomEntry = Entry<IdiomFrontmatter>;

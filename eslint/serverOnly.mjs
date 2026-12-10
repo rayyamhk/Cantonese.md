@@ -4,6 +4,7 @@
 // matches those comments.
 export const serverOnlyModules = [
   '@/features/home/homeStaticProps',
+  '@/features/idioms/idiomEntries',
   '@/features/idioms/idiomStaticProps',
   '@/lib/entries',
   '@/lib/entryHistory',

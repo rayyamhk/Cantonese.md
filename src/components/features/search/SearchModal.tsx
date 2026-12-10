@@ -18,9 +18,9 @@ import {
 } from '@/components/ui/Dialog';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { contentRegistry } from '@/configurations/registry';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
+import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { useSearch, type SearchState } from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
@@ -53,7 +53,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
     }
   };
 
-  const handleSelect = async (summary: EntrySummary) => {
+  const handleSelect = async (summary: Idiom) => {
     closeModal();
     await router.push(addresses.idiom(summary.fileName).path);
   };
@@ -137,9 +137,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
                     }}
                   >
                     <IdiomSearchCard summary={summary} />
-                    <Badge variant="secondary">
-                      {contentRegistry[summary.contentType].label}
-                    </Badge>
+                    <Badge variant="secondary">{idiomsLabel}</Badge>
                   </CommandItem>
                 ))}
               </CommandGroup>

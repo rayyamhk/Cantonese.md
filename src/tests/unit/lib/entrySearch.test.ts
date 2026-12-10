@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { findMatches } from '@/lib/entrySearch';
 import { createSummary } from '../mocks/summaries';
@@ -123,7 +123,7 @@ describe('Jyutping', () => {
 });
 
 describe('order', () => {
-  const rank = (query: string, ...idioms: Partial<EntrySummary<'idioms'>>[]) =>
+  const rank = (query: string, ...idioms: Partial<Idiom>[]) =>
     findMatches(
       idioms.map((idiom, index) =>
         createSummary(String(index + 1), {

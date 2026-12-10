@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 import { useList } from '@/hooks/useList';
 import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import { CardGrid, type Cards } from './CardGrid';

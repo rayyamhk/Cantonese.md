@@ -5,8 +5,8 @@ import { idiomCards } from '@/components/content/idioms/IdiomCard';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
-import { contentRegistry } from '@/configurations/registry';
 import { idiomListSeo } from '@/features/idioms/idiomSeo';
+import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import {
   getIdiomListStaticProps,
   type IdiomListPageProps,
@@ -21,7 +21,7 @@ export default function IdiomListPage({
     <Layout seo={idiomListSeo()}>
       <Section className="flex max-w-4xl flex-col items-center gap-8">
         <Backdrop />
-        <Typography variant="h1">{contentRegistry.idioms.label}</Typography>
+        <Typography variant="h1">{idiomsLabel}</Typography>
         <Typography
           variant="lead"
           className="text-center sm:max-w-xl md:max-w-3xl"

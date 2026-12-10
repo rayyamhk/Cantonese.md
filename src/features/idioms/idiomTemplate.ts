@@ -1,7 +1,7 @@
-import type { Frontmatter } from '@/configurations/types';
+import type { IdiomFrontmatter } from '@/features/idioms/idiomSchema';
 
 // The frontmatter of a new idiom, for `pnpm gen:content` to fill in an id
-export const idiomTemplate: Frontmatter<'idioms'> = {
+export const idiomTemplate: IdiomFrontmatter = {
   id: '',
   term: '',
   termJyutping: '',

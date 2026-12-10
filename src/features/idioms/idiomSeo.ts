@@ -1,11 +1,11 @@
-import { contentRegistry } from '@/configurations/registry';
-import type { Entry } from '@/configurations/types';
+import type { IdiomEntry } from '@/features/idioms/idiomSchema';
+import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageLanguage, pageSeo } from '@/lib/pageSeo';
 
 const listAddress = addresses.idioms;
 const listCrumb = {
-  name: contentRegistry.idioms.label,
+  name: idiomsLabel,
   address: listAddress,
 };
 const termSetId = listAddress.jsonLdId('defined_term_set');
@@ -31,7 +31,7 @@ export const idiomListSeo = () => {
   });
 };
 
-export const idiomEntrySeo = (entry: Entry<'idioms'>) => {
+export const idiomEntrySeo = (entry: IdiomEntry) => {
   const address = addresses.idiom(entry.fileName);
   const explanation = entry.explanation.endsWith('。')
     ? entry.explanation.slice(0, -1)

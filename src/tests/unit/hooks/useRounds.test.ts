@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { useRounds } from '@/hooks/useRounds';
 import { createRounds, ROUND_LENGTH, type Round } from '@/lib/games/round';
 import { act, renderHook, waitFor } from '../components/test-utils';
@@ -11,7 +11,6 @@ import { createSummaries } from '../mocks/summaries';
 
 // A made-up game: each question is the term of an entry, answered right or
 // wrong with nothing else to keep
-type Idiom = EntrySummary<'idioms'>;
 type GameRound = Round<string, null, null>;
 
 const rounds = createRounds<Idiom, string, null, null>({

@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { HeroSection } from '@/components/content/HeroSection';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { createSummary } from '../mocks/summaries';
 import { render, screen } from './test-utils';
 
-const renderHero = (overrides: Partial<EntrySummary<'idioms'>>) =>
+const renderHero = (overrides: Partial<Idiom>) =>
   render(
     <HeroSection
       entry={{ ...createSummary('菠蘿雞', overrides), content: '內容' }}

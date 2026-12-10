@@ -1,15 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { vi } from 'vitest';
-import type { ContentType } from '@/configurations/registry';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 
 const FIXTURES_DIR = path.resolve(__dirname, './api');
 
-const loadFixture = <T extends ContentType>(
-  contentType: T,
-): EntrySummary<T>[] => {
-  const filePath = path.join(FIXTURES_DIR, `${contentType}.json`);
+const loadFixture = (name: string): Idiom[] => {
+  const filePath = path.join(FIXTURES_DIR, `${name}.json`);
   const raw = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(raw);
 };
@@ -19,7 +16,7 @@ export const fixtures = {
 } as const;
 
 type FetchMockConfig =
-  | { scenario: 'success'; summaries?: EntrySummary[] }
+  | { scenario: 'success'; summaries?: Idiom[] }
   | { scenario: 'loading' }
   | { scenario: 'error'; status?: number; message?: string }
   | { scenario: 'network-error'; message?: string }
@@ -75,9 +72,9 @@ export const setupFetchMock = (config: FetchMockConfig) => {
     });
 };
 
-const resolveFixtureForUrl = (url: string): EntrySummary[] => {
-  for (const [contentType, data] of Object.entries(fixtures)) {
-    if (url.includes(`/api/${contentType}.json`)) {
+const resolveFixtureForUrl = (url: string): Idiom[] => {
+  for (const [name, data] of Object.entries(fixtures)) {
+    if (url.includes(`/api/${name}.json`)) {
       return data;
     }
   }

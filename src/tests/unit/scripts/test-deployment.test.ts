@@ -33,7 +33,7 @@ const createDeployment = (): Record<string, Response> => ({
   '/about-us': page(),
   '/contribute': page(),
   '/api/idioms.json': {
-    ...page(JSON.stringify([{ contentType: 'idioms', fileName: '菠蘿雞' }])),
+    ...page(JSON.stringify([{ fileName: '菠蘿雞' }])),
     headers: { ...page().headers, 'Content-Type': 'application/json' },
   },
   '/robots.txt': {

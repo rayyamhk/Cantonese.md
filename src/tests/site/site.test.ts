@@ -47,7 +47,7 @@ const compareUrls = (actual: string[], expected: string[]) => ({
 });
 
 describe('the site', () => {
-  it('should have a page for every static page, content type and entry', () => {
+  it('should have a page for every static page and idiom, and the idioms list', () => {
     expect(compareUrls(builtUrls, expectedUrls)).toEqual({
       missing: [],
       unexpected: [],

@@ -11,7 +11,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/Popover';
-import type { Contributor } from '@/configurations/types';
+import type { Contributor } from '@/features/entries/types';
 import { githubAddresses } from '@/lib/addresses';
 
 type ContributorAvatarsProps = {

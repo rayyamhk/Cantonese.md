@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import {
   changeListAddress,

@@ -1,4 +1,4 @@
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 import { sortEntries } from './entrySelection';
 
 // A piece of an entry that a search looks at, such as its term

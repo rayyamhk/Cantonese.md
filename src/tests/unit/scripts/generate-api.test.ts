@@ -3,7 +3,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { contentTypes } from '@/configurations/registry';
 import { entryHistory } from '@/lib/entryHistory';
 import { main } from '@/scripts/generate-api';
 import {
@@ -11,10 +10,10 @@ import {
   createTestEntries,
 } from '@/tests/unit/mocks/entries';
 
-// Where the site serves a content type's entry summaries, written out here so
-// that a mistake in the addresses cannot change what is expected
-const getApiPath = (outputDirectory: string, contentType: string) =>
-  path.join(outputDirectory, 'api', `${contentType}.json`);
+// Where the site serves the idiom summaries, written out here so that a mistake
+// in the addresses cannot change what is expected
+const getApiPath = (outputDirectory: string) =>
+  path.join(outputDirectory, 'api', 'idioms.json');
 
 describe('main', () => {
   beforeEach(() => {
@@ -29,21 +28,18 @@ describe('main', () => {
     vi.restoreAllMocks();
   });
 
-  it('should write an API file for each content type', () => {
+  it('should write the API file of the idioms', () => {
     const { entries } = createTestEntries({ 賣魚佬沖涼: {}, 菠蘿雞: {} });
     const outputDirectory = createTemporaryDirectory();
 
     expect(main({ entries, outputDirectory })).toBe(0);
 
-    contentTypes.forEach((contentType) => {
-      const outputPath = getApiPath(outputDirectory, contentType);
-      expect(fs.readFileSync(outputPath, 'utf8')).toBe(
-        JSON.stringify(entries.list(contentType)),
-      );
-      expect(console.log).toHaveBeenCalledWith(
-        `✅ Generated ${contentType} API at public/api/${contentType}.json`,
-      );
-    });
+    expect(fs.readFileSync(getApiPath(outputDirectory), 'utf8')).toBe(
+      JSON.stringify(entries.list()),
+    );
+    expect(console.log).toHaveBeenCalledWith(
+      '✅ Generated idioms API at public/api/idioms.json',
+    );
   });
 
   it('should keep the order of the fields in the API file', () => {
@@ -52,7 +48,7 @@ describe('main', () => {
 
     main({ entries, outputDirectory });
 
-    const outputPath = getApiPath(outputDirectory, 'idioms');
+    const outputPath = getApiPath(outputDirectory);
     expect(fs.readFileSync(outputPath, 'utf8')).toBe(
       JSON.stringify([
         {
@@ -66,7 +62,6 @@ describe('main', () => {
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-01T00:00:00.000Z',
           fileName: '賣魚佬沖涼',
-          contentType: 'idioms',
         },
       ]),
     );
@@ -100,7 +95,7 @@ describe('main', () => {
 
     expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
 
-    const outputPath = getApiPath(outputDirectory, 'idioms');
+    const outputPath = getApiPath(outputDirectory);
     const summaries = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
     expect(summaries).toEqual([
       expect.objectContaining({ fileName: '賣魚佬沖涼' }),
@@ -142,7 +137,7 @@ describe('main', () => {
 
     expect(main({ entries, outputDirectory, skipInvalid: true })).toBe(0);
 
-    expect(fs.existsSync(getApiPath(outputDirectory, 'idioms'))).toBe(true);
+    expect(fs.existsSync(getApiPath(outputDirectory))).toBe(true);
     expect(console.error).toHaveBeenCalledExactlyOnceWith('❌ No history');
   });
 });

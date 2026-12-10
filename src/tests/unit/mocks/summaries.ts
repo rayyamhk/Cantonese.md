@@ -1,9 +1,9 @@
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 
 export const createSummary = (
   fileName: string,
-  overrides: Partial<EntrySummary<'idioms'>> = {},
-): EntrySummary<'idioms'> => ({
+  overrides: Partial<Idiom> = {},
+): Idiom => ({
   id: fileName,
   term: fileName,
   termJyutping: 'jat1',
@@ -14,7 +14,6 @@ export const createSummary = (
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   fileName,
-  contentType: 'idioms',
   ...overrides,
 });
 

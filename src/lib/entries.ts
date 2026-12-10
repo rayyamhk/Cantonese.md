@@ -3,28 +3,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import {
-  contentRegistry,
-  contentTypes,
-  type ContentType,
-} from '@/configurations/registry';
+import type z from 'zod';
 import type {
+  BaseFrontmatter,
   Entry,
   EntryHistory,
   EntrySummary,
-  Frontmatter,
-} from '@/configurations/types';
-import { entryHistory } from './entryHistory';
+} from '@/features/entries/types';
 import { sortEntries } from './entrySelection';
 
 export type EntryProblem = {
-  contentType: ContentType;
   path: string; // Relative to the project root
   message: string;
 };
 
 type EntryFile = {
-  contentType: ContentType;
   fileName: string;
   path: string;
   frontmatter: Record<string, unknown>;
@@ -32,18 +25,15 @@ type EntryFile = {
   messages: string[]; // Problems found in this file alone
 };
 
-type EntriesConfig = {
-  directory: string; // Holds one folder of Markdown files per content type
+type EntriesConfig<F extends BaseFrontmatter> = {
+  directory: string; // Holds the Markdown files of one content type
+  schema: z.ZodType<F>;
+  fileNameField: keyof F & string; // The frontmatter field that the file name must equal
   getHistory: (filePath: string) => EntryHistory;
 };
 
-const getContentsDirectory = () => path.join(process.cwd(), 'src', 'contents');
-
 const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);
-
-export const getEntryFilePath = (contentType: ContentType, fileName: string) =>
-  path.join(getContentsDirectory(), contentType, `${fileName}.md`);
 
 export const formatProblems = (problems: EntryProblem[]) =>
   [...Map.groupBy(problems, (problem) => problem.path)]
@@ -53,59 +43,14 @@ export const formatProblems = (problems: EntryProblem[]) =>
     ])
     .join('\n');
 
-const readEntryFile = (
-  contentType: ContentType,
-  fileName: string,
-  filePath: string,
-): EntryFile => {
-  const file = { contentType, fileName, path: filePath };
-  const { schema, fileNameField } = contentRegistry[contentType];
-  const messages: string[] = [];
-
-  let parsed;
-  try {
-    // Passing options skips the cache of gray-matter, which returns empty data
-    // instead of throwing when the same malformed YAML is read again.
-    parsed = matter(fs.readFileSync(filePath, 'utf8'), {});
-  } catch (error) {
-    const reason = error instanceof Error ? error.message.split('\n')[0] : '';
-    messages.push(`Unable to read the frontmatter: ${reason}`);
-    return { ...file, frontmatter: {}, content: '', messages };
-  }
-
-  const { data: frontmatter, content } = parsed;
-
-  schema.safeParse(frontmatter).error?.issues.forEach((issue) => {
-    messages.push([...issue.path, issue.message].join(': '));
-  });
-
-  const expectedFileName = frontmatter[fileNameField];
-  if (typeof expectedFileName === 'string' && expectedFileName !== fileName) {
-    messages.push(
-      `${fileNameField}: "${expectedFileName}" does not match the file name`,
-    );
-  }
-
-  if (content.trim().length === 0) {
-    messages.push('The article is empty');
-  }
-
-  return { ...file, frontmatter, content, messages };
-};
-
 const findProblems = (
   files: EntryFile[],
   directory: string,
 ): EntryProblem[] => {
-  const emptyContentTypes = contentTypes
-    .filter((contentType) =>
-      files.every((file) => file.contentType !== contentType),
-    )
-    .map((contentType) => ({
-      contentType,
-      path: toRelativePath(path.join(directory, contentType)),
-      message: 'There are no entries',
-    }));
+  const noEntries =
+    files.length === 0
+      ? [{ path: toRelativePath(directory), message: 'There are no entries' }]
+      : [];
 
   const fileProblems = files.flatMap((file) => {
     const id = file.frontmatter['id'];
@@ -114,73 +59,88 @@ const findProblems = (
       .map((other) => `id: also used by ${toRelativePath(other.path)}`);
 
     return [...file.messages, ...sameIdMessages].map((message) => ({
-      contentType: file.contentType,
       path: toRelativePath(file.path),
       message,
     }));
   });
 
-  return [...emptyContentTypes, ...fileProblems];
+  return [...noEntries, ...fileProblems];
 };
 
-export const createEntries = ({ directory, getHistory }: EntriesConfig) => {
-  const fileNames = (contentType: ContentType) => {
-    const contentTypeDirectory = path.join(directory, contentType);
+// The entries of one content type, read from its folder of Markdown files
+export const createEntries = <F extends BaseFrontmatter>({
+  directory,
+  schema,
+  fileNameField,
+  getHistory,
+}: EntriesConfig<F>) => {
+  const readEntryFile = (fileName: string): EntryFile => {
+    const filePath = path.join(directory, `${fileName}.md`);
+    const file = { fileName, path: filePath };
+    const messages: string[] = [];
 
-    if (!fs.existsSync(contentTypeDirectory)) {
+    let parsed;
+    try {
+      // Passing options skips the cache of gray-matter, which returns empty data
+      // instead of throwing when the same malformed YAML is read again.
+      parsed = matter(fs.readFileSync(filePath, 'utf8'), {});
+    } catch (error) {
+      const reason = error instanceof Error ? error.message.split('\n')[0] : '';
+      messages.push(`Unable to read the frontmatter: ${reason}`);
+      return { ...file, frontmatter: {}, content: '', messages };
+    }
+
+    const { data: frontmatter, content } = parsed;
+
+    schema.safeParse(frontmatter).error?.issues.forEach((issue) => {
+      messages.push([...issue.path, issue.message].join(': '));
+    });
+
+    const expectedFileName = frontmatter[fileNameField];
+    if (typeof expectedFileName === 'string' && expectedFileName !== fileName) {
+      messages.push(
+        `${fileNameField}: "${expectedFileName}" does not match the file name`,
+      );
+    }
+
+    if (content.trim().length === 0) {
+      messages.push('The article is empty');
+    }
+
+    return { ...file, frontmatter, content, messages };
+  };
+
+  const fileNames = () => {
+    if (!fs.existsSync(directory)) {
       return [];
     }
 
     return fs
-      .readdirSync(contentTypeDirectory)
+      .readdirSync(directory)
       .filter((name) => name.endsWith('.md'))
       .map((name) => path.basename(name, '.md'));
   };
 
   // Nothing is cached, so an edited file shows up the next time a page loads.
   const read = () => {
-    const files = contentTypes.flatMap((contentType) =>
-      fileNames(contentType).map((fileName) =>
-        readEntryFile(
-          contentType,
-          fileName,
-          path.join(directory, contentType, `${fileName}.md`),
-        ),
-      ),
-    );
-
+    const files = fileNames().map(readEntryFile);
     return { files, problems: findProblems(files, directory) };
   };
 
-  const toSummary = <T extends ContentType>(
-    contentType: T,
-    file: EntryFile,
-  ) => {
-    const { schema } = contentRegistry[contentType];
-    const frontmatter = schema.parse(file.frontmatter) as Frontmatter<T>;
-
-    return {
-      ...frontmatter,
-      ...getHistory(file.path),
-      fileName: file.fileName,
-      contentType,
-    } as EntrySummary<T>;
-  };
+  const toSummary = (file: EntryFile): EntrySummary<F> => ({
+    ...schema.parse(file.frontmatter),
+    ...getHistory(file.path),
+    fileName: file.fileName,
+  });
 
   return {
     fileNames,
 
     problems: () => read().problems,
 
-    get: <T extends ContentType>(
-      contentType: T,
-      fileName: string,
-    ): Entry<T> | undefined => {
+    get: (fileName: string): Entry<F> | undefined => {
       const { files, problems } = read();
-      const file = files.find(
-        (file) =>
-          file.contentType === contentType && file.fileName === fileName,
-      );
+      const file = files.find((file) => file.fileName === fileName);
 
       if (!file) {
         return undefined;
@@ -194,38 +154,28 @@ export const createEntries = ({ directory, getHistory }: EntriesConfig) => {
         throw new Error(`Invalid entry\n${formatProblems(fileProblems)}`);
       }
 
-      return { ...toSummary(contentType, file), content: file.content };
+      return { ...toSummary(file), content: file.content };
     },
 
     // Newest first
-    list: <T extends ContentType>(
-      contentType: T,
-      { skipInvalid = false } = {},
-    ): EntrySummary<T>[] => {
+    list: ({ skipInvalid = false } = {}): EntrySummary<F>[] => {
       const { files, problems } = read();
-      const ownProblems = problems.filter(
-        (problem) => problem.contentType === contentType,
-      );
 
-      if (ownProblems.length > 0 && !skipInvalid) {
-        throw new Error(`Invalid entries\n${formatProblems(ownProblems)}`);
+      if (problems.length > 0 && !skipInvalid) {
+        throw new Error(`Invalid entries\n${formatProblems(problems)}`);
       }
 
-      const invalidPaths = new Set(ownProblems.map(({ path }) => path));
+      const invalidPaths = new Set(problems.map(({ path }) => path));
 
       const summaries = files
-        .filter((file) => file.contentType === contentType)
         .filter((file) => !invalidPaths.has(toRelativePath(file.path)))
-        .map((file) => toSummary(contentType, file));
+        .map(toSummary);
 
       return sortEntries(summaries, 'newest');
     },
   };
 };
 
-export type Entries = ReturnType<typeof createEntries>;
-
-export const entries = createEntries({
-  directory: getContentsDirectory(),
-  getHistory: entryHistory.get,
-});
+export type Entries<F extends BaseFrontmatter = BaseFrontmatter> = ReturnType<
+  typeof createEntries<F>
+>;

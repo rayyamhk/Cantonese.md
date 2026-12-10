@@ -2,7 +2,7 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { Contributor, EntryHistory } from '@/configurations/types';
+import type { Contributor, EntryHistory } from '@/features/entries/types';
 
 type Change = {
   path: string;

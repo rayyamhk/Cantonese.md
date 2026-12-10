@@ -1,27 +1,18 @@
 // The phrases of 粵拼練習 that come from idioms: their terms and answers, with
 // the readings checked in each entry
 
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { isPlayable, type Phrase } from '@/lib/games/jyutpingGame';
 
-export const phrasesFromIdioms = (idioms: EntrySummary<'idioms'>[]) => {
+export const phrasesFromIdioms = (idioms: Idiom[]) => {
   const phrases = idioms
-    .flatMap(
-      ({
-        term,
-        termJyutping,
-        answer,
-        answerJyutping,
-        contentType,
-        fileName,
-      }) => {
-        const source = { contentType, fileName };
-        return [
-          { text: term, jyutping: termJyutping, source },
-          { text: answer, jyutping: answerJyutping, source },
-        ] satisfies Phrase[];
-      },
-    )
+    .flatMap(({ term, termJyutping, answer, answerJyutping, fileName }) => {
+      const source = { fileName };
+      return [
+        { text: term, jyutping: termJyutping, source },
+        { text: answer, jyutping: answerJyutping, source },
+      ] satisfies Phrase[];
+    })
     .filter(isPlayable);
 
   // Two idioms may share a phrase, which a round must not ask twice. The same

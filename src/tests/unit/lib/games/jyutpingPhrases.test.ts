@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entries } from '@/lib/entries';
+import { idiomEntries } from '@/features/idioms/idiomEntries';
 import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
 import { createSummary } from '../../mocks/summaries';
 
@@ -16,12 +16,12 @@ describe('phrasesFromIdioms', () => {
       {
         text: '啞仔食黃蓮',
         jyutping: 'aa2 zai2 sik6 wong4 lin4',
-        source: { contentType: 'idioms', fileName: '啞仔食黃蓮' },
+        source: { fileName: '啞仔食黃蓮' },
       },
       {
         text: '有苦自己知',
         jyutping: 'jau5 fu2 zi6 gei2 zi1',
-        source: { contentType: 'idioms', fileName: '啞仔食黃蓮' },
+        source: { fileName: '啞仔食黃蓮' },
       },
     ]);
   });
@@ -72,7 +72,7 @@ describe('phrasesFromIdioms', () => {
       {
         text: '噏得就噏',
         jyutping: 'ngap1 dak1 zau6 ngap1',
-        source: { contentType: 'idioms', fileName: '001' },
+        source: { fileName: '001' },
       },
       expect.objectContaining({ text: '人打人' }),
     ]);
@@ -92,9 +92,7 @@ describe('phrasesFromIdioms', () => {
   });
 
   it('should give the real idioms one syllable for each character', () => {
-    const phrases = phrasesFromIdioms(
-      entries.list('idioms', { skipInvalid: true }),
-    );
+    const phrases = phrasesFromIdioms(idiomEntries.list({ skipInvalid: true }));
 
     expect(phrases.length).toBeGreaterThan(0);
     for (const { text, jyutping } of phrases) {

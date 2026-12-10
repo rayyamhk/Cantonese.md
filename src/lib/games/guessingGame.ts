@@ -1,12 +1,10 @@
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
 } from '@/lib/games/round';
 import { sample } from '@/lib/sample';
-
-type Idiom = EntrySummary<'idioms'>;
 
 export type Question = {
   entry: Idiom;

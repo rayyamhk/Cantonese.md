@@ -12,8 +12,7 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
-import type { ContentType } from '@/configurations/registry';
-import type { Entry } from '@/configurations/types';
+import type { Entry } from '@/features/entries/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
@@ -24,12 +23,12 @@ import {
   JyutpingToggle,
 } from './JyutpingToggle';
 
-export const HeroSection = <T extends ContentType>({
+export const HeroSection = ({
   entry,
   jyutping,
   children,
 }: {
-  entry: Entry<T>;
+  entry: Entry;
   jyutping: JyutpingState;
   children: ReactNode; // The heading, which differs between content types
 }) => {

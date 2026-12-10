@@ -16,7 +16,7 @@ import {
 const createPhrase = (text: string, jyutping: string): Phrase => ({
   text,
   jyutping,
-  source: { contentType: 'idioms', fileName: text },
+  source: { fileName: text },
 });
 
 // Phrases named 001, 002, ..., each read as one syllable

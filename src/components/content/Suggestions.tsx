@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 import { useLoadEntrySummaries } from '@/hooks/useEntrySummaries';
 import type { Address } from '@/lib/addresses';
 import { sampleSuggestions } from '@/lib/entrySelection';

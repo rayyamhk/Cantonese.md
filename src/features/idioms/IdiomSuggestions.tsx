@@ -1,10 +1,10 @@
 import { idiomCards } from '@/components/content/idioms/IdiomCard';
 import { Suggestions } from '@/components/content/Suggestions';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses, dataAddresses } from '@/lib/addresses';
 
 type IdiomSuggestionsProps = {
-  initialEntries: EntrySummary<'idioms'>[];
+  initialEntries: Idiom[];
   currentFileName?: string;
 };
 

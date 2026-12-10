@@ -1,12 +1,12 @@
 // Server only
 
 import type { GetStaticProps } from 'next';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { listValidIdioms } from '@/features/idioms/idiomStaticProps';
 import { getSuggestions } from '@/lib/entrySelection';
 
 export type HomePageProps = {
-  suggestions: EntrySummary<'idioms'>[];
+  suggestions: Idiom[];
 };
 
 export const getHomeStaticProps: GetStaticProps<HomePageProps> = () => ({

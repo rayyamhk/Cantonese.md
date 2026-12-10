@@ -14,7 +14,7 @@ describe('get', () => {
       賣魚佬沖涼: { content: '# 賣魚佬沖涼' },
     });
 
-    expect(entries.get('idioms', '賣魚佬沖涼')).toEqual({
+    expect(entries.get('賣魚佬沖涼')).toEqual({
       id: 'idiom0000000',
       term: '賣魚佬沖涼',
       termJyutping: 'jat1 jat1 jat1 jat1 jat1',
@@ -25,14 +25,13 @@ describe('get', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
       fileName: '賣魚佬沖涼',
-      contentType: 'idioms',
       content: '# 賣魚佬沖涼',
     });
   });
 
   it('should return undefined when there is no such file', () => {
     const { entries } = createTestEntries({ 菠蘿雞: {} });
-    expect(entries.get('idioms', '賣魚佬沖涼')).toBeUndefined();
+    expect(entries.get('賣魚佬沖涼')).toBeUndefined();
   });
 
   it('should only throw for the entry that has problems', () => {
@@ -41,8 +40,8 @@ describe('get', () => {
       賣魚佬沖涼: { termJyutping: 'invalid' },
     });
 
-    expect(entries.get('idioms', '菠蘿雞')).toBeDefined();
-    expect(() => entries.get('idioms', '賣魚佬沖涼')).toThrow(
+    expect(entries.get('菠蘿雞')).toBeDefined();
+    expect(() => entries.get('賣魚佬沖涼')).toThrow(
       'termJyutping: Invalid Jyutping format',
     );
   });
@@ -53,26 +52,24 @@ describe('get', () => {
       賣魚佬沖涼: { id: 'aaaaaaaaaaaa' },
     });
 
-    expect(() => entries.get('idioms', '菠蘿雞')).toThrow('id: also used by');
-    expect(() => entries.get('idioms', '賣魚佬沖涼')).toThrow(
-      'id: also used by',
-    );
+    expect(() => entries.get('菠蘿雞')).toThrow('id: also used by');
+    expect(() => entries.get('賣魚佬沖涼')).toThrow('id: also used by');
   });
 
   it('should see files that were edited, added or deleted since the last read', () => {
     const { entries, writeIdiom, deleteIdiom } = createTestEntries({
       菠蘿雞: { content: '舊內容' },
     });
-    expect(entries.get('idioms', '菠蘿雞')?.content).toBe('舊內容');
+    expect(entries.get('菠蘿雞')?.content).toBe('舊內容');
 
     writeIdiom('菠蘿雞', { content: '新內容' });
-    expect(entries.get('idioms', '菠蘿雞')?.content).toBe('新內容');
+    expect(entries.get('菠蘿雞')?.content).toBe('新內容');
 
     writeIdiom('賣魚佬沖涼', {});
-    expect(entries.get('idioms', '賣魚佬沖涼')).toBeDefined();
+    expect(entries.get('賣魚佬沖涼')).toBeDefined();
 
     deleteIdiom('賣魚佬沖涼');
-    expect(entries.get('idioms', '賣魚佬沖涼')).toBeUndefined();
+    expect(entries.get('賣魚佬沖涼')).toBeUndefined();
   });
 });
 
@@ -84,7 +81,7 @@ describe('list', () => {
       // Later than 乙 as text, but earlier as a point in time
       丙: { createdAt: '2026-01-03T01:00:00.000+08:00' },
     });
-    const summaries = entries.list('idioms');
+    const summaries = entries.list();
 
     expect(summaries.map(({ fileName }) => fileName)).toEqual([
       '乙',
@@ -99,7 +96,7 @@ describe('list', () => {
       菠蘿雞: {},
       賣魚佬沖涼: { content: '' },
     });
-    expect(() => entries.list('idioms')).toThrow('The article is empty');
+    expect(() => entries.list()).toThrow('The article is empty');
   });
 
   it('should leave out entries with problems when asked to', () => {
@@ -107,7 +104,7 @@ describe('list', () => {
       菠蘿雞: {},
       賣魚佬沖涼: { content: '' },
     });
-    const summaries = entries.list('idioms', { skipInvalid: true });
+    const summaries = entries.list({ skipInvalid: true });
 
     expect(summaries.map(({ fileName }) => fileName)).toEqual(['菠蘿雞']);
   });
@@ -120,14 +117,14 @@ describe('fileNames', () => {
     });
     writeFile('菠蘿雞.md.backup', '');
 
-    expect(entries.fileNames('idioms')).toEqual(['賣魚佬沖涼']);
+    expect(entries.fileNames()).toEqual(['賣魚佬沖涼']);
   });
 
-  it('should be empty for a content type without a folder', () => {
+  it('should be empty without a folder', () => {
     const { entries, deleteFolder } = createTestEntries({});
     deleteFolder();
 
-    expect(entries.fileNames('idioms')).toEqual([]);
+    expect(entries.fileNames()).toEqual([]);
   });
 });
 
@@ -176,7 +173,7 @@ describe('problems', () => {
     );
   });
 
-  it('should report a content type without entries', () => {
+  it('should report a folder without entries', () => {
     expect(getMessages(createTestEntries({}))).toEqual([
       'There are no entries',
     ]);
@@ -222,9 +219,9 @@ describe('formatProblems', () => {
   it('should group problems by file', () => {
     expect(
       formatProblems([
-        { contentType: 'idioms', path: 'a.md', message: 'one' },
-        { contentType: 'idioms', path: 'b.md', message: 'two' },
-        { contentType: 'idioms', path: 'a.md', message: 'three' },
+        { path: 'a.md', message: 'one' },
+        { path: 'b.md', message: 'two' },
+        { path: 'a.md', message: 'three' },
       ]),
     ).toBe('❌ a.md\n   one\n   three\n❌ b.md\n   two');
   });

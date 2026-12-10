@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { getIdiomFilePath } from '@/features/idioms/idiomEntries';
 import { idiomTemplate } from '@/features/idioms/idiomTemplate';
-import { getEntryFilePath } from '@/lib/entries';
 
 type TemplateObject = {
   id: string;
@@ -43,12 +43,12 @@ export const main = (term: string | undefined) => {
   if (!term) {
     console.error('Error: You must provide the term of the idiom.');
     console.error(
-      `Example: pnpm run gen:content 賣魚佬沖涼, which will generate a new file at ${toRelativePath(getEntryFilePath('idioms', '賣魚佬沖涼'))}.`,
+      `Example: pnpm run gen:content 賣魚佬沖涼, which will generate a new file at ${toRelativePath(getIdiomFilePath('賣魚佬沖涼'))}.`,
     );
     return 1;
   }
 
-  const destinationPath = getEntryFilePath('idioms', term);
+  const destinationPath = getIdiomFilePath(term);
 
   if (fs.existsSync(destinationPath)) {
     console.error(

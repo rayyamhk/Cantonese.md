@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { dataAddresses } from '@/lib/addresses';
 import { findMatches } from '@/lib/entrySearch';
@@ -11,14 +11,14 @@ export type SearchState =
   | { status: 'idle' } // Nothing to search for
   | { status: 'loading' }
   | { status: 'failed'; isRetrying: boolean }
-  | { status: 'ready'; matches: EntrySummary[]; total: number };
+  | { status: 'ready'; matches: Idiom[]; total: number };
 
 type UseSearchOptions = {
   enabled: boolean;
 };
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
-  const { state: loadState, retry } = useEntrySummaries<EntrySummary>(
+  const { state: loadState, retry } = useEntrySummaries<Idiom>(
     dataAddresses.idiomSummaries,
     { enabled },
   );

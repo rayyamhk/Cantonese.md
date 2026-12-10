@@ -18,7 +18,7 @@ const createSite = (buildId: string): Record<string, Answer> => ({
   '/idioms': { body: page(buildId) },
   [entryPath]: { body: page(buildId) },
   '/api/idioms.json': {
-    body: JSON.stringify([{ contentType: 'idioms', fileName: '菠蘿雞' }]),
+    body: JSON.stringify([{ fileName: '菠蘿雞' }]),
   },
 });
 

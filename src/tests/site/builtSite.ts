@@ -3,8 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ContentType } from '@/configurations/registry';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 
 const DIRECTORY = path.join(process.cwd(), 'out');
 const HOST = 'cantonese.md';
@@ -86,9 +85,9 @@ export const sitemapUrls = [
   ...parse('sitemap.xml', 'application/xml').querySelectorAll('loc'),
 ].map((loc) => loc.textContent);
 
-// The public JSON file of a content type
-export const getSummaries = (contentType: ContentType): EntrySummary[] =>
-  JSON.parse(read(`api/${contentType}.json`));
+// The public JSON file of the idioms
+export const getIdiomSummaries = (): Idiom[] =>
+  JSON.parse(read('api/idioms.json'));
 
 // The values of a meta tag, which a page can have any number of
 export const getMeta = ({ document }: Page, name: string) => {

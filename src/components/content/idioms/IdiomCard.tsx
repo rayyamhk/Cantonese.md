@@ -6,13 +6,13 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {
-  summary: EntrySummary<'idioms'>;
+  summary: Idiom;
 };
 
 export const IdiomCard = ({ summary }: IdiomCardProps) => {
@@ -126,7 +126,7 @@ const cardClassNames =
 const cardButtonClassNames =
   'absolute bottom-3 md:bottom-6 inset-x-0 text-muted-foreground';
 
-export const idiomCards: Cards<EntrySummary<'idioms'>> = {
+export const idiomCards: Cards<Idiom> = {
   Card: IdiomCard,
   CardSkeleton: IdiomCardSkeleton,
 };

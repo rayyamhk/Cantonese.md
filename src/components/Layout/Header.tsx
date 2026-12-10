@@ -24,7 +24,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/Sheet';
 import { Typography } from '@/components/ui/Typography';
-import { contentRegistry } from '@/configurations/registry';
+import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { addresses } from '@/lib/addresses';
 
 export const Header = () => {
@@ -69,9 +69,7 @@ const navItems = [
   { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;
 
-const cultureItems = [
-  { label: contentRegistry.idioms.label, href: addresses.idioms.path },
-];
+const cultureItems = [{ label: idiomsLabel, href: addresses.idioms.path }];
 
 type ResponsiveHeaderProps = {
   onOpenSearch: () => void;

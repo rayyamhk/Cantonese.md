@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { idiomEntries } from '@/features/idioms/idiomEntries';
 import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
-import { entries as siteEntries, type Entries } from '@/lib/entries';
+import type { Entries } from '@/lib/entries';
 
 type SitemapEntry = {
   loc: string;
@@ -32,7 +33,7 @@ const generateSitemap = (entries: Entries, outputDirectory: string) => {
   });
 
   // Idiom pages
-  const summaries = entries.list('idioms');
+  const summaries = entries.list();
   const mostRecentUpdatedAtInMilliseconds = Math.max(
     ...summaries.map((summary) => new Date(summary.updatedAt).getTime()),
   );
@@ -109,7 +110,7 @@ ${lines.join('\n')}`;
 };
 
 export const main = ({
-  entries = siteEntries,
+  entries = idiomEntries,
   outputDirectory = path.join(process.cwd(), 'public'),
 }: Options = {}) => {
   generateSitemap(entries, outputDirectory);

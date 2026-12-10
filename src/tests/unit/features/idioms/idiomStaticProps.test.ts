@@ -5,15 +5,14 @@ import {
   getIdiomListStaticProps,
   getIdiomStaticProps,
 } from '@/features/idioms/idiomStaticProps';
-import type { Entries } from '@/lib/entries';
 import { createTestEntries } from '@/tests/unit/mocks/entries';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
-vi.mock(import('@/lib/entries'), async (importOriginal) => ({
+vi.mock(import('@/features/idioms/idiomEntries'), async (importOriginal) => ({
   ...(await importOriginal()),
-  get entries() {
-    return site.entries as Entries;
+  get idiomEntries() {
+    return site.entries as ReturnType<typeof createTestEntries>['entries'];
   },
 }));
 

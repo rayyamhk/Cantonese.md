@@ -3,7 +3,7 @@
 // error, or when it fetches.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EntrySummary } from '@/configurations/types';
+import type { EntrySummary } from '@/features/entries/types';
 
 export type EntrySummariesState<S extends EntrySummary = EntrySummary> =
   | { status: 'loading' } // Also before it is enabled

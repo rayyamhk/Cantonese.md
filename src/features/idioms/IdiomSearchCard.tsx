@@ -1,7 +1,7 @@
-import type { EntrySummary } from '@/configurations/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 
 type IdiomSearchCardProps = {
-  summary: EntrySummary<'idioms'>;
+  summary: Idiom;
 };
 
 // An idiom among the results of a search
