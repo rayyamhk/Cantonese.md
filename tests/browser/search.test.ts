@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
-import { expect, test } from './fixtures';
+import { test } from './fixtures';
 import { expectEntryPage, idiom, open } from './helpers';
 
+// Opening it with Control or Meta and K is tested in Header.test.tsx
 test.describe('search', () => {
   const getSearchBox = (page: Page) =>
     page.getByRole('combobox', { name: '搜尋 Cantonese.md' });
@@ -21,17 +22,5 @@ test.describe('search', () => {
     await open(page, addresses.home.path);
     await page.getByRole('button', { name: /^開啟搜尋/ }).click();
     await searchAndOpen(page);
-  });
-
-  // Windows and Linux have Control, and a Mac has Meta
-  ['Control+k', 'Meta+k'].forEach((shortcut) => {
-    test(`should open with ${shortcut}`, async ({ page, isMobile }) => {
-      test.skip(isMobile, 'a phone has no keyboard');
-
-      await open(page, addresses.home.path);
-      await page.keyboard.press(shortcut);
-      await expect(getSearchBox(page)).toBeFocused();
-      await searchAndOpen(page);
-    });
   });
 });
