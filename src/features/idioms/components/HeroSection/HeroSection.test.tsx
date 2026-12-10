@@ -1,7 +1,8 @@
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { createTestIdiom } from '@/testing/mocks/idioms';
-import { render, screen } from '@/testing/test-utils';
+import { act, render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
 const renderHero = (overrides: Partial<Idiom>) =>
@@ -42,6 +43,23 @@ it('should link to the Markdown file on GitHub', () => {
     'href',
     'https://github.com/rayyamhk/Cantonese.md/blob/main/src/contents/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E.md',
   );
+});
+
+it('should copy a readable link to the entry, and say so for a while', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => void vi.useRealTimers());
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  renderHero({});
+
+  await user.click(screen.getByRole('button', { name: '分享' }));
+
+  expect(await navigator.clipboard.readText()).toBe(
+    'https://cantonese.md/idioms/菠蘿雞',
+  );
+  expect(screen.getByRole('button', { name: '已複製' })).toBeInTheDocument();
+
+  act(() => vi.advanceTimersByTime(2000));
+  expect(screen.getByRole('button', { name: '分享' })).toBeInTheDocument();
 });
 
 it('should show the days on which the entry was added and last updated', () => {
