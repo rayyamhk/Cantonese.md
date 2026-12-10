@@ -74,5 +74,6 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of a round: 10 items, the score, the streak      | `src/features/games/lib/round.ts`                            |
 | Running a game's rounds on the page, and saving the score  | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                        | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
+| What 粵拼轉換器 makes of any text                          | `jyutping/lib/jyutpingConversion.ts`                         |
 
 Each game binds its own rules to the shared round, and loads its own items. The rest of what a module does is in its comments and tests.

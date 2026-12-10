@@ -76,6 +76,10 @@ _Avoid_: Pronunciation, romanisation
 The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
+**Candidate**:
+One of the readings to-jyutping knows for a character, such as hong4 or haang4 for 行. The Jyutping converter shows the one to-jyutping picks in context, and the reader may choose another.
+_Avoid_: Option, alternative
+
 **Jyutping reference**:
 The table under the Jyutping practice and on the Jyutping hub, 粵拼對照表: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters and their syllables.
 _Avoid_: Cheat sheet, help
