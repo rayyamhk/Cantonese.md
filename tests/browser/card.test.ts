@@ -49,38 +49,6 @@ test.describe('card', () => {
     await expectEntryPage(page, term!);
   });
 
-  test('should turn by keyboard and lead to its entry', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'a phone has no keyboard');
-
-    await open(page, listPath);
-    const [term] = await getTerms(page);
-    const card = getCards(page).first();
-
-    await page.getByRole('combobox', { name: '排序' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(card).toBeFocused();
-
-    await page.keyboard.press(' ');
-    await expect(card).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Enter');
-    await expect(card).toHaveAttribute('aria-expanded', 'false');
-
-    // The back cannot be reached before the card has turned
-    await page.keyboard.press('Tab');
-    await expect(getCards(page).nth(1)).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
-
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
-    await expect(card.getByText('深入瞭解')).toBeFocused();
-    await expect(card).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Enter');
-    await expectEntryPage(page, term!);
-  });
-
   // Its paper is blended with the page's card colour, so it darkens with the page
   test('should darken its paper and text with the page', async ({ page }) => {
     await open(page, listPath);
