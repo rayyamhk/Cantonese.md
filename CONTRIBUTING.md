@@ -25,7 +25,13 @@ By participating in this project, you are expected to uphold our [Code of Conduc
 
 #### Adding New Content
 
-For step-by-step instructions on creating content entries using the CLI, see [Adding a Content Type](./docs/content-management.md).
+Create the file of a new idiom with the CLI. It is named after the term, and its frontmatter is filled in from the idiom template with a random `id`:
+
+```bash
+pnpm gen:content 賣魚佬沖涼
+```
+
+Then fill in the frontmatter and write the article, following the [Jyutping format](./docs/style-guide.md#jyutping-format) and the [example entry](./docs/architecture.md#content-entry-format). Run every command in the [Validation Checklist](./docs/development.md#validation-checklist) before you open a Pull Request.
 
 #### Improving Existing Content
 
@@ -47,7 +53,7 @@ Before creating a feature request, check the existing issues first. If you do ne
 
 For local setup instructions, build commands, and the full CLI reference, see the [Development Guide](./docs/development.md).
 
-For a deep dive into the project's folder structure and registry architecture, see the [Technical Architecture](./docs/architecture.md).
+For a deep dive into the project's folder structure and how its code is organized by feature, see the [Technical Architecture](./docs/architecture.md).
 
 ## Pull Request Process
 

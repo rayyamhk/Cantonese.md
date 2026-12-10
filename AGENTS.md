@@ -4,13 +4,12 @@
 
 ## Documentation Map
 
-| Document                                              | What it covers                                             |
-| :---------------------------------------------------- | :--------------------------------------------------------- |
-| [Technical Architecture](./docs/architecture.md)      | Tech stack, folder structure, registry pattern, data model |
-| [Development Guide](./docs/development.md)            | Local setup, build/test/CLI commands, validation checklist |
-| [Code Style Guide](./docs/style-guide.md)             | Coding conventions, naming rules, import order             |
-| [Adding a Content Type](./docs/content-management.md) | Step-by-step tutorial for extending the registry           |
-| [Deployment](./docs/deployment.md)                    | Read before pushing `main` or requesting cantonese.md      |
+| Document                                         | What it covers                                             |
+| :----------------------------------------------- | :--------------------------------------------------------- |
+| [Technical Architecture](./docs/architecture.md) | Tech stack, folder structure, registry pattern, data model |
+| [Development Guide](./docs/development.md)       | Local setup, build/test/CLI commands, validation checklist |
+| [Code Style Guide](./docs/style-guide.md)        | Coding conventions, naming rules, import order             |
+| [Deployment](./docs/deployment.md)               | Read before pushing `main` or requesting cantonese.md      |
 
 ## Boundaries
 
