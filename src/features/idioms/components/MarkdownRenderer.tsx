@@ -4,13 +4,13 @@ import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import {
   rehypeJyutping,
-  type JyutpingConverter,
+  type ReadingsConverter,
 } from '@/features/idioms/lib/jyutpingReadings';
 import { cn } from '@/lib/utils';
 
 type MarkdownRendererProps = {
   content: string;
-  converter?: JyutpingConverter; // Shows a reading for each character
+  converter?: ReadingsConverter; // Shows a reading for each character
 };
 
 const components: Components = {

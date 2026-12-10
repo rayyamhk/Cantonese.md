@@ -1,26 +1,25 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { useJyutpingReadings } from '@/features/idioms/hooks/useJyutpingReadings';
+import { addresses } from '@/lib/addresses';
 import {
   loadJyutpingConverter,
   type JyutpingConverter,
-} from '@/features/idioms/lib/jyutpingReadings';
-import { addresses } from '@/lib/addresses';
+} from '@/lib/jyutpingConverter';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
-vi.mock(
-  import('@/features/idioms/lib/jyutpingReadings'),
-  async (importOriginal) => ({
-    ...(await importOriginal()),
-    loadJyutpingConverter: vi.fn(),
-  }),
-);
+vi.mock(import('@/lib/jyutpingConverter'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  loadJyutpingConverter: vi.fn(),
+}));
 
 const converter: JyutpingConverter = {
   getJyutpingList: (text) =>
     Array.from(text, (character) => [character, `${character}1`]),
+  getJyutpingCandidates: (text) =>
+    Array.from(text, (character) => [character, [`${character}1`]]),
 };
 
 let user: ReturnType<typeof userEvent.setup>;

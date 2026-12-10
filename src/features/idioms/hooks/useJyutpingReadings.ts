@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { loadJyutpingConverter } from '@/features/idioms/lib/jyutpingReadings';
+import { jyutpingConverterQuery } from '@/lib/jyutpingConverterQuery';
 
 export type JyutpingReadingsState = ReturnType<typeof useJyutpingReadings>;
 
@@ -10,13 +10,10 @@ export const useJyutpingReadings = (entryPath: string) => {
   const [pressedPath, setPressedPath] = useState<string | null>(null);
   const isOn = pressedPath === entryPath;
 
+  // Pressing again tries again
   const { data, isError, isFetching, refetch } = useQuery({
-    queryKey: ['jyutpingConverter'],
-    queryFn: loadJyutpingConverter,
+    ...jyutpingConverterQuery,
     enabled: isOn,
-    staleTime: 'static',
-    networkMode: 'always', // Fail when offline instead of waiting for the network
-    retry: false, // Tell the reader at once; pressing again tries again
   });
 
   // A failed download turns it off again until the reader tries again

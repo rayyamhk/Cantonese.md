@@ -1,8 +1,9 @@
 // Readings for the characters of an article, from to-jyutping
 
-import type ToJyutping from 'to-jyutping';
+import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 
-export type JyutpingConverter = Pick<typeof ToJyutping, 'getJyutpingList'>;
+// All that the readings need, so that a test can fake only that
+export type ReadingsConverter = Pick<JyutpingConverter, 'getJyutpingList'>;
 
 // Only the parts of the syntax tree that the readings touch
 type TextNode = { type: 'text'; value: string };
@@ -20,7 +21,7 @@ const chineseCharacter = /^\p{Script=Han}$/u;
 // Code reads as written, not as Cantonese
 const skippedTags = new Set(['code', 'pre']);
 
-const annotate = (text: string, converter: JyutpingConverter) => {
+const annotate = (text: string, converter: ReadingsConverter) => {
   const nodes: TreeNode[] = [];
   let plainText = '';
 
@@ -61,7 +62,7 @@ const annotate = (text: string, converter: JyutpingConverter) => {
 
 const annotateChildren = (
   node: RootNode | ElementNode,
-  converter: JyutpingConverter,
+  converter: ReadingsConverter,
 ) => {
   node.children = node.children.flatMap((child) => {
     if (child.type === 'text') {
@@ -78,11 +79,5 @@ const annotateChildren = (
 
 // A rehype plugin: puts each Chinese character in <ruby> with its reading
 export const rehypeJyutping =
-  (converter: JyutpingConverter) => (tree: RootNode) =>
+  (converter: ReadingsConverter) => (tree: RootNode) =>
     annotateChildren(tree, converter);
-
-// Downloaded only when first asked for, and kept for every later page
-export const loadJyutpingConverter = async (): Promise<JyutpingConverter> => {
-  const { default: converter } = await import('to-jyutping');
-  return converter;
-};
