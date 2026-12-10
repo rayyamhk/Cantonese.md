@@ -152,7 +152,7 @@ test.describe('jyutping practice', () => {
         .click();
     }
     const nav = page.getByRole(isMobile ? 'dialog' : 'banner');
-    const link = nav.getByRole('link', { name: '粵拼練習' });
+    const link = nav.getByRole('link', { name: '粵拼', exact: true });
     // Across the header on a wide screen, and down the menu on a phone
     const placeOf = async (item: Locator) => {
       const box = (await item.boundingBox())!;
