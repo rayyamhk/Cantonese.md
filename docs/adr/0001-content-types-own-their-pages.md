@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Status
 
-Accepted
+Accepted. The shared data layer through the registry is superseded by [ADR 0002](./0002-organize-by-feature-without-a-content-type-registry.md); content types still own their pages.
 
 ## Context
 
