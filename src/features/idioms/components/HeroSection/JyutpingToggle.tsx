@@ -1,9 +1,13 @@
 import { IconLanguage, IconLoader2 } from '@tabler/icons-react';
 import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
-import type { JyutpingState } from '@/features/idioms/hooks/useJyutping';
+import type { JyutpingReadingsState } from '@/features/idioms/hooks/useJyutpingReadings';
 
-export const JyutpingToggle = ({ jyutping }: { jyutping: JyutpingState }) => (
+export const JyutpingToggle = ({
+  jyutping,
+}: {
+  jyutping: JyutpingReadingsState;
+}) => (
   <Toggle
     variant="outline"
     className="gap-1.5 px-3"

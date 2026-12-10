@@ -5,7 +5,7 @@ import { Typography } from '@/components/ui/Typography';
 import {
   rehypeJyutping,
   type JyutpingConverter,
-} from '@/features/idioms/lib/jyutping';
+} from '@/features/idioms/lib/jyutpingReadings';
 import { cn } from '@/lib/utils';
 
 type MarkdownRendererProps = {

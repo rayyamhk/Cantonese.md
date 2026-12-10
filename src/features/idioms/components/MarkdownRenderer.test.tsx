@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { JyutpingConverter } from '@/features/idioms/lib/jyutping';
+import type { JyutpingConverter } from '@/features/idioms/lib/jyutpingReadings';
 import { render, screen } from '@/testing/test-utils';
 import { MarkdownRenderer } from './MarkdownRenderer';
 

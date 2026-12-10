@@ -12,7 +12,7 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
-import type { JyutpingState } from '@/features/idioms/hooks/useJyutping';
+import type { JyutpingReadingsState } from '@/features/idioms/hooks/useJyutpingReadings';
 import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
@@ -29,7 +29,7 @@ export const HeroSection = ({
   children,
 }: {
   entry: IdiomEntry;
-  jyutping: JyutpingState;
+  jyutping: JyutpingReadingsState;
   children: ReactNode; // The heading, which differs between content types
 }) => {
   const [isCopied, setIsCopied] = useState(false);

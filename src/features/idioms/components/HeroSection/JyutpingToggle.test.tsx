@@ -1,19 +1,22 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { useJyutping } from '@/features/idioms/hooks/useJyutping';
+import { useJyutpingReadings } from '@/features/idioms/hooks/useJyutpingReadings';
 import {
   loadJyutpingConverter,
   type JyutpingConverter,
-} from '@/features/idioms/lib/jyutping';
+} from '@/features/idioms/lib/jyutpingReadings';
 import { addresses } from '@/lib/addresses';
 import { createSummary } from '@/testing/mocks/summaries';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
-vi.mock(import('@/features/idioms/lib/jyutping'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  loadJyutpingConverter: vi.fn(),
-}));
+vi.mock(
+  import('@/features/idioms/lib/jyutpingReadings'),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    loadJyutpingConverter: vi.fn(),
+  }),
+);
 
 const converter: JyutpingConverter = {
   getJyutpingList: (text) =>
@@ -33,7 +36,7 @@ beforeEach(() => {
 
 const Entry = ({ term }: { term: string }) => {
   const entry = { ...createSummary(term), content: '內容' };
-  const jyutping = useJyutping(addresses.idiom(entry.fileName).path);
+  const jyutping = useJyutpingReadings(addresses.idiom(entry.fileName).path);
   return (
     <HeroSection entry={entry} jyutping={jyutping}>
       <h1>{term}</h1>

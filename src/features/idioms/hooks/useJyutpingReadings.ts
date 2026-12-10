@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { loadJyutpingConverter } from '@/features/idioms/lib/jyutping';
+import { loadJyutpingConverter } from '@/features/idioms/lib/jyutpingReadings';
 
-export type JyutpingState = ReturnType<typeof useJyutping>;
+export type JyutpingReadingsState = ReturnType<typeof useJyutpingReadings>;
 
 // Off on every entry: turning it on for one entry leaves it off on the next.
 // An entry is known by its path, since a file name is unique only in its type.
-export const useJyutping = (entryPath: string) => {
+export const useJyutpingReadings = (entryPath: string) => {
   const [pressedPath, setPressedPath] = useState<string | null>(null);
   const isOn = pressedPath === entryPath;
 
