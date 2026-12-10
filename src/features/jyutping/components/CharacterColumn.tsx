@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
+import type { Mark } from '@/features/jyutping/lib/jyutpingGame';
 import { cn } from '@/lib/utils';
-import type { Mark } from './jyutpingGame';
 import { ResultMark } from './ResultMark';
 
 type CharacterColumnProps = {

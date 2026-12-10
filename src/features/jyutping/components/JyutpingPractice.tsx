@@ -2,10 +2,10 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/Skeleton';
 import { useRounds } from '@/features/games/hooks/useRounds';
+import { startRound } from '@/features/jyutping/lib/jyutpingGame';
+import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { cn } from '@/lib/utils';
 import { Board, BoardCard } from './Board';
-import { startRound } from './jyutpingGame';
-import { phrasesFromIdioms } from './jyutpingPhrases';
 import { RoundBoard } from './RoundBoard';
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only

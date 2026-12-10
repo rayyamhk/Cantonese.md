@@ -2,10 +2,10 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
+import { JyutpingPractice } from '@/features/jyutping/components/JyutpingPractice';
+import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
-import { JyutpingPractice } from './JyutpingPractice';
-import { JyutpingReference } from './JyutpingReference';
 
 export const JyutpingPage = () => {
   return (

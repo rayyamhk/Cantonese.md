@@ -4,9 +4,7 @@ import { Typography } from '@/components/Typography';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import { Status } from '@/features/games/components/Status';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
-import { AnswerFooter } from './AnswerFooter';
-import { BoardCard } from './Board';
-import { CharacterColumn } from './CharacterColumn';
+import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
 import {
   getScoreMessage,
   moveOn,
@@ -16,12 +14,18 @@ import {
   submit,
   typeSyllables,
   type Round,
-} from './jyutpingGame';
-import { announceResult, explainProblem, getReportUrl } from './messages';
+} from '@/features/jyutping/lib/jyutpingGame';
+import {
+  announceResult,
+  explainProblem,
+  getReportUrl,
+} from '@/features/jyutping/lib/messages';
+import { AnswerFooter } from './AnswerFooter';
+import { BoardCard } from './Board';
+import { CharacterColumn } from './CharacterColumn';
 import { PhraseRow } from './PhraseRow';
 import { RoundProgress } from './RoundProgress';
 import { SyllableField } from './SyllableField';
-import { useBoardFocus } from './useBoardFocus';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
