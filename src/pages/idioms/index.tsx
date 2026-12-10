@@ -1,6 +1,7 @@
 import { Backdrop } from '@/components/Backdrop';
 import { EntryList } from '@/components/content/EntryList';
 import { GuessingGame } from '@/components/content/idioms/GuessingGame';
+import { idiomCards } from '@/components/content/idioms/IdiomCard';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
@@ -30,6 +31,7 @@ export default function IdiomListPage({
       <GuessingGame />
       <EntryList
         contentType="idioms"
+        cards={idiomCards}
         firstPage={firstPage}
         entryCount={entryCount}
       />

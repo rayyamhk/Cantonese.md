@@ -26,9 +26,9 @@ import {
 } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import { contentRegistry, type ContentType } from '@/configurations/registry';
-import { renderers } from '@/configurations/renderers';
+import { contentRegistry } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
+import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import {
   useSearch,
   type SearchScope,
@@ -176,7 +176,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
                       handleSelect(summary);
                     }}
                   >
-                    {renderSearchResult(summary)}
+                    <IdiomSearchCard summary={summary} />
                     <Badge variant="secondary">
                       {contentRegistry[summary.contentType].label}
                     </Badge>
@@ -250,12 +250,3 @@ const keepKeyFromCommand = (event: React.KeyboardEvent) => {
     event.stopPropagation();
   }
 };
-
-/* 
-  Introduce a type-safe dispatch helper to render search results based on their content type,
-  to avoid 'Correlated Union' problem: TypeScript 
-  cannot guarantee that the renderer for a specific contentType matches 
-  the union member of the current summary during iteration.
-*/
-const renderSearchResult = <T extends ContentType>(summary: EntrySummary<T>) =>
-  renderers[summary.contentType].renderSearchCard(summary);

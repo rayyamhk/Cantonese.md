@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
-import { renderers } from '@/configurations/renderers';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
 import { searchProviders } from '@/configurations/searchProviders';
 import { seoProviders } from '@/configurations/seoProviders';
@@ -100,16 +99,6 @@ describe('Content type registration completeness', () => {
         missing,
         `Content type "${contentType}" is missing pages in src/pages/${contentType}`,
       ).toEqual([]);
-    },
-  );
-
-  it.each(contentTypeDirectories)(
-    'should ensure content type "%s" is registered in renderers',
-    (contentType) => {
-      expect(
-        contentType in renderers,
-        `Content type "${contentType}" is missing from renderers`,
-      ).toBe(true);
     },
   );
 

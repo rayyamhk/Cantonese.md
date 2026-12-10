@@ -1,6 +1,5 @@
 import { Container } from '@/components/Container';
 import { HeroSection } from '@/components/content/HeroSection';
-import { Suggestions } from '@/components/content/Suggestions';
 import { Layout } from '@/components/Layout';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { Typography } from '@/components/ui/Typography';
@@ -9,6 +8,7 @@ import {
   type DetailPageProps,
 } from '@/configurations/routeHandlers';
 import { seoProviders } from '@/configurations/seoProviders';
+import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 
@@ -35,8 +35,7 @@ export default function IdiomPage({
           converter={jyutping.converter}
         />
       </Container>
-      <Suggestions
-        contentType="idioms"
+      <IdiomSuggestions
         initialEntries={suggestions}
         currentFileName={entry.fileName}
       />

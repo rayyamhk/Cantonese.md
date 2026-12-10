@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { Suggestions } from '@/components/content/Suggestions';
+import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries, createSummary } from '../mocks/summaries';
 import { render, screen, waitFor } from './test-utils';
@@ -23,8 +23,7 @@ const getShuffleButton = () => getShuffleButtons()[0]!;
 
 const renderSuggestions = (currentFileName = '001') =>
   render(
-    <Suggestions
-      contentType="idioms"
+    <IdiomSuggestions
       initialEntries={initialEntries}
       currentFileName={currentFileName}
     />,
@@ -120,8 +119,7 @@ describe('Suggestions', () => {
     await waitFor(() => expect(getCardNames()).not.toContain('甲'));
 
     rerender(
-      <Suggestions
-        contentType="idioms"
+      <IdiomSuggestions
         initialEntries={[createSummary('戊')]}
         currentFileName="002"
       />,
@@ -139,8 +137,7 @@ describe('Suggestions', () => {
     await user.click(getShuffleButton());
 
     rerender(
-      <Suggestions
-        contentType="idioms"
+      <IdiomSuggestions
         initialEntries={[createSummary('戊')]}
         currentFileName="002"
       />,

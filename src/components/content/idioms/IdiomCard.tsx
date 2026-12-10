@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
+import type { Cards } from '@/components/content/CardGrid';
 import { buttonVariants } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CardContent } from '@/components/ui/Card';
@@ -124,3 +125,8 @@ const cardClassNames =
 
 const cardButtonClassNames =
   'absolute bottom-3 md:bottom-6 inset-x-0 text-muted-foreground';
+
+export const idiomCards: Cards<EntrySummary<'idioms'>> = {
+  Card: IdiomCard,
+  CardSkeleton: IdiomCardSkeleton,
+};

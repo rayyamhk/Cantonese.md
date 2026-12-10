@@ -1,5 +1,4 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
-import { Suggestions } from '@/components/content/Suggestions';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -16,6 +15,7 @@ import {
   routeHandlers,
   type HomePageProps,
 } from '@/configurations/routeHandlers';
+import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
 
@@ -24,7 +24,7 @@ export default function Home({ suggestions }: HomePageProps) {
     <Layout seo={seo}>
       <HeroSection />
       <IntroductionSection />
-      <Suggestions contentType="idioms" initialEntries={suggestions} />
+      <IdiomSuggestions initialEntries={suggestions} />
     </Layout>
   );
 }

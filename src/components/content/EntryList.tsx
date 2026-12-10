@@ -11,12 +11,13 @@ import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { useList } from '@/hooks/useList';
 import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
-import { CardGrid } from './CardGrid';
+import { CardGrid, type Cards } from './CardGrid';
 import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';
 
 type EntryListProps<T extends ContentType> = {
   contentType: T;
+  cards: Cards<EntrySummary<T>>;
   firstPage: EntrySummary<T>[];
   entryCount: number;
 };
@@ -36,6 +37,7 @@ const orderOptions = entryOrders.map((value) => ({
 // The cards of a content type, with their order and pages kept in the address
 export const EntryList = <T extends ContentType>({
   contentType,
+  cards,
   firstPage,
   entryCount,
 }: EntryListProps<T>) => {
@@ -68,7 +70,7 @@ export const EntryList = <T extends ContentType>({
           <LoadFailure {...failure} />
         </div>
       ) : (
-        <CardGrid contentType={contentType} entries={entries} />
+        <CardGrid cards={cards} entries={entries} />
       )}
       {totalPages > 1 && (
         <div className="mt-12">

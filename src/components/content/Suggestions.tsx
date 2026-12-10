@@ -5,16 +5,18 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { type ContentType } from '@/configurations/registry';
-import { renderers } from '@/configurations/renderers';
 import type { EntrySummary } from '@/configurations/types';
 import { useLoadEntrySummaries } from '@/hooks/useEntrySummaries';
 import { addresses } from '@/lib/addresses';
 import { sampleSuggestions } from '@/lib/entrySelection';
-import { CardGrid } from './CardGrid';
+import { CardGrid, type Cards } from './CardGrid';
 import { LoadError } from './LoadError';
 
 type SuggestionsProps<T extends ContentType> = {
   contentType: T;
+  title: string;
+  subtitle: string;
+  cards: Cards<EntrySummary<T>>;
   initialEntries: EntrySummary<T>[];
   currentFileName?: string;
 };
@@ -27,6 +29,9 @@ export const Suggestions = <T extends ContentType>(
 
 const SuggestionsSection = <T extends ContentType>({
   contentType,
+  title,
+  subtitle,
+  cards,
   initialEntries,
   currentFileName,
 }: SuggestionsProps<T>) => {
@@ -43,7 +48,6 @@ const SuggestionsSection = <T extends ContentType>({
       setEntries(sampleSuggestions(summaries, currentFileName)),
   });
 
-  const renderer = renderers[contentType];
   const shuffleButtonProps = {
     variant: 'outline',
     onClick: () => shuffle(),
@@ -53,8 +57,8 @@ const SuggestionsSection = <T extends ContentType>({
 
   return (
     <Section
-      title={renderer.renderSuggestionsTitle()}
-      subtitle={renderer.renderSuggestionsSubtitle()}
+      title={title}
+      subtitle={subtitle}
       actionButton={
         <>
           <Button {...shuffleButtonProps} className="hidden md:inline-flex">
@@ -73,11 +77,7 @@ const SuggestionsSection = <T extends ContentType>({
       }
     >
       <div className="flex flex-col items-center gap-8">
-        <CardGrid
-          contentType={contentType}
-          entries={entries}
-          isBusy={isPending}
-        />
+        <CardGrid cards={cards} entries={entries} isBusy={isPending} />
         {isError && <LoadError />}
         <ButtonLink href={addresses.list(contentType).path} variant="link">
           睇多啲
