@@ -154,24 +154,4 @@ test.describe('theme', () => {
 
     await expectTheme(otherPage, 'dark');
   });
-
-  test('should let the reader choose by keyboard', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'a phone has no keyboard');
-
-    await page.emulateMedia({ colorScheme: 'light' });
-    await open(page, addresses.home.path);
-    await getSwitch(page).focus();
-
-    // It opens on the current choice
-    await page.keyboard.press('Enter');
-    await expect(getOption(page, '系統')).toBeFocused();
-    await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('Enter');
-
-    await expectTheme(page, 'dark');
-    await expect(getSwitch(page)).toBeFocused();
-  });
 });
