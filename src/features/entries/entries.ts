@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type z from 'zod';
+import { sortEntries } from './entrySelection';
 import type {
   BaseFrontmatter,
   Entry,
   EntryHistory,
   EntrySummary,
-} from '@/features/entries/types';
-import { sortEntries } from './entrySelection';
+} from './types';
 
 export type EntryProblem = {
   path: string; // Relative to the project root

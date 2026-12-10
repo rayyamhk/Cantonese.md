@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { LoadFailure } from '@/components/content/LoadFailure';
 import { render, screen } from '@/testing/test-utils';
+import { LoadFailure } from './LoadFailure';
 
 const getRetryButton = () => screen.getByRole('button', { name: '再試' });
 

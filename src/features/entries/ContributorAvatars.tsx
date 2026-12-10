@@ -1,4 +1,3 @@
-import type { Contributor } from '@/features/entries/types';
 import { githubAddresses } from '@/shared/lib/addresses';
 import {
   Avatar,
@@ -13,6 +12,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/shared/ui/Popover';
+import type { Contributor } from './types';
 
 type ContributorAvatarsProps = {
   contributors: Contributor[];

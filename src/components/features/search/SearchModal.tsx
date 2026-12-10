@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 import { useRef, type ComponentProps } from 'react';
-import { RetryButton } from '@/components/content/LoadFailure';
+import { RetryButton } from '@/features/entries/LoadFailure';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';

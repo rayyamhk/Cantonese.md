@@ -1,12 +1,12 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Paper } from '@/components/content/idioms/Paper';
-import { LoadFailure } from '@/components/content/LoadFailure';
 import { formatBestScore } from '@/components/features/games/BestScore';
 import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
+import { LoadFailure } from '@/features/entries/LoadFailure';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
 import {

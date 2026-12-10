@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { Entries } from '@/features/entries/entries';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
-import type { Entries } from '@/lib/entries';
 import {
   addresses,
   dataAddresses,

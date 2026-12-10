@@ -3,7 +3,7 @@
 // whatever is the default, and anything it says that the list cannot show
 // gets the default instead.
 
-import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
+import { entryOrders, type EntryOrder } from './entrySelection';
 
 export type ListAddress = { order: EntryOrder; page: number };
 

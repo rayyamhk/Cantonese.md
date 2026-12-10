@@ -1,6 +1,6 @@
-import { LoadFailure } from '@/components/content/LoadFailure';
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
+import { LoadFailure } from '@/features/entries/LoadFailure';
 import { useRounds } from '@/hooks/useRounds';
 import { startRound } from '@/lib/games/jyutpingGame';
 import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';

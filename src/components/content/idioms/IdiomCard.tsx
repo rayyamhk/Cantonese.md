@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
-import type { Cards } from '@/components/content/CardGrid';
+import type { Cards } from '@/features/entries/CardGrid';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';

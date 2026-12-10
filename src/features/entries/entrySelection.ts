@@ -1,4 +1,4 @@
-import type { EntrySummary } from '@/features/entries/types';
+import type { EntrySummary } from './types';
 
 export const entryOrders = [
   'newest',

@@ -2,9 +2,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { idiomTemplate } from '@/features/idioms/idiomTemplate';
-import { formatProblems } from '@/lib/entries';
 import { toTemplate } from '@/scripts/generate-content';
 import { createTestEntries } from '@/testing/mocks/entries';
+import { formatProblems } from './entries';
 
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
 

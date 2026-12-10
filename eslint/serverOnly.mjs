@@ -6,8 +6,8 @@ export const serverOnlyModules = [
   '@/features/home/homeStaticProps',
   '@/features/idioms/idiomEntries',
   '@/features/idioms/idiomStaticProps',
-  '@/lib/entries',
-  '@/lib/entryHistory',
+  '@/features/entries/entries',
+  '@/features/entries/entryHistory',
 ];
 
 // Their files, which may use each other and Node.js

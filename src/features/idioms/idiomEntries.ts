@@ -1,8 +1,8 @@
 // Server only
 
 import path from 'node:path';
-import { createEntries } from '@/lib/entries';
-import { entryHistory } from '@/lib/entryHistory';
+import { createEntries } from '@/features/entries/entries';
+import { entryHistory } from '@/features/entries/entryHistory';
 import { IdiomFrontmatterSchema } from './idiomSchema';
 
 const getIdiomsDirectory = () =>

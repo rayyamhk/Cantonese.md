@@ -3,7 +3,7 @@ import {
   changeListAddress,
   defaultListAddress,
   readListAddress,
-} from '@/lib/listAddress';
+} from './listAddress';
 
 describe('readListAddress', () => {
   it.each([
