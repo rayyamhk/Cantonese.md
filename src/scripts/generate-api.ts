@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { contentTypes } from '@/configurations/registry';
 import { dataAddresses } from '@/lib/addresses';
 import {
   entries as siteEntries,
@@ -44,17 +43,13 @@ export const main = ({
     recursive: true,
   });
 
-  contentTypes.forEach((contentType) => {
-    const address = dataAddresses.entrySummaries(contentType);
-    const summaries = entries.list(contentType, { skipInvalid });
-
-    fs.writeFileSync(
-      path.join(outputDirectory, address),
-      JSON.stringify(summaries),
-      'utf8',
-    );
-    console.log(`✅ Generated ${contentType} API at public${address}`);
-  });
+  const address = dataAddresses.idiomSummaries;
+  fs.writeFileSync(
+    path.join(outputDirectory, address),
+    JSON.stringify(entries.list('idioms', { skipInvalid })),
+    'utf8',
+  );
+  console.log(`✅ Generated idioms API at public${address}`);
 
   return 0;
 };

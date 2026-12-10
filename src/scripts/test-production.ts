@@ -42,7 +42,7 @@ const readBuildId = async (
 
 const parseEntries = (json: string) => {
   try {
-    return JSON.parse(json) as Parameters<typeof addresses.entry>[0][];
+    return JSON.parse(json) as { fileName: string }[];
   } catch {
     return [];
   }
@@ -52,7 +52,7 @@ const parseEntries = (json: string) => {
 const readDeployment = async (origin: string, timeout: number) => {
   const [home, json] = await Promise.all([
     readBuildId(new URL(addresses.home.path, origin), timeout),
-    getText(new URL(dataAddresses.entrySummaries('idioms'), origin), timeout),
+    getText(new URL(dataAddresses.idiomSummaries, origin), timeout),
   ]);
 
   const [entry] = 'text' in json ? parseEntries(json.text) : [];
@@ -60,8 +60,8 @@ const readDeployment = async (origin: string, timeout: number) => {
 
   const paths = [
     addresses.home.path,
-    addresses.list('idioms').path,
-    addresses.entry(entry).path,
+    addresses.idioms.path,
+    addresses.idiom(entry.fileName).path,
   ];
   return { buildId: home.buildId, paths };
 };

@@ -3,7 +3,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentTypes, type ContentType } from '@/configurations/registry';
 import { addresses, staticPageAddresses } from '@/lib/addresses';
 import {
   fontFaces,
@@ -18,36 +17,26 @@ import {
   type Page,
 } from './builtSite';
 
-// Lists the files itself, so it notices an entry that the build has overlooked
-const entryFiles = fs
-  .readdirSync('src/contents', { recursive: true, encoding: 'utf8' })
+// Lists the files itself, so it notices an idiom that the build has overlooked
+const idiomFiles = fs
+  .readdirSync('src/contents/idioms', { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.md'));
-
-const toEntryAddress = (file: string) =>
-  addresses.entry({
-    contentType: path.dirname(file) as ContentType,
-    fileName: path.basename(file, '.md'),
-  });
 
 const expectedUrls = [
   ...staticPageAddresses,
-  ...contentTypes.map(addresses.list),
-  ...entryFiles.map(toEntryAddress),
+  addresses.idioms,
+  ...idiomFiles.map((file) => addresses.idiom(path.basename(file, '.md'))),
 ].map(({ canonicalUrl }) => canonicalUrl);
 
 const builtUrls = pages.map(({ canonicalUrl }) => canonicalUrl);
 
-const getListPages = (contentType: ContentType) =>
-  pages.filter(
-    (page) => page.canonicalUrl === addresses.list(contentType).canonicalUrl,
-  );
+const listPages = pages.filter(
+  (page) => page.canonicalUrl === addresses.idioms.canonicalUrl,
+);
 
-const getEntryPages = (contentType: ContentType) =>
-  pages.filter((page) =>
-    page.canonicalUrl.startsWith(
-      `${addresses.list(contentType).canonicalUrl}/`,
-    ),
-  );
+const idiomPages = pages.filter((page) =>
+  page.canonicalUrl.startsWith(`${addresses.idioms.canonicalUrl}/`),
+);
 
 const toPaths = (somePages: Page[]) => somePages.map(({ path }) => path);
 
@@ -165,15 +154,13 @@ describe('every page', () => {
   });
 });
 
-describe.each(contentTypes)('every list page and entry page of %s', (type) => {
-  it('should link to another entry in its HTML', () => {
-    const entryPages = getEntryPages(type);
-
-    const problems = [...getListPages(type), ...entryPages].filter((page) => {
+describe('the idioms list page and every idiom page', () => {
+  it('should link to another idiom in its HTML', () => {
+    const problems = [...listPages, ...idiomPages].filter((page) => {
       const links = getInternalPaths(page, 'a[href]');
-      const others = entryPages.filter((entryPage) => entryPage !== page);
+      const others = idiomPages.filter((idiomPage) => idiomPage !== page);
 
-      // The only entry has no other entry to link to
+      // The only idiom has no other idiom to link to
       return (
         others.length > 0 && !others.some(({ path }) => links.includes(path))
       );
@@ -226,10 +213,9 @@ describe('JSON-LD', () => {
   });
 
   it('should connect nodes on the idiom list page and every idiom page', () => {
-    const problems = [
-      ...getListPages('idioms'),
-      ...getEntryPages('idioms'),
-    ].filter((page) => getJsonLdReferences(page).length === 0);
+    const problems = [...listPages, ...idiomPages].filter(
+      (page) => getJsonLdReferences(page).length === 0,
+    );
 
     expect(toPaths(problems)).toEqual([]);
   });
@@ -242,7 +228,7 @@ describe('JSON-LD', () => {
       return termSetIds.has(termSet?.['@id']);
     };
 
-    const problems = getEntryPages('idioms').filter((page) => {
+    const problems = idiomPages.filter((page) => {
       const terms = getJsonLdNodes(page).filter(isOfType('DefinedTerm'));
       return terms.length === 0 || !terms.every(isInTermSet);
     });

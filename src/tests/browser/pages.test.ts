@@ -9,8 +9,8 @@ const entryFiles = fs
 const term = path.basename(entryFiles[0]!, '.md');
 
 const { home, aboutUs, contribute, jyutpingPractice } = addresses;
-const list = addresses.list('idioms');
-const entry = addresses.entry({ contentType: 'idioms', fileName: term });
+const list = addresses.idioms;
+const entry = addresses.idiom(term);
 
 const pages = [
   { name: 'home page', path: home.path, heading: '粵語文化' },

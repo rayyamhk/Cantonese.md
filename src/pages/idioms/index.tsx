@@ -31,7 +31,7 @@ export default function IdiomListPage({
       </Section>
       <GuessingGame />
       <EntryList
-        summariesAddress={dataAddresses.entrySummaries('idioms')}
+        summariesAddress={dataAddresses.idiomSummaries}
         cards={idiomCards}
         firstPage={firstPage}
         entryCount={entryCount}

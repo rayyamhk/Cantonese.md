@@ -75,7 +75,7 @@ const HeroSection = () => {
           我哋用心記低、整理同傳承粵語最精彩嘅部分。由老一輩嘅民間智慧到而家嘅潮語，為下一代留住最地道嘅粵語印記。
         </Typography>
         <div className="flex flex-wrap items-center gap-4">
-          <ButtonLink href={addresses.list('idioms').path} size="xl">
+          <ButtonLink href={addresses.idioms.path} size="xl">
             開始探索
           </ButtonLink>
           <ButtonLink href={addresses.aboutUs.path} variant="outline" size="xl">

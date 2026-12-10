@@ -40,7 +40,7 @@ export const HeroSection = <T extends ContentType>({
       return;
     }
 
-    const { shareUrl } = addresses.entry(entry);
+    const { shareUrl } = addresses.idiom(entry.fileName);
     await navigator.clipboard.writeText(shareUrl);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
@@ -66,7 +66,10 @@ export const HeroSection = <T extends ContentType>({
           )}
           {isCopied ? '已複製' : '分享'}
         </Button>
-        <ButtonLink href={githubAddresses.entrySource(entry)} variant="outline">
+        <ButtonLink
+          href={githubAddresses.idiomSource(entry.fileName)}
+          variant="outline"
+        >
           <IconBrandGithub />
           編輯
         </ButtonLink>

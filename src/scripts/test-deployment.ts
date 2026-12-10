@@ -55,7 +55,7 @@ const findLink = (html: string, start: string, end: string) =>
 
 const parseEntries = (json: string) => {
   try {
-    return JSON.parse(json) as Parameters<typeof addresses.entry>[0][];
+    return JSON.parse(json) as { fileName: string }[];
   } catch {
     return [];
   }
@@ -103,8 +103,8 @@ const findProblems = async (origin: string, timeout: number) => {
     }
   };
 
-  const list = addresses.list('idioms');
-  const summariesPath = dataAddresses.entrySummaries('idioms');
+  const list = addresses.idioms;
+  const summariesPath = dataAddresses.idiomSummaries;
   const [home, entries] = await Promise.all([
     check(addresses.home.path, page),
     check(summariesPath, json),
@@ -125,7 +125,7 @@ const findProblems = async (origin: string, timeout: number) => {
   const imagePath = findLink(home ?? '', '/assets/', '.webp');
 
   await Promise.all([
-    check(entry && addresses.entry(entry).path, page),
+    check(entry && addresses.idiom(entry.fileName).path, page),
     check(scriptPath, script),
     check(imagePath, image),
   ]);

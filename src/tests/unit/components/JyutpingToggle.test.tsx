@@ -30,7 +30,7 @@ beforeEach(() => {
 
 const Entry = ({ term }: { term: string }) => {
   const entry = { ...createSummary(term), content: '內容' };
-  const jyutping = useJyutping(addresses.entry(entry).path);
+  const jyutping = useJyutping(addresses.idiom(entry.fileName).path);
   return (
     <HeroSection entry={entry} jyutping={jyutping}>
       <h1>{term}</h1>

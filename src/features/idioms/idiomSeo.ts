@@ -3,7 +3,7 @@ import type { Entry } from '@/configurations/types';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageLanguage, pageSeo } from '@/lib/pageSeo';
 
-const listAddress = addresses.list('idioms');
+const listAddress = addresses.idioms;
 const listCrumb = {
   name: contentRegistry.idioms.label,
   address: listAddress,
@@ -32,7 +32,7 @@ export const idiomListSeo = () => {
 };
 
 export const idiomEntrySeo = (entry: Entry<'idioms'>) => {
-  const address = addresses.entry(entry);
+  const address = addresses.idiom(entry.fileName);
   const explanation = entry.explanation.endsWith('。')
     ? entry.explanation.slice(0, -1)
     : entry.explanation;

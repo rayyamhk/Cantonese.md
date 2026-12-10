@@ -15,7 +15,7 @@ import { addresses } from '@/lib/addresses';
 
 export default function IdiomPage({ entry, suggestions }: IdiomPageProps) {
   const seo = idiomEntrySeo(entry);
-  const jyutping = useJyutping(addresses.entry(entry).path);
+  const jyutping = useJyutping(addresses.idiom(entry.fileName).path);
 
   return (
     <Layout seo={seo}>

@@ -31,8 +31,10 @@ describe('idiom SEO', () => {
   const detailPage = idiomEntrySeo(idiom);
 
   it('should use the canonical address of each page', () => {
-    expect(listPage.canonicalUrl).toBe(addresses.list('idioms').canonicalUrl);
-    expect(detailPage.canonicalUrl).toBe(addresses.entry(idiom).canonicalUrl);
+    expect(listPage.canonicalUrl).toBe(addresses.idioms.canonicalUrl);
+    expect(detailPage.canonicalUrl).toBe(
+      addresses.idiom(idiom.fileName).canonicalUrl,
+    );
   });
 
   it('should link the term to the term set declared on the list page', () => {
@@ -58,8 +60,8 @@ describe('idiom SEO', () => {
 
     expect(items).toEqual([
       addresses.home.canonicalUrl,
-      addresses.list('idioms').canonicalUrl,
-      addresses.entry(idiom).canonicalUrl,
+      addresses.idioms.canonicalUrl,
+      addresses.idiom(idiom.fileName).canonicalUrl,
     ]);
   });
 

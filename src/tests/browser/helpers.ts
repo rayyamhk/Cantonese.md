@@ -28,10 +28,9 @@ export const idioms = fs
 
 export const [idiom] = idioms as [Idiom, ...Idiom[]];
 
-export const listPath = addresses.list('idioms').path;
+export const listPath = addresses.idioms.path;
 
-export const getEntryPath = (term: string) =>
-  addresses.entry({ contentType: 'idioms', fileName: term }).path;
+export const getEntryPath = (term: string) => addresses.idiom(term).path;
 
 export const open = async (page: Page, path: string) => {
   await page.goto(path);

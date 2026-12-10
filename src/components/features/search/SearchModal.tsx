@@ -55,7 +55,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
 
   const handleSelect = async (summary: EntrySummary) => {
     closeModal();
-    await router.push(addresses.entry(summary).path);
+    await router.push(addresses.idiom(summary.fileName).path);
   };
 
   return (

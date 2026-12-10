@@ -3,7 +3,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentTypes } from '@/configurations/registry';
 import {
   addresses,
   bannerImageUrl,
@@ -26,7 +25,7 @@ describe('addresses', () => {
     [addresses.aboutUs, 'about-us'],
     [addresses.contribute, 'contribute'],
     [addresses.jyutpingPractice, 'jyutping'],
-    [addresses.list('idioms'), 'idioms'],
+    [addresses.idioms, 'idioms'],
   ])('should give %o no trailing slash', (address, name) => {
     expect(address.path).toBe(`/${name}`);
     expect(address.canonicalUrl).toBe(`https://cantonese.md/${name}`);
@@ -36,11 +35,9 @@ describe('addresses', () => {
     );
   });
 
-  it('should encode an entry everywhere except its share link', () => {
-    const { path, canonicalUrl, shareUrl, jsonLdId } = addresses.entry({
-      contentType: 'idioms',
-      fileName: '菠蘿雞',
-    });
+  it('should encode an idiom everywhere except its share link', () => {
+    const { path, canonicalUrl, shareUrl, jsonLdId } =
+      addresses.idiom('菠蘿雞');
 
     expect(path).toBe('/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E');
     expect(canonicalUrl).toBe(
@@ -53,10 +50,8 @@ describe('addresses', () => {
   });
 
   it('should keep characters with a URL meaning encoded in every form', () => {
-    const { path, canonicalUrl, shareUrl, jsonLdId } = addresses.entry({
-      contentType: 'idioms',
-      fileName: '雞 ?#%/',
-    });
+    const { path, canonicalUrl, shareUrl, jsonLdId } =
+      addresses.idiom('雞 ?#%/');
 
     expect(path).toBe('/idioms/%E9%9B%9E%20%3F%23%25%2F');
     expect(canonicalUrl).toBe(
@@ -74,15 +69,13 @@ describe('addresses', () => {
 });
 
 describe('dataAddresses', () => {
-  it('should put the entry summaries of each content type in its own file', () => {
-    expect(dataAddresses.entrySummaries('idioms')).toBe('/api/idioms.json');
+  it('should put the idiom summaries in their own file', () => {
+    expect(dataAddresses.idiomSummaries).toBe('/api/idioms.json');
   });
 
   it('should keep every data file in one folder', () => {
     expect(
-      contentTypes
-        .map(dataAddresses.entrySummaries)
-        .every((path) => path.startsWith(`${dataAddresses.directory}/`)),
+      dataAddresses.idiomSummaries.startsWith(`${dataAddresses.directory}/`),
     ).toBe(true);
     expect(dataAddresses.directory).toBe('/api');
   });
@@ -95,13 +88,8 @@ describe('githubAddresses', () => {
     expect(githubAddresses.repository).toBe(REPOSITORY);
   });
 
-  it('should lead to the Markdown file of an entry on main, escaped', () => {
-    expect(
-      githubAddresses.entrySource({
-        contentType: 'idioms',
-        fileName: '菠蘿雞',
-      }),
-    ).toBe(
+  it('should lead to the Markdown file of an idiom on main, escaped', () => {
+    expect(githubAddresses.idiomSource('菠蘿雞')).toBe(
       `${REPOSITORY}/blob/main/src/contents/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E.md`,
     );
   });
@@ -137,10 +125,8 @@ describe('staticPageAddresses', () => {
     const routes = fs
       .globSync('**/*.tsx', { cwd: pagesDirectory })
       .filter((file) => !file.startsWith('_') && !file.includes('['))
-      // A content type's own pages are not static pages
-      .filter(
-        (file) => !contentTypes.some((type) => file.startsWith(`${type}/`)),
-      )
+      // The idioms pages are not static pages
+      .filter((file) => !file.startsWith('idioms/'))
       .map((file) => `/${file.replace(/(^|\/)index\.tsx$|\.tsx$/, '')}`);
 
     expect(staticPageAddresses.map(({ path }) => path).toSorted()).toEqual(

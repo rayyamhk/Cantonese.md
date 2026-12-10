@@ -17,7 +17,10 @@ import {
 const summaries = new Map(
   contentTypes
     .flatMap(getSummaries)
-    .map((summary) => [addresses.entry(summary).canonicalUrl, summary]),
+    .map((summary) => [
+      addresses.idiom(summary.fileName).canonicalUrl,
+      summary,
+    ]),
 );
 
 const isEntryPage = ({ canonicalUrl }: Page) => summaries.has(canonicalUrl);

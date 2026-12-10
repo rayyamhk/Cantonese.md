@@ -1,5 +1,3 @@
-import type { ContentType } from '@/configurations/registry';
-
 const ORIGIN = 'https://cantonese.md';
 
 // The homepage in package.json. Not imported from there, because the checks of
@@ -40,9 +38,8 @@ export const addresses = {
   aboutUs: createAddress('about-us'),
   contribute: createAddress('contribute'),
   jyutpingPractice: createAddress('jyutping'),
-  list: (contentType: ContentType) => createAddress(contentType),
-  entry: (entry: { contentType: ContentType; fileName: string }) =>
-    createAddress(entry.contentType, entry.fileName),
+  idioms: createAddress('idioms'),
+  idiom: (fileName: string) => createAddress('idioms', fileName),
 };
 
 export const staticPageAddresses = [
@@ -58,18 +55,15 @@ const DATA_DIRECTORY = '/api';
 
 export const dataAddresses = {
   directory: DATA_DIRECTORY,
-  entrySummaries: (contentType: ContentType) =>
-    `${DATA_DIRECTORY}/${contentType}.json`,
+  idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
 };
 
 // Where the site leads readers on GitHub: the repository, the source of an
 // entry, a new issue and the accounts of contributors.
 export const githubAddresses = {
   repository: REPOSITORY,
-  entrySource: (entry: { contentType: ContentType; fileName: string }) =>
-    `${REPOSITORY}/blob/main/src/contents/${entry.contentType}/${encodeURIComponent(
-      entry.fileName,
-    )}.md`,
+  idiomSource: (fileName: string) =>
+    `${REPOSITORY}/blob/main/src/contents/idioms/${encodeURIComponent(fileName)}.md`,
   // From a template in .github/ISSUE_TEMPLATE, filled in for the reader to
   // send or change
   newIssue: (issue: { template: string; title: string; body: string }) =>

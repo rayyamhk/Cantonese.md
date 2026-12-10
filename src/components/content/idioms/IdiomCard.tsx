@@ -103,7 +103,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
             </Typography>
           </CardContent>
           <ButtonLink
-            href={addresses.entry(summary).path}
+            href={addresses.idiom(summary.fileName).path}
             variant="link"
             tabIndex={isFlipped ? 0 : -1} // Only focusable when card is flipped
             ref={linkRef}

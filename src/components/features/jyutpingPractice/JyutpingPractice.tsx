@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 // holds a placeholder and every visit gets its own round.
 export const JyutpingPractice = ({ className }: { className?: string }) => {
   const rounds = useRounds({
-    summariesAddress: dataAddresses.entrySummaries('idioms'),
+    summariesAddress: dataAddresses.idiomSummaries,
     toPool: phrasesFromIdioms,
     startRound,
     bestScoreKey: 'jyutping-best-score',

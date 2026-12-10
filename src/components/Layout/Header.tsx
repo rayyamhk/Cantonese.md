@@ -69,10 +69,9 @@ const navItems = [
   { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;
 
-const cultureItems = Object.values(contentRegistry).map((config) => ({
-  label: config.label,
-  href: addresses.list(config.contentType).path,
-}));
+const cultureItems = [
+  { label: contentRegistry.idioms.label, href: addresses.idioms.path },
+];
 
 type ResponsiveHeaderProps = {
   onOpenSearch: () => void;

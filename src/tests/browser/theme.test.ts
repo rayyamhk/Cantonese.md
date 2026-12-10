@@ -147,7 +147,7 @@ test.describe('theme', () => {
   test('should change in the reader’s other tabs too', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     const otherPage = await page.context().newPage();
-    await open(otherPage, addresses.list('idioms').path);
+    await open(otherPage, addresses.idioms.path);
     await open(page, addresses.home.path);
 
     await choose(page, '深色');

@@ -10,8 +10,8 @@ type IdiomSuggestionsProps = {
 
 export const IdiomSuggestions = (props: IdiomSuggestionsProps) => (
   <Suggestions
-    summariesAddress={dataAddresses.entrySummaries('idioms')}
-    listAddress={addresses.list('idioms')}
+    summariesAddress={dataAddresses.idiomSummaries}
+    listAddress={addresses.idioms}
     title="歇後語"
     subtitle="細味歇後語，感受粵語嘅智慧同幽默。"
     cards={idiomCards}

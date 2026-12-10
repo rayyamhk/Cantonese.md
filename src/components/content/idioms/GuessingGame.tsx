@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
   const rounds = useRounds({
-    summariesAddress: dataAddresses.entrySummaries('idioms'),
+    summariesAddress: dataAddresses.idiomSummaries,
     startRound,
     // Best scores saved by earlier versions of the site are under this key too
     bestScoreKey: 'guess-best-score',
@@ -259,7 +259,11 @@ const Question = ({
         <Typography className="text-muted-foreground text-sm md:text-sm">
           {entry.explanation}
         </Typography>
-        <ButtonLink href={addresses.entry(entry).path} variant="link" size="sm">
+        <ButtonLink
+          href={addresses.idiom(entry.fileName).path}
+          variant="link"
+          size="sm"
+        >
           深入瞭解
           <IconArrowRight />
         </ButtonLink>

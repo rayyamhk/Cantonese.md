@@ -47,17 +47,14 @@ describe('pageSeo', () => {
   });
 
   describe('of a page under others', () => {
-    const entry = addresses.entry({
-      contentType: 'idioms',
-      fileName: '菠蘿雞',
-    });
+    const entry = addresses.idiom('菠蘿雞');
     const term = { '@type': 'DefinedTerm', '@id': entry.jsonLdId('term') };
     const seo = pageSeo({
       address: entry,
       title: '菠蘿雞',
       description: '靠黐',
       breadcrumb: [
-        { name: '歇後語', address: addresses.list('idioms') },
+        { name: '歇後語', address: addresses.idioms },
         { name: '菠蘿雞', address: entry },
       ],
       mainEntity: term,
@@ -80,7 +77,7 @@ describe('pageSeo', () => {
           '@type': 'ListItem',
           position: 2,
           name: '歇後語',
-          item: addresses.list('idioms').canonicalUrl,
+          item: addresses.idioms.canonicalUrl,
         },
         {
           '@type': 'ListItem',
@@ -106,7 +103,7 @@ describe('pageSeo', () => {
       authors: ['https://github.com/alice'],
     };
     const seo = pageSeo({
-      address: addresses.entry({ contentType: 'idioms', fileName: '菠蘿雞' }),
+      address: addresses.idiom('菠蘿雞'),
       title: '菠蘿雞',
       description: '靠黐',
       article,

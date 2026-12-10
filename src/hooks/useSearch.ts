@@ -19,7 +19,7 @@ type UseSearchOptions = {
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
   const { state: loadState, retry } = useEntrySummaries<EntrySummary>(
-    dataAddresses.entrySummaries('idioms'),
+    dataAddresses.idiomSummaries,
     { enabled },
   );
   const [query, setQuery] = useState('');

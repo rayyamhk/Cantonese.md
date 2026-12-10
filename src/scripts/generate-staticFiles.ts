@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import { entries as siteEntries, type Entries } from '@/lib/entries';
 
@@ -32,32 +31,29 @@ const generateSitemap = (entries: Entries, outputDirectory: string) => {
     });
   });
 
-  // Content list + detail pages
-  Object.values(contentRegistry).forEach(({ contentType }) => {
-    // Detail pages
-    const summaries = entries.list(contentType);
-    const mostRecentUpdatedAtInMilliseconds = Math.max(
-      ...summaries.map((summary) => new Date(summary.updatedAt).getTime()),
-    );
-    const mostRecentUpdatedAt = new Date(
-      mostRecentUpdatedAtInMilliseconds,
-    ).toISOString();
-    summaries.forEach(({ fileName, updatedAt }) => {
-      urls.push({
-        loc: addresses.entry({ contentType, fileName }).canonicalUrl,
-        changefreq: 'monthly',
-        priority: '0.6',
-        lastmod: updatedAt,
-      });
-    });
-
-    // List page
+  // Idiom pages
+  const summaries = entries.list('idioms');
+  const mostRecentUpdatedAtInMilliseconds = Math.max(
+    ...summaries.map((summary) => new Date(summary.updatedAt).getTime()),
+  );
+  const mostRecentUpdatedAt = new Date(
+    mostRecentUpdatedAtInMilliseconds,
+  ).toISOString();
+  summaries.forEach(({ fileName, updatedAt }) => {
     urls.push({
-      loc: addresses.list(contentType).canonicalUrl,
-      changefreq: 'weekly',
-      priority: '0.8',
-      lastmod: mostRecentUpdatedAt,
+      loc: addresses.idiom(fileName).canonicalUrl,
+      changefreq: 'monthly',
+      priority: '0.6',
+      lastmod: updatedAt,
     });
+  });
+
+  // The idioms list page
+  urls.push({
+    loc: addresses.idioms.canonicalUrl,
+    changefreq: 'weekly',
+    priority: '0.8',
+    lastmod: mostRecentUpdatedAt,
   });
 
   const xml = [
@@ -86,10 +82,8 @@ const generateCloudflareHeaders = (outputDirectory: string) => {
   const outputPath = path.join(outputDirectory, '_headers');
   const paths = [
     ...staticPageAddresses.map(({ path }) => path),
-    ...contentTypes.flatMap((contentType) => {
-      const { path } = addresses.list(contentType);
-      return [path, `${path}/*`];
-    }),
+    addresses.idioms.path,
+    `${addresses.idioms.path}/*`,
     `${dataAddresses.directory}/*`,
   ];
   const lines = paths.flatMap((path) => [
