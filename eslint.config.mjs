@@ -4,7 +4,7 @@ import nextTs from 'eslint-config-next/typescript';
 import { defineConfig } from 'eslint/config';
 import { includeIgnoreFile } from '@eslint/compat';
 import { importGroups } from './eslint/importGroups.mjs';
-import { serverOnlyImports } from './eslint/serverOnly.mjs';
+import { serverOnlyFiles, serverOnlyImports } from './eslint/serverOnly.mjs';
 
 const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url));
 
@@ -44,8 +44,17 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // What runs in the browser
-    files: ['src/components/**', 'src/hooks/**'],
+    // What runs in the browser: all of src but the server-only modules, the
+    // pages, whose getStaticProps Next.js leaves out, the scripts and the tests
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      ...serverOnlyFiles,
+      'src/pages/**',
+      'src/scripts/**',
+      'src/tests/**',
+      'src/testing/**',
+      'src/**/*.test.{ts,tsx}',
+    ],
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', serverOnlyImports],
     },

@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import fs from 'node:fs';
+import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 import { serverOnlyModules } from '../../../../eslint/serverOnly.mjs';
 
@@ -14,5 +15,49 @@ describe('serverOnlyModules', () => {
       .map((file) => file.replace(/^src\//, '@/').replace(/\.tsx?$/, ''));
 
     expect(marked.toSorted()).toEqual(serverOnlyModules.toSorted());
+  });
+});
+
+const eslint = new ESLint();
+
+// Whether the project's lint rules say that the file runs only on the server
+const isRejected = async (code: string, filePath: string) => {
+  const [result] = await eslint.lintText(code, { filePath });
+  return (result?.messages ?? []).some(({ message }) =>
+    message.includes('only runs on the server'),
+  );
+};
+
+const importEntries =
+  "import { createEntries } from '@/lib/entries';\nexport const e = createEntries;\n";
+
+describe('the lint rule on server-only modules', () => {
+  it.each([
+    'src/components/Probe.tsx',
+    'src/hooks/useProbe.ts',
+    'src/features/idioms/Probe.tsx',
+    'src/shared/lib/probe.ts',
+  ])('should reject a server-only module in %s', async (filePath) => {
+    expect(await isRejected(importEntries, filePath)).toBe(true);
+  });
+
+  it('should reject Node.js in what the browser runs', async () => {
+    const code = "import fs from 'node:fs';\nexport const f = fs;\n";
+    expect(await isRejected(code, 'src/features/idioms/Probe.tsx')).toBe(true);
+  });
+
+  it.each([
+    'src/features/idioms/idiomStaticProps.ts',
+    'src/pages/idioms/probe.tsx',
+    'src/scripts/probe.ts',
+    'src/features/idioms/Probe.test.tsx',
+  ])('should allow a server-only module in %s', async (filePath) => {
+    expect(await isRejected(importEntries, filePath)).toBe(false);
+  });
+
+  it('should allow taking only its types', async () => {
+    const code =
+      "import type { Entries } from '@/lib/entries';\nexport type E = Entries;\n";
+    expect(await isRejected(code, 'src/features/idioms/Probe.tsx')).toBe(false);
   });
 });

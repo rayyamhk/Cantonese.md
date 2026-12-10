@@ -10,6 +10,11 @@ export const serverOnlyModules = [
   '@/lib/entryHistory',
 ];
 
+// Their files, which may use each other and Node.js
+export const serverOnlyFiles = serverOnlyModules.map(
+  (name) => `${name.replace(/^@\//, 'src/')}.{ts,tsx}`,
+);
+
 // What the browser runs may only take their types
 export const serverOnlyImports = {
   paths: serverOnlyModules.map((name) => ({
