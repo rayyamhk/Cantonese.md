@@ -10,44 +10,21 @@ vi.mock('node:crypto', () => ({
 }));
 
 describe('toTemplate', () => {
-  it('should generate a template from template object', () => {
-    const template = toTemplate({
-      id: '',
-      a: 'test1',
-      b: '',
-      ccccc: 'test3',
-      d: '',
-    });
-    const expectedTemplate = `---
-id: aaaaaaaaaaaa
-a: test1
-b:
-ccccc: test3
-d:
----
-
-`;
-    expect(template).toBe(expectedTemplate);
-  });
-
-  it('should override the template id', () => {
+  // Whether the real template makes a draft with a valid id is tested in entries.test.ts
+  it('should write each field, with a new id in place of any given', () => {
     const template = toTemplate({
       id: 'testId',
       a: 'test1',
       b: '',
-      ccccc: 'test3',
-      d: '',
     });
-    const expectedTemplate = `---
+
+    expect(template).toBe(`---
 id: aaaaaaaaaaaa
 a: test1
 b:
-ccccc: test3
-d:
 ---
 
-`;
-    expect(template).toBe(expectedTemplate);
+`);
   });
 
   it('should leave the template object as it was', () => {
