@@ -45,6 +45,16 @@ describe('main', () => {
     );
   });
 
+  // As it once took the content type first: `gen:content idioms 賣魚佬沖涼`
+  it('should return 1 and write nothing when given more than the term', () => {
+    const exitCode = main('idioms', '賣魚佬沖涼');
+    expect(exitCode).toBe(1);
+    expect(writeFileSyncMock).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(
+      'Error: Give only the term of the idiom, not "idioms 賣魚佬沖涼".',
+    );
+  });
+
   it('should return 1 when file already exists', () => {
     existsSyncMock.mockReturnValueOnce(true);
     const exitCode = main('testFileName');

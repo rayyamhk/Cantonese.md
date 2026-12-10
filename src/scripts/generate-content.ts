@@ -39,7 +39,14 @@ const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);
 
 // Creates the file of a new idiom, named after its term
-export const main = (term: string | undefined) => {
+export const main = (term?: string, ...rest: string[]) => {
+  if (rest.length > 0) {
+    console.error(
+      `Error: Give only the term of the idiom, not "${[term, ...rest].join(' ')}".`,
+    );
+    return 1;
+  }
+
   if (!term) {
     console.error('Error: You must provide the term of the idiom.');
     console.error(
@@ -66,9 +73,9 @@ export const main = (term: string | undefined) => {
   return 0;
 };
 
-const [, entryPointPath, term] = process.argv;
+const [, entryPointPath, ...args] = process.argv;
 
 if (entryPointPath && import.meta.url === pathToFileURL(entryPointPath).href) {
   // Only run the script when it is executed directly
-  process.exitCode = main(term);
+  process.exitCode = main(...args);
 }
