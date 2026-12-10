@@ -6,7 +6,7 @@ import {
   createRounds,
   type Round as RoundOf,
 } from '@/features/games/lib/round';
-import { jyutpingSyllable } from '@/features/idioms/lib/idiomSchema';
+import { jyutpingSyllable } from '@/lib/jyutpingFormat';
 
 export type Phrase = {
   text: string;
