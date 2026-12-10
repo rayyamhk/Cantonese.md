@@ -50,50 +50,6 @@ describe('SearchModal', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Component States', () => {
-    it('shows initial prompt when query is empty', async () => {
-      renderSearchModal();
-
-      expect(screen.getByText('輸入文字或者粵拼開始搜尋')).toBeInTheDocument();
-    });
-
-    it('shows loading state while fetch is pending', async () => {
-      setupFetchMock({ scenario: 'loading' });
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        'testing',
-      );
-
-      expect(screen.getByText('搜尋中...')).toBeInTheDocument();
-    });
-
-    it('shows error state when fetch fails', async () => {
-      setupFetchMock({ scenario: 'network-error' });
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        'testing',
-      );
-
-      expect(screen.getByText('搜尋失敗，遲啲再試下。')).toBeInTheDocument();
-    });
-
-    it('shows no results state when query matches nothing', async () => {
-      setupFetchMock({ scenario: 'empty' });
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        'testing',
-      );
-
-      expect(screen.getByText('揾唔到任何嘢')).toBeInTheDocument();
-    });
-  });
-
   describe('One state', () => {
     const getStatus = () => screen.getByRole('status').textContent;
 

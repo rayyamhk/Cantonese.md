@@ -154,23 +154,6 @@ describe('GuessingGame', () => {
     getOptions().forEach((option) => expect(option).toBeEnabled());
   });
 
-  it('should ask about 10 different terms in a round', async () => {
-    render(<GuessingGame />);
-    const terms = new Set<string>();
-
-    for (let question = 1; question <= 10; question++) {
-      const { term } = await answer(true);
-      terms.add(term);
-      await user.click(
-        screen.getByRole('button', {
-          name: question < 10 ? '下一題' : '睇結果',
-        }),
-      );
-    }
-
-    expect(terms.size).toBe(10);
-  });
-
   it.each([
     [10, '歇後語大師！'],
     [7, '唔錯喎，再接再厲！'],

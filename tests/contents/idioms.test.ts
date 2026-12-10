@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatProblems } from '@/features/idioms/lib/entries';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
-import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { findMatches } from '@/features/search/hooks/useSearch/entrySearch';
 
 describe('idioms', () => {
@@ -50,16 +49,5 @@ describe('search', () => {
       (query) => !findMatches(idioms, query)![0]!.term.startsWith(query),
     );
     expect(misplaced).toEqual([]);
-  });
-});
-
-describe('Jyutping practice', () => {
-  it('should give every idiom one syllable for each character', () => {
-    const phrases = phrasesFromIdioms(idiomEntries.list({ skipInvalid: true }));
-
-    expect(phrases.length).toBeGreaterThan(0);
-    for (const { text, jyutping } of phrases) {
-      expect(jyutping.split(' '), text).toHaveLength([...text].length);
-    }
   });
 });

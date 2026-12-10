@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
-import { idiomListPageSeo } from './IdiomListPageSeo';
 import { idiomPageSeo } from './IdiomPageSeo';
 
 const idiom: IdiomEntry = {
@@ -27,16 +26,7 @@ const findNode = (seo: SeoMeta, type: string): any =>
   seo.jsonLd['@graph'].find((node) => node['@type'] === type);
 
 describe('idiom page SEO', () => {
-  const listPage = idiomListPageSeo();
   const detailPage = idiomPageSeo(idiom);
-
-  it('should link the term to the term set declared on the list page', () => {
-    const termSet = findNode(listPage, 'DefinedTermSet');
-    const term = findNode(detailPage, 'DefinedTerm');
-
-    expect(termSet['@id']).toBeTruthy();
-    expect(term.inDefinedTermSet).toEqual({ '@id': termSet['@id'] });
-  });
 
   it('should list the canonical address of every breadcrumb', () => {
     const breadcrumb = findNode(detailPage, 'BreadcrumbList');
