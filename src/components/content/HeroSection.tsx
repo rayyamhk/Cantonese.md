@@ -8,20 +8,20 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import type { Entry } from '@/features/entries/types';
-import type { JyutpingState } from '@/hooks/useJyutping';
-import { addresses, githubAddresses } from '@/lib/addresses';
-import { getDateString } from '@/lib/utils';
 import { Backdrop } from '@/shared/layout/Backdrop';
 import { Section } from '@/shared/layout/Section';
-import { Button } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Typography } from '@/shared/ui/Typography';
-import { ContributorAvatars } from './ContributorAvatars';
+import { addresses, githubAddresses } from '@/shared/lib/addresses';
 import {
   JyutpingFailure,
   JyutpingNote,
   JyutpingToggle,
-} from './JyutpingToggle';
+} from '@/shared/lib/JyutpingToggle';
+import type { JyutpingState } from '@/shared/lib/useJyutping';
+import { getDateString } from '@/shared/lib/utils';
+import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { Typography } from '@/shared/ui/Typography';
+import { ContributorAvatars } from './ContributorAvatars';
 
 export const HeroSection = ({
   entry,

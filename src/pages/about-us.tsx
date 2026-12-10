@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
 import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
-import { addresses } from '@/lib/addresses';
-import { pageSeo } from '@/lib/pageSeo';
 import { Backdrop } from '@/shared/layout/Backdrop';
 import { Layout } from '@/shared/layout/Layout';
 import { Section } from '@/shared/layout/Section';
+import { addresses } from '@/shared/lib/addresses';
+import { pageSeo } from '@/shared/lib/pageSeo';
 import { Icon } from '@/shared/ui/Icon';
 import { Link } from '@/shared/ui/Link';
 import { Separator } from '@/shared/ui/Separator';

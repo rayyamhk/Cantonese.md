@@ -1,5 +1,5 @@
 import type { Contributor } from '@/features/entries/types';
-import { githubAddresses } from '@/lib/addresses';
+import { githubAddresses } from '@/shared/lib/addresses';
 import {
   Avatar,
   AvatarFallback,

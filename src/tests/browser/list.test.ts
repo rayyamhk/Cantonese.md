@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addresses } from '@/lib/addresses';
+import { addresses } from '@/shared/lib/addresses';
 import { expect, test } from './fixtures';
 import { getTerms, idioms, isPressable, listPath, open } from './helpers';
 

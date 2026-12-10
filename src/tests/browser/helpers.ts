@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type { Locator, Page } from '@playwright/test';
-import { addresses } from '@/lib/addresses';
+import { addresses } from '@/shared/lib/addresses';
 import { expect, waitForReact } from './fixtures';
 
 export type Idiom = {

@@ -9,7 +9,7 @@ import {
   dataAddresses,
   githubAddresses,
   staticPageAddresses,
-} from '@/lib/addresses';
+} from './addresses';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {

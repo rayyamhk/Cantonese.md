@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { addresses } from '@/lib/addresses';
-import { pageSeo, type SeoMeta } from '@/lib/pageSeo';
+import { addresses } from './addresses';
+import { pageSeo, type SeoMeta } from './pageSeo';
 
 // Read like a crawler reads JSON-LD, without knowing the shape of each node
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -7,7 +7,7 @@ import {
   IconChevronUp,
   IconChevronDown,
 } from '@tabler/icons-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 
 const Select = SelectPrimitive.Root;
 

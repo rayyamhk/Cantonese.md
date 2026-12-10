@@ -4,7 +4,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { dataAddresses } from '@/lib/addresses';
+import { dataAddresses } from '@/shared/lib/addresses';
 
 export type IdiomSummariesState =
   | { status: 'loading' } // Also before it is enabled

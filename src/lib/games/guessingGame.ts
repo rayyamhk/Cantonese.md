@@ -4,7 +4,7 @@ import {
   createRounds,
   type Round as RoundOf,
 } from '@/lib/games/round';
-import { sample } from '@/lib/sample';
+import { sample } from '@/shared/lib/sample';
 
 export type Question = {
   entry: Idiom;

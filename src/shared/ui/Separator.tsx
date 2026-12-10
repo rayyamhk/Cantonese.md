@@ -1,7 +1,7 @@
 // Shadcn component
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 
 export const Separator = ({
   className,

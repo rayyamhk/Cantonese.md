@@ -1,5 +1,5 @@
-import { githubAddresses } from '@/lib/addresses';
 import type { Mark, Phrase, Problem } from '@/lib/games/jyutpingGame';
+import { githubAddresses } from '@/shared/lib/addresses';
 
 // An issue that says which reading looks wrong. What the reader typed is likely
 // what they think is right, and they can change it before sending. A syllable

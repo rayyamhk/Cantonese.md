@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { IdiomEntry } from '@/features/idioms/idiomSchema';
 import { idiomEntrySeo, idiomListSeo } from '@/features/idioms/idiomSeo';
-import { addresses } from '@/lib/addresses';
-import type { SeoMeta } from '@/lib/pageSeo';
+import { addresses } from '@/shared/lib/addresses';
+import type { SeoMeta } from '@/shared/lib/pageSeo';
 
 const idiom: IdiomEntry = {
   id: 'aaaaaaaaaaaa',

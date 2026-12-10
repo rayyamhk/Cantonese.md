@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 
-// Whether the project's lint rules say to take the address from @/lib/addresses
+// Whether the project's lint rules say to take the address from @/shared/lib/addresses
 const isRejected = async (code: string) => {
   const [result] = await eslint.lintText(code, {
     filePath: 'src/components/Probe.tsx',
   });
   return (result?.messages ?? []).some(({ message }) =>
-    message.includes('@/lib/addresses'),
+    message.includes('@/shared/lib/addresses'),
   );
 };
 

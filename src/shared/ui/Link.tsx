@@ -1,7 +1,7 @@
 import NextLink from 'next/link';
 import type { ComponentProps } from 'react';
 import { IconExternalLink } from '@tabler/icons-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 
 type LinkProps = Omit<ComponentProps<typeof NextLink>, 'target' | 'rel'> & {
   hideExternalIcon?: boolean;

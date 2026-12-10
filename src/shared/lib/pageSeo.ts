@@ -8,7 +8,7 @@ import {
   githubAddresses,
   logoImageUrl,
   type Address,
-} from '@/lib/addresses';
+} from './addresses';
 
 export const siteName = 'Cantonese.md';
 

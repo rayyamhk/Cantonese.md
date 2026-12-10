@@ -1,4 +1,4 @@
-import { addresses } from '@/lib/addresses';
+import { addresses } from '@/shared/lib/addresses';
 import { Link } from '@/shared/ui/Link';
 
 export const Logo = () => {

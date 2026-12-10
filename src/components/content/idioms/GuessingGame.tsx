@@ -9,7 +9,6 @@ import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
-import { addresses } from '@/lib/addresses';
 import {
   choose,
   getScoreMessage,
@@ -21,8 +20,9 @@ import {
   type Round as GuessingRound,
 } from '@/lib/games/guessingGame';
 import { ROUND_LENGTH } from '@/lib/games/round';
-import { cn } from '@/lib/utils';
 import { Section } from '@/shared/layout/Section';
+import { addresses } from '@/shared/lib/addresses';
+import { cn } from '@/shared/lib/utils';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';

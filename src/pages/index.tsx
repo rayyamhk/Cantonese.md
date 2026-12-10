@@ -4,10 +4,10 @@ import {
   type HomePageProps,
 } from '@/features/home/homeStaticProps';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
-import { addresses } from '@/lib/addresses';
-import { pageSeo } from '@/lib/pageSeo';
 import { Layout } from '@/shared/layout/Layout';
 import { Section } from '@/shared/layout/Section';
+import { addresses } from '@/shared/lib/addresses';
+import { pageSeo } from '@/shared/lib/pageSeo';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/Card';
 import { Icon } from '@/shared/ui/Icon';

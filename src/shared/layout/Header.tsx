@@ -4,7 +4,7 @@ import { SearchBar } from '@/components/features/search/SearchBar';
 import { SearchModal } from '@/components/features/search/SearchModal';
 import { ThemeSwitch } from '@/components/features/theme/ThemeSwitch';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
-import { addresses } from '@/lib/addresses';
+import { addresses } from '@/shared/lib/addresses';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Link } from '@/shared/ui/Link';

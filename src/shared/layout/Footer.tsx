@@ -1,4 +1,4 @@
-import { githubAddresses } from '@/lib/addresses';
+import { githubAddresses } from '@/shared/lib/addresses';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Separator } from '@/shared/ui/Separator';
 import { Typography } from '@/shared/ui/Typography';

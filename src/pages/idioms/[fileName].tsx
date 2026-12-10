@@ -7,10 +7,10 @@ import {
   type IdiomPageProps,
 } from '@/features/idioms/idiomStaticProps';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
-import { useJyutping } from '@/hooks/useJyutping';
-import { addresses } from '@/lib/addresses';
 import { Container } from '@/shared/layout/Container';
 import { Layout } from '@/shared/layout/Layout';
+import { addresses } from '@/shared/lib/addresses';
+import { useJyutping } from '@/shared/lib/useJyutping';
 import { Typography } from '@/shared/ui/Typography';
 
 export default function IdiomPage({ entry, suggestions }: IdiomPageProps) {

@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui/Typography';
 import { Container } from './Container';
 

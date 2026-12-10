@@ -2,8 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
-import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import type { Entries } from '@/lib/entries';
+import {
+  addresses,
+  dataAddresses,
+  staticPageAddresses,
+} from '@/shared/lib/addresses';
 
 type SitemapEntry = {
   loc: string;

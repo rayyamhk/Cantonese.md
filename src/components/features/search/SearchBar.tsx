@@ -1,5 +1,5 @@
 import { IconSearch, IconCommand } from '@tabler/icons-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/Button';
 import { Typography } from '@/shared/ui/Typography';
 

@@ -6,11 +6,11 @@ import {
   IconBrandGithub,
   IconMail,
 } from '@tabler/icons-react';
-import { addresses, githubAddresses } from '@/lib/addresses';
-import { pageSeo } from '@/lib/pageSeo';
 import { Backdrop } from '@/shared/layout/Backdrop';
 import { Layout } from '@/shared/layout/Layout';
 import { Section } from '@/shared/layout/Section';
+import { addresses, githubAddresses } from '@/shared/lib/addresses';
+import { pageSeo } from '@/shared/lib/pageSeo';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Icon } from '@/shared/ui/Icon';
 import { Separator } from '@/shared/ui/Separator';
