@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Card } from '@/components/Card';
+import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 
 // A card printed on paper, with 粵 and 語 in its corners, as idioms are shown.

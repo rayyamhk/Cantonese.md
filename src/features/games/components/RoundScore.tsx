@@ -1,4 +1,4 @@
-import { Typography } from '@/components/Typography';
+import { Typography } from '@/components/ui/Typography';
 import { Confetti } from './Confetti';
 import { Status } from './Status';
 

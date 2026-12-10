@@ -3,14 +3,14 @@ import {
   AvatarFallback,
   AvatarGroup,
   AvatarImage,
-} from '@/components/Avatar';
-import { Link } from '@/components/Link';
+} from '@/components/ui/Avatar';
+import { Link } from '@/components/ui/Link';
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from '@/components/Popover';
+} from '@/components/ui/Popover';
 import type { Contributor } from '@/features/idioms/lib/types';
 import { githubAddresses } from '@/lib/addresses';
 

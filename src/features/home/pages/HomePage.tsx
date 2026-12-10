@@ -1,16 +1,16 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
-import { ButtonLink } from '@/components/ButtonLink';
+import { Layout } from '@/components/Layout';
+import { Section } from '@/components/Section';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/Card';
-import { Icon } from '@/components/Icon';
-import { Image } from '@/components/Image';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
-import { Typography } from '@/components/Typography';
+} from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
+import { Image } from '@/components/ui/Image';
+import { Typography } from '@/components/ui/Typography';
 import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';

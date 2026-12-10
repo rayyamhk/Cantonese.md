@@ -1,6 +1,6 @@
 import { IconSearch, IconCommand } from '@tabler/icons-react';
-import { Button } from '@/components/Button';
-import { Typography } from '@/components/Typography';
+import { Button } from '@/components/ui/Button';
+import { Typography } from '@/components/ui/Typography';
 import { cn } from '@/lib/utils';
 
 type SearchBarProps = {

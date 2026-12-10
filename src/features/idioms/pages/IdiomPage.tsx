@@ -1,6 +1,6 @@
 import { Container } from '@/components/Container';
 import { Layout } from '@/components/Layout';
-import { Typography } from '@/components/Typography';
+import { Typography } from '@/components/ui/Typography';
 import { HeroSection } from '@/features/idioms/components/HeroSection';
 import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { MarkdownRenderer } from '@/features/idioms/components/MarkdownRenderer';

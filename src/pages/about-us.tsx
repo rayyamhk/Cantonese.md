@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
-import { Icon } from '@/components/Icon';
 import { Layout } from '@/components/Layout';
-import { Link } from '@/components/Link';
 import { Section } from '@/components/Section';
-import { Separator } from '@/components/Separator';
-import { Typography } from '@/components/Typography';
+import { Icon } from '@/components/ui/Icon';
+import { Link } from '@/components/ui/Link';
+import { Separator } from '@/components/ui/Separator';
+import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
 

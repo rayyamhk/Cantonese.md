@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { Button } from '@/components/Button';
-import { Typography } from '@/components/Typography';
+import { Button } from '@/components/ui/Button';
+import { Typography } from '@/components/ui/Typography';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import { Status } from '@/features/games/components/Status';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';

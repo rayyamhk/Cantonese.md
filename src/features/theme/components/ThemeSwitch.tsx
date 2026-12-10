@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
-import { Button } from '@/components/Button';
+import { Button } from '@/components/ui/Button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectPrimitiveTrigger,
-} from '@/components/Select';
+} from '@/components/ui/Select';
 import {
   chooseTheme,
   getThemeChoice,

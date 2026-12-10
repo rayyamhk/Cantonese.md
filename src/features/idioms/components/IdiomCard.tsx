@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
-import { buttonVariants } from '@/components/Button';
-import { ButtonLink } from '@/components/ButtonLink';
-import { CardContent } from '@/components/Card';
-import { Skeleton } from '@/components/Skeleton';
-import { Typography } from '@/components/Typography';
+import { buttonVariants } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { CardContent } from '@/components/ui/Card';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Typography } from '@/components/ui/Typography';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';

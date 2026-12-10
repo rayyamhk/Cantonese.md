@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Badge } from '@/components/Badge';
+import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
 
 // A badge for a feat, such as a streak or a new best score

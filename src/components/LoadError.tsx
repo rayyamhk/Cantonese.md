@@ -1,4 +1,4 @@
-import { Typography } from './Typography';
+import { Typography } from '@/components/ui/Typography';
 
 export const LoadError = () => (
   <Typography role="alert" className="text-destructive">

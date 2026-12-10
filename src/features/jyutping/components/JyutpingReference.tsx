@@ -1,5 +1,5 @@
-import { Link } from '@/components/Link';
 import { Section } from '@/components/Section';
+import { Link } from '@/components/ui/Link';
 import { cn } from '@/lib/utils';
 
 // What 粵拼對照表 teaches: the six tones, and the spellings that readers who

@@ -1,7 +1,7 @@
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { Typography } from '@/components/Typography';
+import { Typography } from '@/components/ui/Typography';
 import { EntryList } from '@/features/idioms/components/EntryList';
 import { GuessingGame } from '@/features/idioms/components/GuessingGame';
 import { idiomCards } from '@/features/idioms/components/IdiomCard';

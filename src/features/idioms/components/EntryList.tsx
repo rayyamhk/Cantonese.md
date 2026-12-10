@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/Select';
+} from '@/components/ui/Select';
 import { useList } from '@/features/idioms/hooks/useList';
 import {
   entryOrders,

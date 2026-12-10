@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
-import { Button } from '@/components/Button';
-import { ButtonLink } from '@/components/ButtonLink';
 import { LoadError } from '@/components/LoadError';
 import { Section } from '@/components/Section';
+import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useLoadIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { sampleSuggestions } from '@/features/idioms/lib/entrySelection';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';

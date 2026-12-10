@@ -1,15 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
-import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
-import { SearchBar } from '@/features/search/components/SearchBar';
-import { SearchModal } from '@/features/search/components/SearchModal';
-import { ThemeSwitch } from '@/features/theme/components/ThemeSwitch';
-import { addresses } from '@/lib/addresses';
-import { Button } from './Button';
-import { ButtonLink } from './ButtonLink';
-import { Container } from './Container';
-import { Link } from './Link';
-import { Logo } from './Logo';
+import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Link } from '@/components/ui/Link';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -17,15 +10,22 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from './NavigationMenu';
+} from '@/components/ui/NavigationMenu';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from './Sheet';
-import { Typography } from './Typography';
+} from '@/components/ui/Sheet';
+import { Typography } from '@/components/ui/Typography';
+import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
+import { SearchBar } from '@/features/search/components/SearchBar';
+import { SearchModal } from '@/features/search/components/SearchModal';
+import { ThemeSwitch } from '@/features/theme/components/ThemeSwitch';
+import { addresses } from '@/lib/addresses';
+import { Container } from './Container';
+import { Logo } from './Logo';
 
 export const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);

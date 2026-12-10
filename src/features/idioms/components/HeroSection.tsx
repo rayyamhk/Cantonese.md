@@ -8,10 +8,10 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
-import { Button } from '@/components/Button';
-import { ButtonLink } from '@/components/ButtonLink';
 import { Section } from '@/components/Section';
-import { Typography } from '@/components/Typography';
+import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Typography } from '@/components/ui/Typography';
 import type { JyutpingState } from '@/features/idioms/hooks/useJyutping';
 import type { Entry } from '@/features/idioms/lib/types';
 import { addresses, githubAddresses } from '@/lib/addresses';

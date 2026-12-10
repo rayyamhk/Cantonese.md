@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Card } from '@/components/Card';
+import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 
 // The same size whatever it shows, so that nothing below it moves. Just tall

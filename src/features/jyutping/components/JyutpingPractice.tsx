@@ -1,6 +1,6 @@
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
-import { Skeleton } from '@/components/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useRounds } from '@/features/games/hooks/useRounds';
 import { startRound } from '@/features/jyutping/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';

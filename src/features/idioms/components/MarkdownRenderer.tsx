@@ -1,7 +1,7 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
-import { Link } from '@/components/Link';
-import { Separator } from '@/components/Separator';
-import { Typography } from '@/components/Typography';
+import { Link } from '@/components/ui/Link';
+import { Separator } from '@/components/ui/Separator';
+import { Typography } from '@/components/ui/Typography';
 import {
   rehypeJyutping,
   type JyutpingConverter,

@@ -1,23 +1,23 @@
 import { useRouter } from 'next/router';
 import { useRef, type ComponentProps } from 'react';
-import { Badge } from '@/components/Badge';
+import { RetryButton } from '@/components/LoadFailure';
+import { Badge } from '@/components/ui/Badge';
 import {
   Command,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/Command';
+} from '@/components/ui/Command';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/Dialog';
-import { RetryButton } from '@/components/LoadFailure';
-import { Separator } from '@/components/Separator';
-import { Typography } from '@/components/Typography';
+} from '@/components/ui/Dialog';
+import { Separator } from '@/components/ui/Separator';
+import { Typography } from '@/components/ui/Typography';
 import { IdiomSearchCard } from '@/features/idioms/components/IdiomSearchCard';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';

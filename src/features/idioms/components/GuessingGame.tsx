@@ -1,12 +1,12 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
-import { Badge } from '@/components/Badge';
-import { Button } from '@/components/Button';
-import { ButtonLink } from '@/components/ButtonLink';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
-import { Skeleton } from '@/components/Skeleton';
-import { Typography } from '@/components/Typography';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Typography } from '@/components/ui/Typography';
 import { formatBestScore } from '@/features/games/components/BestScore';
 import { StreakBadge } from '@/features/games/components/FeatBadge';
 import { ProgressBar } from '@/features/games/components/ProgressBar';
