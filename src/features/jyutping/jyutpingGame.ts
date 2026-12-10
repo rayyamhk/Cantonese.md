@@ -5,7 +5,7 @@ import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
-} from '@/features/games/round';
+} from '@/features/games/lib/round';
 import { jyutpingSyllable } from '@/features/idioms/frontmatterSchemas';
 
 export type Phrase = {

@@ -2,7 +2,7 @@ import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
-} from '@/features/games/round';
+} from '@/features/games/lib/round';
 import { sample } from '@/lib/sample';
 import type { Idiom } from './idiomSchema';
 

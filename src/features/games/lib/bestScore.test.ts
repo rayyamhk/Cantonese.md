@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBestScore } from './bestScoreStore';
+import { createBestScore } from './bestScore';
 import { ROUND_LENGTH } from './round';
 
 const KEY = 'guess-best-score';

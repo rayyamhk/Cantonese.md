@@ -1,5 +1,5 @@
-import { StreakBadge } from '@/features/games/FeatBadge';
-import { ProgressBar } from '@/features/games/ProgressBar';
+import { StreakBadge } from '@/features/games/components/FeatBadge';
+import { ProgressBar } from '@/features/games/components/ProgressBar';
 
 type RoundProgressProps = {
   streak: number;

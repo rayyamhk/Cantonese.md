@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/Button';
 import { Typography } from '@/components/Typography';
+import { ROUND_LENGTH } from '@/features/games/lib/round';
 import { RoundBestScore } from './BestScore';
-import { ROUND_LENGTH } from './round';
 import { RoundScore, RoundStatus } from './RoundScore';
 
 type RoundEndProps = {

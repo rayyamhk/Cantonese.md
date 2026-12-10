@@ -2,11 +2,15 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createRounds,
+  ROUND_LENGTH,
+  type Round,
+} from '@/features/games/lib/round';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createSummaries } from '@/testing/mocks/summaries';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
-import { createRounds, ROUND_LENGTH, type Round } from './round';
 import { useRounds } from './useRounds';
 
 // A made-up game: each question is the term of an entry, answered right or

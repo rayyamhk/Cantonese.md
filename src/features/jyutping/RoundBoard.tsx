@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import { Button } from '@/components/Button';
 import { Typography } from '@/components/Typography';
-import { RoundEnd } from '@/features/games/RoundEnd';
-import { Status } from '@/features/games/Status';
-import type { ReadyRounds } from '@/features/games/useRounds';
+import { RoundEnd } from '@/features/games/components/RoundEnd';
+import { Status } from '@/features/games/components/Status';
+import type { ReadyRounds } from '@/features/games/hooks/useRounds';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
 import { CharacterColumn } from './CharacterColumn';
