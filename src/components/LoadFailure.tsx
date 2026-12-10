@@ -1,4 +1,4 @@
-import { Button } from '@/components/Button';
+import { Button } from './Button';
 import { LoadError } from './LoadError';
 
 type RetryProps = {

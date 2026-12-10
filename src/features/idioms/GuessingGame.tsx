@@ -3,6 +3,7 @@ import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { ButtonLink } from '@/components/ButtonLink';
+import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/Skeleton';
 import { Typography } from '@/components/Typography';
@@ -26,7 +27,6 @@ import {
   type Result,
   type Round as GuessingRound,
 } from './guessingGameRound';
-import { LoadFailure } from './LoadFailure';
 import { Paper } from './Paper';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,

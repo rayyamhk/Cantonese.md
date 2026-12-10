@@ -3,12 +3,12 @@ import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/Button';
 import { ButtonLink } from '@/components/ButtonLink';
+import { LoadError } from '@/components/LoadError';
 import { Section } from '@/components/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { CardGrid, type Cards } from './CardGrid';
 import { sampleSuggestions } from './entrySelection';
 import type { Idiom } from './idiomSchema';
-import { LoadError } from './LoadError';
 import { useLoadIdiomSummaries } from './useIdiomSummaries';
 
 type SuggestionsProps = {

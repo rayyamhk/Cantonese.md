@@ -1,5 +1,6 @@
 import { IconArrowsSort } from '@tabler/icons-react';
 import { Container } from '@/components/Container';
+import { LoadFailure } from '@/components/LoadFailure';
 import {
   Select,
   SelectContent,
@@ -10,7 +11,6 @@ import {
 import { CardGrid, type Cards } from './CardGrid';
 import { entryOrders, type EntryOrder } from './entrySelection';
 import type { Idiom } from './idiomSchema';
-import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';
 import { useList } from './useList';
 

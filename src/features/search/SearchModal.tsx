@@ -15,12 +15,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/Dialog';
+import { RetryButton } from '@/components/LoadFailure';
 import { Separator } from '@/components/Separator';
 import { Typography } from '@/components/Typography';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
-import { RetryButton } from '@/features/idioms/LoadFailure';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';
 import { useSearch, type SearchState } from './useSearch';
