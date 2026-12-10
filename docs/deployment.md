@@ -9,20 +9,27 @@
 
 The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys production in this order:
 
-1. Check and build the site.
+1. Check and build the site, with the same steps as `pnpm check`.
 2. Deploy `out/` to Cloudflare Pages.
 3. Purge the cache, so readers get the new version.
 4. Wait 60 seconds and purge again. Some Cloudflare servers keep the old version for a while after the deploy, and a page requested in that time is cached again.
-5. Check that cantonese.md serves the new build, with `pnpm test:production` (see the [Development Guide](./development.md#production-test)). It runs only when both purges succeeded.
-6. Check the deployment on its own `pages.dev` address, with `pnpm test:deployment` (see the [Development Guide](./development.md#deployment-test)). It runs even when a purge failed.
+5. Check that cantonese.md serves the new build, with `pnpm test:production`. It runs only when both purges succeeded.
+6. Check the deployment on its own `pages.dev` address, with `pnpm test:deployment`. It runs even when a purge failed.
 
-A failure in step 5 or 6 fails the run, but the new version stays online. A pull request runs steps 1, 2 and 6.
+A pull request runs steps 1, 2 and 6. A newer push to the same branch cancels a run that is still in progress. Every run downloads Chromium for the browser tests, so nothing can be deployed while that download is down.
 
-A newer push to the same branch cancels a run that is still in progress.
+## Checks After a Deploy
 
-Every run downloads Chromium for the browser tests. If that download is down, nothing can be deployed until it is back.
+A failure in either check fails the run, but the new version stays online.
 
-## Check Production
+**`pnpm test:deployment <url>`** requests a few pages, the public JSON, `robots.txt`, `sitemap.xml`, a script, an image and an unknown address, and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts), change them there too. It refuses `cantonese.md`, since a request there before the second purge could cache an old page (see below).
+
+**`pnpm test:production <url>`** compares the build id of the home page, the list page and an entry page on cantonese.md with that of the deployment at `<url>`, and tries again for about a minute.
+
+- **"still serves an old version"**: a Cloudflare server kept the old pages after both purges. Re-run all jobs of the workflow on GitHub, which builds, deploys and purges again. Re-running only the deploy job works for one day, as long as the build is kept.
+- **"could not check"**: cantonese.md did not answer with a page, for example with 403 or 503. A 403 can mean that Cloudflare's bot protection now refuses requests from CI. Check the pages by hand in a browser; do not weaken the bot protection to make the test pass.
+
+## Check Production by Hand
 
 Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)). A request to cantonese.md before the second purge can therefore keep an old page online for days.
 
@@ -34,8 +41,6 @@ Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles
    ```
 
 3. **Compare** it with the build id of each changed page on cantonese.md.
-
-CI compares the home page, the list page and one entry page after every push to `main` (step 5 above). If cantonese.md still serves an old build id, re-run all jobs of the workflow on GitHub. That builds, deploys and purges again, so the build id changes too. Re-running only the deploy job works for one day, as long as the build is kept.
 
 ## Expected Differences in Production
 

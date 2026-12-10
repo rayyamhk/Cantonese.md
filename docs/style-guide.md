@@ -1,6 +1,6 @@
 # Code Style Guide
 
-> Single source of truth for coding conventions, naming rules, import order, and commit message format.
+> Coding conventions, naming, imports, folders and commit messages.
 
 `pnpm lint` checks the rules marked _(lint)_. The project's own lint rules live in `eslint/`.
 
@@ -14,15 +14,7 @@
 
 ## Import Conventions
 
-Use the `@/` alias for the `src/` directory. Group import statements in the following order _(lint)_:
-
-1. **Node.js Built-ins:** `fs`, `path`, `process`, etc.
-2. **External Packages:** `react`, `zod`, etc.
-3. **Internal Alias:** `@/features/…`, `@/components/…`, `@/lib/…`, etc.
-4. **Relative Imports:** `./`, `..`, etc.
-5. **Side Effects:** `"@/styles/globals.css"`
-
-Within each group, sort the imports alphabetically by what they import, whatever the case of the letters, so `../` comes before `./`. A package without a scope, such as `react`, goes before every package with one, such as `@tabler/icons-react`. Side effects keep their order, since it can matter. `pnpm lint --fix` sorts them.
+Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` imports, relative imports, and side effects such as `@/styles/globals.css`, each group sorted alphabetically. `pnpm lint --fix` sorts them for you. _(lint)_
 
 ## Addresses
 
@@ -37,13 +29,12 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Folders and Tests
 
-- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`. Code there imports no feature, not even its types _(lint)_: what frames every page, and so imports the search and the theme, is the `appShell` feature.
+- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`. Code there imports no feature, not even its types. _(lint)_
 - Only tests, and the helpers in `src/testing/`, import from `src/testing/`, so that no mock reaches the site. Only the scripts import a script, as they run in Node.js, outside the site: what both a script and the site need belongs to a feature or to `src/lib/`. _(lint)_
-- Name the files of a page after its component: `IdiomListPage.tsx` gets its SEO from `IdiomListPageSeo.ts` and its static props from `IdiomListPageStaticProps.ts`, one of each for each page.
-- Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types. See the [folder structure](./architecture.md#folder-structure).
-- Put a unit test beside what it tests, as `<name>.test.ts` or `<name>.test.tsx`, so that every test file in `src/` and `eslint/` has a file of the same name beside it. Tests of the entries in `src/contents/` go in `tests/contents/`, and site and browser tests in `tests/site/` and `tests/browser/`.
-- When the files in `components/` or `lib/` serve only one component or hook, group them with it in a folder named after it, with their tests, and add an `index.ts` that re-exports only that component or hook, and its types. Code outside the folder imports the folder; files inside import each other by their own paths. A test outside the folder may import a file inside it, such as a content test of `useSearch/entrySearch.ts`.
-- Do not add any other barrel (`index.ts`) files: import every other module by its own path.
+- Name the files of a page after its component: `IdiomListPage.tsx`, `IdiomListPageSeo.ts`, `IdiomListPageStaticProps.ts`.
+- Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types.
+- Put a unit test beside what it tests, as `<name>.test.ts(x)`, so that every test file in `src/` and `eslint/` has a file of the same name beside it. Tests that test no one module go in `tests/contents/`, `tests/site/` or `tests/browser/`.
+- When some files serve only one component or hook, group them with it in a folder named after it, with an `index.ts` that re-exports only that component or hook. Code outside the folder imports the folder, except a test, which may import a file inside it. Add no other `index.ts` files.
 
 ## Exports
 
@@ -58,22 +49,4 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Commit Messages
 
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification for our commit messages. This helps us maintain a clean Git history.
-
-| Prefix     | Purpose                                                               |
-| :--------- | :-------------------------------------------------------------------- |
-| `feat`     | A new feature                                                         |
-| `fix`      | A bug fix                                                             |
-| `docs`     | Documentation only changes                                            |
-| `style`    | Changes that do not affect the meaning of the code (formatting, etc.) |
-| `refactor` | A code change that neither fixes a bug nor adds a feature             |
-| `perf`     | A code change that improves performance                               |
-| `test`     | Adding missing tests or correcting existing tests                     |
-| `chore`    | Changes to the build process or auxiliary tools and libraries         |
-
-### Examples
-
-```bash
-feat: add idiom recommendation section to detail page
-fix: resolve jyutping regex failing on single character terms
-```
+Follow [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf` or `style`, then what the commit does, such as `fix: resolve jyutping regex failing on single character terms`. Each commit does one thing, so that it can be reviewed on its own.

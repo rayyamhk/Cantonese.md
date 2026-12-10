@@ -31,7 +31,7 @@ Create the file of a new idiom with the CLI. It is named after the term, and its
 pnpm gen:content 賣魚佬沖涼
 ```
 
-Then fill in the frontmatter and write the article, following the [Jyutping format](./docs/style-guide.md#jyutping-format) and the [example entry](./docs/architecture.md#content-entry-format). `pnpm test:contents` checks the entries, and lists every problem it finds. Run every command in the [Validation Checklist](./docs/development.md#validation-checklist) before you open a Pull Request.
+Then fill in the frontmatter and write the article, following the [Jyutping format](./docs/style-guide.md#jyutping-format) and the [example entry](./README.md#-dataset). `pnpm test:contents` checks the entries, and lists every problem it finds. Run every command in the [Validation Checklist](./docs/development.md#validation-checklist) before you open a Pull Request.
 
 #### Improving Existing Content
 
