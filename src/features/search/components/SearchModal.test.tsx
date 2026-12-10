@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createTestIdioms } from '@/testing/mocks/idioms';
+import { createTestIdiom, createTestIdioms } from '@/testing/mocks/idioms';
 import { act, render, screen, waitFor } from '@/testing/test-utils';
 import { SearchModal } from './SearchModal';
 
@@ -13,6 +13,25 @@ vi.mock('next/router', () => ({
   }),
 }));
 
+// 'mou5' and '冇' each match the last two
+const summaries = [
+  createTestIdiom('啞仔食黃蓮', {
+    termJyutping: 'aa2 zai2 sik6 wong4 lin4',
+    answer: '有苦自己知',
+    answerJyutping: 'jau5 fu2 zi6 gei2 zi1',
+  }),
+  createTestIdiom('阿茂整餅', {
+    termJyutping: 'aa3 mau6 zing2 beng2',
+    answer: '冇嗰樣整嗰樣',
+    answerJyutping: 'mou5 go2 joeng6 zing2 go2 joeng6',
+  }),
+  createTestIdiom('賣魚佬沖涼', {
+    termJyutping: 'maai6 jyu4 lou2 cung1 loeng4',
+    answer: '冇聲氣',
+    answerJyutping: 'mou5 seng1 hei3',
+  }),
+];
+
 const renderSearchModal = (open = true) => {
   const onOpenChange = vi.fn();
   render(<SearchModal open={open} onOpenChange={onOpenChange} />);
@@ -23,7 +42,7 @@ describe('SearchModal', () => {
 
   beforeEach(() => {
     mockPush.mockReset();
-    setupFetchMock({ scenario: 'success' });
+    setupFetchMock({ scenario: 'success', summaries });
     user = userEvent.setup();
   });
 
@@ -186,7 +205,7 @@ describe('SearchModal', () => {
 
     it.each(['{Enter}', ' '])('tries again with "%s"', async (key) => {
       const button = await failThenSearch();
-      setupFetchMock({ scenario: 'success' });
+      setupFetchMock({ scenario: 'success', summaries });
       act(() => button.focus());
       await user.keyboard(key);
 
@@ -300,118 +319,16 @@ describe('SearchModal', () => {
     });
   });
 
-  describe('Text Search', () => {
-    it('returns results with matching text', async () => {
-      renderSearchModal();
-
-      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), '冇');
-
-      expect(
-        screen.getByRole('option', { name: /阿茂整餅/ }),
-      ).toBeInTheDocument(); // 冇嗰樣整嗰樣
-      expect(
-        screen.getByRole('option', { name: /賣魚佬沖涼/ }),
-      ).toBeInTheDocument(); // 冇聲氣
-      expect(
-        screen.queryByRole('option', { name: /啞仔食黃蓮/ }),
-      ).not.toBeInTheDocument();
-    });
-  });
-
-  describe('Jyutping Search', () => {
-    it('returns results for jyutping prefix match', async () => {
-      renderSearchModal();
-
-      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'aa2');
-
-      expect(
-        screen.getByRole('option', { name: /啞仔食黃蓮/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /阿茂整餅/ }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /賣魚佬沖涼/ }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('returns results for jyutping prefix match without tones', async () => {
-      renderSearchModal();
-
-      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'aa');
-
-      expect(
-        screen.getByRole('option', { name: /啞仔食黃蓮/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('option', { name: /阿茂整餅/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /賣魚佬沖涼/ }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('does not return results for infix jyutping match', async () => {
-      renderSearchModal();
-
-      const input = screen.getByPlaceholderText('搜尋文字或粵拼...');
-      await user.type(input, 'a2'); // 'a2' can't match 'aa2
-
-      expect(screen.getByText('揾唔到任何嘢')).toBeInTheDocument();
-    });
-
-    it('returns results for multi-syllable jyutping prefix', async () => {
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        'aa2 zai2',
-      );
-
-      expect(
-        screen.getByRole('option', { name: /啞仔食黃蓮/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /阿茂整餅/ }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /賣魚佬沖涼/ }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('matches jyutping in the middle of the string', async () => {
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        'cung1 loeng4',
-      );
-
-      expect(
-        screen.getByRole('option', { name: /賣魚佬沖涼/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /啞仔食黃蓮/ }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('option', { name: /阿茂整餅/ }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('matches jyutping for multiple entries in the results', async () => {
+  describe('Results', () => {
+    // Which entries match is tested in useSearch/entrySearch.test.ts
+    it('lists the entries that match the query, and no others', async () => {
       renderSearchModal();
 
       await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
 
-      expect(
-        screen.getByRole('option', { name: /阿茂整餅/ }),
-      ).toBeInTheDocument(); // 冇嗰樣整嗰樣
-      expect(
-        screen.getByRole('option', { name: /賣魚佬沖涼/ }),
-      ).toBeInTheDocument(); // 冇聲氣
-      expect(
-        screen.queryByRole('option', { name: /啞仔食黃蓮/ }),
-      ).not.toBeInTheDocument();
+      expect(await screen.findAllByRole('option')).toHaveLength(2);
+      expect(screen.getByRole('option', { name: /阿茂整餅/ })).toBeVisible();
+      expect(screen.getByRole('option', { name: /賣魚佬沖涼/ })).toBeVisible();
     });
   });
 
@@ -469,7 +386,7 @@ describe('SearchModal', () => {
   });
 
   describe('Navigation', () => {
-    it('calls router.push with correct path when a result is selected', async () => {
+    it('opens the entry of the result that is chosen', async () => {
       renderSearchModal();
 
       await user.type(
@@ -480,20 +397,6 @@ describe('SearchModal', () => {
 
       expect(mockPush).toHaveBeenCalledWith(
         `/idioms/${encodeURIComponent('啞仔食黃蓮')}`,
-      );
-    });
-
-    it('navigates to the correct path for a different result', async () => {
-      renderSearchModal();
-
-      await user.type(
-        screen.getByPlaceholderText('搜尋文字或粵拼...'),
-        '阿茂整餅',
-      );
-      await user.click(screen.getByRole('option', { name: /阿茂整餅/ }));
-
-      expect(mockPush).toHaveBeenCalledWith(
-        `/idioms/${encodeURIComponent('阿茂整餅')}`,
       );
     });
   });
