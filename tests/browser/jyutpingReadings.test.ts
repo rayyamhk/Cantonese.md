@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { expectEntryPage, getEntryPath, idiom, idioms, open } from './helpers';
 
-test.describe('jyutping', () => {
+test.describe('jyutping readings', () => {
   // Punctuation that only to-jyutping's code contains, whatever its file is called
   const toJyutpingMarker = '⸱⸳⸺⸻';
 
