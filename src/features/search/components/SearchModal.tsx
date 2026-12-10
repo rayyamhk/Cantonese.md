@@ -21,9 +21,9 @@ import { Typography } from '@/components/Typography';
 import { IdiomSearchCard } from '@/features/idioms/components/IdiomSearchCard';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
+import { useSearch, type SearchState } from '@/features/search/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
-import { useSearch, type SearchState } from './useSearch';
 
 type SearchModalProps = {
   open: boolean;
