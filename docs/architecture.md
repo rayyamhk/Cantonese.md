@@ -69,7 +69,7 @@ Idioms are the only content type. Their entries are Markdown files at `src/conte
 - **Entries (`src/features/idioms/lib/idiomEntries.ts`)**: Reads the idioms in `src/contents/idioms/` with `createIdiomEntries`. `listValidIdioms` (`src/features/idioms/lib/validIdioms.ts`) leaves out an idiom with problems, for every page but its own.
 - **Pages (`src/features/idioms/pages/`)**: The list page with the guessing game (`IdiomListPage`), and the page of one idiom (`IdiomPage`), each with its static props, which `src/pages/idioms/` re-exports.
 - **SEO (`src/features/idioms/pages/IdiomListPageSeo.ts`, `IdiomPageSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set, declared by the list page, and its terms), and the dates and authors of an idiom.
-- **Template (`src/features/idioms/lib/idiomTemplate.ts`)**: The frontmatter that `pnpm gen:content <term>` writes into a new idiom, with a random `id`.
+- **Template (`src/features/idioms/lib/idiomTemplate.ts`)**: The frontmatter that `pnpm gen:content <term>` writes into a new idiom, and `toTemplate`, which turns it into the text of the file with a random `id`.
 
 ### Entries at build time
 

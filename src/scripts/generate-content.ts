@@ -1,39 +1,8 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { getIdiomFilePath } from '@/features/idioms/lib/idiomEntries';
-import { idiomTemplate } from '@/features/idioms/lib/idiomTemplate';
-
-type TemplateObject = {
-  id: string;
-  [key: string]: string;
-};
-
-const ID_ALPHABET =
-  'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-
-const createRandomId = (length = 12) => {
-  const id = Array.from({ length }, () =>
-    ID_ALPHABET.charAt(crypto.randomInt(0, ID_ALPHABET.length)),
-  ).join('');
-
-  return id;
-};
-
-export const toTemplate = (templateObject: TemplateObject) => {
-  let template = '---\n';
-
-  Object.entries({ ...templateObject, id: createRandomId() }).forEach(
-    ([key, value]) => {
-      const computedValue = !!value ? ` ${value}` : '';
-      template += `${key}:${computedValue}\n`;
-    },
-  );
-  template += '---\n\n';
-
-  return template;
-};
+import { idiomTemplate, toTemplate } from '@/features/idioms/lib/idiomTemplate';
 
 const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);

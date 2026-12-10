@@ -32,7 +32,7 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Server and Browser
 
-- A module that reads files or the Git history starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
+- A module that uses Node.js, such as to read files or the Git history, starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
 - Everything else in `src/` runs in the browser, except the pages, the scripts and the tests, so it may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
 
 ## Folders and Tests

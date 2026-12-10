@@ -1,7 +1,7 @@
-// The modules that read files or the Git history, and so only run on the
-// server: in the build, its scripts and a page's getStaticProps. Each of them
-// starts with a "// Server only" comment, and a test checks that this list
-// matches those comments.
+// The modules that use Node.js, such as to read files or the Git history, and
+// so only run on the server: in the build, its scripts and a page's
+// getStaticProps. Each of them starts with a "// Server only" comment, and a
+// test checks that this list matches those comments.
 export const serverOnlyModules = [
   '@/features/home/pages/HomePageStaticProps',
   '@/features/idioms/lib/idiomEntries',
@@ -9,6 +9,7 @@ export const serverOnlyModules = [
   '@/features/idioms/pages/IdiomPageStaticProps',
   '@/features/idioms/lib/entries',
   '@/features/idioms/lib/entryHistory',
+  '@/features/idioms/lib/idiomTemplate',
   '@/features/idioms/lib/validIdioms',
 ];
 

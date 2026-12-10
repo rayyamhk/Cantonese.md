@@ -2,8 +2,8 @@
 
 import fs from 'node:fs';
 import { beforeEach, afterEach, expect, it, vi, describe } from 'vitest';
-import { idiomTemplate } from '@/features/idioms/lib/idiomTemplate';
-import { main, toTemplate } from './generate-content';
+import { idiomTemplate, toTemplate } from '@/features/idioms/lib/idiomTemplate';
+import { main } from './generate-content';
 
 vi.mock('node:fs', () => ({
   default: {
@@ -75,55 +75,5 @@ describe('main', () => {
     expect(console.log).toHaveBeenCalledWith(
       'New idiom generated at src/contents/idioms/testFileName.md.',
     );
-  });
-});
-
-describe('toTemplate', () => {
-  it('should generate a template from template object', () => {
-    const template = toTemplate({
-      id: '',
-      a: 'test1',
-      b: '',
-      ccccc: 'test3',
-      d: '',
-    });
-    const expectedTemplate = `---
-id: aaaaaaaaaaaa
-a: test1
-b:
-ccccc: test3
-d:
----
-
-`;
-    expect(template).toBe(expectedTemplate);
-  });
-
-  it('should override the template id', () => {
-    const template = toTemplate({
-      id: 'testId',
-      a: 'test1',
-      b: '',
-      ccccc: 'test3',
-      d: '',
-    });
-    const expectedTemplate = `---
-id: aaaaaaaaaaaa
-a: test1
-b:
-ccccc: test3
-d:
----
-
-`;
-    expect(template).toBe(expectedTemplate);
-  });
-
-  it('should leave the template object as it was', () => {
-    const templateObject = { id: '', a: 'test1' };
-
-    toTemplate(templateObject);
-
-    expect(templateObject).toEqual({ id: '', a: 'test1' });
   });
 });

@@ -1,10 +1,9 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { toTemplate } from '@/scripts/generate-content';
 import { createTestIdiomEntries } from '@/testing/mocks/idiomEntries';
 import { formatProblems } from './entries';
-import { idiomTemplate } from './idiomTemplate';
+import { idiomTemplate, toTemplate } from './idiomTemplate';
 
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
 
