@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { formatProblems } from '@/features/entries/entries';
 import { findMatches } from '@/features/search/entrySearch';
+import { formatProblems } from './entries';
 import { idiomEntries } from './idiomEntries';
 import { idiomSearchParts } from './idiomSearchParts';
 

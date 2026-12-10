@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { entryHistory } from '@/features/entries/entryHistory';
+import { entryHistory } from '@/features/idioms/entryHistory';
 import {
   createTemporaryDirectory,
   createTestEntries,

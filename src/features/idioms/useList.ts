@@ -1,15 +1,11 @@
 import { useRouter } from 'next/router';
-import {
-  getPage,
-  getTotalPages,
-  type EntryOrder,
-} from '@/features/entries/entrySelection';
+import { getPage, getTotalPages, type EntryOrder } from './entrySelection';
+import type { Idiom } from './idiomSchema';
 import {
   changeListAddress,
   defaultListAddress,
   readListAddress,
-} from '@/features/entries/listAddress';
-import type { Idiom } from './idiomSchema';
+} from './listAddress';
 import { useIdiomSummaries } from './useIdiomSummaries';
 
 type UseListOptions = {

@@ -7,8 +7,6 @@ import {
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
-import { ContributorAvatars } from '@/features/entries/ContributorAvatars';
-import type { Entry } from '@/features/entries/types';
 import { Backdrop } from '@/shared/layout/Backdrop';
 import { Section } from '@/shared/layout/Section';
 import { addresses, githubAddresses } from '@/shared/lib/addresses';
@@ -22,6 +20,8 @@ import { getDateString } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Typography } from '@/shared/ui/Typography';
+import { ContributorAvatars } from './ContributorAvatars';
+import type { Entry } from './types';
 
 export const HeroSection = ({
   entry,

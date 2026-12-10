@@ -1,11 +1,4 @@
 import { IconArrowsSort } from '@tabler/icons-react';
-import { CardGrid, type Cards } from '@/features/entries/CardGrid';
-import {
-  entryOrders,
-  type EntryOrder,
-} from '@/features/entries/entrySelection';
-import { LoadFailure } from '@/features/entries/LoadFailure';
-import { Pagination } from '@/features/entries/Pagination';
 import { Container } from '@/shared/layout/Container';
 import {
   Select,
@@ -14,7 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/Select';
+import { CardGrid, type Cards } from './CardGrid';
+import { entryOrders, type EntryOrder } from './entrySelection';
 import type { Idiom } from './idiomSchema';
+import { LoadFailure } from './LoadFailure';
+import { Pagination } from './Pagination';
 import { useList } from './useList';
 
 type EntryListProps = {

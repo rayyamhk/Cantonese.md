@@ -1,5 +1,5 @@
-import { LoadFailure } from '@/features/entries/LoadFailure';
 import { useRounds } from '@/features/games/useRounds';
+import { LoadFailure } from '@/features/idioms/LoadFailure';
 import { Section } from '@/shared/layout/Section';
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/Skeleton';

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Entries } from '@/features/entries/entries';
+import type { Entries } from '@/features/idioms/entries';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
 import {
   addresses,

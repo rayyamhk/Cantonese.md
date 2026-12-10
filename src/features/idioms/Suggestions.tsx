@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
-import { CardGrid, type Cards } from '@/features/entries/CardGrid';
-import { sampleSuggestions } from '@/features/entries/entrySelection';
-import { LoadError } from '@/features/entries/LoadError';
 import { Section } from '@/shared/layout/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { CardGrid, type Cards } from './CardGrid';
+import { sampleSuggestions } from './entrySelection';
 import type { Idiom } from './idiomSchema';
+import { LoadError } from './LoadError';
 import { useLoadIdiomSummaries } from './useIdiomSummaries';
 
 type SuggestionsProps = {

@@ -29,7 +29,7 @@ const isRejected = async (code: string, filePath: string) => {
 };
 
 const importEntries =
-  "import { createEntries } from '@/features/entries/entries';\nexport const e = createEntries;\n";
+  "import { createEntries } from '@/features/idioms/entries';\nexport const e = createEntries;\n";
 
 describe('the lint rule on server-only modules', () => {
   it.each([
@@ -57,7 +57,7 @@ describe('the lint rule on server-only modules', () => {
 
   it('should allow taking only its types', async () => {
     const code =
-      "import type { Entries } from '@/features/entries/entries';\nexport type E = Entries;\n";
+      "import type { Entries } from '@/features/idioms/entries';\nexport type E = Entries;\n";
     expect(await isRejected(code, 'src/features/idioms/Probe.tsx')).toBe(false);
   });
 });

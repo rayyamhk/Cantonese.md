@@ -1,12 +1,12 @@
 // The rules of a round of 粵拼練習. They know nothing about where a phrase comes
 // from, so other content types can supply phrases too.
 
-import { jyutpingSyllable } from '@/features/entries/frontmatterSchemas';
 import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
 } from '@/features/games/round';
+import { jyutpingSyllable } from '@/features/idioms/frontmatterSchemas';
 
 export type Phrase = {
   text: string;

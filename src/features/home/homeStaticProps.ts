@@ -1,7 +1,7 @@
 // Server only
 
 import type { GetStaticProps } from 'next';
-import { getSuggestions } from '@/features/entries/entrySelection';
+import { getSuggestions } from '@/features/idioms/entrySelection';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { listValidIdioms } from '@/features/idioms/idiomStaticProps';
 

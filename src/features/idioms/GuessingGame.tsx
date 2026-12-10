@@ -1,6 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
-import { LoadFailure } from '@/features/entries/LoadFailure';
 import { formatBestScore } from '@/features/games/BestScore';
 import { StreakBadge } from '@/features/games/FeatBadge';
 import { ProgressBar } from '@/features/games/ProgressBar';
@@ -27,6 +26,7 @@ import {
   type Result,
   type Round as GuessingRound,
 } from './guessingGameRound';
+import { LoadFailure } from './LoadFailure';
 import { Paper } from './Paper';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,

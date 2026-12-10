@@ -1,5 +1,5 @@
-import { sortEntries } from '@/features/entries/entrySelection';
-import type { EntrySummary } from '@/features/entries/types';
+import { sortEntries } from '@/features/idioms/entrySelection';
+import type { EntrySummary } from '@/features/idioms/types';
 
 // A piece of an entry that a search looks at, such as its term
 export type SearchPart = {
