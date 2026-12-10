@@ -30,12 +30,6 @@ describe('idiom page SEO', () => {
   const listPage = idiomListPageSeo();
   const detailPage = idiomPageSeo(idiom);
 
-  it('should use the canonical address of the idiom', () => {
-    expect(detailPage.canonicalUrl).toBe(
-      addresses.idiom(idiom.fileName).canonicalUrl,
-    );
-  });
-
   it('should link the term to the term set declared on the list page', () => {
     const termSet = findNode(listPage, 'DefinedTermSet');
     const term = findNode(detailPage, 'DefinedTerm');

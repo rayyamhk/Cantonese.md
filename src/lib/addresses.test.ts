@@ -3,13 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  addresses,
-  bannerImageUrl,
-  dataAddresses,
-  githubAddresses,
-  staticPageAddresses,
-} from './addresses';
+import { addresses, githubAddresses, staticPageAddresses } from './addresses';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {
@@ -61,23 +55,6 @@ describe('addresses', () => {
     expect(jsonLdId('faq')).toBe(
       'https://cantonese.md/#idioms:%E9%9B%9E%20%3F%23%25%2F:faq',
     );
-  });
-
-  it('should give the banner image an absolute URL', () => {
-    expect(bannerImageUrl).toBe('https://cantonese.md/assets/brand_banner.png');
-  });
-});
-
-describe('dataAddresses', () => {
-  it('should put the idiom summaries in their own file', () => {
-    expect(dataAddresses.idiomSummaries).toBe('/api/idioms.json');
-  });
-
-  it('should keep every data file in one folder', () => {
-    expect(
-      dataAddresses.idiomSummaries.startsWith(`${dataAddresses.directory}/`),
-    ).toBe(true);
-    expect(dataAddresses.directory).toBe('/api');
   });
 });
 

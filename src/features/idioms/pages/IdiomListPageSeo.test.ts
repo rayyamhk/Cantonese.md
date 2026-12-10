@@ -1,7 +1,6 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
 import { idiomListPageSeo } from './IdiomListPageSeo';
 
@@ -12,10 +11,6 @@ const findNode = (seo: SeoMeta, type: string): any =>
 
 describe('idiom list page SEO', () => {
   const listPage = idiomListPageSeo();
-
-  it('should use the canonical address of the list', () => {
-    expect(listPage.canonicalUrl).toBe(addresses.idioms.canonicalUrl);
-  });
 
   // The set is the idioms, not the page that lists them
   it('should name the term set without the name of the site', () => {

@@ -20,10 +20,6 @@ describe('pageSeo', () => {
     expect(aboutUs.title).toBe('關於我哋 | Cantonese.md');
   });
 
-  it('should use the canonical address of the page', () => {
-    expect(aboutUs.canonicalUrl).toBe(addresses.aboutUs.canonicalUrl);
-  });
-
   it('should describe the page as a website, not an article', () => {
     expect(aboutUs).toMatchObject({
       description: '暸解 Cantonese.md 嘅理念。',

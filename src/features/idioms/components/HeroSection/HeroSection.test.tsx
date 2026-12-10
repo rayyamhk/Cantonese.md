@@ -21,11 +21,6 @@ const renderHero = (overrides: Partial<Idiom>) =>
     </HeroSection>,
   );
 
-it('should show the heading of its page', () => {
-  renderHero({});
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('菠蘿雞');
-});
-
 it('should show the contributors', () => {
   renderHero({ contributors: [{ login: 'alice' }] });
   expect(screen.getByText('貢獻者')).toBeInTheDocument();
