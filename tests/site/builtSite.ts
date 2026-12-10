@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
 const DIRECTORY = path.join(process.cwd(), 'out');
 const HOST = 'cantonese.md';

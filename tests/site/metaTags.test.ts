@@ -2,7 +2,7 @@
 
 import { isDeepStrictEqual } from 'node:util';
 import { expect, it } from 'vitest';
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import {
   fileUrls,
