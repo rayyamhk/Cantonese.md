@@ -8,7 +8,6 @@ import { Typography } from '@/components/ui/Typography';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
-import type { Cards } from './CardGrid';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {
@@ -125,8 +124,3 @@ const cardClassNames =
 
 const cardButtonClassNames =
   'absolute bottom-3 md:bottom-6 inset-x-0 text-muted-foreground';
-
-export const idiomCards: Cards<Idiom> = {
-  Card: IdiomCard,
-  CardSkeleton: IdiomCardSkeleton,
-};

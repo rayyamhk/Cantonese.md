@@ -8,17 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import { useList } from '@/features/idioms/hooks/useList';
+import { useIdiomList } from '@/features/idioms/hooks/useIdiomList';
 import {
   entryOrders,
   type EntryOrder,
 } from '@/features/idioms/lib/entrySelection';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { CardGrid, type Cards } from './CardGrid';
+import { IdiomCardGrid } from './IdiomCardGrid';
 import { Pagination } from './Pagination';
 
-type EntryListProps = {
-  cards: Cards<Idiom>;
+type IdiomListProps = {
   firstPage: Idiom[];
   entryCount: number;
 };
@@ -36,9 +35,9 @@ const orderOptions = entryOrders.map((value) => ({
 }));
 
 // The cards of the idioms, with their order and pages kept in the address
-export const EntryList = ({ cards, firstPage, entryCount }: EntryListProps) => {
+export const IdiomList = ({ firstPage, entryCount }: IdiomListProps) => {
   const { entries, failure, order, setOrder, page, setPage, totalPages } =
-    useList({ firstPage, entryCount });
+    useIdiomList({ firstPage, entryCount });
 
   return (
     <Container>
@@ -66,7 +65,7 @@ export const EntryList = ({ cards, firstPage, entryCount }: EntryListProps) => {
           <LoadFailure {...failure} />
         </div>
       ) : (
-        <CardGrid cards={cards} entries={entries} />
+        <IdiomCardGrid idioms={entries} />
       )}
       {totalPages > 1 && (
         <div className="mt-12">

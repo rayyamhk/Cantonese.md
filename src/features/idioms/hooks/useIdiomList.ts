@@ -12,13 +12,16 @@ import {
 } from '@/features/idioms/lib/listAddress';
 import { useIdiomSummaries } from './useIdiomSummaries';
 
-type UseListOptions = {
+type UseIdiomListOptions = {
   firstPage: Idiom[]; // What the page's HTML holds
   entryCount: number;
 };
 
 // The idioms of the list page, in the order and on the page its address asks for
-export const useList = ({ firstPage, entryCount }: UseListOptions) => {
+export const useIdiomList = ({
+  firstPage,
+  entryCount,
+}: UseIdiomListOptions) => {
   const router = useRouter();
   const { state, retry } = useIdiomSummaries();
   const summaries = state.status === 'ready' ? state.summaries : undefined;

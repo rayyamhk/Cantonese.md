@@ -29,7 +29,7 @@ const renderSuggestions = (currentFileName = '001') =>
     />,
   );
 
-describe('Suggestions', () => {
+describe('IdiomSuggestions', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {

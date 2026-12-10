@@ -2,9 +2,8 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
-import { EntryList } from '@/features/idioms/components/EntryList';
 import { GuessingGame } from '@/features/idioms/components/GuessingGame';
-import { idiomCards } from '@/features/idioms/components/IdiomCard';
+import { IdiomList } from '@/features/idioms/components/IdiomList';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { idiomListPageSeo } from './IdiomListPageSeo';
 import type { IdiomListPageProps } from './IdiomListPageStaticProps';
@@ -26,11 +25,7 @@ export const IdiomListPage = ({
         </Typography>
       </Section>
       <GuessingGame />
-      <EntryList
-        cards={idiomCards}
-        firstPage={firstPage}
-        entryCount={entryCount}
-      />
+      <IdiomList firstPage={firstPage} entryCount={entryCount} />
     </Layout>
   );
 };
