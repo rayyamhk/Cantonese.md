@@ -58,7 +58,7 @@
 
 ### Browser Tests
 
-Each feature has its own file in `src/tests/browser/`, such as `guessingGame.test.ts`, and every page is checked in `pages.test.ts`. What several files need, such as opening a page and the idioms to test with, is in `helpers.ts`; what one file needs stays in that file.
+Each feature has its own file in `tests/browser/`, such as `guessingGame.test.ts`, and every page is checked in `pages.test.ts`. What several files need, such as opening a page and the idioms to test with, is in `helpers.ts`; what one file needs stays in that file.
 
 The first run downloads Chromium (about 110 MB, kept outside the project), and so does the first run after Playwright was upgraded.
 

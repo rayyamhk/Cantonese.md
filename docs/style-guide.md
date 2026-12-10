@@ -6,10 +6,10 @@
 
 ## Component Development
 
-- **Primitive Components**: Always check for or add new primitives to `src/components/ui/` using Shadcn first.
+- **Primitive Components**: Always check for or add new primitives to `src/shared/ui/` using Shadcn first.
 - **Buttons and Links**: Use `Button` for what acts on the page, and `ButtonLink` for what leads to another page and looks like a button. A `Button` rendered as a link is announced as a button.
 - **Naming**: Use PascalCase for components and camelCase for functions/variables.
-- **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/lib/utils` for conditional classes.
+- **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/shared/lib/utils` for conditional classes.
 - **Arrow Functions**: Always use arrow functions for component definitions and utility functions, except for Next.js pages. This includes components added from Shadcn, which often declare functions. _(lint)_
 
 ## Import Conventions
@@ -18,7 +18,7 @@ Use the `@/` alias for the `src/` directory. Group import statements in the foll
 
 1. **Node.js Built-ins:** `fs`, `path`, `process`, etc.
 2. **External Packages:** `react`, `zod`, etc.
-3. **Internal Alias:** `@/components`, `@/lib`, `@/schema`, etc.
+3. **Internal Alias:** `@/features/…`, `@/shared/…`, etc.
 4. **Relative Imports:** `./`, `..`, etc.
 5. **Side Effects:** `"@/styles/globals.css"`
 
@@ -26,19 +26,25 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Addresses
 
-- Get every on-site page address from `@/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
-- Get the address of a data file that the build writes, such as a content type's entry summaries, from `dataAddresses` in the same module.
+- Get every on-site page address from `@/shared/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
+- Get the address of a data file that the build writes, such as the idiom summaries, from `dataAddresses` in the same module.
 - Get an address on GitHub, such as the repository, an entry's Markdown file or a new issue, from `githubAddresses` in the same module.
 
 ## Server and Browser
 
 - A module that reads files or the Git history starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
-- Components and hooks run in the browser, so they may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
+- Everything else in `src/` runs in the browser, except the pages, the scripts and the tests, so it may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
+
+## Folders and Tests
+
+- Put code in the folder of its feature in `src/features/`, and code that several features use in `src/shared/`. See the [folder structure](./architecture.md#folder-structure).
+- Put a unit test beside what it tests, as `<name>.test.ts` or `<name>.test.tsx`. Site and browser tests go in `tests/site/` and `tests/browser/`.
+- Do not add barrel (`index.ts`) files: import each module by its own path.
 
 ## Exports
 
-- Use **default exports** for Next.js pages in `src/pages/`.
-- Use **named exports** for all other components, hooks, and utilities.
+- A page in `src/pages/` re-exports a page component from its feature as its **default export**, with its `getStaticProps` and `getStaticPaths`. A page that is only copy, such as `about-us`, keeps its content and declares its default export.
+- Use **named exports** for all other components, page components included, hooks, and utilities.
 
 ## Jyutping Format
 
