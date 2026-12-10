@@ -24,7 +24,7 @@ describe('addresses', () => {
   it.each([
     [addresses.aboutUs, 'about-us'],
     [addresses.contribute, 'contribute'],
-    [addresses.jyutpingPractice, 'jyutping'],
+    [addresses.jyutping, 'jyutping'],
     [addresses.idioms, 'idioms'],
   ])('should give %o no trailing slash', (address, name) => {
     expect(address.path).toBe(`/${name}`);

@@ -7,11 +7,11 @@ import { pageSeo } from '@/lib/pageSeo';
 import { JyutpingPractice } from './JyutpingPractice';
 import { JyutpingReference } from './JyutpingReference';
 
-export const JyutpingPracticePage = () => {
+export const JyutpingPage = () => {
   return (
     <Layout
       seo={pageSeo({
-        address: addresses.jyutpingPractice,
+        address: addresses.jyutping,
         title: '粵拼練習',
         description:
           '睇字打粵拼，練熟聲母、韻母同六個聲調。每局十題，題目嚟自 Cantonese.md 嘅歇後語，讀音全部經人手核對。',
