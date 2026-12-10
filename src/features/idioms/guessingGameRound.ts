@@ -3,8 +3,8 @@ import {
   createRounds,
   type Round as RoundOf,
 } from '@/features/games/round';
-import type { Idiom } from '@/features/idioms/idiomSchema';
 import { sample } from '@/shared/lib/sample';
+import type { Idiom } from './idiomSchema';
 
 export type Question = {
   entry: Idiom;

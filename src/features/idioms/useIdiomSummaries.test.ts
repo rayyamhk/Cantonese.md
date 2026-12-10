@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  useIdiomSummaries,
-  useLoadIdiomSummaries,
-} from '@/hooks/useIdiomSummaries';
 import { createSummary } from '@/testing/mocks/summaries';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
+import { useIdiomSummaries, useLoadIdiomSummaries } from './useIdiomSummaries';
 
 type Reply = 'loaded' | 'failed' | 'loading';
 

@@ -9,7 +9,7 @@ import {
   defaultListAddress,
   readListAddress,
 } from '@/features/entries/listAddress';
-import type { Idiom } from '@/features/idioms/idiomSchema';
+import type { Idiom } from './idiomSchema';
 import { useIdiomSummaries } from './useIdiomSummaries';
 
 type UseListOptions = {

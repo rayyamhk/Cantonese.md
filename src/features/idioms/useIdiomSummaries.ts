@@ -3,8 +3,8 @@
 // its error, or when it fetches.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Idiom } from '@/features/idioms/idiomSchema';
 import { dataAddresses } from '@/shared/lib/addresses';
+import type { Idiom } from './idiomSchema';
 
 export type IdiomSummariesState =
   | { status: 'loading' } // Also before it is enabled

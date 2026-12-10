@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import ListPage from '@/pages/idioms';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createSummary } from '@/testing/mocks/summaries';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
+import { IdiomListPage as ListPage } from './IdiomListPage';
 
 const router = vi.hoisted(() => ({
   isReady: true,
@@ -17,7 +17,7 @@ const router = vi.hoisted(() => ({
 vi.mock('next/router', () => ({ useRouter: () => router }));
 
 // The game has a placeholder and a failure message of its own, and its own tests
-vi.mock(import('@/components/content/idioms/GuessingGame'), () => ({
+vi.mock(import('./GuessingGame'), () => ({
   GuessingGame: () => <section id="guess" />,
 }));
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createSummaries, createSummary } from '@/testing/mocks/summaries';
 import {
   choose,
   getScoreMessage,
@@ -7,8 +8,7 @@ import {
   resultOf,
   startRound,
   type Round,
-} from '@/lib/games/guessingGame';
-import { createSummaries, createSummary } from '@/testing/mocks/summaries';
+} from './guessingGameRound';
 
 // Entries named after their answers, so a test can read which answers were offered
 const withAnswers = (answers: string[]) =>

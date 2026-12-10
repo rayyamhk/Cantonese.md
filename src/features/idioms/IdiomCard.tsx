@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import type { Cards } from '@/features/entries/CardGrid';
-import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';
 import { buttonVariants } from '@/shared/ui/Button';
@@ -9,6 +8,7 @@ import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { CardContent } from '@/shared/ui/Card';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { Typography } from '@/shared/ui/Typography';
+import type { Idiom } from './idiomSchema';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {

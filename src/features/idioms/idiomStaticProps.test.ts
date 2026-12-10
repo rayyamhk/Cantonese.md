@@ -1,15 +1,15 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'vitest';
+import { createTestEntries } from '@/testing/mocks/entries';
 import {
   getIdiomListStaticProps,
   getIdiomStaticProps,
-} from '@/features/idioms/idiomStaticProps';
-import { createTestEntries } from '@/testing/mocks/entries';
+} from './idiomStaticProps';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
-vi.mock(import('@/features/idioms/idiomEntries'), async (importOriginal) => ({
+vi.mock(import('./idiomEntries'), async (importOriginal) => ({
   ...(await importOriginal()),
   get idiomEntries() {
     return site.entries as ReturnType<typeof createTestEntries>['entries'];

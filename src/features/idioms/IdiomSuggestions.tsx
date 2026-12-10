@@ -1,6 +1,6 @@
-import { idiomCards } from '@/components/content/idioms/IdiomCard';
-import { Suggestions } from '@/components/content/Suggestions';
 import type { Idiom } from '@/features/idioms/idiomSchema';
+import { idiomCards } from './IdiomCard';
+import { Suggestions } from './Suggestions';
 
 type IdiomSuggestionsProps = {
   initialEntries: Idiom[];

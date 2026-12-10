@@ -2,10 +2,10 @@ import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { GuessingGame } from '@/components/content/idioms/GuessingGame';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createSummary } from '@/testing/mocks/summaries';
 import { render, screen, within } from '@/testing/test-utils';
+import { GuessingGame } from './GuessingGame';
 
 // Each answer differs from the others, so a test can tell which option is right
 const summaries = Array.from({ length: 12 }, (_, index) =>

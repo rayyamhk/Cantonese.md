@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { useIdiomSummaries } from '@/hooks/useIdiomSummaries';
+import { useIdiomSummaries } from '@/features/idioms/useIdiomSummaries';
 import { createBestScore } from './bestScoreStore';
 import type { Round } from './round';
 

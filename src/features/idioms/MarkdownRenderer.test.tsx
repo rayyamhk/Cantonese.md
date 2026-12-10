@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import type { JyutpingConverter } from '@/shared/lib/jyutping';
 import { render, screen } from '@/testing/test-utils';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 // Gives every character a reading, even those that should get none, so that
 // only the renderer decides which characters show one

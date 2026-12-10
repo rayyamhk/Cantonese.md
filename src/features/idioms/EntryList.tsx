@@ -6,8 +6,6 @@ import {
 } from '@/features/entries/entrySelection';
 import { LoadFailure } from '@/features/entries/LoadFailure';
 import { Pagination } from '@/features/entries/Pagination';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { useList } from '@/hooks/useList';
 import { Container } from '@/shared/layout/Container';
 import {
   Select,
@@ -16,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/Select';
+import type { Idiom } from './idiomSchema';
+import { useList } from './useList';
 
 type EntryListProps = {
   cards: Cards<Idiom>;

@@ -4,12 +4,12 @@ import { useMutation } from '@tanstack/react-query';
 import { CardGrid, type Cards } from '@/features/entries/CardGrid';
 import { sampleSuggestions } from '@/features/entries/entrySelection';
 import { LoadError } from '@/features/entries/LoadError';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { useLoadIdiomSummaries } from '@/hooks/useIdiomSummaries';
 import { Section } from '@/shared/layout/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
+import type { Idiom } from './idiomSchema';
+import { useLoadIdiomSummaries } from './useIdiomSummaries';
 
 type SuggestionsProps = {
   title: string;

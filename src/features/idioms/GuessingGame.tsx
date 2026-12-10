@@ -1,6 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
-import { Paper } from '@/components/content/idioms/Paper';
 import { LoadFailure } from '@/features/entries/LoadFailure';
 import { formatBestScore } from '@/features/games/BestScore';
 import { StreakBadge } from '@/features/games/FeatBadge';
@@ -10,6 +9,14 @@ import { RoundEnd } from '@/features/games/RoundEnd';
 import { Status } from '@/features/games/Status';
 import { useFocusRequest } from '@/features/games/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/useRounds';
+import { Section } from '@/shared/layout/Section';
+import { addresses } from '@/shared/lib/addresses';
+import { cn } from '@/shared/lib/utils';
+import { Badge } from '@/shared/ui/Badge';
+import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { Skeleton } from '@/shared/ui/Skeleton';
+import { Typography } from '@/shared/ui/Typography';
 import {
   choose,
   getScoreMessage,
@@ -19,15 +26,8 @@ import {
   type Question as GuessingQuestion,
   type Result,
   type Round as GuessingRound,
-} from '@/lib/games/guessingGame';
-import { Section } from '@/shared/layout/Section';
-import { addresses } from '@/shared/lib/addresses';
-import { cn } from '@/shared/lib/utils';
-import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
-import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Skeleton } from '@/shared/ui/Skeleton';
-import { Typography } from '@/shared/ui/Typography';
+} from './guessingGameRound';
+import { Paper } from './Paper';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.
