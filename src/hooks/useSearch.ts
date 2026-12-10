@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { findMatches } from '@/lib/entrySearch';
 import { useEntrySummaries } from './useEntrySummaries';
 
 const LIMIT = 50;
-
-export type SearchScope = ContentType | 'all';
 
 export type SearchState =
   | { status: 'idle' } // Nothing to search for
@@ -20,16 +17,10 @@ type UseSearchOptions = {
 };
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
-  const { state: loadState, retry } = useEntrySummaries('all', { enabled });
-  const [scope, setScope] = useState<SearchScope>('all');
+  const { state: loadState, retry } = useEntrySummaries('idioms', { enabled });
   const [query, setQuery] = useState('');
 
-  const summaries =
-    loadState.status === 'ready'
-      ? loadState.summaries.filter(
-          ({ contentType }) => scope === 'all' || contentType === scope,
-        )
-      : [];
+  const summaries = loadState.status === 'ready' ? loadState.summaries : [];
 
   const getState = (): SearchState => {
     const matches = findMatches(summaries, query, idiomSearchParts);
@@ -43,16 +34,11 @@ export const useSearch = ({ enabled }: UseSearchOptions) => {
     return loadState;
   };
 
-  const reset = () => {
-    setQuery('');
-    setScope('all');
-  };
+  const reset = () => setQuery('');
 
   return {
     query,
     setQuery,
-    scope,
-    setScope,
     state: getState(),
     retry, // Tells whether everything is loaded now
     reset,

@@ -1,7 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { SearchModal } from '@/components/features/search/SearchModal';
-import { contentRegistry } from '@/configurations/registry';
 import { setupFetchMock } from '../mocks/fetch';
 import { createSummaries } from '../mocks/summaries';
 import { act, render, screen, waitFor } from './test-utils';
@@ -129,12 +128,6 @@ describe('SearchModal', () => {
       const { rerender } = render(
         <SearchModal open onOpenChange={onOpenChange} />,
       );
-      await user.click(screen.getByRole('combobox', { name: '搜尋範圍' }));
-      await user.click(
-        await screen.findByRole('option', {
-          name: contentRegistry.idioms.label,
-        }),
-      );
       await user.type(
         screen.getByPlaceholderText('搜尋文字或粵拼...'),
         'mou5{Escape}',
@@ -145,9 +138,6 @@ describe('SearchModal', () => {
       expect(
         await screen.findByPlaceholderText('搜尋文字或粵拼...'),
       ).toHaveValue('');
-      expect(
-        screen.getByRole('combobox', { name: '搜尋範圍' }),
-      ).toHaveTextContent('全部');
     });
 
     it('selects one result at a time, even when they look the same', async () => {
@@ -425,48 +415,6 @@ describe('SearchModal', () => {
     });
   });
 
-  describe('Scope Filtering', () => {
-    it('shows scope selector with "全部" as default', () => {
-      renderSearchModal();
-
-      const trigger = screen.getByRole('combobox', { name: '搜尋範圍' });
-      expect(trigger).toBeInTheDocument();
-      expect(trigger).toHaveTextContent('全部');
-    });
-
-    it('shows the content type labels as scope option', async () => {
-      renderSearchModal();
-
-      await user.click(screen.getByRole('combobox', { name: '搜尋範圍' }));
-
-      for (const { label } of Object.values(contentRegistry)) {
-        expect(
-          await screen.findByRole('option', { name: label }),
-        ).toBeInTheDocument();
-      }
-    });
-
-    it('keeps the results of the chosen content type', async () => {
-      renderSearchModal();
-      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
-      const all = await screen.findAllByRole('option');
-      const texts = all.map(({ textContent }) => textContent);
-
-      const { label } = contentRegistry.idioms;
-      await user.click(screen.getByRole('combobox', { name: '搜尋範圍' }));
-      await user.click(await screen.findByRole('option', { name: label }));
-      await waitFor(() =>
-        expect(screen.queryByRole('option', { name: label })).toBeNull(),
-      );
-
-      expect(
-        screen.getByRole('combobox', { name: '搜尋範圍' }),
-      ).toHaveTextContent(label);
-      const chosen = screen.getAllByRole('option');
-      expect(chosen.map(({ textContent }) => textContent)).toEqual(texts);
-    });
-  });
-
   describe('Number of results', () => {
     const searchFor = async (count: number) => {
       setupFetchMock({
@@ -501,55 +449,10 @@ describe('SearchModal', () => {
   });
 
   describe('Keyboard', () => {
-    const getScope = () => screen.getByRole('combobox', { name: '搜尋範圍' });
-
     const getSelected = () =>
       screen
         .getAllByRole('option')
         .findIndex((option) => option.getAttribute('data-selected') === 'true');
-
-    const searchAndFocusScope = async () => {
-      renderSearchModal();
-      await user.type(screen.getByPlaceholderText('搜尋文字或粵拼...'), 'mou5');
-      await screen.findAllByRole('option');
-      act(() => getScope().focus());
-    };
-
-    it.each(['{Enter}', ' '])(
-      'opens the scope menu with "%s" instead of a result',
-      async (key) => {
-        await searchAndFocusScope();
-        await user.keyboard(key);
-
-        expect(
-          await screen.findByRole('option', { name: '全部' }),
-        ).toBeInTheDocument();
-        expect(mockPush).not.toHaveBeenCalled();
-      },
-    );
-
-    it('chooses a scope with Enter instead of opening a result', async () => {
-      await searchAndFocusScope();
-      await user.keyboard('{Enter}');
-      const currentScope = await screen.findByRole('option', { name: '全部' });
-      // The menu takes the focus a moment after it opens
-      await waitFor(() => expect(currentScope).toHaveFocus());
-      await user.keyboard('{ArrowDown}{Enter}');
-
-      await waitFor(() =>
-        expect(getScope()).toHaveTextContent(contentRegistry.idioms.label),
-      );
-      expect(mockPush).not.toHaveBeenCalled();
-    });
-
-    it('closes the modal with Escape from the scope menu', async () => {
-      const onOpenChange = vi.fn();
-      render(<SearchModal open onOpenChange={onOpenChange} />);
-      act(() => getScope().focus());
-      await user.keyboard('{Escape}');
-
-      expect(onOpenChange).toHaveBeenCalledWith(false);
-    });
 
     it('moves through the results from the search box and opens one', async () => {
       renderSearchModal();

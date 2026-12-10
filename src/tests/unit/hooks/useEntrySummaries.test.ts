@@ -1,5 +1,3 @@
-// Loads two content types, of which the second exists only in these tests
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   useEntrySummaries,
@@ -8,32 +6,19 @@ import {
 import { act, renderHook, waitFor } from '../components/test-utils';
 import { createSummary } from '../mocks/summaries';
 
-vi.mock(import('@/configurations/registry'), async (importOriginal) => {
-  const { idioms } = (await importOriginal()).contentRegistry;
-  const slangs = { ...idioms, contentType: 'slangs', label: '俚語' };
-
-  return {
-    contentRegistry: { idioms, slangs },
-    contentTypes: ['idioms', 'slangs'],
-  } as object;
-});
-
 type Reply = 'loaded' | 'failed' | 'loading';
 
 const idiom = createSummary('水浸眼眉');
-const slang = { ...createSummary('水皮'), contentType: 'slangs' };
 
 const bodies: Record<string, unknown> = {
   '/api/idioms.json': [idiom],
-  '/api/slangs.json': [slang],
 };
 
 const fetchMock = vi.fn<typeof fetch>();
 
-const setReplies = (replies: { idioms: Reply; slangs?: Reply }) => {
+const setReplies = (replies: { idioms: Reply }) => {
   const statuses: Record<string, Reply | undefined> = {
     '/api/idioms.json': replies.idioms,
-    '/api/slangs.json': replies.slangs,
   };
 
   fetchMock.mockImplementation((input) => {
@@ -67,7 +52,7 @@ describe('useEntrySummaries', () => {
         summaries: [idiom],
       }),
     );
-    expect(requestsFor('/api/slangs.json')).toBe(0);
+    expect(requestsFor('/api/idioms.json')).toBe(1);
   });
 
   it('should load nothing until it is enabled', async () => {
@@ -82,38 +67,6 @@ describe('useEntrySummaries', () => {
 
     rerender({ enabled: true });
     await waitFor(() => expect(result.current.state.status).toBe('ready'));
-  });
-
-  it('should be ready only when every content type is loaded', async () => {
-    setReplies({ idioms: 'loaded', slangs: 'loading' });
-    const { result } = renderHook(() => useEntrySummaries('all'));
-
-    await waitFor(() => expect(requestsFor('/api/idioms.json')).toBe(1));
-    expect(result.current.state).toEqual({ status: 'loading' });
-  });
-
-  it('should give the summaries of every content type', async () => {
-    setReplies({ idioms: 'loaded', slangs: 'loaded' });
-    const { result } = renderHook(() => useEntrySummaries('all'));
-
-    await waitFor(() =>
-      expect(result.current.state).toEqual({
-        status: 'ready',
-        summaries: [idiom, slang],
-      }),
-    );
-  });
-
-  it('should fail when any content type fails', async () => {
-    setReplies({ idioms: 'loaded', slangs: 'failed' });
-    const { result } = renderHook(() => useEntrySummaries('all'));
-
-    await waitFor(() =>
-      expect(result.current.state).toEqual({
-        status: 'failed',
-        isRetrying: false,
-      }),
-    );
   });
 
   it('should stay failed while it tries again', async () => {
@@ -132,12 +85,12 @@ describe('useEntrySummaries', () => {
     );
   });
 
-  it('should try again only what is not loaded, and tell when everything is', async () => {
-    setReplies({ idioms: 'loaded', slangs: 'failed' });
-    const { result } = renderHook(() => useEntrySummaries('all'));
+  it('should tell when trying again loads them', async () => {
+    setReplies({ idioms: 'failed' });
+    const { result } = renderHook(() => useEntrySummaries('idioms'));
     await waitFor(() => expect(result.current.state.status).toBe('failed'));
 
-    setReplies({ idioms: 'loaded', slangs: 'loaded' });
+    setReplies({ idioms: 'loaded' });
     let isLoaded: boolean | undefined;
     await act(async () => {
       isLoaded = await result.current.retry();
@@ -147,11 +100,10 @@ describe('useEntrySummaries', () => {
     await waitFor(() =>
       expect(result.current.state).toEqual({
         status: 'ready',
-        summaries: [idiom, slang],
+        summaries: [idiom],
       }),
     );
-    expect(requestsFor('/api/idioms.json')).toBe(1);
-    expect(requestsFor('/api/slangs.json')).toBe(2);
+    expect(requestsFor('/api/idioms.json')).toBe(2);
   });
 
   it('should tell when trying again fails', async () => {

@@ -16,24 +16,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/Dialog';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
 import { contentRegistry } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
-import {
-  useSearch,
-  type SearchScope,
-  type SearchState,
-} from '@/hooks/useSearch';
+import { useSearch, type SearchState } from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 
@@ -42,18 +30,10 @@ type SearchModalProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const scopeOptions: { label: string; value: SearchScope }[] = [
-  { label: '全部', value: 'all' },
-  ...Object.values(contentRegistry).map((config) => ({
-    label: config.label,
-    value: config.contentType,
-  })),
-];
-
 export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { query, setQuery, scope, setScope, state, retry, reset } = useSearch({
+  const { query, setQuery, state, retry, reset } = useSearch({
     enabled: open,
   });
 
@@ -110,32 +90,12 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
               onValueChange={setQuery}
             />
 
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div onKeyDown={keepKeyFromCommand}>
-                <Select
-                  items={scopeOptions}
-                  value={scope}
-                  onValueChange={(value) => setScope(value ?? 'all')}
-                >
-                  <SelectTrigger aria-label="搜尋範圍" className="w-24">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {scopeOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Typography variant="muted" className="hidden sm:block">
-                撳上下箭咀揀，撳 Enter 去睇，撳 Esc 閂返
-              </Typography>
-            </div>
+            <Typography
+              variant="muted"
+              className="mt-3 hidden text-right sm:block"
+            >
+              撳上下箭咀揀，撳 Enter 去睇，撳 Esc 閂返
+            </Typography>
           </div>
 
           <Separator />

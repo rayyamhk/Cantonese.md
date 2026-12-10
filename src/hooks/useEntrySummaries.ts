@@ -2,16 +2,10 @@
 // are loading, failed or ready. Nothing else needs to know how a query keeps its
 // error, or when it fetches.
 
-import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { contentTypes, type ContentType } from '@/configurations/registry';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { dataAddresses } from '@/lib/addresses';
-
-// One content type, or every one of them
-type Scope = ContentType | 'all';
-
-const contentTypesIn = (scope: Scope): ContentType[] =>
-  scope === 'all' ? contentTypes : [scope];
 
 export type EntrySummariesState<T extends ContentType = ContentType> =
   | { status: 'loading' } // Also before it is enabled
@@ -34,40 +28,29 @@ const getQueryOptions = <T extends ContentType>(contentType: T) => ({
   networkMode: 'always' as const, // Fail when offline instead of waiting for the network
 });
 
-// Ready once every content type in the scope is loaded, and failed while any of
-// the rest has failed, even as it tries again
+// Failed once loading has failed, even as it tries again
 export const useEntrySummaries = <T extends ContentType>(
-  scope: T | 'all', // With 'all', T is every content type
+  contentType: T,
   { enabled = true }: { enabled?: boolean } = {},
 ) => {
-  const queries = useQueries({
-    queries: contentTypesIn(scope).map((contentType) => ({
-      ...getQueryOptions(contentType),
-      enabled,
-    })),
-  });
-  const unloaded = queries.filter(({ data }) => !data);
+  const query = useQuery({ ...getQueryOptions(contentType), enabled });
 
   const getState = (): EntrySummariesState<T> => {
-    if (unloaded.length === 0) {
-      const summaries = queries.flatMap(({ data }) => data ?? []);
-      return {
-        status: 'ready',
-        summaries: summaries as EntrySummary<T>[],
-      };
+    if (query.data) {
+      return { status: 'ready', summaries: query.data };
     }
     // A query forgets its error while it tries again, but not how many it had
-    if (unloaded.some(({ errorUpdateCount }) => errorUpdateCount > 0)) {
-      const isRetrying = unloaded.some(({ isFetching }) => isFetching);
-      return { status: 'failed', isRetrying };
+    if (query.errorUpdateCount > 0) {
+      return { status: 'failed', isRetrying: query.isFetching };
     }
     return { status: 'loading' };
   };
 
-  // Tries again what is not loaded, and tells whether everything is loaded now
+  // Tries again, and tells whether the summaries are loaded now
   const retry = async () => {
-    const results = await Promise.all(unloaded.map(({ refetch }) => refetch()));
-    return results.every(({ isSuccess }) => isSuccess);
+    if (query.data) return true;
+    const { isSuccess } = await query.refetch();
+    return isSuccess;
   };
 
   return { state: getState(), retry };
