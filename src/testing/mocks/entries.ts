@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
 import { createIdiomEntries } from '@/features/idioms/lib/entries';
-import type { EntryHistory } from '@/features/idioms/lib/types';
+import type { EntryHistory } from '@/features/idioms/lib/entryHistory';
 
 type TestIdiom = {
   id?: string;

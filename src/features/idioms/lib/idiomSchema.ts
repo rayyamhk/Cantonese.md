@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { EntryHistory } from './types';
+import type { EntryHistory } from './entryHistory';
 
 // A syllable of Jyutping: letters, then a tone from 1 to 6
 export const jyutpingSyllable = /[a-z]{1,7}[1-6]/;

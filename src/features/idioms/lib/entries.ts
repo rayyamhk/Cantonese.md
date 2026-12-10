@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import type { EntryHistory } from './entryHistory';
 import { sortEntries } from './entrySelection';
 import {
   IdiomFrontmatterSchema,
   type Idiom,
   type IdiomEntry,
 } from './idiomSchema';
-import type { EntryHistory } from './types';
 
 export type EntryProblem = {
   path: string; // Relative to the project root
