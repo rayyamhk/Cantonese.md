@@ -7,6 +7,13 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
     environment: 'jsdom',
+    // For `pnpm test:coverage`, which shows what the unit tests leave out
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}', 'eslint/**/*.mjs'],
+      exclude: ['**/*.test.{ts,tsx}', 'src/testing/**'],
+      reporter: ['text', 'html'],
+    },
     projects: [
       {
         extends: true,

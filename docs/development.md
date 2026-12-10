@@ -46,6 +46,7 @@
 | `pnpm test:contents`          | Check the entries in `src/contents/`, such as that each one is valid                            |
 | `pnpm test:site`              | Run the site tests, which check the last build in `out/`                                        |
 | `pnpm test:browser`           | Run the browser tests, which open the last build in Chromium                                    |
+| `pnpm test:coverage`          | Run the unit tests and report what they leave out, also as HTML in `coverage/`                  |
 | `pnpm test:deployment <url>`  | Check a deployment's statuses and headers ([Deployment](./deployment.md#checks-after-a-deploy)) |
 | `pnpm test:production <url>`  | Check that cantonese.md serves the build of the deployment at `<url>`                           |
 | `pnpm gen:content <term>`     | Create the file of a new idiom                                                                  |
