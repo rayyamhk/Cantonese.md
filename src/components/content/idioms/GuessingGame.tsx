@@ -8,11 +8,6 @@ import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
 import { Section } from '@/components/Section';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { Typography } from '@/components/ui/Typography';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
@@ -28,6 +23,11 @@ import {
 } from '@/lib/games/guessingGame';
 import { ROUND_LENGTH } from '@/lib/games/round';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/shared/ui/Badge';
+import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { Skeleton } from '@/shared/ui/Skeleton';
+import { Typography } from '@/shared/ui/Typography';
 
 // A round of questions on the idioms list page. The entries arrive in the browser,
 // so the page's HTML only holds a placeholder and every visit gets its own round.

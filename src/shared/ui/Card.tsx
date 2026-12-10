@@ -1,8 +1,7 @@
 // Shadcn component
 import type { ComponentProps } from 'react';
-
-import { type TypographyVariant, Typography } from '@/components/ui/Typography';
 import { cn } from '@/lib/utils';
+import { type TypographyVariant, Typography } from './Typography';
 
 export const Card = ({
   className,

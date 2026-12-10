@@ -2,8 +2,8 @@
 import { Command as CommandPrimitive } from 'cmdk';
 import type { ComponentProps } from 'react';
 import { IconSearch } from '@tabler/icons-react';
-import { InputGroup, InputGroupAddon } from '@/components/ui/InputGroup';
 import { cn } from '@/lib/utils';
+import { InputGroup, InputGroupAddon } from './InputGroup';
 
 export const Command = ({
   className,

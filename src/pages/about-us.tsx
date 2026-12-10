@@ -3,12 +3,12 @@ import { IconHeartHandshake, IconCpu, IconBook } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { Icon } from '@/components/ui/Icon';
-import { Link } from '@/components/ui/Link';
-import { Separator } from '@/components/ui/Separator';
-import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
+import { Icon } from '@/shared/ui/Icon';
+import { Link } from '@/shared/ui/Link';
+import { Separator } from '@/shared/ui/Separator';
+import { Typography } from '@/shared/ui/Typography';
 
 const mission = [
   {

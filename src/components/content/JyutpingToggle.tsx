@@ -1,7 +1,7 @@
 import { IconLanguage, IconLoader2 } from '@tabler/icons-react';
-import { Toggle } from '@/components/ui/Toggle';
-import { Typography } from '@/components/ui/Typography';
 import type { JyutpingState } from '@/hooks/useJyutping';
+import { Toggle } from '@/shared/ui/Toggle';
+import { Typography } from '@/shared/ui/Typography';
 
 export const JyutpingToggle = ({ jyutping }: { jyutping: JyutpingState }) => (
   <Toggle

@@ -1,8 +1,8 @@
 // Shadcn component
 import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
-import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/utils';
+import { Input } from './Input';
 
 export const InputGroup = ({ className, ...props }: ComponentProps<'div'>) => {
   return (

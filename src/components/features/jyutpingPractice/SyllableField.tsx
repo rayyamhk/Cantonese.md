@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Input } from '@/components/ui/Input';
+import { Input } from '@/shared/ui/Input';
 
 type SyllableFieldProps = {
   character: string;

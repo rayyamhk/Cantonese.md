@@ -7,14 +7,14 @@ import {
   PaginationNext,
   PaginationPrevious,
   PaginationRange,
-} from '@/components/ui/Pagination';
+} from '@/shared/ui/Pagination';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/Select';
+} from '@/shared/ui/Select';
 
 type PaginationProps = {
   currentPage: number;

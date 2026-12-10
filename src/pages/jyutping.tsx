@@ -3,9 +3,9 @@ import { JyutpingPractice } from '@/components/features/jyutpingPractice/Jyutpin
 import { JyutpingReference } from '@/components/features/jyutpingPractice/JyutpingReference';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { Typography } from '@/components/ui/Typography';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
+import { Typography } from '@/shared/ui/Typography';
 
 export default function JyutpingPracticePage() {
   return (

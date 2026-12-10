@@ -4,8 +4,8 @@ import {
   IconChevronRight,
   IconDots,
 } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { Button } from './Button';
 
 const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
   return (

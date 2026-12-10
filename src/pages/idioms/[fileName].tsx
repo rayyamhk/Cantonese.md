@@ -2,7 +2,6 @@ import { Container } from '@/components/Container';
 import { HeroSection } from '@/components/content/HeroSection';
 import { Layout } from '@/components/Layout';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { Typography } from '@/components/ui/Typography';
 import { idiomEntrySeo } from '@/features/idioms/idiomSeo';
 import {
   getIdiomStaticPaths,
@@ -12,6 +11,7 @@ import {
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
+import { Typography } from '@/shared/ui/Typography';
 
 export default function IdiomPage({ entry, suggestions }: IdiomPageProps) {
   const seo = idiomEntrySeo(entry);

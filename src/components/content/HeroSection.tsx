@@ -9,13 +9,13 @@ import {
 } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
-import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { Typography } from '@/components/ui/Typography';
 import type { Entry } from '@/features/entries/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
+import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { Typography } from '@/shared/ui/Typography';
 import { ContributorAvatars } from './ContributorAvatars';
 import {
   JyutpingFailure,

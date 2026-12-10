@@ -1,15 +1,15 @@
 import { IconArrowsSort } from '@tabler/icons-react';
 import { Container } from '@/components/Container';
+import type { Idiom } from '@/features/idioms/idiomSchema';
+import { useList } from '@/hooks/useList';
+import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/Select';
-import type { Idiom } from '@/features/idioms/idiomSchema';
-import { useList } from '@/hooks/useList';
-import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
+} from '@/shared/ui/Select';
 import { CardGrid, type Cards } from './CardGrid';
 import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';

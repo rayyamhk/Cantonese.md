@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
+import { Card } from '@/shared/ui/Card';
 
 // The same size whatever it shows, so that nothing below it moves. Just tall
 // enough for a phrase answered wrong, which shows two lines under it.

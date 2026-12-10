@@ -1,18 +1,18 @@
+import type { Contributor } from '@/features/entries/types';
+import { githubAddresses } from '@/lib/addresses';
 import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
   AvatarImage,
-} from '@/components/ui/Avatar';
-import { Link } from '@/components/ui/Link';
+} from '@/shared/ui/Avatar';
+import { Link } from '@/shared/ui/Link';
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from '@/components/ui/Popover';
-import type { Contributor } from '@/features/entries/types';
-import { githubAddresses } from '@/lib/addresses';
+} from '@/shared/ui/Popover';
 
 type ContributorAvatarsProps = {
   contributors: Contributor[];

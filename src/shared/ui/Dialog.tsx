@@ -2,8 +2,8 @@
 import type { ComponentProps } from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { IconX } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { Button } from './Button';
 
 export const Dialog = ({ ...props }: DialogPrimitive.Root.Props) => {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;

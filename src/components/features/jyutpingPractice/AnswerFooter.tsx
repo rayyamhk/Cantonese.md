@@ -1,10 +1,10 @@
 import type { RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { ResultMark } from '@/components/features/jyutpingPractice/ResultMark';
-import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
-import { Typography } from '@/components/ui/Typography';
 import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/Button';
+import { Link } from '@/shared/ui/Link';
+import { Typography } from '@/shared/ui/Typography';
 
 type AnswerFooterProps = {
   problemId: string;

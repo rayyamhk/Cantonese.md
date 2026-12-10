@@ -4,13 +4,13 @@ import { GuessingGame } from '@/components/content/idioms/GuessingGame';
 import { idiomCards } from '@/components/content/idioms/IdiomCard';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
-import { Typography } from '@/components/ui/Typography';
 import { idiomListSeo } from '@/features/idioms/idiomSeo';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import {
   getIdiomListStaticProps,
   type IdiomListPageProps,
 } from '@/features/idioms/idiomStaticProps';
+import { Typography } from '@/shared/ui/Typography';
 
 export default function IdiomListPage({
   firstPage,

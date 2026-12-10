@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { Section } from '@/components/Section';
-import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { useLoadIdiomSummaries } from '@/hooks/useIdiomSummaries';
 import { addresses } from '@/lib/addresses';
 import { sampleSuggestions } from '@/lib/entrySelection';
+import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { CardGrid, type Cards } from './CardGrid';
 import { LoadError } from './LoadError';
 

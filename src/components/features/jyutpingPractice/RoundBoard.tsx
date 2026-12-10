@@ -13,8 +13,6 @@ import { PhraseRow } from '@/components/features/jyutpingPractice/PhraseRow';
 import { RoundProgress } from '@/components/features/jyutpingPractice/RoundProgress';
 import { SyllableField } from '@/components/features/jyutpingPractice/SyllableField';
 import { useBoardFocus } from '@/components/features/jyutpingPractice/useBoardFocus';
-import { Button } from '@/components/ui/Button';
-import { Typography } from '@/components/ui/Typography';
 import type { ReadyRounds } from '@/hooks/useRounds';
 import {
   getScoreMessage,
@@ -26,6 +24,8 @@ import {
   typeSyllables,
   type Round,
 } from '@/lib/games/jyutpingGame';
+import { Button } from '@/shared/ui/Button';
+import { Typography } from '@/shared/ui/Typography';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {

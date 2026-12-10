@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import type { Cards } from '@/components/content/CardGrid';
-import { buttonVariants } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { CardContent } from '@/components/ui/Card';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { Typography } from '@/components/ui/Typography';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { CardContent } from '@/shared/ui/Card';
+import { Skeleton } from '@/shared/ui/Skeleton';
+import { Typography } from '@/shared/ui/Typography';
 import { Paper } from './Paper';
 
 type IdiomCardProps = {

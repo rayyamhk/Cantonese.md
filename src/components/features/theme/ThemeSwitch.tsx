@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectPrimitiveTrigger,
-} from '@/components/ui/Select';
 import {
   chooseTheme,
   getThemeChoice,
   subscribeToTheme,
   type ThemeChoice,
 } from '@/lib/theme';
+import { Button } from '@/shared/ui/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectPrimitiveTrigger,
+} from '@/shared/ui/Select';
 
 const choices = [
   { value: 'light', label: '淺色', Icon: IconSun },

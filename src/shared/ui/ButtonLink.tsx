@@ -1,8 +1,8 @@
 import type { VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
-import { buttonVariants } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
 import { cn } from '@/lib/utils';
+import { buttonVariants } from './Button';
+import { Link } from './Link';
 
 // A link that looks like a button. Readers are told that it leads somewhere,
 // which a button rendered as a link would not tell them.

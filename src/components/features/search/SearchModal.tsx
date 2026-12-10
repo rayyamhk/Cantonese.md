@@ -1,29 +1,29 @@
 import { useRouter } from 'next/router';
 import { useRef, type ComponentProps } from 'react';
 import { RetryButton } from '@/components/content/LoadFailure';
-import { Badge } from '@/components/ui/Badge';
-import {
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/Command';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/Dialog';
-import { Separator } from '@/components/ui/Separator';
-import { Typography } from '@/components/ui/Typography';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { useSearch, type SearchState } from '@/hooks/useSearch';
 import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/shared/ui/Badge';
+import {
+  Command,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/shared/ui/Command';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/ui/Dialog';
+import { Separator } from '@/shared/ui/Separator';
+import { Typography } from '@/shared/ui/Typography';
 
 type SearchModalProps = {
   open: boolean;
