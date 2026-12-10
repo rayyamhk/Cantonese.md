@@ -1,7 +1,7 @@
 import { Container } from '@/components/Container';
 import { Layout } from '@/components/Layout';
 import { Typography } from '@/components/Typography';
-import { addresses } from '@/shared/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import { HeroSection } from './HeroSection';
 import { idiomEntrySeo } from './idiomSeo';
 import type { IdiomPageProps } from './idiomStaticProps';

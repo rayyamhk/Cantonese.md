@@ -3,7 +3,7 @@
 // its error, or when it fetches.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { dataAddresses } from '@/shared/lib/addresses';
+import { dataAddresses } from '@/lib/addresses';
 import type { Idiom } from './idiomSchema';
 
 export type IdiomSummariesState =

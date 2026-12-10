@@ -36,7 +36,7 @@ describe('the lint rule on server-only modules', () => {
     'src/components/Probe.tsx',
     'src/hooks/useProbe.ts',
     'src/features/idioms/Probe.tsx',
-    'src/shared/lib/probe.ts',
+    'src/lib/probe.ts',
   ])('should reject a server-only module in %s', async (filePath) => {
     expect(await isRejected(importEntries, filePath)).toBe(true);
   });

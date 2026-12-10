@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { addresses } from '@/shared/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import { createSummary } from '@/testing/mocks/summaries';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';

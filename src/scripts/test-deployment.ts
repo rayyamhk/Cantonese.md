@@ -1,6 +1,6 @@
 // Runs with Node alone, so that CI can run it without installing anything
 
-import { addresses, dataAddresses } from '@/shared/lib/addresses';
+import { addresses, dataAddresses } from '@/lib/addresses';
 
 type Expected = {
   status: number;

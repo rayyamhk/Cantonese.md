@@ -3,7 +3,7 @@
 // end. A game supplies its questions and what it keeps while asking and once
 // answered, and knows nothing of how a round moves on.
 
-import { sample } from '@/shared/lib/sample';
+import { sample } from '@/lib/sample';
 
 export const ROUND_LENGTH = 10;
 

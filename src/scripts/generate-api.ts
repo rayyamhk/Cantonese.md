@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { formatProblems, type Entries } from '@/features/idioms/entries';
 import { entryHistory } from '@/features/idioms/entryHistory';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
-import { dataAddresses } from '@/shared/lib/addresses';
+import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
   entries?: Entries;

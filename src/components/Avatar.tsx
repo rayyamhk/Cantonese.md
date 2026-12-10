@@ -1,7 +1,7 @@
 // Shadcn component
 import type { ComponentProps } from 'react';
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 
 export const Avatar = ({
   className,

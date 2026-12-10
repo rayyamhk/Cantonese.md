@@ -2,7 +2,7 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/Skeleton';
 import { useRounds } from '@/features/games/useRounds';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 import { Board, BoardCard } from './Board';
 import { startRound } from './jyutpingGame';
 import { phrasesFromIdioms } from './jyutpingPhrases';

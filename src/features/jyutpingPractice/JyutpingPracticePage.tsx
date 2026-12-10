@@ -2,8 +2,8 @@ import { Backdrop } from '@/components/Backdrop';
 import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
-import { addresses } from '@/shared/lib/addresses';
-import { pageSeo } from '@/shared/lib/pageSeo';
+import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 import { JyutpingPractice } from './JyutpingPractice';
 import { JyutpingReference } from './JyutpingReference';
 

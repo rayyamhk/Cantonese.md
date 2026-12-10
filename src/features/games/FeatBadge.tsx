@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Badge } from '@/components/Badge';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 
 // A badge for a feat, such as a streak or a new best score
 export const FeatBadge = ({

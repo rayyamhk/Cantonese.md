@@ -2,7 +2,7 @@
 import { cva } from 'class-variance-authority';
 import { NavigationMenu as NavigationMenuPrimitive } from '@base-ui/react/navigation-menu';
 import { IconChevronDown } from '@tabler/icons-react';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 
 const NavigationMenu = ({
   align = 'start',

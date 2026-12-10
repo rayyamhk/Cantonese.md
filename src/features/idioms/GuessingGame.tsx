@@ -15,8 +15,8 @@ import { RoundEnd } from '@/features/games/RoundEnd';
 import { Status } from '@/features/games/Status';
 import { useFocusRequest } from '@/features/games/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/useRounds';
-import { addresses } from '@/shared/lib/addresses';
-import { cn } from '@/shared/lib/utils';
+import { addresses } from '@/lib/addresses';
+import { cn } from '@/lib/utils';
 import {
   choose,
   getScoreMessage,

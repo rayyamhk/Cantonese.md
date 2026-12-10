@@ -1,7 +1,7 @@
 // Shadcn component
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Toggle as TogglePrimitive } from '@base-ui/react/toggle';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 
 export const toggleVariants = cva(
   'inline-flex items-center justify-center rounded-full border border-transparent text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[pressed=true]:bg-primary data-[pressed=true]:text-primary-foreground',

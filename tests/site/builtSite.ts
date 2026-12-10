@@ -1,5 +1,5 @@
 // Reads the built site from out/. It works out every address from the files alone,
-// without `@/shared/lib/addresses`, so that the tests can compare the two.
+// without `@/lib/addresses`, so that the tests can compare the two.
 
 import fs from 'node:fs';
 import path from 'node:path';

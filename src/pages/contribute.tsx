@@ -13,8 +13,8 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Separator } from '@/components/Separator';
 import { Typography } from '@/components/Typography';
-import { addresses, githubAddresses } from '@/shared/lib/addresses';
-import { pageSeo } from '@/shared/lib/pageSeo';
+import { addresses, githubAddresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 
 const contributions = [
   {

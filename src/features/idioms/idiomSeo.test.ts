@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { addresses } from '@/shared/lib/addresses';
-import type { SeoMeta } from '@/shared/lib/pageSeo';
+import { addresses } from '@/lib/addresses';
+import type { SeoMeta } from '@/lib/pageSeo';
 import type { IdiomEntry } from './idiomSchema';
 import { idiomEntrySeo, idiomListSeo } from './idiomSeo';
 

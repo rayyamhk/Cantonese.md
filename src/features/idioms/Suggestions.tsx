@@ -5,7 +5,7 @@ import { Button } from '@/components/Button';
 import { ButtonLink } from '@/components/ButtonLink';
 import { LoadError } from '@/components/LoadError';
 import { Section } from '@/components/Section';
-import { addresses } from '@/shared/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import { CardGrid, type Cards } from './CardGrid';
 import { sampleSuggestions } from './entrySelection';
 import type { Idiom } from './idiomSchema';

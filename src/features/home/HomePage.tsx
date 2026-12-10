@@ -12,8 +12,8 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
-import { addresses } from '@/shared/lib/addresses';
-import { pageSeo } from '@/shared/lib/pageSeo';
+import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 import type { HomePageProps } from './homeStaticProps';
 
 export const HomePage = ({ suggestions }: HomePageProps) => {

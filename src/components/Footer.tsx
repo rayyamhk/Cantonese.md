@@ -1,4 +1,4 @@
-import { githubAddresses } from '@/shared/lib/addresses';
+import { githubAddresses } from '@/lib/addresses';
 import { ButtonLink } from './ButtonLink';
 import { Container } from './Container';
 import { Logo } from './Logo';

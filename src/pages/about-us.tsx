@@ -7,8 +7,8 @@ import { Link } from '@/components/Link';
 import { Section } from '@/components/Section';
 import { Separator } from '@/components/Separator';
 import { Typography } from '@/components/Typography';
-import { addresses } from '@/shared/lib/addresses';
-import { pageSeo } from '@/shared/lib/pageSeo';
+import { addresses } from '@/lib/addresses';
+import { pageSeo } from '@/lib/pageSeo';
 
 const mission = [
   {

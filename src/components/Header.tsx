@@ -4,7 +4,7 @@ import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { SearchBar } from '@/features/search/SearchBar';
 import { SearchModal } from '@/features/search/SearchModal';
 import { ThemeSwitch } from '@/features/theme/ThemeSwitch';
-import { addresses } from '@/shared/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import { Button } from './Button';
 import { ButtonLink } from './ButtonLink';
 import { Container } from './Container';

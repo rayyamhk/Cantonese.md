@@ -21,8 +21,8 @@ import { Typography } from '@/components/Typography';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
-import { addresses } from '@/shared/lib/addresses';
-import { cn } from '@/shared/lib/utils';
+import { addresses } from '@/lib/addresses';
+import { cn } from '@/lib/utils';
 import { useSearch, type SearchState } from './useSearch';
 
 type SearchModalProps = {

@@ -1,6 +1,6 @@
 import { Link } from '@/components/Link';
 import { Section } from '@/components/Section';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 
 // What 粵拼對照表 teaches: the six tones, and the spellings that readers who
 // speak Cantonese but have never written it usually get wrong. Every example

@@ -1,7 +1,7 @@
 // Runs with Node alone, so that CI can run it without installing anything.
 // Requests cantonese.md, so run it only after the second purge: see docs/deployment.md.
 
-import { addresses, dataAddresses } from '@/shared/lib/addresses';
+import { addresses, dataAddresses } from '@/lib/addresses';
 
 type Options = {
   args?: string[]; // The deployment, and optionally another production address

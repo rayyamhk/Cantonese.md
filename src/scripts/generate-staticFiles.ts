@@ -3,11 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Entries } from '@/features/idioms/entries';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
-import {
-  addresses,
-  dataAddresses,
-  staticPageAddresses,
-} from '@/shared/lib/addresses';
+import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 
 type SitemapEntry = {
   loc: string;

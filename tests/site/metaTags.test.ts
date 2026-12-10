@@ -3,7 +3,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { expect, it } from 'vitest';
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { addresses } from '@/shared/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import {
   fileUrls,
   getJsonLdNodes,

@@ -12,8 +12,8 @@ import { Button } from '@/components/Button';
 import { ButtonLink } from '@/components/ButtonLink';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/Typography';
-import { addresses, githubAddresses } from '@/shared/lib/addresses';
-import { getDateString } from '@/shared/lib/utils';
+import { addresses, githubAddresses } from '@/lib/addresses';
+import { getDateString } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
 import {
   JyutpingFailure,

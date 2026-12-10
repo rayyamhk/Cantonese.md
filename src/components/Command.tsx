@@ -2,7 +2,7 @@
 import { Command as CommandPrimitive } from 'cmdk';
 import type { ComponentProps } from 'react';
 import { IconSearch } from '@tabler/icons-react';
-import { cn } from '@/shared/lib/utils';
+import { cn } from '@/lib/utils';
 import { InputGroup, InputGroupAddon } from './InputGroup';
 
 export const Command = ({
