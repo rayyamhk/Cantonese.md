@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { createSiteServer, main } from '@/scripts/serve';
 import { createTemporaryDirectory } from '@/testing/mocks/entries';
+import { createSiteServer, main } from './serve';
 
 const files = {
   'index.html': 'home',

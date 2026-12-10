@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { entryHistory } from '@/features/entries/entryHistory';
-import { main } from '@/scripts/generate-api';
 import {
   createTemporaryDirectory,
   createTestEntries,
 } from '@/testing/mocks/entries';
+import { main } from './generate-api';
 
 // Where the site serves the idiom summaries, written out here so that a mistake
 // in the addresses cannot change what is expected

@@ -3,7 +3,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import { main } from '@/scripts/test-production';
+import { main } from './test-production';
 
 type Answer = { status?: number; body: string; hangs?: boolean };
 

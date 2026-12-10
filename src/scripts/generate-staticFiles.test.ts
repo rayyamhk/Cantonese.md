@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { main } from '@/scripts/generate-staticFiles';
 import {
   createTemporaryDirectory,
   createTestEntries,
 } from '@/testing/mocks/entries';
+import { main } from './generate-staticFiles';
 
 const createOptions = () => ({
   entries: createTestEntries({

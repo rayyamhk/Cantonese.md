@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { beforeEach, afterEach, expect, it, vi, describe } from 'vitest';
 import { idiomTemplate } from '@/features/idioms/idiomTemplate';
-import { main, toTemplate } from '@/scripts/generate-content';
+import { main, toTemplate } from './generate-content';
 
 vi.mock('node:fs', () => ({
   default: {
