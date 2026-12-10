@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
-import { dataAddresses } from '@/lib/addresses';
 import { findMatches } from '@/lib/entrySearch';
-import { useEntrySummaries } from './useEntrySummaries';
+import { useIdiomSummaries } from './useIdiomSummaries';
 
 const LIMIT = 50;
 
@@ -18,10 +17,7 @@ type UseSearchOptions = {
 };
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
-  const { state: loadState, retry } = useEntrySummaries<Idiom>(
-    dataAddresses.idiomSummaries,
-    { enabled },
-  );
+  const { state: loadState, retry } = useIdiomSummaries({ enabled });
   const [query, setQuery] = useState('');
 
   const summaries = loadState.status === 'ready' ? loadState.summaries : [];

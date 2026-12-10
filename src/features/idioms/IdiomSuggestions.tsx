@@ -1,7 +1,6 @@
 import { idiomCards } from '@/components/content/idioms/IdiomCard';
 import { Suggestions } from '@/components/content/Suggestions';
 import type { Idiom } from '@/features/idioms/idiomSchema';
-import { addresses, dataAddresses } from '@/lib/addresses';
 
 type IdiomSuggestionsProps = {
   initialEntries: Idiom[];
@@ -10,8 +9,6 @@ type IdiomSuggestionsProps = {
 
 export const IdiomSuggestions = (props: IdiomSuggestionsProps) => (
   <Suggestions
-    summariesAddress={dataAddresses.idiomSummaries}
-    listAddress={addresses.idioms}
     title="歇後語"
     subtitle="細味歇後語，感受粵語嘅智慧同幽默。"
     cards={idiomCards}

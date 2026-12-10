@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
-import { addresses, dataAddresses } from '@/lib/addresses';
+import { addresses } from '@/lib/addresses';
 import {
   choose,
   getScoreMessage,
@@ -33,7 +33,6 @@ import { cn } from '@/lib/utils';
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
   const rounds = useRounds({
-    summariesAddress: dataAddresses.idiomSummaries,
     startRound,
     // Best scores saved by earlier versions of the site are under this key too
     bestScoreKey: 'guess-best-score',

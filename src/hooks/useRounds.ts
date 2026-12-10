@@ -10,18 +10,17 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { EntrySummary } from '@/features/entries/types';
-import { useEntrySummaries } from '@/hooks/useEntrySummaries';
+import type { Idiom } from '@/features/idioms/idiomSchema';
+import { useIdiomSummaries } from '@/hooks/useIdiomSummaries';
 import { createBestScore } from '@/lib/games/bestScore';
 import type { Round } from '@/lib/games/round';
 
 type AnyRound = Round<unknown, unknown, unknown>;
 
-type RoundsOptions<S extends EntrySummary, Item, R extends AnyRound> = {
-  summariesAddress: string; // From `dataAddresses`
-  // What a round asks about, made from the entries. The entries themselves
+type RoundsOptions<Item, R extends AnyRound> = {
+  // What a round asks about, made from the idioms. The idioms themselves
   // unless the game says otherwise.
-  toPool?: (summaries: S[]) => Item[];
+  toPool?: (summaries: Idiom[]) => Item[];
   startRound: (pool: Item[]) => R;
   // Where the game keeps its best score, apart from every other game's
   bestScoreKey: string;
@@ -53,13 +52,12 @@ export type ReadyRounds<R extends AnyRound> = Extract<
 
 type Current<R> = { key: number; round: R | null; isNewBest: boolean };
 
-export const useRounds = <S extends EntrySummary, Item, R extends AnyRound>({
-  summariesAddress,
+export const useRounds = <Item, R extends AnyRound>({
   toPool = (summaries) => summaries as unknown as Item[],
   startRound,
   bestScoreKey,
-}: RoundsOptions<S, Item, R>): Rounds<R> => {
-  const { state, retry } = useEntrySummaries<S>(summariesAddress);
+}: RoundsOptions<Item, R>): Rounds<R> => {
+  const { state, retry } = useIdiomSummaries();
   // Kept up to date as it is saved, here or in another tab. The server has no
   // storage, so the page's HTML has no best score.
   const store = useMemo(() => createBestScore(bestScoreKey), [bestScoreKey]);

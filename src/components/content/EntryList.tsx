@@ -7,17 +7,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import type { EntrySummary } from '@/features/entries/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { useList } from '@/hooks/useList';
 import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
 import { CardGrid, type Cards } from './CardGrid';
 import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';
 
-type EntryListProps<S extends EntrySummary> = {
-  summariesAddress: string; // From `dataAddresses`
-  cards: Cards<S>;
-  firstPage: S[];
+type EntryListProps = {
+  cards: Cards<Idiom>;
+  firstPage: Idiom[];
   entryCount: number;
 };
 
@@ -33,15 +32,10 @@ const orderOptions = entryOrders.map((value) => ({
   label: orderLabels[value],
 }));
 
-// The cards of the entries of a content type, with their order and pages kept in the address
-export const EntryList = <S extends EntrySummary>({
-  summariesAddress,
-  cards,
-  firstPage,
-  entryCount,
-}: EntryListProps<S>) => {
+// The cards of the idioms, with their order and pages kept in the address
+export const EntryList = ({ cards, firstPage, entryCount }: EntryListProps) => {
   const { entries, failure, order, setOrder, page, setPage, totalPages } =
-    useList({ summariesAddress, firstPage, entryCount });
+    useList({ firstPage, entryCount });
 
   return (
     <Container>

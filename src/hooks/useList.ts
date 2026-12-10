@@ -1,27 +1,22 @@
 import { useRouter } from 'next/router';
-import type { EntrySummary } from '@/features/entries/types';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import {
   changeListAddress,
   defaultListAddress,
   readListAddress,
 } from '@/lib/listAddress';
-import { useEntrySummaries } from './useEntrySummaries';
+import { useIdiomSummaries } from './useIdiomSummaries';
 
-type UseListOptions<S extends EntrySummary> = {
-  summariesAddress: string; // From `dataAddresses`
-  firstPage: S[]; // What the page's HTML holds
+type UseListOptions = {
+  firstPage: Idiom[]; // What the page's HTML holds
   entryCount: number;
 };
 
-// The entries of a list page, in the order and on the page its address asks for
-export const useList = <S extends EntrySummary>({
-  summariesAddress,
-  firstPage,
-  entryCount,
-}: UseListOptions<S>) => {
+// The idioms of the list page, in the order and on the page its address asks for
+export const useList = ({ firstPage, entryCount }: UseListOptions) => {
   const router = useRouter();
-  const { state, retry } = useEntrySummaries<S>(summariesAddress);
+  const { state, retry } = useIdiomSummaries();
   const summaries = state.status === 'ready' ? state.summaries : undefined;
 
   const totalPages = getTotalPages(summaries?.length ?? entryCount);

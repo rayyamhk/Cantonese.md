@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  useEntrySummaries,
-  useLoadEntrySummaries,
-} from '@/hooks/useEntrySummaries';
+  useIdiomSummaries,
+  useLoadIdiomSummaries,
+} from '@/hooks/useIdiomSummaries';
 import { act, renderHook, waitFor } from '../components/test-utils';
 import { createSummary } from '../mocks/summaries';
 
@@ -40,10 +40,10 @@ beforeEach(() => {
   globalThis.fetch = fetchMock;
 });
 
-describe('useEntrySummaries', () => {
-  it('should load the summaries of one content type', async () => {
+describe('useIdiomSummaries', () => {
+  it('should load the idiom summaries once', async () => {
     setReplies({ idioms: 'loaded' });
-    const { result } = renderHook(() => useEntrySummaries('/api/idioms.json'));
+    const { result } = renderHook(() => useIdiomSummaries());
 
     expect(result.current.state).toEqual({ status: 'loading' });
     await waitFor(() =>
@@ -58,7 +58,7 @@ describe('useEntrySummaries', () => {
   it('should load nothing until it is enabled', async () => {
     setReplies({ idioms: 'loaded' });
     const { result, rerender } = renderHook(
-      ({ enabled }) => useEntrySummaries('/api/idioms.json', { enabled }),
+      ({ enabled }) => useIdiomSummaries({ enabled }),
       { initialProps: { enabled: false } },
     );
 
@@ -71,7 +71,7 @@ describe('useEntrySummaries', () => {
 
   it('should stay failed while it tries again', async () => {
     setReplies({ idioms: 'failed' });
-    const { result } = renderHook(() => useEntrySummaries('/api/idioms.json'));
+    const { result } = renderHook(() => useIdiomSummaries());
     await waitFor(() => expect(result.current.state.status).toBe('failed'));
 
     setReplies({ idioms: 'loading' });
@@ -87,7 +87,7 @@ describe('useEntrySummaries', () => {
 
   it('should tell when trying again loads them', async () => {
     setReplies({ idioms: 'failed' });
-    const { result } = renderHook(() => useEntrySummaries('/api/idioms.json'));
+    const { result } = renderHook(() => useIdiomSummaries());
     await waitFor(() => expect(result.current.state.status).toBe('failed'));
 
     setReplies({ idioms: 'loaded' });
@@ -108,7 +108,7 @@ describe('useEntrySummaries', () => {
 
   it('should tell when trying again fails', async () => {
     setReplies({ idioms: 'failed' });
-    const { result } = renderHook(() => useEntrySummaries('/api/idioms.json'));
+    const { result } = renderHook(() => useIdiomSummaries());
     await waitFor(() => expect(result.current.state.status).toBe('failed'));
 
     let isLoaded: boolean | undefined;
@@ -126,12 +126,10 @@ describe('useEntrySummaries', () => {
   });
 });
 
-describe('useLoadEntrySummaries', () => {
+describe('useLoadIdiomSummaries', () => {
   it('should load the summaries on demand', async () => {
     setReplies({ idioms: 'loaded' });
-    const { result } = renderHook(() =>
-      useLoadEntrySummaries('/api/idioms.json'),
-    );
+    const { result } = renderHook(() => useLoadIdiomSummaries());
 
     expect(fetchMock).not.toHaveBeenCalled();
     await expect(result.current()).resolves.toEqual([idiom]);
@@ -139,9 +137,7 @@ describe('useLoadEntrySummaries', () => {
 
   it('should fail when the summaries fail to load', async () => {
     setReplies({ idioms: 'failed' });
-    const { result } = renderHook(() =>
-      useLoadEntrySummaries('/api/idioms.json'),
-    );
+    const { result } = renderHook(() => useLoadIdiomSummaries());
 
     await expect(result.current()).rejects.toThrow();
   });
@@ -149,8 +145,8 @@ describe('useLoadEntrySummaries', () => {
   it('should give what an earlier load has without fetching again', async () => {
     setReplies({ idioms: 'loaded' });
     const { result } = renderHook(() => ({
-      state: useEntrySummaries('/api/idioms.json').state,
-      load: useLoadEntrySummaries('/api/idioms.json'),
+      state: useIdiomSummaries().state,
+      load: useLoadIdiomSummaries(),
     }));
     await waitFor(() => expect(result.current.state.status).toBe('ready'));
 

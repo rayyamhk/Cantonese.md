@@ -11,7 +11,6 @@ import {
   getIdiomListStaticProps,
   type IdiomListPageProps,
 } from '@/features/idioms/idiomStaticProps';
-import { dataAddresses } from '@/lib/addresses';
 
 export default function IdiomListPage({
   firstPage,
@@ -31,7 +30,6 @@ export default function IdiomListPage({
       </Section>
       <GuessingGame />
       <EntryList
-        summariesAddress={dataAddresses.idiomSummaries}
         cards={idiomCards}
         firstPage={firstPage}
         entryCount={entryCount}
