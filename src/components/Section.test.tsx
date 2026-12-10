@@ -32,10 +32,15 @@ describe('Section', () => {
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
   });
 
+  // Even an empty header would leave space above the content
   it('should show no header without a title, subtitle or action', () => {
-    const { container } = render(<Section title="">內容</Section>);
+    render(
+      <Section title="">
+        <p>內容</p>
+      </Section>,
+    );
 
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
-    expect(container.querySelector('.mb-8')).not.toBeInTheDocument();
+    expect(screen.getByText('內容').previousElementSibling).toBeNull();
   });
 });
