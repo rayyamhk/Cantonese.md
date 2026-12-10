@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'vitest';
-import { getHomeStaticProps } from '@/features/home/homeStaticProps';
 import { createTestEntries } from '@/testing/mocks/entries';
+import { getHomeStaticProps } from './homeStaticProps';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
