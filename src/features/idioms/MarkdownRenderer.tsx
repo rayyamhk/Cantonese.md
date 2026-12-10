@@ -1,9 +1,9 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
-import { rehypeJyutping, type JyutpingConverter } from '@/shared/lib/jyutping';
 import { cn } from '@/shared/lib/utils';
 import { Link } from '@/shared/ui/Link';
 import { Separator } from '@/shared/ui/Separator';
 import { Typography } from '@/shared/ui/Typography';
+import { rehypeJyutping, type JyutpingConverter } from './jyutping';
 
 type MarkdownRendererProps = {
   content: string;
