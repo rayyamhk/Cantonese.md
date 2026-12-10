@@ -1,6 +1,7 @@
-// Runs with Node alone, so that CI can run it without installing anything
+// Runs with Node alone, so that CI can run it without installing anything:
+// import only Node.js and relative paths, as Node knows no @/ alias.
 
-import { addresses, dataAddresses } from '@/lib/addresses';
+import { addresses, dataAddresses } from '../lib/addresses.ts';
 
 type Expected = {
   status: number;

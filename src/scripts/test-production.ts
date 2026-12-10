@@ -1,7 +1,8 @@
-// Runs with Node alone, so that CI can run it without installing anything.
+// Runs with Node alone, so that CI can run it without installing anything:
+// import only Node.js and relative paths, as Node knows no @/ alias.
 // Requests cantonese.md, so run it only after the second purge: see docs/deployment.md.
 
-import { addresses, dataAddresses } from '@/lib/addresses';
+import { addresses, dataAddresses } from '../lib/addresses.ts';
 
 type Options = {
   args?: string[]; // The deployment, and optionally another production address

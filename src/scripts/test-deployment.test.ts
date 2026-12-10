@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { spawnSync } from 'node:child_process';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
@@ -311,4 +312,17 @@ it.each([
   expect(output).toMatch(/never cantonese\.md$/);
   expect(fetchSpy).not.toHaveBeenCalled();
   expect(code).toBe(1);
+});
+
+// CI runs it with Node.js alone, before installing anything, so it must not
+// need the @/ alias or a package
+it('should run with Node.js alone, as CI runs it', () => {
+  const { status, stderr } = spawnSync(
+    process.execPath,
+    ['--run', 'test:deployment'],
+    { encoding: 'utf8' },
+  );
+
+  expect(stderr).toContain('Give the address of a deployment');
+  expect(status).toBe(1);
 });
