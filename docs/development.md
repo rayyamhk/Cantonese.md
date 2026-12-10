@@ -47,6 +47,7 @@
 | `pnpm format`                 | Run Prettier to format the codebase                                   |
 | `pnpm format:check`           | Check the formatting without changing any file                        |
 | `pnpm test:unit`              | Run the unit tests, which need only the code                          |
+| `pnpm test:contents`          | Check the entries in `src/contents/`, such as that each one is valid  |
 | `pnpm test:site`              | Run the site tests, which check the last build in `out/`              |
 | `pnpm test:browser`           | Run the browser tests, which open the last build in Chromium          |
 | `pnpm test:deployment <url>`  | Check that a deployment answers with the right statuses and headers   |

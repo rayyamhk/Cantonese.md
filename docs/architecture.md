@@ -41,6 +41,7 @@ src/
 ├── styles/              # Global CSS and Tailwind 4 configuration
 └── testing/             # The setup, helpers and mocks of the unit tests
 tests/
+├── contents/            # Content tests, which check the entries in src/contents
 ├── site/                # Site tests, which check a build against the source
 └── browser/             # Browser tests, which open a build in Chromium
 ```
@@ -63,7 +64,7 @@ Idioms are the only content type. Their entries are Markdown files at `src/conte
 
 ### Idioms
 
-- **Schema (`src/features/idioms/lib/idiomSchema.ts`)**: The frontmatter of an idiom and the format of Jyutping, and the types of an idiom (`Idiom`, its summary) and of an idiom with its article (`IdiomEntry`).
+- **Schema (`src/features/idioms/lib/idiomSchema.ts`)**: The frontmatter of an idiom, whose Jyutping follows the format in `src/lib/jyutpingFormat.ts`, and the types of an idiom (`Idiom`, its summary) and of an idiom with its article (`IdiomEntry`).
 - **Entries (`src/features/idioms/lib/idiomEntries.ts`)**: Reads the idioms in `src/contents/idioms/` with `createIdiomEntries`. `listValidIdioms` (`src/features/idioms/lib/validIdioms.ts`) leaves out an idiom with problems, for every page but its own.
 - **Pages (`src/features/idioms/pages/`)**: The list page with the guessing game (`IdiomListPage`), and the page of one idiom (`IdiomPage`), each with its static props, which `src/pages/idioms/` re-exports.
 - **SEO (`src/features/idioms/pages/IdiomListPageSeo.ts`, `IdiomPageSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set, declared by the list page, and its terms), and the dates and authors of an idiom.
@@ -75,7 +76,7 @@ Only the build reads the markdown files and the Git history. The browser gets wh
 
 - **Entries (`src/features/idioms/lib/entries.ts`)**: The only place that reads markdown files. `createIdiomEntries` validates every idiom in its folder, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
 - **Entry history (`src/features/idioms/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
-- **Validation (`src/features/idioms/lib/entries.ts`, `src/features/idioms/lib/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem.
+- **Validation (`src/features/idioms/lib/entries.ts`, `tests/contents/`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:contents` fail and list every problem. The content tests also check that search finds every idiom and that the Jyutping practice can ask about each one.
 
 ### Lists and search
 

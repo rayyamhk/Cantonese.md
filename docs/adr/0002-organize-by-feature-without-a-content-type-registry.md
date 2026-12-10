@@ -20,13 +20,13 @@ The folders split code by kind (`components/`, `hooks/`, `lib/`, `configurations
 
 **Pages stay thin.** Next.js makes a route of every file in `src/pages/`, so a page only re-exports a page component and its `getStaticProps` from a feature, and the page's tests sit beside that component. Pages that are only copy, with no logic and no tests (`about-us`, `contribute`), keep it in the page file.
 
-**Tests beside the code.** Unit and integration tests sit beside what they test as `<name>.test.ts(x)`, including the tests of the lint rules in `eslint/`. Tests of the built site and tests in the browser test no one module, so they live in a top-level `tests/` (`tests/site/`, `tests/browser/`). Shared test helpers live in `src/testing/`.
+**Tests beside the code.** Unit and integration tests sit beside what they test as `<name>.test.ts(x)`, including the tests of the lint rules in `eslint/`. Tests of the entries in `src/contents/`, of the built site and in the browser test no one module, so they live in a top-level `tests/` (`tests/contents/`, `tests/site/`, `tests/browser/`). A test file always has the code it tests beside it, or sits in `tests/`. Shared test helpers live in `src/testing/`.
 
 **No barrel files, except for a component's or hook's own folder.** Features import each other's files directly, such as `@/features/idioms/lib/entrySelection`. An `index.ts` that re-exported a module that only runs at build time would let a component pull it into the browser, past the lint rule that stops it. The one exception is a component or hook grouped in a folder with the files only it uses, such as `src/components/Layout/`: its `index.ts` re-exports that component or hook alone, which runs in the browser anyway.
 
 ## When a second content type arrives
 
-Look at what the two content types really share, then generalize only that. Start from the code that spans content types (search, the sitemap, `gen:api`, the header), which is where a list of content types first earns its place. Don't bring back a map that every content type must fill in. A unit test fails when a folder other than `idioms` appears in `src/contents/`, to point here.
+Look at what the two content types really share, then generalize only that. Start from the code that spans content types (search, the sitemap, `gen:api`, the header), which is where a list of content types first earns its place. Don't bring back a map that every content type must fill in. A content test fails when a folder other than `idioms` appears in `src/contents/`, to point here.
 
 ## Consequences
 
