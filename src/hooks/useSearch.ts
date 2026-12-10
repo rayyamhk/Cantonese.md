@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { EntrySummary } from '@/configurations/types';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
+import { dataAddresses } from '@/lib/addresses';
 import { findMatches } from '@/lib/entrySearch';
 import { useEntrySummaries } from './useEntrySummaries';
 
@@ -17,7 +18,10 @@ type UseSearchOptions = {
 };
 
 export const useSearch = ({ enabled }: UseSearchOptions) => {
-  const { state: loadState, retry } = useEntrySummaries('idioms', { enabled });
+  const { state: loadState, retry } = useEntrySummaries<EntrySummary>(
+    dataAddresses.entrySummaries('idioms'),
+    { enabled },
+  );
   const [query, setQuery] = useState('');
 
   const summaries = loadState.status === 'ready' ? loadState.summaries : [];

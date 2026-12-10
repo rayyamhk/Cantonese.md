@@ -4,6 +4,7 @@ import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRounds } from '@/hooks/useRounds';
+import { dataAddresses } from '@/lib/addresses';
 import { startRound } from '@/lib/games/jyutpingGame';
 import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
 import { cn } from '@/lib/utils';
@@ -12,7 +13,7 @@ import { cn } from '@/lib/utils';
 // holds a placeholder and every visit gets its own round.
 export const JyutpingPractice = ({ className }: { className?: string }) => {
   const rounds = useRounds({
-    contentType: 'idioms',
+    summariesAddress: dataAddresses.entrySummaries('idioms'),
     toPool: phrasesFromIdioms,
     startRound,
     bestScoreKey: 'jyutping-best-score',

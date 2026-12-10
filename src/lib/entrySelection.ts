@@ -1,4 +1,3 @@
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 
 export const entryOrders = [
@@ -31,8 +30,8 @@ const comparators: Record<EntryOrder, Comparator> = {
 };
 
 // Many entries were added at the same time, so ties are settled by file name
-export const sortEntries = <T extends ContentType>(
-  entries: EntrySummary<T>[],
+export const sortEntries = <S extends EntrySummary>(
+  entries: S[],
   order: EntryOrder,
 ) =>
   entries.toSorted(
@@ -42,8 +41,8 @@ export const sortEntries = <T extends ContentType>(
 export const getTotalPages = (entryCount: number) =>
   Math.ceil(entryCount / PAGE_SIZE);
 
-export const getPage = <T extends ContentType>(
-  entries: EntrySummary<T>[],
+export const getPage = <S extends EntrySummary>(
+  entries: S[],
   { order, page }: { order: EntryOrder; page: number },
 ) =>
   sortEntries(entries, order).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -56,8 +55,8 @@ const SUGGESTION_COUNT = 4;
 const SUGGESTION_STEPS = [1, 4, 16, 64];
 
 // The newest entries or, given the current entry, a fixed choice that differs per entry
-export const getSuggestions = <T extends ContentType>(
-  entries: EntrySummary<T>[],
+export const getSuggestions = <S extends EntrySummary>(
+  entries: S[],
   currentFileName?: string,
 ) => {
   const sorted = sortEntries(entries, 'newest');
@@ -79,8 +78,8 @@ export const getSuggestions = <T extends ContentType>(
   return [...new Set([...stepped, ...others])].slice(0, SUGGESTION_COUNT);
 };
 
-export const sampleSuggestions = <T extends ContentType>(
-  entries: EntrySummary<T>[],
+export const sampleSuggestions = <S extends EntrySummary>(
+  entries: S[],
   currentFileName?: string,
   random = Math.random,
 ) => {

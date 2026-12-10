@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { useList } from '@/hooks/useList';
 import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
@@ -15,10 +14,10 @@ import { CardGrid, type Cards } from './CardGrid';
 import { LoadFailure } from './LoadFailure';
 import { Pagination } from './Pagination';
 
-type EntryListProps<T extends ContentType> = {
-  contentType: T;
-  cards: Cards<EntrySummary<T>>;
-  firstPage: EntrySummary<T>[];
+type EntryListProps<S extends EntrySummary> = {
+  summariesAddress: string; // From `dataAddresses`
+  cards: Cards<S>;
+  firstPage: S[];
   entryCount: number;
 };
 
@@ -34,15 +33,15 @@ const orderOptions = entryOrders.map((value) => ({
   label: orderLabels[value],
 }));
 
-// The cards of a content type, with their order and pages kept in the address
-export const EntryList = <T extends ContentType>({
-  contentType,
+// The cards of the entries of a content type, with their order and pages kept in the address
+export const EntryList = <S extends EntrySummary>({
+  summariesAddress,
   cards,
   firstPage,
   entryCount,
-}: EntryListProps<T>) => {
+}: EntryListProps<S>) => {
   const { entries, failure, order, setOrder, page, setPage, totalPages } =
-    useList({ contentType, firstPage, entryCount });
+    useList({ summariesAddress, firstPage, entryCount });
 
   return (
     <Container>

@@ -1,4 +1,3 @@
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { sortEntries } from './entrySelection';
 
@@ -20,10 +19,10 @@ type JyutpingQuery = {
 
 // The matches, best first, or undefined when there is nothing to search for.
 // Each entry gives its parts in reading order, the most important first.
-export const findMatches = <T extends ContentType>(
-  entries: EntrySummary<T>[],
+export const findMatches = <S extends EntrySummary>(
+  entries: S[],
   query: string,
-  toSearchParts: (entry: EntrySummary<T>) => SearchPart[],
+  toSearchParts: (entry: S) => SearchPart[],
 ) => {
   const textQuery = normalizeText(query);
   const jyutpingQuery = parseJyutping(query);

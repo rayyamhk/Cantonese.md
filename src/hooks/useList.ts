@@ -1,5 +1,4 @@
 import { useRouter } from 'next/router';
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { getPage, getTotalPages, type EntryOrder } from '@/lib/entrySelection';
 import {
@@ -9,20 +8,20 @@ import {
 } from '@/lib/listAddress';
 import { useEntrySummaries } from './useEntrySummaries';
 
-type UseListOptions<T extends ContentType> = {
-  contentType: T;
-  firstPage: EntrySummary<T>[]; // What the page's HTML holds
+type UseListOptions<S extends EntrySummary> = {
+  summariesAddress: string; // From `dataAddresses`
+  firstPage: S[]; // What the page's HTML holds
   entryCount: number;
 };
 
 // The entries of a list page, in the order and on the page its address asks for
-export const useList = <T extends ContentType>({
-  contentType,
+export const useList = <S extends EntrySummary>({
+  summariesAddress,
   firstPage,
   entryCount,
-}: UseListOptions<T>) => {
+}: UseListOptions<S>) => {
   const router = useRouter();
-  const { state, retry } = useEntrySummaries(contentType);
+  const { state, retry } = useEntrySummaries<S>(summariesAddress);
   const summaries = state.status === 'ready' ? state.summaries : undefined;
 
   const totalPages = getTotalPages(summaries?.length ?? entryCount);

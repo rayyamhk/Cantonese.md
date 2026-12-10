@@ -3,39 +3,38 @@
 // error, or when it fetches.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
-import { dataAddresses } from '@/lib/addresses';
 
-export type EntrySummariesState<T extends ContentType = ContentType> =
+export type EntrySummariesState<S extends EntrySummary = EntrySummary> =
   | { status: 'loading' } // Also before it is enabled
   | { status: 'failed'; isRetrying: boolean }
-  | { status: 'ready'; summaries: EntrySummary<T>[] };
+  | { status: 'ready'; summaries: S[] };
 
-const fetchEntrySummaries = async <T extends ContentType>(contentType: T) => {
-  const response = await fetch(dataAddresses.entrySummaries(contentType));
+// Each address is a file of summaries from `dataAddresses`, which the build
+// writes from validated entries
+const fetchEntrySummaries = async <S extends EntrySummary>(address: string) => {
+  const response = await fetch(address);
   if (!response.ok) {
-    throw new Error(`Failed to fetch ${contentType} entry summaries`);
+    throw new Error(`Failed to fetch the entry summaries at ${address}`);
   }
-  // The build writes these files from validated entries
-  return response.json() as Promise<EntrySummary<T>[]>;
+  return response.json() as Promise<S[]>;
 };
 
-const getQueryOptions = <T extends ContentType>(contentType: T) => ({
-  queryKey: [contentType],
-  queryFn: () => fetchEntrySummaries(contentType),
+const getQueryOptions = <S extends EntrySummary>(address: string) => ({
+  queryKey: [address],
+  queryFn: () => fetchEntrySummaries<S>(address),
   staleTime: 'static' as const,
   networkMode: 'always' as const, // Fail when offline instead of waiting for the network
 });
 
 // Failed once loading has failed, even as it tries again
-export const useEntrySummaries = <T extends ContentType>(
-  contentType: T,
+export const useEntrySummaries = <S extends EntrySummary>(
+  address: string,
   { enabled = true }: { enabled?: boolean } = {},
 ) => {
-  const query = useQuery({ ...getQueryOptions(contentType), enabled });
+  const query = useQuery({ ...getQueryOptions<S>(address), enabled });
 
-  const getState = (): EntrySummariesState<T> => {
+  const getState = (): EntrySummariesState<S> => {
     if (query.data) {
       return { status: 'ready', summaries: query.data };
     }
@@ -58,9 +57,9 @@ export const useEntrySummaries = <T extends ContentType>(
 
 // For loading on demand, such as when the reader asks for something new. Gives
 // what an earlier load already has, without fetching again.
-export const useLoadEntrySummaries = <T extends ContentType>(
-  contentType: T,
+export const useLoadEntrySummaries = <S extends EntrySummary>(
+  address: string,
 ) => {
   const queryClient = useQueryClient();
-  return () => queryClient.fetchQuery(getQueryOptions(contentType));
+  return () => queryClient.fetchQuery(getQueryOptions<S>(address));
 };

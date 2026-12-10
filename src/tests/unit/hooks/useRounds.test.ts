@@ -35,7 +35,7 @@ const renderRounds = (
   );
   return renderHook(() =>
     useRounds({
-      contentType: 'idioms',
+      summariesAddress: '/api/idioms.json',
       toPool,
       startRound: (pool) => rounds.start(pool),
       bestScoreKey: KEY,
@@ -100,7 +100,7 @@ describe('useRounds', () => {
     localStorage.setItem(KEY, '7');
     const Rounds = () => {
       const { status, bestScore } = useRounds({
-        contentType: 'idioms',
+        summariesAddress: '/api/idioms.json',
         startRound: (pool: Idiom[]) => rounds.start(pool),
         bestScoreKey: KEY,
       });

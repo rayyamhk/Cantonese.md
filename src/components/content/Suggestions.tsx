@@ -4,39 +4,40 @@ import { useMutation } from '@tanstack/react-query';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { type ContentType } from '@/configurations/registry';
 import type { EntrySummary } from '@/configurations/types';
 import { useLoadEntrySummaries } from '@/hooks/useEntrySummaries';
-import { addresses } from '@/lib/addresses';
+import type { Address } from '@/lib/addresses';
 import { sampleSuggestions } from '@/lib/entrySelection';
 import { CardGrid, type Cards } from './CardGrid';
 import { LoadError } from './LoadError';
 
-type SuggestionsProps<T extends ContentType> = {
-  contentType: T;
+type SuggestionsProps<S extends EntrySummary> = {
+  summariesAddress: string; // From `dataAddresses`
+  listAddress: Address; // Where 睇多啲 leads
   title: string;
   subtitle: string;
-  cards: Cards<EntrySummary<T>>;
-  initialEntries: EntrySummary<T>[];
+  cards: Cards<S>;
+  initialEntries: S[];
   currentFileName?: string;
 };
 
 // Next.js keeps the state of a page when moving from one entry to another.
 // The key discards it, so that each entry starts with its own suggestions.
-export const Suggestions = <T extends ContentType>(
-  props: SuggestionsProps<T>,
+export const Suggestions = <S extends EntrySummary>(
+  props: SuggestionsProps<S>,
 ) => <SuggestionsSection key={props.currentFileName} {...props} />;
 
-const SuggestionsSection = <T extends ContentType>({
-  contentType,
+const SuggestionsSection = <S extends EntrySummary>({
+  summariesAddress,
+  listAddress,
   title,
   subtitle,
   cards,
   initialEntries,
   currentFileName,
-}: SuggestionsProps<T>) => {
+}: SuggestionsProps<S>) => {
   const [entries, setEntries] = useState(initialEntries);
-  const loadEntrySummaries = useLoadEntrySummaries(contentType);
+  const loadEntrySummaries = useLoadEntrySummaries<S>(summariesAddress);
   const {
     mutate: shuffle,
     isPending,
@@ -79,7 +80,7 @@ const SuggestionsSection = <T extends ContentType>({
       <div className="flex flex-col items-center gap-8">
         <CardGrid cards={cards} entries={entries} isBusy={isPending} />
         {isError && <LoadError />}
-        <ButtonLink href={addresses.list(contentType).path} variant="link">
+        <ButtonLink href={listAddress.path} variant="link">
           睇多啲
           <IconArrowRight />
         </ButtonLink>
