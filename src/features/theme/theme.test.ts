@@ -5,7 +5,7 @@ import {
   getThemeChoice,
   subscribeToTheme,
   themeScript,
-} from '@/lib/theme';
+} from './theme';
 
 const root = document.documentElement;
 

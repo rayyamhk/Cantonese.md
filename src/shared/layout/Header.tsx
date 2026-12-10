@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { IconMenu2, IconSearch } from '@tabler/icons-react';
-import { ThemeSwitch } from '@/components/features/theme/ThemeSwitch';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import { SearchBar } from '@/features/search/SearchBar';
 import { SearchModal } from '@/features/search/SearchModal';
+import { ThemeSwitch } from '@/features/theme/ThemeSwitch';
 import { addresses } from '@/shared/lib/addresses';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';

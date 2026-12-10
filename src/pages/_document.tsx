@@ -1,5 +1,5 @@
 import { Html, Head, Main, NextScript } from 'next/document';
-import { themeScript } from '@/lib/theme';
+import { themeScript } from '@/features/theme/theme';
 
 export default function Document() {
   return (
