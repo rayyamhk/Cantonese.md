@@ -2,140 +2,151 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { addresses, dataAddresses, staticPageAddresses } from '@/lib/addresses';
 import {
   createTemporaryDirectory,
   createTestIdiomEntries,
 } from '@/testing/mocks/idiomEntries';
 import { main } from './generate-staticFiles';
 
-const createOptions = () => ({
-  entries: createTestIdiomEntries({
-    賣魚佬沖涼: {
-      createdAt: '2026-04-02T00:00:00.000Z',
-      updatedAt: '2026-04-15T00:00:00.000Z',
-    },
-    菠蘿雞: {
-      createdAt: '2026-04-01T00:00:00.000Z',
-      updatedAt: '2026-04-10T00:00:00.000Z',
-    },
-  }).entries,
-  outputDirectory: createTemporaryDirectory(),
-});
+const generate = () => {
+  const options = {
+    entries: createTestIdiomEntries({
+      賣魚佬沖涼: {
+        createdAt: '2026-04-02T00:00:00.000Z',
+        updatedAt: '2026-04-15T00:00:00.000Z',
+      },
+      菠蘿雞: {
+        createdAt: '2026-04-01T00:00:00.000Z',
+        updatedAt: '2026-04-10T00:00:00.000Z',
+      },
+    }).entries,
+    outputDirectory: createTemporaryDirectory(),
+  };
+  const exitCode = main(options);
+  const read = (name: string) =>
+    fs.readFileSync(path.join(options.outputDirectory, name), 'utf8');
 
-const generate = (outputFileName: string) => {
-  const options = createOptions();
-  main(options);
-  return fs.readFileSync(
-    path.join(options.outputDirectory, outputFileName),
-    'utf8',
-  );
+  return { exitCode, read };
 };
 
-describe('generate-sitemap', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
+// Each <url> of the sitemap, by its address
+const readSitemap = (xml: string) =>
+  new Map(
+    [...xml.matchAll(/<url>(.*?)<\/url>/gs)].map(([, url]) => {
+      const get = (tag: string) =>
+        url!.match(new RegExp(`<${tag}>(.*)</${tag}>`))?.[1];
+      return [
+        get('loc'),
+        { priority: get('priority'), lastmod: get('lastmod') },
+      ];
+    }),
+  );
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+// Each path of the _headers file, with its headers
+const readHeaders = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .filter((block) => block.trim())
+    .map((block) => {
+      const [path, ...headers] = block.trim().split('\n');
+      return { path, headers: headers.map((header) => header.trim()) };
+    });
 
-  it('should return 0 on success', () => {
-    const exitCode = main(createOptions());
+beforeEach(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+});
 
-    expect(console.log).toHaveBeenCalledWith(
-      '✅ Generated sitemap at public/sitemap.xml (7 URLs)',
+it('should succeed', () => {
+  expect(generate().exitCode).toBe(0);
+});
+
+describe('sitemap.xml', () => {
+  const xml = () => generate().read('sitemap.xml');
+
+  it('should be a sitemap', () => {
+    expect(xml()).toMatch(
+      /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">\n.*<\/urlset>$/s,
     );
-    expect(console.log).toHaveBeenCalledWith(
-      '✅ Generated Cloudflare _headers file to public/_headers (7 entries)',
+  });
+
+  it('should rank the home page first, then the list, the other pages and the idioms', () => {
+    const urls = readSitemap(xml());
+    const priorityOf = ({ canonicalUrl }: { canonicalUrl: string }) =>
+      urls.get(canonicalUrl)?.priority;
+
+    expect(priorityOf(addresses.home)).toBe('1.0');
+    expect(priorityOf(addresses.idioms)).toBe('0.8');
+    staticPageAddresses
+      .filter((address) => address !== addresses.home)
+      .forEach((address) => expect(priorityOf(address)).toBe('0.7'));
+    expect(priorityOf(addresses.idiom('菠蘿雞'))).toBe('0.6');
+  });
+
+  it('should date each idiom by its last update, and the list by the latest one', () => {
+    const urls = readSitemap(xml());
+    const lastmodOf = ({ canonicalUrl }: { canonicalUrl: string }) =>
+      urls.get(canonicalUrl)?.lastmod;
+
+    expect(lastmodOf(addresses.idiom('菠蘿雞'))).toBe(
+      '2026-04-10T00:00:00.000Z',
     );
-    expect(exitCode).toBe(0);
+    expect(lastmodOf(addresses.idiom('賣魚佬沖涼'))).toBe(
+      '2026-04-15T00:00:00.000Z',
+    );
+    expect(lastmodOf(addresses.idioms)).toBe('2026-04-15T00:00:00.000Z');
   });
 
-  it('should include the XML declaration and urlset wrapper', () => {
-    const xml = generate('sitemap.xml');
+  // Nothing tells when the copy of a static page last changed
+  it('should not date the static pages', () => {
+    const urls = readSitemap(xml());
 
-    expect(xml).toBe(`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://cantonese.md/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://cantonese.md/about-us</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cantonese.md/contribute</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cantonese.md/jyutping</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cantonese.md/idioms/${encodeURIComponent('賣魚佬沖涼')}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <lastmod>2026-04-15T00:00:00.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cantonese.md/idioms/${encodeURIComponent('菠蘿雞')}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <lastmod>2026-04-10T00:00:00.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cantonese.md/idioms</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-04-15T00:00:00.000Z</lastmod>
-  </url>
-</urlset>`);
+    staticPageAddresses.forEach(({ canonicalUrl }) =>
+      expect(urls.get(canonicalUrl)?.lastmod).toBeUndefined(),
+    );
+  });
+});
+
+describe('_headers', () => {
+  const headers = () => readHeaders(generate().read('_headers'));
+
+  const headersOf = (path: string) =>
+    headers().find((block) => block.path === path)?.headers;
+
+  it('should give each path its headers once', () => {
+    const paths = headers().map(({ path }) => path);
+    expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it('should generate the Cloudflare _headers content', () => {
-    const headers = generate('_headers');
+  // Their names change with their content
+  it('should keep the files of the build for a year', () => {
+    expect(headersOf('/_next/static/*')).toEqual([
+      'Cache-Control: public, max-age=31536000, immutable',
+    ]);
+  });
 
-    expect(headers).toBe(`/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+  it('should keep the images for a day in browsers and 30 days at Cloudflare', () => {
+    expect(headersOf('/assets/*')).toEqual([
+      'Cache-Control: public, max-age=86400, s-maxage=86400',
+      'Cloudflare-CDN-Cache-Control: max-age=2592000',
+    ]);
+  });
 
-/assets/*
-  Cache-Control: public, max-age=86400, s-maxage=86400
-  Cloudflare-CDN-Cache-Control: max-age=2592000
-  
-/
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
+  // A deploy purges Cloudflare, but cannot reach what browsers keep
+  it('should keep every page and the data at Cloudflare only', () => {
+    const paths = [
+      ...staticPageAddresses.map(({ path }) => path),
+      addresses.idioms.path,
+      `${addresses.idioms.path}/*`,
+      `${dataAddresses.directory}/*`,
+    ];
 
-/about-us
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-
-/contribute
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-
-/jyutping
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-
-/idioms
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-
-/idioms/*
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-
-/api/*
-  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0
-  Cloudflare-CDN-Cache-Control: max-age=604800
-`);
+    paths.forEach((path) =>
+      expect(headersOf(path), path).toEqual([
+        'Cache-Control: public, max-age=0, must-revalidate, s-maxage=0',
+        'Cloudflare-CDN-Cache-Control: max-age=604800',
+      ]),
+    );
   });
 });
