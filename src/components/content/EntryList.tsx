@@ -1,8 +1,8 @@
 import { IconArrowsSort } from '@tabler/icons-react';
-import { Container } from '@/components/Container';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { useList } from '@/hooks/useList';
 import { entryOrders, type EntryOrder } from '@/lib/entrySelection';
+import { Container } from '@/shared/layout/Container';
 import {
   Select,
   SelectContent,

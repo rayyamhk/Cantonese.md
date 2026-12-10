@@ -1,9 +1,9 @@
-import { Container } from '@/components/Container';
-import { Logo } from '@/components/Logo';
 import { githubAddresses } from '@/lib/addresses';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Separator } from '@/shared/ui/Separator';
 import { Typography } from '@/shared/ui/Typography';
+import { Container } from './Container';
+import { Logo } from './Logo';
 
 export const Footer = () => {
   return (

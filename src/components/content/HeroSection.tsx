@@ -7,12 +7,12 @@ import {
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
-import { Backdrop } from '@/components/Backdrop';
-import { Section } from '@/components/Section';
 import type { Entry } from '@/features/entries/types';
 import type { JyutpingState } from '@/hooks/useJyutping';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
+import { Backdrop } from '@/shared/layout/Backdrop';
+import { Section } from '@/shared/layout/Section';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Typography } from '@/shared/ui/Typography';

@@ -7,7 +7,6 @@ import { StreakBadge } from '@/components/features/games/FeatBadge';
 import { ProgressBar } from '@/components/features/games/ProgressBar';
 import { RoundEnd } from '@/components/features/games/RoundEnd';
 import { Status } from '@/components/features/games/Status';
-import { Section } from '@/components/Section';
 import { useFocusRequest } from '@/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
 import { addresses } from '@/lib/addresses';
@@ -23,6 +22,7 @@ import {
 } from '@/lib/games/guessingGame';
 import { ROUND_LENGTH } from '@/lib/games/round';
 import { cn } from '@/lib/utils';
+import { Section } from '@/shared/layout/Section';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';

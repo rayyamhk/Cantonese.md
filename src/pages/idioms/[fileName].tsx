@@ -1,6 +1,4 @@
-import { Container } from '@/components/Container';
 import { HeroSection } from '@/components/content/HeroSection';
-import { Layout } from '@/components/Layout';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { idiomEntrySeo } from '@/features/idioms/idiomSeo';
 import {
@@ -11,6 +9,8 @@ import {
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
+import { Container } from '@/shared/layout/Container';
+import { Layout } from '@/shared/layout/Layout';
 import { Typography } from '@/shared/ui/Typography';
 
 export default function IdiomPage({ entry, suggestions }: IdiomPageProps) {

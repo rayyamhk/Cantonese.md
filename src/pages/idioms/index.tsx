@@ -1,15 +1,15 @@
-import { Backdrop } from '@/components/Backdrop';
 import { EntryList } from '@/components/content/EntryList';
 import { GuessingGame } from '@/components/content/idioms/GuessingGame';
 import { idiomCards } from '@/components/content/idioms/IdiomCard';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
 import { idiomListSeo } from '@/features/idioms/idiomSeo';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
 import {
   getIdiomListStaticProps,
   type IdiomListPageProps,
 } from '@/features/idioms/idiomStaticProps';
+import { Backdrop } from '@/shared/layout/Backdrop';
+import { Layout } from '@/shared/layout/Layout';
+import { Section } from '@/shared/layout/Section';
 import { Typography } from '@/shared/ui/Typography';
 
 export default function IdiomListPage({

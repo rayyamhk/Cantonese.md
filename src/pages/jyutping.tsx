@@ -1,10 +1,10 @@
-import { Backdrop } from '@/components/Backdrop';
 import { JyutpingPractice } from '@/components/features/jyutpingPractice/JyutpingPractice';
 import { JyutpingReference } from '@/components/features/jyutpingPractice/JyutpingReference';
-import { Layout } from '@/components/Layout';
-import { Section } from '@/components/Section';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
+import { Backdrop } from '@/shared/layout/Backdrop';
+import { Layout } from '@/shared/layout/Layout';
+import { Section } from '@/shared/layout/Section';
 import { Typography } from '@/shared/ui/Typography';
 
 export default function JyutpingPracticePage() {
