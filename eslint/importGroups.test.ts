@@ -2,7 +2,7 @@
 
 import { RuleTester } from 'eslint';
 import { describe, it } from 'vitest';
-import { importGroups } from '../../../../eslint/importGroups.mjs';
+import { importGroups } from './importGroups.mjs';
 
 RuleTester.describe = describe;
 RuleTester.it = it;

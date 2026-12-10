@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { serverOnlyModules } from '../../../../eslint/serverOnly.mjs';
+import { serverOnlyModules } from './serverOnly.mjs';
 
 describe('serverOnlyModules', () => {
   it('should list exactly the modules marked "// Server only"', () => {
