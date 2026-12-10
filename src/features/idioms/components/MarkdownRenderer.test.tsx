@@ -69,6 +69,28 @@ describe('with a converter', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/about-us');
   });
 
+  it('should leave a character without a known reading as it is', () => {
+    const withoutReadingFor = (unknown: string): JyutpingConverter => ({
+      getJyutpingList: (text) =>
+        converter
+          .getJyutpingList(text)
+          .map(([character, reading]) => [
+            character,
+            character === unknown ? null : reading,
+          ]),
+    });
+
+    const { container } = render(
+      <MarkdownRenderer content="一個好" converter={withoutReadingFor('個')} />,
+    );
+
+    expect(getAnnotated(container)).toEqual([
+      ['一', '一1'],
+      ['好', '好1'],
+    ]);
+    expect(getTextWithoutReadings(container)).toBe('一個好');
+  });
+
   it('should keep the text of the article', () => {
     const { container } = render(
       <MarkdownRenderer content={content} converter={converter} />,
