@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 
-export type FocusTarget =
+type FocusTarget =
   { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
 
 // Where the caret goes in a field it moves to: at the end, coming back to

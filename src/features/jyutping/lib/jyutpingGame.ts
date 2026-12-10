@@ -37,7 +37,7 @@ export type Problem =
   | 'notLetters'; // Signs that are neither letters nor tones
 
 // A syllable as the reader typed it under its character
-export type TypedSyllable = {
+type TypedSyllable = {
   typed: string; // Empty until typed
   problem: Problem | null; // None once it is a syllable
 };

@@ -11,7 +11,7 @@ import {
   type IdiomEntry,
 } from './idiomSchema';
 
-export type EntryProblem = {
+type EntryProblem = {
   path: string; // Relative to the project root
   message: string;
 };

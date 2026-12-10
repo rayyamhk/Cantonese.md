@@ -5,7 +5,7 @@
 
 import { entryOrders, type EntryOrder } from './entrySelection';
 
-export type ListAddress = { order: EntryOrder; page: number };
+type ListAddress = { order: EntryOrder; page: number };
 
 // The query of an address, as the router reads it and takes it back
 type Query = Record<string, string | string[] | number | undefined>;

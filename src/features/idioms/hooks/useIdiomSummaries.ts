@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { dataAddresses } from '@/lib/addresses';
 
-export type IdiomSummariesState =
+type IdiomSummariesState =
   | { status: 'loading' } // Also before it is enabled
   | { status: 'failed'; isRetrying: boolean }
   | { status: 'ready'; summaries: Idiom[] };

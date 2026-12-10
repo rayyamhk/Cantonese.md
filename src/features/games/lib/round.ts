@@ -11,7 +11,7 @@ export const ROUND_LENGTH = 10;
 export const CELEBRATED_SHARE = 0.8;
 
 // How far a round has got, as a question shows it
-export type Progress = {
+type Progress = {
   number: number; // From 1
   total: number;
   isLast: boolean;

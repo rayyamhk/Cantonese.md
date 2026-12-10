@@ -60,7 +60,7 @@ export const linkTargets = new Set([
   ...otherFiles.map((file) => `/${file}`),
 ]);
 
-export type FontFace = {
+type FontFace = {
   file: string;
   family: string;
   unicodeRange: string;
