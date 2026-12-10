@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummaries, createSummary } from '@/testing/mocks/summaries';
+import { createTestIdioms, createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor } from '@/testing/test-utils';
 import { IdiomSuggestions } from './IdiomSuggestions';
 
 const initialEntries = ['甲', '乙', '丙', '丁'].map((name) =>
-  createSummary(name),
+  createTestIdiom(name),
 );
 
 const getCardNames = () =>
@@ -35,7 +35,7 @@ describe('IdiomSuggestions', () => {
   beforeEach(() => {
     user = userEvent.setup();
     // Enough entries for four suggestions besides the current one
-    setupFetchMock({ scenario: 'success', summaries: createSummaries(5) });
+    setupFetchMock({ scenario: 'success', summaries: createTestIdioms(5) });
   });
 
   it('should show the initial entries without fetching anything', () => {
@@ -95,7 +95,7 @@ describe('IdiomSuggestions', () => {
     );
     expect(getCardNames()).toEqual(['甲', '乙', '丙', '丁']);
 
-    setupFetchMock({ scenario: 'success', summaries: createSummaries(5) });
+    setupFetchMock({ scenario: 'success', summaries: createTestIdioms(5) });
     await user.click(getShuffleButton());
 
     await waitFor(() => expect(getCardNames()).not.toContain('甲'));
@@ -120,7 +120,7 @@ describe('IdiomSuggestions', () => {
 
     rerender(
       <IdiomSuggestions
-        initialEntries={[createSummary('戊')]}
+        initialEntries={[createTestIdiom('戊')]}
         currentFileName="002"
       />,
     );
@@ -138,11 +138,11 @@ describe('IdiomSuggestions', () => {
 
     rerender(
       <IdiomSuggestions
-        initialEntries={[createSummary('戊')]}
+        initialEntries={[createTestIdiom('戊')]}
         currentFileName="002"
       />,
     );
-    respond(new Response(JSON.stringify(createSummaries(5))));
+    respond(new Response(JSON.stringify(createTestIdioms(5))));
     await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(getCardNames()).toEqual(['戊']);

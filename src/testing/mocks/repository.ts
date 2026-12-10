@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { vi } from 'vitest';
-import { createTemporaryDirectory } from './entries';
+import { createTemporaryDirectory } from './idiomEntries';
 
 type CommitOptions = {
   name?: string;

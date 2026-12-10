@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'vitest';
-import { createTestEntries } from '@/testing/mocks/entries';
+import { createTestIdiomEntries } from '@/testing/mocks/idiomEntries';
 import { getIdiomListPageStaticProps } from './IdiomListPageStaticProps';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
@@ -11,7 +11,9 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal()),
     get idiomEntries() {
-      return site.entries as ReturnType<typeof createTestEntries>['entries'];
+      return site.entries as ReturnType<
+        typeof createTestIdiomEntries
+      >['entries'];
     },
   }),
 );
@@ -19,7 +21,7 @@ vi.mock(
 describe('list page', () => {
   it('should hold the newest 8 entries and the count, and leave out a draft', () => {
     const names = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    site.entries = createTestEntries({
+    site.entries = createTestIdiomEntries({
       ...Object.fromEntries(
         names.map((name) => [
           `甲${name}`,

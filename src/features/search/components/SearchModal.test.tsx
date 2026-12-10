@@ -1,7 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummaries } from '@/testing/mocks/summaries';
+import { createTestIdioms } from '@/testing/mocks/idioms';
 import { act, render, screen, waitFor } from '@/testing/test-utils';
 import { SearchModal } from './SearchModal';
 
@@ -143,7 +143,7 @@ describe('SearchModal', () => {
     it('selects one result at a time, even when they look the same', async () => {
       setupFetchMock({
         scenario: 'success',
-        summaries: createSummaries(2).map((summary) => ({
+        summaries: createTestIdioms(2).map((summary) => ({
           ...summary,
           term: '水',
         })),
@@ -250,7 +250,7 @@ describe('SearchModal', () => {
     };
 
     const createWater = (count: number) =>
-      createSummaries(count).map((summary) => ({
+      createTestIdioms(count).map((summary) => ({
         ...summary,
         term: `水${summary.fileName}`,
       }));
@@ -419,7 +419,7 @@ describe('SearchModal', () => {
     const searchFor = async (count: number) => {
       setupFetchMock({
         scenario: 'success',
-        summaries: createSummaries(count).map((summary) => ({
+        summaries: createTestIdioms(count).map((summary) => ({
           ...summary,
           term: `水${summary.fileName}`,
         })),

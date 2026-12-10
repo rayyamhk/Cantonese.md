@@ -1,6 +1,6 @@
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 
-export const createSummary = (
+export const createTestIdiom = (
   fileName: string,
   overrides: Partial<Idiom> = {},
 ): Idiom => ({
@@ -18,7 +18,7 @@ export const createSummary = (
 });
 
 // Named 001, 002, ... from newest to oldest
-export const createSummaries = (count: number) =>
+export const createTestIdioms = (count: number) =>
   Array.from({ length: count }, (_, index) =>
-    createSummary(String(index + 1).padStart(3, '0')),
+    createTestIdiom(String(index + 1).padStart(3, '0')),
   );

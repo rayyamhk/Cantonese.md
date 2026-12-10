@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
 const renderHero = (overrides: Partial<Idiom>) =>
   render(
     <HeroSection
-      entry={{ ...createSummary('菠蘿雞', overrides), content: '內容' }}
+      entry={{ ...createTestIdiom('菠蘿雞', overrides), content: '內容' }}
       jyutping={{
         isPressed: false,
         isLoading: false,

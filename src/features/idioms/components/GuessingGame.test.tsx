@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, within } from '@/testing/test-utils';
 import { GuessingGame } from './GuessingGame';
 
 // Each answer differs from the others, so a test can tell which option is right
 const summaries = Array.from({ length: 12 }, (_, index) =>
-  createSummary(`謎面${index + 1}`, {
+  createTestIdiom(`謎面${index + 1}`, {
     termJyutping: `mai4 min6 ${index + 1}`,
     answer: `謎底${index + 1}`,
     answerJyutping: `mai4 dai2 ${index + 1}`,

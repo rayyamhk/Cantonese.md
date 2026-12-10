@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
 import { IdiomListPage as ListPage } from './IdiomListPage';
 
@@ -23,7 +23,7 @@ vi.mock(import('@/features/idioms/components/GuessingGame'), () => ({
 
 // 20 entries, newest first, whose Jyutping order is the reverse
 const summaries = Array.from({ length: 20 }, (_, index) =>
-  createSummary(String(index + 1).padStart(3, '0'), {
+  createTestIdiom(String(index + 1).padStart(3, '0'), {
     createdAt: new Date(Date.UTC(2026, 0, 20 - index)).toISOString(),
     termJyutping: `zi${String.fromCharCode(122 - index)}1`,
   }),

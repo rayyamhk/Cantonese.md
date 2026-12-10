@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createTemporaryDirectory } from '@/testing/mocks/entries';
+import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
 import { createTestRepository } from '@/testing/mocks/repository';
 import { createEntryHistory } from './entryHistory';
 

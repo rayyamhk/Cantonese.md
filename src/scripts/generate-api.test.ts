@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { entryHistory } from '@/features/idioms/lib/entryHistory';
 import {
   createTemporaryDirectory,
-  createTestEntries,
-} from '@/testing/mocks/entries';
+  createTestIdiomEntries,
+} from '@/testing/mocks/idiomEntries';
 import { main } from './generate-api';
 
 // Where the site serves the idiom summaries, written out here so that a mistake
@@ -29,7 +29,7 @@ describe('main', () => {
   });
 
   it('should write the API file of the idioms', () => {
-    const { entries } = createTestEntries({ 賣魚佬沖涼: {}, 菠蘿雞: {} });
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {}, 菠蘿雞: {} });
     const outputDirectory = createTemporaryDirectory();
 
     expect(main({ entries, outputDirectory })).toBe(0);
@@ -43,7 +43,7 @@ describe('main', () => {
   });
 
   it('should keep the order of the fields in the API file', () => {
-    const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
     const outputDirectory = createTemporaryDirectory();
 
     main({ entries, outputDirectory });
@@ -68,7 +68,7 @@ describe('main', () => {
   });
 
   it('should report every problem and write nothing when an entry is invalid', () => {
-    const { entries, getRelativePath } = createTestEntries({
+    const { entries, getRelativePath } = createTestIdiomEntries({
       賣魚佬沖涼: {},
       菠蘿雞: { termJyutping: 'invalid', content: '' },
     });
@@ -87,7 +87,7 @@ describe('main', () => {
   });
 
   it('should report problems but write the valid entries when asked to skip', () => {
-    const { entries, getRelativePath } = createTestEntries({
+    const { entries, getRelativePath } = createTestIdiomEntries({
       賣魚佬沖涼: {},
       菠蘿雞: { content: '' },
     });
@@ -106,7 +106,7 @@ describe('main', () => {
   });
 
   it('should report incomplete history and write nothing', () => {
-    const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
     const outputDirectory = createTemporaryDirectory();
     vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
 
@@ -117,7 +117,7 @@ describe('main', () => {
   });
 
   it('should report incomplete history along with invalid entries', () => {
-    const { entries, getRelativePath } = createTestEntries({
+    const { entries, getRelativePath } = createTestIdiomEntries({
       菠蘿雞: { content: '' },
     });
     vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
@@ -131,7 +131,7 @@ describe('main', () => {
   });
 
   it('should report incomplete history but write the entries when asked to skip', () => {
-    const { entries } = createTestEntries({ 賣魚佬沖涼: {} });
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
     const outputDirectory = createTemporaryDirectory();
     vi.spyOn(entryHistory, 'findProblem').mockReturnValue('No history');
 

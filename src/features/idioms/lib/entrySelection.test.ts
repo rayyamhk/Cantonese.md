@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSummaries, createSummary } from '@/testing/mocks/summaries';
+import { createTestIdioms, createTestIdiom } from '@/testing/mocks/idioms';
 import {
   getPage,
   getSuggestions,
@@ -15,16 +15,16 @@ const getFileNames = (summaries: Idiom[]) =>
 
 describe('sortEntries', () => {
   const entries = [
-    createSummary('b', {
+    createTestIdiom('b', {
       createdAt: '2026-01-02T00:00:00.000Z',
       termJyutping: 'zi6',
     }),
-    createSummary('c', {
+    createTestIdiom('c', {
       // Later than b as text, but earlier as a point in time
       createdAt: '2026-01-02T07:00:00.000+08:00',
       termJyutping: 'aa3',
     }),
-    createSummary('a', {
+    createTestIdiom('a', {
       createdAt: '2026-01-03T00:00:00.000Z',
       termJyutping: 'mou5',
     }),
@@ -42,18 +42,18 @@ describe('sortEntries', () => {
   it.each<EntryOrder>(['newest', 'oldest', 'jyutping-asc', 'jyutping-desc'])(
     'should settle ties in "%s" by file name',
     (order) => {
-      const tied = ['b', 'c', 'a'].map((fileName) => createSummary(fileName));
+      const tied = ['b', 'c', 'a'].map((fileName) => createTestIdiom(fileName));
       expect(getFileNames(sortEntries(tied, order))).toEqual(['a', 'b', 'c']);
     },
   );
 
   it('should ignore later updates', () => {
     const entries = [
-      createSummary('old', {
+      createTestIdiom('old', {
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-03T00:00:00.000Z',
       }),
-      createSummary('new', {
+      createTestIdiom('new', {
         createdAt: '2026-01-02T00:00:00.000Z',
         updatedAt: '2026-01-02T00:00:00.000Z',
       }),
@@ -71,8 +71,8 @@ describe('sortEntries', () => {
   it('should sort Jyutping by plain character order', () => {
     // A language-aware comparison puts "a" before "B"
     const entries = [
-      createSummary('1', { termJyutping: 'B' }),
-      createSummary('2', { termJyutping: 'a' }),
+      createTestIdiom('1', { termJyutping: 'B' }),
+      createTestIdiom('2', { termJyutping: 'a' }),
     ];
     expect(getFileNames(sortEntries(entries, 'jyutping-asc'))).toEqual([
       '1',
@@ -89,7 +89,7 @@ describe('sortEntries', () => {
 
 describe('getPage', () => {
   it('should return 8 sorted entries per page', () => {
-    const entries = createSummaries(20).toReversed();
+    const entries = createTestIdioms(20).toReversed();
 
     expect(
       getFileNames(getPage(entries, { order: 'newest', page: 1 })),
@@ -114,7 +114,7 @@ describe('getTotalPages', () => {
 
 describe('getSuggestions', () => {
   it('should suggest the newest four without a current entry', () => {
-    const entries = createSummaries(20).toReversed();
+    const entries = createTestIdioms(20).toReversed();
     expect(getFileNames(getSuggestions(entries))).toEqual([
       '001',
       '002',
@@ -124,7 +124,7 @@ describe('getSuggestions', () => {
   });
 
   it('should suggest the entries 1, 4, 16 and 64 places later', () => {
-    const entries = createSummaries(241).toReversed();
+    const entries = createTestIdioms(241).toReversed();
     expect(getFileNames(getSuggestions(entries, '100'))).toEqual([
       '101',
       '104',
@@ -134,7 +134,7 @@ describe('getSuggestions', () => {
   });
 
   it('should wrap around at the end', () => {
-    const entries = createSummaries(241);
+    const entries = createTestIdioms(241);
     expect(getFileNames(getSuggestions(entries, '241'))).toEqual([
       '001',
       '004',
@@ -144,7 +144,7 @@ describe('getSuggestions', () => {
   });
 
   it('should fill up with the next entries when there are few', () => {
-    expect(getFileNames(getSuggestions(createSummaries(10), '009'))).toEqual([
+    expect(getFileNames(getSuggestions(createTestIdioms(10), '009'))).toEqual([
       '010',
       '003',
       '001',
@@ -158,7 +158,7 @@ describe('getSuggestions', () => {
     [4, 3],
     [5, 4],
   ])('should suggest what is left of %i entries', (count, expected) => {
-    const suggestions = getSuggestions(createSummaries(count), '001');
+    const suggestions = getSuggestions(createTestIdioms(count), '001');
     expect(suggestions).toHaveLength(expected);
     expect(getFileNames(suggestions)).not.toContain('001');
   });
@@ -166,7 +166,7 @@ describe('getSuggestions', () => {
   it.each([5, 10, 64, 65, 66, 241])(
     'should suggest each of %i entries four times, never by itself',
     (count) => {
-      const entries = createSummaries(count);
+      const entries = createTestIdioms(count);
       const suggested = entries.flatMap(({ fileName }) => {
         const fileNames = getFileNames(getSuggestions(entries, fileName));
         expect(fileNames).not.toContain(fileName);
@@ -181,7 +181,7 @@ describe('getSuggestions', () => {
   );
 
   it('should lead to each of 241 entries within 8 clicks of the list page', () => {
-    const entries = createSummaries(241);
+    const entries = createTestIdioms(241);
     const reached = new Set(
       getFileNames(getPage(entries, { order: 'newest', page: 1 })),
     );
@@ -201,7 +201,7 @@ describe('getSuggestions', () => {
 
 describe('sampleSuggestions', () => {
   it('should pick four different entries, never the current one', () => {
-    const entries = createSummaries(6);
+    const entries = createTestIdioms(6);
 
     for (let i = 0; i < 100; i++) {
       const fileNames = getFileNames(sampleSuggestions(entries, '001'));
@@ -212,13 +212,13 @@ describe('sampleSuggestions', () => {
 
   it('should pick what is left when there are few entries', () => {
     const fileNames = getFileNames(
-      sampleSuggestions(createSummaries(3), '001'),
+      sampleSuggestions(createTestIdioms(3), '001'),
     );
     expect(fileNames.toSorted()).toEqual(['002', '003']);
   });
 
   it('should give every selection the same chance', () => {
-    const entries = createSummaries(5);
+    const entries = createTestIdioms(5);
     const counts = new Map<string, number>();
 
     // Every combination of the four picks: 5 * 4 * 3 * 2 equally likely outcomes
@@ -238,7 +238,7 @@ describe('sampleSuggestions', () => {
   });
 
   it('should leave the original list alone', () => {
-    const entries = createSummaries(6);
+    const entries = createTestIdioms(6);
     sampleSuggestions(entries);
     expect(entries).toHaveLength(6);
   });

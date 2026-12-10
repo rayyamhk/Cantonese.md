@@ -6,7 +6,7 @@ import {
   type JyutpingConverter,
 } from '@/features/idioms/lib/jyutpingReadings';
 import { addresses } from '@/lib/addresses';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 const Entry = ({ term }: { term: string }) => {
-  const entry = { ...createSummary(term), content: '內容' };
+  const entry = { ...createTestIdiom(term), content: '內容' };
   const jyutping = useJyutpingReadings(addresses.idiom(entry.fileName).path);
   return (
     <HeroSection entry={entry} jyutping={jyutping}>

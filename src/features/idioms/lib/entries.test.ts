@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { toTemplate } from '@/scripts/generate-content';
-import { createTestEntries } from '@/testing/mocks/entries';
+import { createTestIdiomEntries } from '@/testing/mocks/idiomEntries';
 import { formatProblems } from './entries';
 import { idiomTemplate } from './idiomTemplate';
 
@@ -10,7 +10,7 @@ const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
 
 describe('get', () => {
   it('should return an entry with its history and article', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       賣魚佬沖涼: { content: '# 賣魚佬沖涼' },
     });
 
@@ -30,12 +30,12 @@ describe('get', () => {
   });
 
   it('should return undefined when there is no such file', () => {
-    const { entries } = createTestEntries({ 菠蘿雞: {} });
+    const { entries } = createTestIdiomEntries({ 菠蘿雞: {} });
     expect(entries.get('賣魚佬沖涼')).toBeUndefined();
   });
 
   it('should only throw for the entry that has problems', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       菠蘿雞: {},
       賣魚佬沖涼: { termJyutping: 'invalid' },
     });
@@ -47,7 +47,7 @@ describe('get', () => {
   });
 
   it('should throw for both entries that share an id', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       菠蘿雞: { id: 'aaaaaaaaaaaa' },
       賣魚佬沖涼: { id: 'aaaaaaaaaaaa' },
     });
@@ -57,7 +57,7 @@ describe('get', () => {
   });
 
   it('should see files that were edited, added or deleted since the last read', () => {
-    const { entries, writeIdiom, deleteIdiom } = createTestEntries({
+    const { entries, writeIdiom, deleteIdiom } = createTestIdiomEntries({
       菠蘿雞: { content: '舊內容' },
     });
     expect(entries.get('菠蘿雞')?.content).toBe('舊內容');
@@ -75,7 +75,7 @@ describe('get', () => {
 
 describe('list', () => {
   it('should return summaries without articles, newest first', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       甲: { createdAt: '2026-01-02T00:00:00.000Z' },
       乙: { createdAt: '2026-01-03T00:00:00.000Z' },
       // Later than 乙 as text, but earlier as a point in time
@@ -92,7 +92,7 @@ describe('list', () => {
   });
 
   it('should throw when any entry has problems', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       菠蘿雞: {},
       賣魚佬沖涼: { content: '' },
     });
@@ -100,7 +100,7 @@ describe('list', () => {
   });
 
   it('should leave out entries with problems when asked to', () => {
-    const { entries } = createTestEntries({
+    const { entries } = createTestIdiomEntries({
       菠蘿雞: {},
       賣魚佬沖涼: { content: '' },
     });
@@ -112,7 +112,7 @@ describe('list', () => {
 
 describe('fileNames', () => {
   it('should include entries with problems but not other files', () => {
-    const { entries, writeFile } = createTestEntries({
+    const { entries, writeFile } = createTestIdiomEntries({
       賣魚佬沖涼: { content: '' },
     });
     writeFile('菠蘿雞.md.backup', '');
@@ -121,7 +121,7 @@ describe('fileNames', () => {
   });
 
   it('should be empty without a folder', () => {
-    const { entries, deleteFolder } = createTestEntries({});
+    const { entries, deleteFolder } = createTestIdiomEntries({});
     deleteFolder();
 
     expect(entries.fileNames()).toEqual([]);
@@ -131,35 +131,35 @@ describe('fileNames', () => {
 describe('problems', () => {
   const getMessages = ({
     entries,
-  }: Pick<ReturnType<typeof createTestEntries>, 'entries'>) =>
+  }: Pick<ReturnType<typeof createTestIdiomEntries>, 'entries'>) =>
     entries.problems().map(({ message }) => message);
 
   it('should be empty when every entry is valid', () => {
     expect(
-      getMessages(createTestEntries({ 菠蘿雞: {}, 賣魚佬沖涼: {} })),
+      getMessages(createTestIdiomEntries({ 菠蘿雞: {}, 賣魚佬沖涼: {} })),
     ).toEqual([]);
   });
 
   it('should report frontmatter that does not satisfy the schema', () => {
-    expect(getMessages(createTestEntries({ 菠蘿雞: { id: 'short' } }))).toEqual(
-      ['id: Invalid ID format'],
-    );
+    expect(
+      getMessages(createTestIdiomEntries({ 菠蘿雞: { id: 'short' } })),
+    ).toEqual(['id: Invalid ID format']);
   });
 
   it('should report a file name that does not match the term', () => {
     expect(
-      getMessages(createTestEntries({ 菠蘿雞: { term: '賣魚佬沖涼' } })),
+      getMessages(createTestIdiomEntries({ 菠蘿雞: { term: '賣魚佬沖涼' } })),
     ).toEqual(['term: "賣魚佬沖涼" does not match the file name']);
   });
 
   it('should report an empty article', () => {
     expect(
-      getMessages(createTestEntries({ 菠蘿雞: { content: '\n \n' } })),
+      getMessages(createTestIdiomEntries({ 菠蘿雞: { content: '\n \n' } })),
     ).toEqual(['The article is empty']);
   });
 
   it('should report a shared id on both entries', () => {
-    const testEntries = createTestEntries({
+    const testEntries = createTestIdiomEntries({
       菠蘿雞: { id: 'aaaaaaaaaaaa' },
       賣魚佬沖涼: { id: 'aaaaaaaaaaaa' },
     });
@@ -174,13 +174,13 @@ describe('problems', () => {
   });
 
   it('should report a folder without entries', () => {
-    expect(getMessages(createTestEntries({}))).toEqual([
+    expect(getMessages(createTestIdiomEntries({}))).toEqual([
       'There are no entries',
     ]);
   });
 
   it('should report malformed YAML every time it is read', () => {
-    const testEntries = createTestEntries({ 菠蘿雞: {} });
+    const testEntries = createTestIdiomEntries({ 菠蘿雞: {} });
     testEntries.writeFile('賣魚佬沖涼.md', MALFORMED_YAML);
     const message = expect.stringMatching(/^Unable to read the frontmatter: ./);
 
@@ -189,7 +189,7 @@ describe('problems', () => {
   });
 
   it('should report a new file from the template as a draft', () => {
-    const testEntries = createTestEntries({ 菠蘿雞: {} });
+    const testEntries = createTestIdiomEntries({ 菠蘿雞: {} });
     testEntries.writeFile('賣魚佬沖涼.md', toTemplate(idiomTemplate));
 
     expect(getMessages(testEntries)).toEqual([
@@ -203,7 +203,7 @@ describe('problems', () => {
   });
 
   it('should report every problem at once', () => {
-    const testEntries = createTestEntries({
+    const testEntries = createTestIdiomEntries({
       菠蘿雞: { term: '賣魚佬沖涼', termJyutping: 'invalid', content: '' },
     });
 

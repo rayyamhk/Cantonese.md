@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSummaries, createSummary } from '@/testing/mocks/summaries';
+import { createTestIdioms, createTestIdiom } from '@/testing/mocks/idioms';
 import {
   choose,
   getScoreMessage,
@@ -13,12 +13,12 @@ import {
 // Entries named after their answers, so a test can read which answers were offered
 const withAnswers = (answers: string[]) =>
   answers.map((answer, index) =>
-    createSummary(`${index + 1}`.padStart(3, '0'), { answer }),
+    createTestIdiom(`${index + 1}`.padStart(3, '0'), { answer }),
   );
 
 describe('startRound', () => {
   it('should offer the answer of each entry among its options', () => {
-    let round = startRound(createSummaries(30));
+    let round = startRound(createTestIdioms(30));
     while (round.phase !== 'finished') {
       expect(round.question.options).toContain(round.question.entry.answer);
       round = moveOn(choose(round, round.question.entry.answer));

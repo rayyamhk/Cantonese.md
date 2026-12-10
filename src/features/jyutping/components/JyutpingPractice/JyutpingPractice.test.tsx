@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 
@@ -17,7 +17,7 @@ const numbers = [
   ['六', 'luk6'],
 ] as const;
 const summaries = numbers.map(([character, syllable]) =>
-  createSummary(`謎面${character}`, {
+  createTestIdiom(`謎面${character}`, {
     term: `謎面${character}`,
     termJyutping: `mai4 min6 ${syllable}`,
     answer: `謎底${character}`,

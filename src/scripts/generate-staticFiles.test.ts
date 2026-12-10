@@ -5,12 +5,12 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createTemporaryDirectory,
-  createTestEntries,
-} from '@/testing/mocks/entries';
+  createTestIdiomEntries,
+} from '@/testing/mocks/idiomEntries';
 import { main } from './generate-staticFiles';
 
 const createOptions = () => ({
-  entries: createTestEntries({
+  entries: createTestIdiomEntries({
     賣魚佬沖涼: {
       createdAt: '2026-04-02T00:00:00.000Z',
       updatedAt: '2026-04-15T00:00:00.000Z',

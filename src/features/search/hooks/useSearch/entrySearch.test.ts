@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { findMatches } from './entrySearch';
 
-const 啞仔 = createSummary('啞仔食黃蓮', {
+const 啞仔 = createTestIdiom('啞仔食黃蓮', {
   termJyutping: 'aa2 zai2 sik6 wong4 lin4',
   answer: '有苦自己知',
   answerJyutping: 'jau5 fu2 zi6 gei2 zi1',
 });
-const 賣魚佬 = createSummary('賣魚佬沖涼', {
+const 賣魚佬 = createTestIdiom('賣魚佬沖涼', {
   termJyutping: 'maai6 jyu4 lou2 cung1 loeng4',
   answer: '冇聲氣',
   answerJyutping: 'mou5 seng1 hei3',
 });
-const 石罅米 = createSummary('石罅米', {
+const 石罅米 = createTestIdiom('石罅米', {
   termJyutping: 'sek6 laa3 mai5',
   answer: '畀雞啄',
   answerJyutping: 'bei2 gai1 doek3',
 });
 
-const 卡拉OK = createSummary('卡拉OK，唱歌', {
+const 卡拉OK = createTestIdiom('卡拉OK，唱歌', {
   termJyutping: 'kaa1 laai1 ou1 kei1 coeng3 go1',
   answer: '大聲',
   answerJyutping: 'daai6 seng1',
 });
 
-const 牡丹 = createSummary('牛𡁻牡丹', {
+const 牡丹 = createTestIdiom('牛𡁻牡丹', {
   termJyutping: 'ngau4 ziu6 maau5 daan1',
   answer: '唔知花定草',
   answerJyutping: 'm4 zi1 faa1 ding6 cou2',
@@ -123,7 +123,7 @@ describe('order', () => {
   const rank = (query: string, ...idioms: Partial<Idiom>[]) =>
     findMatches(
       idioms.map((idiom, index) =>
-        createSummary(String(index + 1), {
+        createTestIdiom(String(index + 1), {
           term: '天地',
           termJyutping: 'tin1 dei6',
           answer: '日月',

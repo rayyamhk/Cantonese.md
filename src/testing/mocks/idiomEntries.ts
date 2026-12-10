@@ -22,7 +22,7 @@ export const createTemporaryDirectory = () => {
 
 // Writes each idiom to a real Markdown file, keyed by file name.
 // An idiom is valid unless the test overrides one of its fields.
-export const createTestEntries = (idioms: Record<string, TestIdiom>) => {
+export const createTestIdiomEntries = (idioms: Record<string, TestIdiom>) => {
   const directory = createTemporaryDirectory();
   const histories = new Map<string, EntryHistory>();
   let idiomCount = 0;

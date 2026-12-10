@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSummary } from '@/testing/mocks/summaries';
+import { createTestIdiom } from '@/testing/mocks/idioms';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
 import { useIdiomSummaries, useLoadIdiomSummaries } from './useIdiomSummaries';
 
 type Reply = 'loaded' | 'failed' | 'loading';
 
-const idiom = createSummary('水浸眼眉');
+const idiom = createTestIdiom('水浸眼眉');
 
 const bodies: Record<string, unknown> = {
   '/api/idioms.json': [idiom],

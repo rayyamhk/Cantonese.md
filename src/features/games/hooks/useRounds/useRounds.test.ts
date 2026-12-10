@@ -9,7 +9,7 @@ import {
 } from '@/features/games/lib/round';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { setupFetchMock } from '@/testing/mocks/fetch';
-import { createSummaries } from '@/testing/mocks/summaries';
+import { createTestIdioms } from '@/testing/mocks/idioms';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
 import { useRounds } from './useRounds';
 
@@ -27,7 +27,7 @@ const KEY = 'test-rounds-best-score';
 const answer = (isRight: boolean) => (round: GameRound) =>
   rounds.answer(round, null, isRight);
 
-const summaries = createSummaries(12);
+const summaries = createTestIdioms(12);
 
 const renderRounds = (
   toPool: (idioms: Idiom[]) => Idiom[] = (idioms) => idioms,
