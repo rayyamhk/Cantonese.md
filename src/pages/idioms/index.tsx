@@ -10,14 +10,14 @@ import {
   routeHandlers,
   type ListPageProps,
 } from '@/configurations/routeHandlers';
-import { seoProviders } from '@/configurations/seoProviders';
+import { idiomListSeo } from '@/features/idioms/idiomSeo';
 
 export default function IdiomListPage({
   firstPage,
   entryCount,
 }: ListPageProps<'idioms'>) {
   return (
-    <Layout seo={seoProviders.idioms.listPage()}>
+    <Layout seo={idiomListSeo()}>
       <Section className="flex max-w-4xl flex-col items-center gap-8">
         <Backdrop />
         <Typography variant="h1">{contentRegistry.idioms.label}</Typography>

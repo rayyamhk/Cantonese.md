@@ -7,7 +7,7 @@ import {
   routeHandlers,
   type DetailPageProps,
 } from '@/configurations/routeHandlers';
-import { seoProviders } from '@/configurations/seoProviders';
+import { idiomEntrySeo } from '@/features/idioms/idiomSeo';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
@@ -16,7 +16,7 @@ export default function IdiomPage({
   entry,
   suggestions,
 }: DetailPageProps<'idioms'>) {
-  const seo = seoProviders.idioms.detailPage(entry);
+  const seo = idiomEntrySeo(entry);
   const jyutping = useJyutping(addresses.entry(entry).path);
 
   return (

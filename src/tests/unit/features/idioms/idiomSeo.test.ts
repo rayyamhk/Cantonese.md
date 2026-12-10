@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { seoProviders } from '@/configurations/seoProviders';
 import type { Entry } from '@/configurations/types';
+import { idiomEntrySeo, idiomListSeo } from '@/features/idioms/idiomSeo';
 import { addresses } from '@/lib/addresses';
 import type { SeoMeta } from '@/lib/pageSeo';
 
@@ -27,8 +27,8 @@ const findNode = (seo: SeoMeta, type: string): any =>
   seo.jsonLd['@graph'].find((node) => node['@type'] === type);
 
 describe('idiom SEO', () => {
-  const listPage = seoProviders.idioms.listPage();
-  const detailPage = seoProviders.idioms.detailPage(idiom);
+  const listPage = idiomListSeo();
+  const detailPage = idiomEntrySeo(idiom);
 
   it('should use the canonical address of each page', () => {
     expect(listPage.canonicalUrl).toBe(addresses.list('idioms').canonicalUrl);
@@ -73,7 +73,7 @@ describe('idiom SEO', () => {
     ['ends with a period', '形容人孤寒。靠佔人便宜得到好處。'],
     ['does not end with a period', '形容人孤寒。靠佔人便宜得到好處'],
   ])('should describe an idiom whose explanation %s', (_, explanation) => {
-    const seo = seoProviders.idioms.detailPage({ ...idiom, explanation });
+    const seo = idiomEntrySeo({ ...idiom, explanation });
     const description =
       '粵語歇後語「菠蘿雞──靠黐」，形容人孤寒。靠佔人便宜得到好處。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。';
 

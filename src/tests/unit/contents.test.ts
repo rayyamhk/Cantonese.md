@@ -5,7 +5,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contentRegistry, contentTypes } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
-import { seoProviders } from '@/configurations/seoProviders';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
 import { entries, formatProblems } from '@/lib/entries';
 import { findMatches } from '@/lib/entrySearch';
@@ -104,16 +103,6 @@ describe('Content type registration completeness', () => {
         missing,
         `Content type "${contentType}" is missing pages in src/pages/${contentType}`,
       ).toEqual([]);
-    },
-  );
-
-  it.each(contentTypeDirectories)(
-    'should ensure content type "%s" is registered in seoProviders',
-    (contentType) => {
-      expect(
-        contentType in seoProviders,
-        `Content type "${contentType}" is missing from seoProviders`,
-      ).toBe(true);
     },
   );
 });
