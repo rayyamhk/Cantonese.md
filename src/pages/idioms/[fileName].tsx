@@ -3,19 +3,17 @@ import { HeroSection } from '@/components/content/HeroSection';
 import { Layout } from '@/components/Layout';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { Typography } from '@/components/ui/Typography';
-import {
-  routeHandlers,
-  type DetailPageProps,
-} from '@/configurations/routeHandlers';
 import { idiomEntrySeo } from '@/features/idioms/idiomSeo';
+import {
+  getIdiomStaticPaths,
+  getIdiomStaticProps,
+  type IdiomPageProps,
+} from '@/features/idioms/idiomStaticProps';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { useJyutping } from '@/hooks/useJyutping';
 import { addresses } from '@/lib/addresses';
 
-export default function IdiomPage({
-  entry,
-  suggestions,
-}: DetailPageProps<'idioms'>) {
+export default function IdiomPage({ entry, suggestions }: IdiomPageProps) {
   const seo = idiomEntrySeo(entry);
   const jyutping = useJyutping(addresses.entry(entry).path);
 
@@ -43,6 +41,6 @@ export default function IdiomPage({
   );
 }
 
-export const getStaticPaths = routeHandlers.getDetailPageStaticPaths('idioms');
+export const getStaticPaths = getIdiomStaticPaths;
 
-export const getStaticProps = routeHandlers.getDetailPageStaticProps('idioms');
+export const getStaticProps = getIdiomStaticProps;

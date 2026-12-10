@@ -6,16 +6,16 @@ import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { contentRegistry } from '@/configurations/registry';
-import {
-  routeHandlers,
-  type ListPageProps,
-} from '@/configurations/routeHandlers';
 import { idiomListSeo } from '@/features/idioms/idiomSeo';
+import {
+  getIdiomListStaticProps,
+  type IdiomListPageProps,
+} from '@/features/idioms/idiomStaticProps';
 
 export default function IdiomListPage({
   firstPage,
   entryCount,
-}: ListPageProps<'idioms'>) {
+}: IdiomListPageProps) {
   return (
     <Layout seo={idiomListSeo()}>
       <Section className="flex max-w-4xl flex-col items-center gap-8">
@@ -39,4 +39,4 @@ export default function IdiomListPage({
   );
 }
 
-export const getStaticProps = routeHandlers.getListPageStaticProps('idioms');
+export const getStaticProps = getIdiomListStaticProps;

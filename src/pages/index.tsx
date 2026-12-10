@@ -12,9 +12,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Typography } from '@/components/ui/Typography';
 import {
-  routeHandlers,
+  getHomeStaticProps,
   type HomePageProps,
-} from '@/configurations/routeHandlers';
+} from '@/features/home/homeStaticProps';
 import { IdiomSuggestions } from '@/features/idioms/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
@@ -29,7 +29,7 @@ export default function Home({ suggestions }: HomePageProps) {
   );
 }
 
-export const getStaticProps = routeHandlers.getHomePageStaticProps;
+export const getStaticProps = getHomeStaticProps;
 
 const seo = pageSeo({
   address: addresses.home,

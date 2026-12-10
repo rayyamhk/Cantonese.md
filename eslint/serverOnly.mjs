@@ -3,7 +3,8 @@
 // starts with a "// Server only" comment, and a test checks that this list
 // matches those comments.
 export const serverOnlyModules = [
-  '@/configurations/routeHandlers',
+  '@/features/home/homeStaticProps',
+  '@/features/idioms/idiomStaticProps',
   '@/lib/entries',
   '@/lib/entryHistory',
 ];

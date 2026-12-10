@@ -1,9 +1,12 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'vitest';
-import { routeHandlers } from '@/configurations/routeHandlers';
+import {
+  getIdiomListStaticProps,
+  getIdiomStaticProps,
+} from '@/features/idioms/idiomStaticProps';
 import type { Entries } from '@/lib/entries';
-import { createTestEntries } from '../mocks/entries';
+import { createTestEntries } from '@/tests/unit/mocks/entries';
 
 const site = vi.hoisted(() => ({ entries: undefined as unknown }));
 
@@ -23,24 +26,7 @@ const createSite = () => {
 };
 
 const getEntryPage = (fileName: string) =>
-  routeHandlers.getDetailPageStaticProps('idioms')({
-    params: { fileName },
-  });
-
-describe('home page', () => {
-  it('should suggest the newest entries and leave out a draft', () => {
-    createSite();
-
-    expect(routeHandlers.getHomePageStaticProps({})).toEqual({
-      props: {
-        suggestions: [
-          expect.objectContaining({ fileName: '甲' }),
-          expect.objectContaining({ fileName: '乙' }),
-        ],
-      },
-    });
-  });
-});
+  getIdiomStaticProps({ params: { fileName } });
 
 describe('entry page', () => {
   it('should suggest other entries and leave out a draft', () => {
@@ -78,7 +64,7 @@ describe('list page', () => {
       草稿: { content: '', createdAt: '2026-02-01T00:00:00.000Z' },
     }).entries;
 
-    expect(routeHandlers.getListPageStaticProps('idioms')({})).toEqual({
+    expect(getIdiomListStaticProps({})).toEqual({
       props: {
         firstPage: names
           .toReversed()
