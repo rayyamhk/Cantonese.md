@@ -1,7 +1,7 @@
 import { Backdrop } from '@/components/Backdrop';
-import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
+import { Layout } from '@/features/appShell/components/Layout';
 import { JyutpingPractice } from '@/features/jyutping/components/JyutpingPractice';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
 import { jyutpingPageSeo } from './JyutpingPageSeo';

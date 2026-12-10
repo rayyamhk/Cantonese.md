@@ -7,12 +7,12 @@ import {
   IconMail,
 } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
-import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Icon } from '@/components/ui/Icon';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
+import { Layout } from '@/features/appShell/components/Layout';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { pageSeo } from '@/lib/pageSeo';
 

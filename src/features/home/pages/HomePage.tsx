@@ -1,5 +1,4 @@
 import { IconArchive, IconBook, IconRobot } from '@tabler/icons-react';
-import { Layout } from '@/components/Layout';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
@@ -11,6 +10,7 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Typography } from '@/components/ui/Typography';
+import { Layout } from '@/features/appShell/components/Layout';
 import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { homePageSeo } from './HomePageSeo';
