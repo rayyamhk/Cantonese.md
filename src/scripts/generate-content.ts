@@ -1,10 +1,41 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { contentRegistry } from '@/configurations/registry';
 import { ContentTypeSchema } from '@/configurations/schemas/contentTypeSchema';
-import { templateProviders } from '@/configurations/templateProviders';
+import { idiomTemplate } from '@/features/idioms/idiomTemplate';
 import { getEntryFilePath } from '@/lib/entries';
+
+type TemplateObject = {
+  id: string;
+  [key: string]: string;
+};
+
+const ID_ALPHABET =
+  'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+const createRandomId = (length = 12) => {
+  const id = Array.from({ length }, () =>
+    ID_ALPHABET.charAt(crypto.randomInt(0, ID_ALPHABET.length)),
+  ).join('');
+
+  return id;
+};
+
+export const toTemplate = (templateObject: TemplateObject) => {
+  let template = '---\n';
+
+  Object.entries({ ...templateObject, id: createRandomId() }).forEach(
+    ([key, value]) => {
+      const computedValue = !!value ? ` ${value}` : '';
+      template += `${key}:${computedValue}\n`;
+    },
+  );
+  template += '---\n\n';
+
+  return template;
+};
 
 const toRelativePath = (absolutePath: string) =>
   path.relative(process.cwd(), absolutePath);
@@ -45,8 +76,7 @@ export const main = (
     return 1;
   }
 
-  const { generateTemplate } = templateProviders[safeContentType];
-  const template = generateTemplate();
+  const template = toTemplate(idiomTemplate);
 
   fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
   fs.writeFileSync(destinationPath, template, 'utf8');

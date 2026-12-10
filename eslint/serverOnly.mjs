@@ -4,7 +4,6 @@
 // matches those comments.
 export const serverOnlyModules = [
   '@/configurations/routeHandlers',
-  '@/configurations/templateProviders',
   '@/lib/entries',
   '@/lib/entryHistory',
 ];

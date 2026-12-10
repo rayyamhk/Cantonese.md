@@ -3,11 +3,8 @@
 import fs from 'node:fs';
 import { beforeEach, afterEach, expect, it, vi, describe } from 'vitest';
 import { contentTypes } from '@/configurations/registry';
-import {
-  templateProviders,
-  toTemplate,
-} from '@/configurations/templateProviders';
-import { main } from '@/scripts/generate-content';
+import { idiomTemplate } from '@/features/idioms/idiomTemplate';
+import { main, toTemplate } from '@/scripts/generate-content';
 
 vi.mock('node:fs', () => ({
   default: {
@@ -85,7 +82,7 @@ describe('main', () => {
       expect(exitCode).toBe(0);
       expect(writeFileSyncMock).toHaveBeenCalledWith(
         `/mock-cwd/src/contents/${contentType}/testFileName.md`,
-        templateProviders[contentType].generateTemplate(),
+        toTemplate(idiomTemplate),
         'utf8',
       );
       expect(console.log).toHaveBeenCalledWith(

@@ -1,8 +1,9 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { templateProviders } from '@/configurations/templateProviders';
+import { idiomTemplate } from '@/features/idioms/idiomTemplate';
 import { formatProblems } from '@/lib/entries';
+import { toTemplate } from '@/scripts/generate-content';
 import { createTestEntries } from '@/tests/unit/mocks/entries';
 
 const MALFORMED_YAML = '---\nterm: "unclosed\n---\n內容';
@@ -192,10 +193,7 @@ describe('problems', () => {
 
   it('should report a new file from the template as a draft', () => {
     const testEntries = createTestEntries({ 菠蘿雞: {} });
-    testEntries.writeFile(
-      '賣魚佬沖涼.md',
-      templateProviders.idioms.generateTemplate(),
-    );
+    testEntries.writeFile('賣魚佬沖涼.md', toTemplate(idiomTemplate));
 
     expect(getMessages(testEntries)).toEqual([
       'term: Invalid input: expected string, received null',
