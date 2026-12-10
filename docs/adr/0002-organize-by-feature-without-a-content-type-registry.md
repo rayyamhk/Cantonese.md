@@ -16,13 +16,13 @@ The folders split code by kind (`components/`, `hooks/`, `lib/`, `configurations
 
 **No registry until a second content type exists.** `src/configurations/`, the `ContentType` union and the `contentType` field of entry summaries go. Code that works whatever an entry holds stays generic, but takes what it needs as arguments: reading and validating the markdown, the entry history, sorting, pages and suggestions, and search matching. Code that spans content types today (search, the sitemap, `gen:api`, the header) imports from idioms directly. `addresses` stays the only place for addresses, with addresses of idioms instead of addresses of a content type. Public addresses and `/api/idioms.json` don't change.
 
-**Folders by feature.** Code lives in `src/features/<feature>/`, flat: components, hooks, logic and their tests side by side, split into folders only past about 15 files. Code that no one feature owns lives in `src/shared/` (`ui/`, `layout/`, `lib/`). The features are `idioms` (with its guessing game), `jyutpingPractice`, `games` (what both games share), `entries` (the generic machinery above), `search`, `theme` and `home`. Entries stay in `src/contents/`.
+**Folders by feature.** Code lives in `src/features/<feature>/`, split by kind inside the feature: `pages/` (the page components and their `getStaticProps`), `components/`, `hooks/` and `lib/`, each only where the feature has some. The features are `idioms` (with its guessing game, and the reading and selection of entries, since idioms are the only entries), `jyutping` (the page at `/jyutping`, which can hold more than its practice game), `games` (what both games share), `search`, `theme` and `home`. Components that no one feature owns, the Shadcn primitives and the layout among them, live in `src/components/`, and logic that no one feature owns in `src/lib/`. Entries stay in `src/contents/`.
 
 **Pages stay thin.** Next.js makes a route of every file in `src/pages/`, so a page only re-exports a page component and its `getStaticProps` from a feature, and the page's tests sit beside that component. Pages that are only copy, with no logic and no tests (`about-us`, `contribute`), keep it in the page file.
 
 **Tests beside the code.** Unit and integration tests sit beside what they test as `<name>.test.ts(x)`, including the tests of the lint rules in `eslint/`. Tests of the built site and tests in the browser test no one module, so they live in a top-level `tests/` (`tests/site/`, `tests/browser/`). Shared test helpers live in `src/testing/`.
 
-**No barrel files.** Features import each other's files directly, such as `@/features/entries/entrySelection`. An `index.ts` that re-exported a module that only runs at build time would let a component pull it into the browser, past the lint rule that stops it.
+**No barrel files.** Features import each other's files directly, such as `@/features/idioms/lib/entrySelection`. An `index.ts` that re-exported a module that only runs at build time would let a component pull it into the browser, past the lint rule that stops it.
 
 ## When a second content type arrives
 

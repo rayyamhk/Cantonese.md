@@ -25,21 +25,18 @@ eslint/                  # The project's own lint rules, such as the order of im
 public/
 ├── api/                 # The idiom summaries, written at build time to where `dataAddresses` says
 src/
+├── components/          # Components that no one feature owns: Shadcn primitives, the layout, load failures
 ├── contents/idioms/     # Primary data storage (Markdown files with frontmatter)
-├── features/            # One folder for each feature: its components, hooks, logic and tests side by side
-│   ├── idioms/          # Schema, template, cards, list and entry pages, SEO, search parts, the guessing game
-│   ├── jyutpingPractice/# The Jyutping practice page, its rules, phrases, board and reference
+├── features/            # One folder for each feature, split by kind
+│   ├── idioms/          # Entries and their history, schema, cards, list and entry pages, SEO, the guessing game
+│   ├── jyutping/        # The page at /jyutping: the Jyutping practice and the reference table
 │   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round, confetti
-│   ├── entries/         # Reading and validating entries, their history, selection, list address, pagination
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
 │   └── home/            # The home page
+├── lib/                 # Logic that no one feature owns: addresses, page SEO, utils
 ├── pages/               # Next.js routes (Page Router, SSG): each re-exports a page and its getStaticProps
 ├── scripts/             # Developer tooling (e.g., content generator, API generator, local server)
-├── shared/
-│   ├── ui/              # Core UI primitives (mostly from Shadcn)
-│   ├── layout/          # Layout, Header, Footer, SEO, Container, Section, Backdrop, Logo
-│   └── lib/             # What several features use: addresses, page SEO, Jyutping readings, utils
 ├── styles/              # Global CSS and Tailwind 4 configuration
 └── testing/             # The setup, helpers and mocks of the unit tests
 tests/
@@ -47,7 +44,17 @@ tests/
 └── browser/             # Browser tests, which open a build in Chromium
 ```
 
-A feature folder is flat until it has more than about 15 files. There are no barrel files: import each module by its own path. A file that only one feature uses goes in that feature, and one that several use goes in `shared/`.
+Inside a feature, code is split by kind, each folder only where the feature has some:
+
+```text
+src/features/<feature>/
+├── pages/               # Page components, and the getStaticProps and getStaticPaths that src/pages re-exports
+├── components/          # React components
+├── hooks/               # React hooks
+└── lib/                 # Logic with no UI
+```
+
+Each test sits beside the code it tests. There are no barrel files: import each module by its own path. A file that only one feature uses goes in that feature, and one that several use goes in `src/components/` or `src/lib/`.
 
 ## Data & Content Architecture
 
@@ -55,48 +62,48 @@ Idioms are the only content type. Their entries are Markdown files at `src/conte
 
 ### Idioms
 
-- **Schema (`src/features/idioms/idiomSchema.ts`)**: The frontmatter of an idiom, which extends `BaseFrontmatterSchema` (`src/features/entries/frontmatterSchemas.ts`) for the `id` and the Jyutping of the term.
-- **Entries (`src/features/idioms/idiomEntries.ts`)**: Reads the idioms with `createEntries`, given their folder, their schema and the field that each file name must equal.
-- **Pages (`IdiomListPage.tsx`, `IdiomPage.tsx`, `idiomStaticProps.ts`)**: The list page with the guessing game, and the entry page, with the `getStaticProps` and `getStaticPaths` that `src/pages/idioms/` re-exports.
-- **SEO (`src/features/idioms/idiomSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set and its terms), and the dates and authors of an entry.
-- **Search parts (`src/features/idioms/idiomSearchParts.ts`)**: The parts of an idiom that a search looks at, its term and answer, each with its Jyutping.
-- **Template (`src/features/idioms/idiomTemplate.ts`)**: The frontmatter that `pnpm gen:content <term>` writes into a new idiom, with a random `id`.
+- **Schema (`src/features/idioms/lib/idiomSchema.ts`)**: The frontmatter of an idiom, which extends `BaseFrontmatterSchema` (`src/features/idioms/lib/frontmatterSchemas.ts`) for the `id` and the Jyutping of the term.
+- **Entries (`src/features/idioms/lib/idiomEntries.ts`)**: Reads the idioms with `createEntries`, given their folder, their schema and the field that each file name must equal.
+- **Pages (`src/features/idioms/pages/`)**: The list page with the guessing game, and the entry page, with the `getStaticProps` and `getStaticPaths` that `src/pages/idioms/` re-exports.
+- **SEO (`src/features/idioms/lib/idiomSeo.ts`)**: What the idiom pages give `pageSeo`: their titles and descriptions, what each page is about in JSON-LD (a term set and its terms), and the dates and authors of an entry.
+- **Search parts (`src/features/idioms/lib/idiomSearchParts.ts`)**: The parts of an idiom that a search looks at, its term and answer, each with its Jyutping.
+- **Template (`src/features/idioms/lib/idiomTemplate.ts`)**: The frontmatter that `pnpm gen:content <term>` writes into a new idiom, with a random `id`.
 
 ### Entries at build time
 
 Only the build reads the markdown files and the Git history. The browser gets what it needs from the public JSON.
 
-- **Entries (`src/features/entries/entries.ts`)**: The only place that reads markdown files. `createEntries` validates every entry of one folder, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
-- **Entry history (`src/features/entries/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
-- **Validation (`src/features/entries/entries.ts`, `src/features/idioms/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem.
+- **Entries (`src/features/idioms/lib/entries.ts`)**: The only place that reads markdown files. `createEntries` validates every entry of one folder, adds its Git history, and supplies the result to the pages, the sitemap and the public JSON files. Those JSON files are output for the browser; build code never reads them back.
+- **Entry history (`src/features/idioms/lib/entryHistory.ts`)**: The only place that reads the Git history. It supplies when each entry was added, when it was last updated and who contributed to it, and keeps all three when a file is renamed or moved. `pnpm gen:api` (and so `pnpm build`) fails when the history is incomplete, for example in a shallow clone, while `pnpm dev` only warns.
+- **Validation (`src/features/idioms/lib/entries.ts`, `src/features/idioms/lib/contents.test.ts`)**: The entries module checks that every entry satisfies its schema, has a unique `id`, has a file name that matches its frontmatter, and has an article. `pnpm gen:api` (and so `pnpm build`) and `pnpm test:unit` fail and list every problem.
 
 ### Lists and search
 
 How a reader finds entries, in the HTML that the build writes and in the browser.
 
-- **Idiom summaries (`src/features/idioms/useIdiomSummaries.ts`)**: The only place that loads the idiom summaries in the browser, from the public JSON. It says whether they are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
-- **Entry selection (`src/features/entries/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
-- **List address (`src/features/entries/listAddress.ts`)**: The only place that reads a list's order and page from its address (`sort` and `page`), and changes them. It leaves out whatever is the default, gives anything the list cannot show the default instead, goes back to the first page for a new order, and keeps the rest of the address. The build puts the entries of the default address in the HTML, and `useList` (`src/features/idioms/useList.ts`) shows the entries for the address in the browser.
-- **Entry search (`src/features/search/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON, given the parts of each entry to look at.
+- **Idiom summaries (`src/features/idioms/hooks/useIdiomSummaries.ts`)**: The only place that loads the idiom summaries in the browser, from the public JSON. It says whether they are loading, failed or ready, and keeps a failure while it tries again. It also loads them on demand, sharing what it already has.
+- **Entry selection (`src/features/idioms/lib/entrySelection.ts`)**: The only place that sorts entries, splits them into pages, and picks suggestions. The build uses it to put the first page and the suggestions in the HTML, and the browser uses it for everything that depends on the visitor.
+- **List address (`src/features/idioms/lib/listAddress.ts`)**: The only place that reads a list's order and page from its address (`sort` and `page`), and changes them. It leaves out whatever is the default, gives anything the list cannot show the default instead, goes back to the first page for a new order, and keeps the rest of the address. The build puts the entries of the default address in the HTML, and `useList` (`src/features/idioms/hooks/useList.ts`) shows the entries for the address in the browser.
+- **Entry search (`src/features/search/lib/entrySearch.ts`)**: The only place that decides which entries match a search, and which match best. It runs in the browser on the public JSON, given the parts of each entry to look at.
 
 ### Every page
 
-- **Page SEO (`src/shared/lib/pageSeo.ts`)**: The only place that gives a page its SEO: the title, which it ends with the name of the site, the description, the canonical address, the Open Graph type, and the JSON-LD. It describes every page as a WebPage, gives it a breadcrumb from the home page when asked, links it to what the page is about, and on the home page alone describes the site and its publisher. A page gives it only what is its own.
-- **Theme (`src/features/theme/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
+- **Page SEO (`src/lib/pageSeo.ts`)**: The only place that gives a page its SEO: the title, which it ends with the name of the site, the description, the canonical address, the Open Graph type, and the JSON-LD. It describes every page as a WebPage, gives it a breadcrumb from the home page when asked, links it to what the page is about, and on the home page alone describes the site and its publisher. A page gives it only what is its own.
+- **Theme (`src/features/theme/lib/theme.ts`)**: The only place that decides whether the page is light or dark, from the reader's saved choice or else the device's setting. `src/pages/_document.tsx` runs it as an inline script before the page paints, so a page is never shown in the wrong theme first.
 
 ### Games
 
 Each game binds its own rules to the round that every game shares, and runs them on the page with the same hook, focus and end of a round.
 
-- **Round (`src/features/games/round.ts`)**: The rules every round of a game shares: it asks about 10 different items, each equally likely, then moves from asking to answered for each question; an answer cannot change; the score and the streak count right answers; and the round finishes with a score, celebrated from 80% right. A game binds its own rules once with `createRounds`: how an item becomes a question, and what the game keeps while asking and once answered. A round is plain data that each move turns into the next, so the rules are tested without a page.
-- **Rounds of a game (`src/features/games/useRounds.ts`)**: Runs a game's rounds on the page. It loads the idiom summaries, keeps a failure while it tries again, makes what the round asks about from them, plays each move the game makes on the round the last move left, saves the score as the move that ends the round is played, once, and starts another round. It says when a round should take the focus: every round the reader asked for, but not the first. A game gives it how to turn the summaries into items, how to start a round and the key of its best score, and keeps only its layout, the focus and the keys.
-- **Focus request (`src/features/games/useFocusRequest.ts`)**: Moves the focus where a move asks for it, once the page shows what the move changed, and again when asked twice for the same place. Both games ask it for the focus with each move, starting from where `useRounds` says a round should take the focus; each game only says where its places are.
-- **End of a round (`src/features/games/RoundEnd.tsx`)**: What every game shows once a round is over: the score, with confetti for a good one, the game's message, the best score and the button to play another, all read out at once. A game gives it the round, its verb and its message, and says where the score and the rest go on its own board.
-- **Best score (`src/features/games/bestScoreStore.ts`)**: The only place that keeps a game's best score, in the reader's browser and nowhere else. Each game names its own key, so the best scores of two games never mix. It treats blocked storage, or a value that no round can score, as no best score, and tells the game when another tab saves a new one. A game gives `useRounds` only its key: the hook saves the score, keeps it up to date and leaves it out of the page's HTML.
-- **Guessing game (`src/features/idioms/guessingGameRound.ts`)**: The rules of 估一估 on the idioms list page, on top of the round: which options each question offers, which choice it takes, how each option turned out, and the message for a score. The game on the page (`GuessingGame.tsx`) runs it with `useRounds`, shows it, and handles the focus, the keys and what screen readers hear.
-- **Jyutping practice (`src/features/jyutpingPractice/jyutpingGame.ts`)**: The rules of 粵拼練習, on top of the round: which phrases it can ask about, how what is typed under each character splits into syllables and when it can be submitted, how each syllable is graded against the reading, and the message for a score. The rules know nothing about where a phrase comes from. The game on the static page `/jyutping` (`JyutpingPractice.tsx`) runs it with `useRounds` from phrases made of idioms, shows it, and handles the focus, the keys and what screen readers hear.
-- **Jyutping practice phrases (`src/features/jyutpingPractice/jyutpingPhrases.ts`)**: Turns the terms and answers of idioms into phrases for the Jyutping practice, leaving out those the game cannot ask about and those it would ask twice.
-- **Jyutping reference (`src/features/jyutpingPractice/JyutpingReference.tsx`)**: What 粵拼對照表 under the Jyutping practice teaches, beside the table that shows it: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters. A test checks every example against to-jyutping, so a typo can't teach a wrong spelling.
+- **Round (`src/features/games/lib/round.ts`)**: The rules every round of a game shares: it asks about 10 different items, each equally likely, then moves from asking to answered for each question; an answer cannot change; the score and the streak count right answers; and the round finishes with a score, celebrated from 80% right. A game binds its own rules once with `createRounds`: how an item becomes a question, and what the game keeps while asking and once answered. A round is plain data that each move turns into the next, so the rules are tested without a page.
+- **Rounds of a game (`src/features/games/hooks/useRounds.ts`)**: Runs a game's rounds on the page. It loads the idiom summaries, keeps a failure while it tries again, makes what the round asks about from them, plays each move the game makes on the round the last move left, saves the score as the move that ends the round is played, once, and starts another round. It says when a round should take the focus: every round the reader asked for, but not the first. A game gives it how to turn the summaries into items, how to start a round and the key of its best score, and keeps only its layout, the focus and the keys.
+- **Focus request (`src/features/games/hooks/useFocusRequest.ts`)**: Moves the focus where a move asks for it, once the page shows what the move changed, and again when asked twice for the same place. Both games ask it for the focus with each move, starting from where `useRounds` says a round should take the focus; each game only says where its places are.
+- **End of a round (`src/features/games/components/RoundEnd.tsx`)**: What every game shows once a round is over: the score, with confetti for a good one, the game's message, the best score and the button to play another, all read out at once. A game gives it the round, its verb and its message, and says where the score and the rest go on its own board.
+- **Best score (`src/features/games/lib/bestScore.ts`)**: The only place that keeps a game's best score, in the reader's browser and nowhere else. Each game names its own key, so the best scores of two games never mix. It treats blocked storage, or a value that no round can score, as no best score, and tells the game when another tab saves a new one. A game gives `useRounds` only its key: the hook saves the score, keeps it up to date and leaves it out of the page's HTML.
+- **Guessing game (`src/features/idioms/lib/guessingGame.ts`)**: The rules of 估一估 on the idioms list page, on top of the round: which options each question offers, which choice it takes, how each option turned out, and the message for a score. The game on the page (`src/features/idioms/components/GuessingGame.tsx`) runs it with `useRounds`, shows it, and handles the focus, the keys and what screen readers hear.
+- **Jyutping practice (`src/features/jyutping/lib/jyutpingGame.ts`)**: The rules of 粵拼練習, on top of the round: which phrases it can ask about, how what is typed under each character splits into syllables and when it can be submitted, how each syllable is graded against the reading, and the message for a score. The rules know nothing about where a phrase comes from. The game on the static page `/jyutping` (`src/features/jyutping/components/JyutpingPractice.tsx`) runs it with `useRounds` from phrases made of idioms, shows it, and handles the focus, the keys and what screen readers hear.
+- **Jyutping practice phrases (`src/features/jyutping/lib/jyutpingPhrases.ts`)**: Turns the terms and answers of idioms into phrases for the Jyutping practice, leaving out those the game cannot ask about and those it would ask twice.
+- **Jyutping reference (`src/features/jyutping/components/JyutpingReference.tsx`)**: What 粵拼對照表 under the Jyutping practice teaches, beside the table that shows it: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters. A test checks every example against to-jyutping, so a typo can't teach a wrong spelling.
 
 ### Routing
 
@@ -104,7 +111,7 @@ A file in `src/pages/` only re-exports a page component, and its `getStaticProps
 
 The idioms have a list page at `/idioms` and an entry page at `/idioms/<fileName>`. Every markdown file at `src/contents/idioms/<fileName>.md` is statically generated at its address, because the entry page's `getStaticPaths` lists every idiom.
 
-Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/`, which gets its SEO from `pageSeo`, and an address in `staticPageAddresses` (`src/shared/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
+Static pages, such as the home page and the Jyutping practice at `/jyutping`, each have a file in `src/pages/`, which gets its SEO from `pageSeo`, and an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts them in the sitemap. A test checks that the two lists match.
 
 ### Content Entry Format
 
