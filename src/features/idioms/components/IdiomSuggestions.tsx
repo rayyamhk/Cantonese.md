@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
-import { LoadError } from '@/components/LoadError';
+import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -69,7 +69,7 @@ const SuggestionsSection = ({
     >
       <div className="flex flex-col items-center gap-8">
         <IdiomCardGrid idioms={entries} isBusy={isPending} />
-        {isError && <LoadError />}
+        {isError && <LoadFailure />}
         <ButtonLink href={addresses.idioms.path} variant="link">
           睇多啲
           <IconArrowRight />

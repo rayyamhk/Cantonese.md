@@ -1,29 +1,21 @@
-import { Button } from '@/components/ui/Button';
-import { LoadError } from './LoadError';
+import { Typography } from '@/components/ui/Typography';
+import { RetryButton, type RetryProps } from './RetryButton';
 
-type RetryProps = {
-  retry: () => void;
-  isRetrying: boolean;
+type LoadFailureProps = {
+  retry?: RetryProps['retry']; // Without it, there is nothing to press
+  isRetrying?: boolean;
 };
 
-// What shows in place of entries that fail to load: the list's page, or a
-// game's board
-export const LoadFailure = (props: RetryProps) => (
+// What shows in place of entries that fail to load: the list's page, a game's
+// board, or the suggestions
+export const LoadFailure = ({
+  retry,
+  isRetrying = false,
+}: LoadFailureProps) => (
   <>
-    <LoadError />
-    <RetryButton {...props} />
+    <Typography role="alert" className="text-destructive">
+      載入失敗，遲啲再試下。
+    </Typography>
+    {retry && <RetryButton retry={retry} isRetrying={isRetrying} />}
   </>
-);
-
-// Tries to load the entries again. It keeps the focus while it tries, so that
-// the reader is not lost, but cannot be pressed again until it is done.
-export const RetryButton = ({ retry, isRetrying }: RetryProps) => (
-  <Button
-    variant="outline"
-    onClick={retry}
-    disabled={isRetrying}
-    focusableWhenDisabled
-  >
-    再試
-  </Button>
 );

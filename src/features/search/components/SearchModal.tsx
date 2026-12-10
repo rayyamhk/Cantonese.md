@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 import { useRef, type ComponentProps } from 'react';
-import { RetryButton } from '@/components/LoadFailure';
+import { RetryButton } from '@/components/RetryButton';
 import { Badge } from '@/components/ui/Badge';
 import {
   Command,

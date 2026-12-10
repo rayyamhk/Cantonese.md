@@ -13,6 +13,16 @@ describe('LoadFailure', () => {
     );
   });
 
+  // Such as the suggestions, which their own button loads again
+  it('should only report the failure when it cannot try again', () => {
+    render(<LoadFailure />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '載入失敗，遲啲再試下。',
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('should try again', async () => {
     const user = userEvent.setup();
     const retry = vi.fn();
