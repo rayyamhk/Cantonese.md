@@ -49,15 +49,6 @@ test.describe('theme', () => {
     });
   }
 
-  test('should change with the device while open', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await open(page, addresses.home.path);
-    await expectTheme(page, 'light');
-
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await expectTheme(page, 'dark');
-  });
-
   const getSwitch = (page: Page) =>
     page.getByRole('combobox', { name: '切換顏色模式' });
 

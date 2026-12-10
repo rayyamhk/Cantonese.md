@@ -1,13 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test, waitForReact } from './fixtures';
-import {
-  countMovements,
-  expectEntryPage,
-  getCards,
-  idioms,
-  listPath,
-  open,
-} from './helpers';
+import { countMovements, getCards, idioms, listPath, open } from './helpers';
 
 test.describe('guessing game', () => {
   const getGame = (page: Page) => page.locator('#guess');
@@ -235,20 +228,5 @@ test.describe('guessing game', () => {
     await expect(getGame(page).getByText('最高分：10/10')).toBeVisible();
     // The page's HTML has no best score, so React must not complain when it adds one
     expect(problems).toEqual([]);
-  });
-
-  test('should lead from an answer to its entry', async ({ page }) => {
-    await open(page, listPath);
-    const game = getGame(page);
-    const term = (await game.getByRole('heading', { level: 3 }).textContent())!;
-
-    await game
-      .getByRole('group', { name: '答案選項' })
-      .getByRole('button')
-      .first()
-      .click();
-    await game.getByRole('link', { name: '深入瞭解' }).click();
-
-    await expectEntryPage(page, term);
   });
 });

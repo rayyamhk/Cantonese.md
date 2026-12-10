@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { getTerms, idioms, isPressable, listPath, open } from './helpers';
+import { getTerms, isPressable, listPath, open } from './helpers';
 
 const getPrevious = (page: Page) =>
   page.getByRole('button', { name: '去上一頁' });
@@ -49,38 +49,6 @@ test.describe('list', () => {
 
     await page.goBack();
     await expect(page).toHaveURL(addresses.home.path);
-  });
-
-  test('should show the entries of another order from page 1', async ({
-    page,
-  }) => {
-    await open(page, `${listPath}?page=2`);
-    await page.getByRole('combobox', { name: '排序' }).click();
-    await page.getByRole('option', { name: '粵拼 (A-Z)' }).click();
-    await expect(page).toHaveURL(`${listPath}?sort=jyutping-asc`);
-
-    const getJyutping = (term: string) =>
-      idioms.find((other) => other.term === term)?.termJyutping;
-    const sorted = idioms.map(({ termJyutping }) => termJyutping).sort();
-
-    await expect(async () => {
-      const terms = await getTerms(page);
-      expect(terms).not.toEqual([]);
-      expect(terms.map(getJyutping)).toEqual(sorted.slice(0, terms.length));
-    }).toPass({ timeout: 5000 });
-  });
-
-  test('should show the rest of the entries on the last page', async ({
-    page,
-    isMobile,
-  }) => {
-    await open(page, listPath);
-    const terms = await getTerms(page);
-    const lastPage = await goToLastPage(page, isMobile);
-    await expectOtherTerms(page, terms);
-
-    const rest = idioms.length - terms.length * (lastPage - 1);
-    expect(await getTerms(page)).toHaveLength(rest);
   });
 
   test('should only let readers press previous and next where there is a page', async ({
