@@ -181,7 +181,11 @@ test.describe('jyutping practice', () => {
     await expect(getField(page)).toBeVisible();
   });
 
-  test('should play a round by keyboard alone', async ({ page, isMobile }) => {
+  // Each key and where it moves the focus is tested in JyutpingPractice.test.tsx
+  test('should be reached by Tab, and answered by typing', async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(isMobile, 'a phone has no keyboard');
 
     await open(page, practicePath);
@@ -192,22 +196,10 @@ test.describe('jyutping practice', () => {
     await page.keyboard.press('Tab');
     await expect(getField(page)).toBeFocused();
 
-    for (let question = 1; question <= 10; question++) {
-      await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
-      await page.keyboard.type(readings.get(await getPhrase(page))!);
-      await page.keyboard.press('Enter');
-      await expect(
-        page.getByRole('button', { name: question < 10 ? '下一題' : '睇結果' }),
-      ).toBeFocused();
-      await page.keyboard.press('Enter');
-    }
-
-    await expect(getBoard(page).getByText('粵拼大師！')).toBeVisible();
-    await expect(page.getByRole('button', { name: '再玩一次' })).toBeFocused();
+    await page.keyboard.type(readings.get(await getPhrase(page))!);
     await page.keyboard.press('Enter');
-
-    await expect(page.getByText('第 1/10 題')).toBeVisible();
-    await expect(getField(page)).toBeFocused();
+    await expect(getBoard(page).getByText('答啱！')).toBeVisible();
+    await expect(page.getByRole('button', { name: '下一題' })).toBeFocused();
   });
 
   test('should keep the text in the fields big enough that a phone does not zoom in', async ({

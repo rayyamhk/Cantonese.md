@@ -332,6 +332,15 @@ describe('GuessingGame by keyboard and screen reader', () => {
     );
   });
 
+  it('should lead from the score to 再玩一次 with Tab', async () => {
+    render(<GuessingGame />);
+    await playRound(7);
+
+    await user.tab();
+
+    expect(screen.getByRole('button', { name: '再玩一次' })).toHaveFocus();
+  });
+
   it('should move the focus to the first question of a new round', async () => {
     render(<GuessingGame />);
     await playRound(3);

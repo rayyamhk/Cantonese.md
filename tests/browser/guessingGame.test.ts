@@ -90,7 +90,11 @@ test.describe('guessing game', () => {
     await expect(options.getByRole('button')).toHaveCount(4);
   });
 
-  test('should play a round by keyboard alone', async ({ page, isMobile }) => {
+  // Each key and where it moves the focus is tested in GuessingGame.test.tsx
+  test('should be reached by Tab, and answered by number', async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(isMobile, 'a phone has no keyboard');
 
     await open(page, listPath);
@@ -104,23 +108,9 @@ test.describe('guessing game', () => {
     await page.keyboard.press('Tab');
     await expect(options.getByRole('button').first()).toBeFocused();
 
-    for (let question = 1; question <= 10; question++) {
-      await expect(game.getByText(`第 ${question}/10 題`)).toBeVisible();
-      await page.keyboard.press(`${(question % 4) + 1}`);
-      await expect(paper).toBeFocused();
-      await expect(paper.getByRole('link', { name: '深入瞭解' })).toBeVisible();
-      await page.keyboard.press('Enter');
-    }
-
+    await page.keyboard.press('2');
     await expect(paper).toBeFocused();
-    await expect(paper).toContainText('你估中咗');
-    await page.keyboard.press('Tab');
-    await expect(game.getByRole('button', { name: '再玩一次' })).toBeFocused();
-    await page.keyboard.press('Enter');
-
-    await expect(game.getByText('第 1/10 題')).toBeVisible();
-    await expect(paper).toBeFocused();
-    await expect(paper).toContainText('── ？');
+    await expect(paper.getByRole('link', { name: '深入瞭解' })).toBeVisible();
   });
 
   test('should number the options only where there is likely a keyboard', async ({
