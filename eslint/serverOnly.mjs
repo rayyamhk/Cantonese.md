@@ -3,7 +3,7 @@
 // starts with a "// Server only" comment, and a test checks that this list
 // matches those comments.
 export const serverOnlyModules = [
-  '@/features/home/homeStaticProps',
+  '@/features/home/pages/homeStaticProps',
   '@/features/idioms/idiomEntries',
   '@/features/idioms/idiomStaticProps',
   '@/features/idioms/entries',

@@ -1,2 +1,2 @@
-export { HomePage as default } from '@/features/home/HomePage';
-export { getHomeStaticProps as getStaticProps } from '@/features/home/homeStaticProps';
+export { HomePage as default } from '@/features/home/pages/HomePage';
+export { getHomeStaticProps as getStaticProps } from '@/features/home/pages/homeStaticProps';
