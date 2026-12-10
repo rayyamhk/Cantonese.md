@@ -33,6 +33,7 @@ import { Paper } from './Paper';
 // so the page's HTML only holds a placeholder and every visit gets its own round.
 export const GuessingGame = () => {
   const rounds = useRounds({
+    toPool: (idioms) => idioms, // It asks about the idioms themselves
     startRound,
     // Best scores saved by earlier versions of the site are under this key too
     bestScoreKey: 'guess-best-score',

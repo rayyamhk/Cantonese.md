@@ -18,9 +18,8 @@ import { createBestScore } from './bestScore';
 type AnyRound = Round<unknown, unknown, unknown>;
 
 type RoundsOptions<Item, R extends AnyRound> = {
-  // What a round asks about, made from the idioms. The idioms themselves
-  // unless the game says otherwise.
-  toPool?: (summaries: Idiom[]) => Item[];
+  // What a round asks about, made from the idioms
+  toPool: (idioms: Idiom[]) => Item[];
   startRound: (pool: Item[]) => R;
   // Where the game keeps its best score, apart from every other game's
   bestScoreKey: string;
@@ -53,7 +52,7 @@ export type ReadyRounds<R extends AnyRound> = Extract<
 type Current<R> = { key: number; round: R | null; isNewBest: boolean };
 
 export const useRounds = <Item, R extends AnyRound>({
-  toPool = (summaries) => summaries as unknown as Item[],
+  toPool,
   startRound,
   bestScoreKey,
 }: RoundsOptions<Item, R>): Rounds<R> => {

@@ -30,7 +30,7 @@ const answer = (isRight: boolean) => (round: GameRound) =>
 const summaries = createSummaries(12);
 
 const renderRounds = (
-  toPool?: (summaries: Idiom[]) => Idiom[],
+  toPool: (idioms: Idiom[]) => Idiom[] = (idioms) => idioms,
   scenario: 'success' | 'error' | 'loading' = 'success',
 ) => {
   setupFetchMock(
@@ -102,6 +102,7 @@ describe('useRounds', () => {
     localStorage.setItem(KEY, '7');
     const Rounds = () => {
       const { status, bestScore } = useRounds({
+        toPool: (idioms) => idioms,
         startRound: (pool: Idiom[]) => rounds.start(pool),
         bestScoreKey: KEY,
       });
