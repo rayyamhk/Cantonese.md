@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { formatProblems } from '@/features/entries/entries';
 import { idiomEntries } from '@/features/idioms/idiomEntries';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
-import { findMatches } from '@/lib/entrySearch';
+import { findMatches } from '@/features/search/entrySearch';
 
 describe('Entries', () => {
   it('should have no problems', () => {

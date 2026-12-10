@@ -4,7 +4,6 @@ import { RetryButton } from '@/features/entries/LoadFailure';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { IdiomSearchCard } from '@/features/idioms/IdiomSearchCard';
 import { idiomsLabel } from '@/features/idioms/idiomsLabel';
-import { useSearch, type SearchState } from '@/hooks/useSearch';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';
 import { Badge } from '@/shared/ui/Badge';
@@ -24,6 +23,7 @@ import {
 } from '@/shared/ui/Dialog';
 import { Separator } from '@/shared/ui/Separator';
 import { Typography } from '@/shared/ui/Typography';
+import { useSearch, type SearchState } from './useSearch';
 
 type SearchModalProps = {
   open: boolean;

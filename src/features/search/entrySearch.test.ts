@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Idiom } from '@/features/idioms/idiomSchema';
 import { idiomSearchParts } from '@/features/idioms/idiomSearchParts';
-import { findMatches } from '@/lib/entrySearch';
 import { createSummary } from '@/testing/mocks/summaries';
+import { findMatches } from './entrySearch';
 
 const 啞仔 = createSummary('啞仔食黃蓮', {
   termJyutping: 'aa2 zai2 sik6 wong4 lin4',
