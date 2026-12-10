@@ -1,4 +1,4 @@
-import { FeatBadge } from '@/components/features/games/FeatBadge';
+import { FeatBadge } from './FeatBadge';
 
 export const formatBestScore = (score: number, roundLength: number) =>
   `最高分：${score}/${roundLength}`;

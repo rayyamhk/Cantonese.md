@@ -1,14 +1,15 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { Paper } from '@/components/content/idioms/Paper';
-import { formatBestScore } from '@/components/features/games/BestScore';
-import { StreakBadge } from '@/components/features/games/FeatBadge';
-import { ProgressBar } from '@/components/features/games/ProgressBar';
-import { RoundEnd } from '@/components/features/games/RoundEnd';
-import { Status } from '@/components/features/games/Status';
 import { LoadFailure } from '@/features/entries/LoadFailure';
-import { useFocusRequest } from '@/hooks/useFocusRequest';
-import { useRounds, type ReadyRounds } from '@/hooks/useRounds';
+import { formatBestScore } from '@/features/games/BestScore';
+import { StreakBadge } from '@/features/games/FeatBadge';
+import { ProgressBar } from '@/features/games/ProgressBar';
+import { ROUND_LENGTH } from '@/features/games/round';
+import { RoundEnd } from '@/features/games/RoundEnd';
+import { Status } from '@/features/games/Status';
+import { useFocusRequest } from '@/features/games/useFocusRequest';
+import { useRounds, type ReadyRounds } from '@/features/games/useRounds';
 import {
   choose,
   getScoreMessage,
@@ -19,7 +20,6 @@ import {
   type Result,
   type Round as GuessingRound,
 } from '@/lib/games/guessingGame';
-import { ROUND_LENGTH } from '@/lib/games/round';
 import { Section } from '@/shared/layout/Section';
 import { addresses } from '@/shared/lib/addresses';
 import { cn } from '@/shared/lib/utils';

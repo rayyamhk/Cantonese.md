@@ -1,12 +1,9 @@
 import type { ReactNode, Ref } from 'react';
-import { RoundBestScore } from '@/components/features/games/BestScore';
-import {
-  RoundScore,
-  RoundStatus,
-} from '@/components/features/games/RoundScore';
-import { ROUND_LENGTH } from '@/lib/games/round';
 import { Button } from '@/shared/ui/Button';
 import { Typography } from '@/shared/ui/Typography';
+import { RoundBestScore } from './BestScore';
+import { ROUND_LENGTH } from './round';
+import { RoundScore, RoundStatus } from './RoundScore';
 
 type RoundEndProps = {
   // What the reader did to score: 估中 or 答啱

@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { useFocusRequest } from '@/hooks/useFocusRequest';
+import { useFocusRequest } from '@/features/games/useFocusRequest';
 
 export type FocusTarget =
   { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };

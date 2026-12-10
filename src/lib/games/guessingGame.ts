@@ -1,9 +1,9 @@
-import type { Idiom } from '@/features/idioms/idiomSchema';
 import {
   CELEBRATED_SHARE,
   createRounds,
   type Round as RoundOf,
-} from '@/lib/games/round';
+} from '@/features/games/round';
+import type { Idiom } from '@/features/idioms/idiomSchema';
 import { sample } from '@/shared/lib/sample';
 
 export type Question = {

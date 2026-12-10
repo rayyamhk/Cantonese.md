@@ -1,7 +1,7 @@
 import { Board, BoardCard } from '@/components/features/jyutpingPractice/Board';
 import { RoundBoard } from '@/components/features/jyutpingPractice/RoundBoard';
 import { LoadFailure } from '@/features/entries/LoadFailure';
-import { useRounds } from '@/hooks/useRounds';
+import { useRounds } from '@/features/games/useRounds';
 import { startRound } from '@/lib/games/jyutpingGame';
 import { phrasesFromIdioms } from '@/lib/games/jyutpingPhrases';
 import { Section } from '@/shared/layout/Section';
