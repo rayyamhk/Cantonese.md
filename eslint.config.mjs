@@ -4,6 +4,7 @@ import nextTs from 'eslint-config-next/typescript';
 import { defineConfig } from 'eslint/config';
 import { includeIgnoreFile } from '@eslint/compat';
 import { writtenOutAddresses } from './eslint/addresses.mjs';
+import { folderImports } from './eslint/folderImports.mjs';
 import { importGroups } from './eslint/importGroups.mjs';
 import { serverOnlyFiles, serverOnlyImports } from './eslint/serverOnly.mjs';
 
@@ -47,6 +48,7 @@ const eslintConfig = defineConfig([
       '@typescript-eslint/no-restricted-imports': ['error', serverOnlyImports],
     },
   },
+  ...folderImports,
   {
     // Next.js pages may be function declarations
     files: ['src/pages/**'],

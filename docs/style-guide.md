@@ -37,7 +37,8 @@ Within each group, sort the imports alphabetically by what they import, whatever
 
 ## Folders and Tests
 
-- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`. Code there imports no feature: what frames every page, and so imports the search and the theme, is the `appShell` feature.
+- Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`. Code there imports no feature, not even its types _(lint)_: what frames every page, and so imports the search and the theme, is the `appShell` feature.
+- Only tests, and the helpers in `src/testing/`, import from `src/testing/`, so that no mock reaches the site. Only the scripts import a script, as they run in Node.js, outside the site: what both a script and the site need belongs to a feature or to `src/lib/`. _(lint)_
 - Name the files of a page after its component: `IdiomListPage.tsx` gets its SEO from `IdiomListPageSeo.ts` and its static props from `IdiomListPageStaticProps.ts`, one of each for each page.
 - Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types. See the [folder structure](./architecture.md#folder-structure).
 - Put a unit test beside what it tests, as `<name>.test.ts` or `<name>.test.tsx`, so that every test file in `src/` and `eslint/` has a file of the same name beside it. Tests of the entries in `src/contents/` go in `tests/contents/`, and site and browser tests in `tests/site/` and `tests/browser/`.

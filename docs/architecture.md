@@ -21,7 +21,7 @@
 The code is organized by feature, and each test sits beside the code it tests (see [ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md)).
 
 ```text
-eslint/                  # The project's own lint rules, such as the order of imports, each with its test
+eslint/                  # The project's own lint rules, such as the order of imports and which folders import which, each with its test
 public/
 ├── api/                 # The idiom summaries, written at build time to where `dataAddresses` says
 src/
@@ -32,7 +32,7 @@ src/
 │   ├── appShell/        # What frames every page: the layout, header, footer, logo and SEO tags
 │   ├── idioms/          # Entries and their history, schema, cards, list and entry pages, SEO, the guessing game
 │   ├── jyutping/        # The page at /jyutping: the Jyutping practice and the reference table
-│   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round, confetti. It imports no feature
+│   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round, confetti
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
 │   └── home/            # The home page
@@ -98,7 +98,7 @@ How a reader finds entries, in the HTML that the build writes and in the browser
 Each game binds its own rules to the round that every game shares, and runs them on the page with the same hook, focus and end of a round.
 
 - **Round (`src/features/games/lib/round.ts`)**: The rules every round of a game shares: it asks about 10 different items, each equally likely, then moves from asking to answered for each question; an answer cannot change; the score and the streak count right answers; and the round finishes with a score, celebrated from 80% right. A game binds its own rules once with `createRounds`: how an item becomes a question, and what the game keeps while asking and once answered. A round is plain data that each move turns into the next, so the rules are tested without a page.
-- **Rounds of a game (`src/features/games/hooks/useRounds/useRounds.ts`)**: Runs a game's rounds on the page. It starts a round from the items the game loads, or reports that loading them failed and lets the reader try again, plays each move the game makes on the round the last move left, saves the score as the move that ends the round is played, once, and starts another round. It says when a round should take the focus: every round the reader asked for, but not the first. A game gives it its items, or why they failed to load, how to start a round and the key of its best score, and keeps only its layout, the focus and the keys. It knows nothing about idioms: each game loads them with `useIdiomSummaries` and makes its items from them, so `games` imports no other feature.
+- **Rounds of a game (`src/features/games/hooks/useRounds/useRounds.ts`)**: Runs a game's rounds on the page. It starts a round from the items the game loads, or reports that loading them failed and lets the reader try again, plays each move the game makes on the round the last move left, saves the score as the move that ends the round is played, once, and starts another round. It says when a round should take the focus: every round the reader asked for, but not the first. A game gives it its items, or why they failed to load, how to start a round and the key of its best score, and keeps only its layout, the focus and the keys. It knows nothing about idioms: each game loads them with `useIdiomSummaries` and makes its items from them.
 - **Focus request (`src/features/games/hooks/useFocusRequest.ts`)**: Moves the focus where a move asks for it, once the page shows what the move changed, and again when asked twice for the same place. Both games ask it for the focus with each move, starting from where `useRounds` says a round should take the focus; each game only says where its places are.
 - **End of a round (`src/features/games/components/RoundEnd/RoundEnd.tsx`)**: What every game shows once a round is over: the score, with confetti for a good one, the game's message, the best score and the button to play another, all read out at once. A game gives it the round, its verb and its message, and says where the score and the rest go on its own board.
 - **Best score (`src/features/games/hooks/useRounds/bestScore.ts`)**: The only place that keeps a game's best score, in the reader's browser and nowhere else. Each game names its own key, so the best scores of two games never mix. It treats blocked storage, or a value that no round can score, as no best score, and tells the game when another tab saves a new one. A game gives `useRounds` only its key: the hook saves the score, keeps it up to date and leaves it out of the page's HTML.
