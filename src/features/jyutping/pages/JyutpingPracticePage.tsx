@@ -14,8 +14,8 @@ export const JyutpingPracticePage = () => {
         <Typography variant="h1">粵拼練習</Typography>
       </Section>
       {/* 粵拼對照表 directly below the board */}
-      <JyutpingPractice className="pb-0 md:pb-0 lg:pb-0" />
-      <JyutpingReference className="pt-6 md:pt-8 lg:pt-8" />
+      <JyutpingPractice />
+      <JyutpingReference />
     </Layout>
   );
 };

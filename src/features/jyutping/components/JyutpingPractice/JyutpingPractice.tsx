@@ -6,13 +6,12 @@ import { useRounds } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { startRound } from '@/features/jyutping/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
-import { cn } from '@/lib/utils';
 import { Board, BoardCard } from './Board';
 import { RoundBoard } from './RoundBoard';
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
-export const JyutpingPractice = ({ className }: { className?: string }) => {
+export const JyutpingPractice = () => {
   const { state, retry } = useIdiomSummaries();
   const idioms = state.status === 'ready' ? state.summaries : undefined;
   // Made again only when other idioms arrive, not as the reader types
@@ -28,7 +27,7 @@ export const JyutpingPractice = ({ className }: { className?: string }) => {
   });
 
   return (
-    <Section className={cn('pt-0 md:pt-0 lg:pt-0', className)}>
+    <Section>
       {rounds.status === 'ready' ? (
         <RoundBoard key={rounds.roundKey} rounds={rounds} />
       ) : rounds.status === 'failed' ? (

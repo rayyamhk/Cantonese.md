@@ -1,6 +1,5 @@
 import { Section } from '@/components/Section';
 import { Link } from '@/components/ui/Link';
-import { cn } from '@/lib/utils';
 
 // What 粵拼對照表 teaches: the six tones, and the spellings that readers who
 // speak Cantonese but have never written it usually get wrong. Every example
@@ -81,8 +80,8 @@ const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
 
 // 粵拼對照表, always open under the board of 粵拼練習, so a reader can look
 // something up mid-question. It shares nothing with the round.
-export const JyutpingReference = ({ className }: { className?: string }) => (
-  <Section title="粵拼對照表" className={cn('space-y-6', className)}>
+export const JyutpingReference = () => (
+  <Section title="粵拼對照表" className="space-y-6">
     <table className="w-full table-fixed border-collapse text-center">
       <caption className="text-muted-foreground mb-2 text-sm">六個聲調</caption>
       <thead>
