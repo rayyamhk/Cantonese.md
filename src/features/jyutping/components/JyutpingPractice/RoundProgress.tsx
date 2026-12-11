@@ -1,5 +1,5 @@
 import { StreakBadge } from '@/features/games/components/FeatBadge';
-import { ProgressBar } from '@/features/games/components/ProgressBar';
+import { ProgressRow } from '@/features/games/components/ProgressRow';
 
 type RoundProgressProps = {
   streak: number;
@@ -25,12 +25,12 @@ export const RoundProgress = ({
       streak={streak}
       className="absolute top-2 right-3 md:right-5"
     />
-    <div className="text-muted-foreground flex w-full items-center gap-3 text-sm">
-      <span className="shrink-0">
-        第 {number}/{total} 題
-      </span>
-      <ProgressBar answeredCount={answeredCount} total={total} />
-      <span className="shrink-0">答啱 {score} 題</span>
-    </div>
+    <ProgressRow
+      number={number}
+      total={total}
+      answeredCount={answeredCount}
+      score={score}
+      scoreLabel="答啱"
+    />
   </>
 );

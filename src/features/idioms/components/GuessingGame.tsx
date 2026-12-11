@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { formatBestScore } from '@/features/games/components/BestScore';
 import { StreakBadge } from '@/features/games/components/FeatBadge';
-import { ProgressBar } from '@/features/games/components/ProgressBar';
+import { ProgressRow } from '@/features/games/components/ProgressRow';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
@@ -216,13 +216,13 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
         }
         panel={
           <>
-            <div className="text-muted-foreground flex items-center gap-3 text-sm">
-              <span className="shrink-0">
-                第 {number}/{total} 題
-              </span>
-              <ProgressBar answeredCount={answeredCount} total={total} />
-              <span className="shrink-0">估中 {score} 題</span>
-            </div>
+            <ProgressRow
+              number={number}
+              total={total}
+              answeredCount={answeredCount}
+              score={score}
+              scoreLabel="估中"
+            />
             <Options round={round} onPick={pick} />
             <Verdict
               isAnswered={isAnswered}
