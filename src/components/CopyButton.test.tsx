@@ -32,6 +32,16 @@ it('should copy its text, and say so for 2 seconds', async () => {
   expect(screen.getByRole('button', { name: '複製' })).toBeInTheDocument();
 });
 
+// A button that changes its own name is not read out
+it('should tell screen readers that it copied', async () => {
+  const { user } = setup();
+  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+  await user.click(screen.getByRole('button', { name: '複製' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent('已複製');
+});
+
 it('should say so for 2 seconds from the last press', async () => {
   const { user } = setup();
   await user.click(screen.getByRole('button', { name: '複製' }));

@@ -44,17 +44,24 @@ export const CopyButton = ({
   const isCopied = copiedAt !== undefined;
 
   return (
-    <Button
-      {...props}
-      onClick={copy}
-      className={cn(
-        isCopied &&
-          'border-green-600 bg-green-600 text-white hover:bg-green-700 hover:text-white dark:bg-green-600 dark:text-white dark:hover:bg-green-700',
-        className,
-      )}
-    >
-      {isCopied ? <IconCheck className="animate-in zoom-in spin-in" /> : icon}
-      {isCopied ? '已複製' : children}
-    </Button>
+    <>
+      <Button
+        {...props}
+        onClick={copy}
+        className={cn(
+          isCopied &&
+            'border-green-600 bg-green-600 text-white hover:bg-green-700 hover:text-white dark:bg-green-600 dark:text-white dark:hover:bg-green-700',
+          className,
+        )}
+      >
+        {isCopied ? <IconCheck className="animate-in zoom-in spin-in" /> : icon}
+        {isCopied ? '已複製' : children}
+      </Button>
+      {/* A button that changes its own name is not read out. Out of the
+          layout, so it adds no gap in a row of buttons. */}
+      <span role="status" className="sr-only">
+        {isCopied ? '已複製' : ''}
+      </span>
+    </>
   );
 };
