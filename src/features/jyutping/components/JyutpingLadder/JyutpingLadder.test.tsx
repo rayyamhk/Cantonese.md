@@ -15,6 +15,11 @@ const createPhrase = (text: string, jyutping: string) =>
     answerJyutping: jyutping,
   });
 const summaries = [createPhrase('貓交搞狗', 'maau1 gaau1 gaau2 gau2')];
+// Two more rungs past 狗, for ladders of 4 and 5 steps: 貓 maau1 to 走 zau2,
+// and 貓 to 奏 zau3
+const longerSummaries = [
+  createPhrase('貓交搞狗走奏', 'maau1 gaau1 gaau2 gau2 zau2 zau3'),
+];
 const readings = {
   貓: ['maau1'],
   交: ['gaau1'],
@@ -24,6 +29,8 @@ const readings = {
   天: ['tin1'],
   // Two readings one tone from gaau1
   㐂: ['gaau2', 'gaau3'],
+  走: ['zau2'],
+  奏: ['zau3'],
 };
 
 type Reply = 'loaded' | 'failed' | 'loading';
@@ -167,7 +174,9 @@ describe('JyutpingLadder', () => {
     await user.click(within(choice).getByRole('button', { name: /gaau2/ }));
 
     expect(getRows()[2]).toBe('㐂gaau2聲調 1 → 2');
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: '你諗緊邊個音？' }),
+    ).not.toBeInTheDocument();
     expect(getField()).toHaveValue('');
   });
 
@@ -345,4 +354,69 @@ describe('JyutpingLadder', () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  // The difficulty buttons, as 「3 步」 pressed or not
+  const getDifficulties = () =>
+    within(screen.getByRole('group', { name: '難度' }))
+      .getAllByRole('button')
+      .map(
+        (button) =>
+          `${button.textContent}${button.getAttribute('aria-pressed') === 'true' ? ' ✓' : ''}`,
+      );
+
+  it('should start at 3 steps', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
+  });
+
+  it('should give a ladder of the saved difficulty', async () => {
+    idioms = longerSummaries;
+    localStorage.setItem('jyutping-ladder-difficulty', '5');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getDifficulties()).toEqual(['3 步', '4 步', '5 步 ✓']);
+    expect(getRows().at(-1)).toMatch(/最少 5 步$/);
+  });
+
+  it('should ignore a saved difficulty that is not 3, 4 or 5', async () => {
+    localStorage.setItem('jyutping-ladder-difficulty', '7');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
+  });
+
+  it('should keep the ladder under way, and give the chosen difficulty from the next', async () => {
+    idioms = longerSummaries;
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    const rows = getRows();
+
+    await user.click(screen.getByRole('button', { name: '4 步' }));
+
+    expect(getDifficulties()).toEqual(['3 步', '4 步 ✓', '5 步']);
+    expect(getRows()).toEqual(rows);
+    expect(screen.getByText('下一條開始改做 4 步')).toBeInTheDocument();
+    expect(localStorage.getItem('jyutping-ladder-difficulty')).toBe('4');
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await user.click(screen.getByRole('button', { name: '下一條' }));
+
+    expect(getRows().at(-1)).toMatch(/最少 4 步$/);
+    expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
+  });
+
+  it("should say nothing when the difficulty chosen is the ladder's", async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await user.click(screen.getByRole('button', { name: '4 步' }));
+    await user.click(screen.getByRole('button', { name: '3 步' }));
+
+    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
+    expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
+  });
 });
