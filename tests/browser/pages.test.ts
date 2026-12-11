@@ -9,7 +9,7 @@ const entryFiles = fs
 const term = path.basename(entryFiles[0]!, '.md');
 
 const { home, aboutUs, contribute, jyutpingPractice } = addresses;
-const { jyutpingConverter } = addresses;
+const { jyutpingConverter, jyutpingLadder } = addresses;
 const list = addresses.idioms;
 const entry = addresses.idiom(term);
 
@@ -28,6 +28,11 @@ const pages = [
     name: 'Jyutping converter page',
     path: jyutpingConverter.path,
     heading: '粵拼轉換器',
+  },
+  {
+    name: 'Jyutping ladder page',
+    path: jyutpingLadder.path,
+    heading: '粵拼字梯',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
 ];

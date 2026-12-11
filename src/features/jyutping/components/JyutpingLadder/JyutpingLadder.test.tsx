@@ -1,0 +1,271 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createTestIdiom } from '@/testing/mocks/idioms';
+import { render, screen, within } from '@/testing/test-utils';
+import { JyutpingLadder } from './JyutpingLadder';
+
+// One phrase whose syllables make one ladder of 3 steps, 貓 maau1 to 狗 gau2,
+// which the game gives one way and then the other
+const summaries = [
+  createTestIdiom('貓交搞狗', {
+    term: '貓交搞狗',
+    termJyutping: 'maau1 gaau1 gaau2 gau2',
+    answer: '貓交搞狗',
+    answerJyutping: 'maau1 gaau1 gaau2 gau2',
+  }),
+];
+const readings = {
+  貓: ['maau1'],
+  交: ['gaau1'],
+  搞: ['gaau2'],
+  狗: ['gau2'],
+  九: ['gau2'],
+  天: ['tin1'],
+  // Two readings one tone from gaau1
+  㐂: ['gaau2', 'gaau3'],
+};
+
+type Reply = 'loaded' | 'failed' | 'loading';
+
+const bodies: Record<string, unknown> = Object.freeze({
+  '/api/accepted-readings.json': readings,
+  '/api/idioms.json': summaries,
+});
+
+const setReplies = (replies: { readings: Reply; idioms: Reply }) => {
+  const statuses: Record<string, Reply> = {
+    '/api/accepted-readings.json': replies.readings,
+    '/api/idioms.json': replies.idioms,
+  };
+  globalThis.fetch = vi.fn<typeof fetch>().mockImplementation((input) => {
+    const url = String(input);
+    const reply = statuses[url];
+    if (!reply) throw new Error(`Unexpected request for ${url}`);
+    if (reply === 'loading') return new Promise<Response>(() => {});
+    return Promise.resolve(
+      Response.json(bodies[url], { status: reply === 'loaded' ? 200 : 500 }),
+    );
+  });
+};
+
+// The rows of the ladder as they show, each as its text. The row for the next
+// step is not read out.
+const getRows = () =>
+  within(screen.getByRole('list', { name: '字梯' }))
+    .getAllByRole('listitem', { hidden: true })
+    .map((row) => row.textContent);
+
+const getField = () => screen.getByRole('textbox', { name: '下一步嘅字' });
+
+let user: ReturnType<typeof userEvent.setup>;
+
+// Types a character and presses Enter, as a reader without an input method
+const add = async (character: string) => {
+  await user.clear(getField());
+  await user.type(getField(), `${character}{Enter}`);
+};
+
+beforeEach(() => {
+  user = userEvent.setup();
+  setReplies({ readings: 'loaded', idioms: 'loaded' });
+  // The first of each pick: from 貓 maau1 to 狗 gau2
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+});
+
+describe('JyutpingLadder', () => {
+  it('should show a placeholder until the readings and idioms arrive', () => {
+    setReplies({ readings: 'loading', idioms: 'loaded' });
+    render(<JyutpingLadder />);
+
+    expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{ readings: 'failed', idioms: 'loaded' }],
+    [{ readings: 'loaded', idioms: 'failed' }],
+  ] as const)(
+    'should say so when either fails to load, and load it on 再試: %o',
+    async (replies) => {
+      setReplies(replies);
+      render(<JyutpingLadder />);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('載入失敗');
+
+      setReplies({ readings: 'loaded', idioms: 'loaded' });
+      await user.click(screen.getByRole('button', { name: '再試' }));
+
+      expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    },
+  );
+
+  it('should show the start, a row for the next step, and the target with its par', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRows()).toEqual([
+      '貓maau1起點',
+      '下一步',
+      '狗gau2終點・最少 3 步',
+    ]);
+    expect(getField()).toHaveAttribute('autocorrect', 'off');
+    expect(getField()).toHaveAttribute('autocapitalize', 'off');
+    expect(getField()).toHaveAttribute('spellcheck', 'false');
+  });
+
+  it('should take a step, with what it changed, and empty the box', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await add('交');
+
+    expect(getRows()).toEqual([
+      '貓maau1起點',
+      '交gaau1聲母 m → g',
+      '下一步',
+      '狗gau2終點・最少 3 步',
+    ]);
+    expect(getField()).toHaveValue('');
+  });
+
+  it.each([
+    ['交搞', '打一個中文字'],
+    ['丼', '搵唔到呢個字嘅讀音'],
+    ['天', '天讀 tin1，同 maau1 唔係只差一樣。'],
+  ])('should refuse %o, keeping it in the box', async (typed, message) => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await add(typed);
+
+    expect(getField()).toHaveValue(typed);
+    expect(getField()).toHaveAttribute('aria-invalid', 'true');
+    expect(getField()).toHaveAccessibleDescription(message);
+    expect(getRows()).toHaveLength(3);
+  });
+
+  it('should ask which reading is meant, and take the one picked', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+
+    await add('㐂');
+    const choice = screen.getByRole('group', { name: '你諗緊邊個音？' });
+    expect(
+      within(choice)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['gaau2（聲調 1 → 2）', 'gaau3（聲調 1 → 3）']);
+    expect(getRows()).toHaveLength(4);
+
+    await user.click(within(choice).getByRole('button', { name: /gaau2/ }));
+
+    expect(getRows()[2]).toBe('㐂gaau2聲調 1 → 2');
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(getField()).toHaveValue('');
+  });
+
+  it('should take back the last step with 撤回, which is off without steps', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    const undo = screen.getByRole('button', { name: '撤回' });
+    expect(undo).toBeDisabled();
+
+    await add('交');
+    await user.click(undo);
+
+    expect(getRows()).toHaveLength(3);
+    expect(undo).toBeDisabled();
+  });
+
+  it('should not let Enter add a step while an input method is composing', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    const field = getField();
+    // Whether Enter goes on to submit: false once its default is prevented
+    const pressEnter = (init: KeyboardEventInit = {}) =>
+      fireEvent.keyDown(field, { key: 'Enter', ...init });
+
+    fireEvent.compositionStart(field);
+    fireEvent.change(field, { target: { value: '交' } });
+    expect(pressEnter({ isComposing: true })).toBe(false);
+    expect(pressEnter()).toBe(false);
+
+    // Safari ends composing before the Enter that picks a candidate
+    fireEvent.compositionEnd(field);
+    expect(pressEnter({ keyCode: 229 })).toBe(false);
+    expect(getRows()).toHaveLength(3);
+
+    expect(pressEnter()).toBe(true);
+    await user.type(field, '{Enter}');
+    expect(getRows()).toHaveLength(4);
+  });
+
+  it('should end on the target syllable, with the result and a shortest route', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    // 九 reads gau2, as 狗 does
+    for (const character of ['交', '搞', '九']) {
+      await add(character);
+    }
+
+    expect(getRows()).toEqual([
+      '貓maau1起點',
+      '交gaau1聲母 m → g',
+      '搞gaau2聲調 1 → 2',
+      '九gau2韻母 aau → au',
+    ]);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByText('最少步數！')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: '最短路線' }))
+        .getAllByRole('listitem')
+        .map((step) => step.textContent),
+    ).toEqual(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
+  });
+
+  it('should count a longer ladder against par', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    for (const character of ['交', '搞', '交', '搞', '狗']) {
+      await add(character);
+    }
+
+    expect(screen.getByText('5 步（最少 3 步）')).toBeInTheDocument();
+  });
+
+  it('should report a reading from the 粵拼錯誤 template', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    for (const character of ['交', '搞', '九']) {
+      await add(character);
+    }
+
+    const link = screen.getByRole('link', { name: /讀音有錯？話我哋知/ });
+    const url = new URL(link.getAttribute('href')!);
+
+    expect(url.searchParams.get('template')).toBe('jyutping_error.md');
+    expect(url.searchParams.get('body')).toContain('出處：粵拼字梯。');
+    expect(url.searchParams.get('body')).toContain('九 gau2');
+  });
+
+  it('should start another ladder with 下一條, not the one just played', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    for (const character of ['交', '搞', '九']) {
+      await add(character);
+    }
+
+    await user.click(screen.getByRole('button', { name: '下一條' }));
+
+    expect(getRows()).toEqual([
+      '狗gau2起點',
+      '下一步',
+      '貓maau1終點・最少 3 步',
+    ]);
+    expect(getField()).toHaveValue('');
+  });
+});

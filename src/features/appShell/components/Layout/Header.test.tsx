@@ -72,7 +72,7 @@ describe('Header links', () => {
     expect(within(nav!).queryByRole('link', { name: '粵拼' })).toBeNull();
   });
 
-  it('should open the menu of 粵拼, with 粵拼練習 and 粵拼轉換器', async () => {
+  it('should open the menu of 粵拼, with 粵拼練習, 粵拼轉換器 and 粵拼字梯', async () => {
     render(<Header />);
     const [nav] = screen.getAllByRole('navigation');
 
@@ -84,6 +84,10 @@ describe('Header links', () => {
     expect(screen.getByRole('link', { name: '粵拼轉換器' })).toHaveAttribute(
       'href',
       addresses.jyutpingConverter.path,
+    );
+    expect(screen.getByRole('link', { name: '粵拼字梯' })).toHaveAttribute(
+      'href',
+      addresses.jyutpingLadder.path,
     );
   });
 
@@ -98,6 +102,7 @@ describe('Header links', () => {
       '歇後語',
       '粵拼練習',
       '粵拼轉換器',
+      '粵拼字梯',
       '關於我哋',
       '點樣貢獻',
     ]);
