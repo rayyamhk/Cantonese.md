@@ -18,8 +18,6 @@ vi.mock(import('@/lib/jyutpingConverter'), async (importOriginal) => ({
 const converter: JyutpingConverter = {
   getJyutpingList: (text) =>
     Array.from(text, (character) => [character, `${character}1`]),
-  getJyutpingCandidates: (text) =>
-    Array.from(text, (character) => [character, [`${character}1`]]),
 };
 
 let user: ReturnType<typeof userEvent.setup>;

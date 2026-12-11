@@ -2,15 +2,13 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import { Link } from '@/components/ui/Link';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
-import {
-  rehypeJyutping,
-  type ReadingsConverter,
-} from '@/features/idioms/lib/jyutpingReadings';
+import { rehypeJyutping } from '@/features/idioms/lib/jyutpingReadings';
+import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 import { cn } from '@/lib/utils';
 
 type MarkdownRendererProps = {
   content: string;
-  converter?: ReadingsConverter; // Shows a reading for each character
+  converter?: JyutpingConverter; // Shows a reading for each character
 };
 
 const components: Components = {

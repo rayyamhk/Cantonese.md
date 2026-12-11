@@ -2,9 +2,6 @@
 
 import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 
-// All that the readings need, so that a test can fake only that
-export type ReadingsConverter = Pick<JyutpingConverter, 'getJyutpingList'>;
-
 // Only the parts of the syntax tree that the readings touch
 type TextNode = { type: 'text'; value: string };
 type ElementNode = {
@@ -21,7 +18,7 @@ const chineseCharacter = /^\p{Script=Han}$/u;
 // Code reads as written, not as Cantonese
 const skippedTags = new Set(['code', 'pre']);
 
-const annotate = (text: string, converter: ReadingsConverter) => {
+const annotate = (text: string, converter: JyutpingConverter) => {
   const nodes: TreeNode[] = [];
   let plainText = '';
 
@@ -62,7 +59,7 @@ const annotate = (text: string, converter: ReadingsConverter) => {
 
 const annotateChildren = (
   node: RootNode | ElementNode,
-  converter: ReadingsConverter,
+  converter: JyutpingConverter,
 ) => {
   node.children = node.children.flatMap((child) => {
     if (child.type === 'text') {
@@ -79,5 +76,5 @@ const annotateChildren = (
 
 // A rehype plugin: puts each Chinese character in <ruby> with its reading
 export const rehypeJyutping =
-  (converter: ReadingsConverter) => (tree: RootNode) =>
+  (converter: JyutpingConverter) => (tree: RootNode) =>
     annotateChildren(tree, converter);

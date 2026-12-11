@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ReadingsConverter } from '@/features/idioms/lib/jyutpingReadings';
+import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 import { render, screen } from '@/testing/test-utils';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 // Gives every character a reading, even those that should get none, so that
 // only the renderer decides which characters show one
-const converter: ReadingsConverter = {
+const converter: JyutpingConverter = {
   getJyutpingList: (text) =>
     Array.from(text, (character) => [character, `${character}1`]),
 };
@@ -70,7 +70,7 @@ describe('with a converter', () => {
   });
 
   it('should leave a character without a known reading as it is', () => {
-    const withoutReadingFor = (unknown: string): ReadingsConverter => ({
+    const withoutReadingFor = (unknown: string): JyutpingConverter => ({
       getJyutpingList: (text) =>
         converter
           .getJyutpingList(text)

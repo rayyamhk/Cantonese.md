@@ -4,18 +4,10 @@
 
 import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 
-export type CharacterSegment = {
-  type: 'character';
-  index: number; // Where it is in the text, counting characters, which a choice is made for
-  character: string;
-  reading: string; // The reader's choice, or else to-jyutping's pick in context
-  candidates: string[]; // Every reading to-jyutping knows, in its order
-};
-
-export type Segment = CharacterSegment | { type: 'text'; text: string };
-
-// The reading chosen for a character, by its index
-export type Choices = ReadonlyMap<number, string>;
+export type Segment =
+  // to-jyutping's pick in context, the only reading shown
+  | { type: 'character'; character: string; reading: string }
+  | { type: 'text'; text: string };
 
 export type Conversion = {
   segments: Segment[];
@@ -54,28 +46,12 @@ type Token =
   | { type: 'opening' | 'closing'; text: string }
   | { type: 'lineBreak' };
 
-const toSegments = (
-  text: string,
-  converter: JyutpingConverter,
-  choices: Choices,
-): Segment[] => {
-  const readings = converter.getJyutpingList(text);
-  const candidates = converter.getJyutpingCandidates(text);
+const toSegments = (text: string, converter: JyutpingConverter): Segment[] => {
   const segments: Segment[] = [];
 
-  readings.forEach(([character, pick], index) => {
-    if (pick && chineseCharacter.test(character)) {
-      const known = candidates[index]?.[1] ?? [];
-      const all = known.includes(pick) ? known : [pick, ...known];
-      const choice = choices.get(index);
-
-      segments.push({
-        type: 'character',
-        index,
-        character,
-        reading: choice && all.includes(choice) ? choice : pick,
-        candidates: all,
-      });
+  converter.getJyutpingList(text).forEach(([character, reading]) => {
+    if (reading && chineseCharacter.test(character)) {
+      segments.push({ type: 'character', character, reading });
       return;
     }
 
@@ -174,8 +150,7 @@ const toPlainLine = (segments: Segment[]) => {
 export const convert = (
   text: string,
   converter: JyutpingConverter,
-  choices: Choices,
 ): Conversion => {
-  const segments = toSegments(text, converter, choices);
+  const segments = toSegments(text, converter);
   return { segments, plainLine: toPlainLine(segments) };
 };

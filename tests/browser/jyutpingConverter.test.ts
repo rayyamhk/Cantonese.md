@@ -27,24 +27,20 @@ test.describe('jyutping converter', () => {
     );
   });
 
-  test('should change both views to another reading of 行', async ({
+  test('should read 行 by its context, over each character too', async ({
     page,
   }) => {
     await open(page, converterPath);
-    await getTextBox(page).fill('銀行');
-    await expect(getPlainLine(page)).toHaveText('ngan4 hong4');
 
-    await page
-      .getByRole('button', { name: '行，而家讀 hong4，揀其他讀音' })
-      .click();
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'haang4' })
-      .click();
+    await getTextBox(page).fill('銀行行街');
 
-    await expect(getPlainLine(page)).toHaveText('ngan4 haang4');
-    await expect(page.locator('main rt')).toHaveText(['ngan4', 'haang4']);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(getPlainLine(page)).toHaveText('ngan4 hong4 haang4 gaai1');
+    await expect(page.locator('main rt')).toHaveText([
+      'ngan4',
+      'hong4',
+      'haang4',
+      'gaai1',
+    ]);
   });
 
   test('should copy the Jyutping', async ({ page, context }) => {

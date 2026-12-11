@@ -4,10 +4,7 @@
 import type ToJyutping from 'to-jyutping';
 
 // Only what the site uses, so that a test can fake it
-export type JyutpingConverter = Pick<
-  typeof ToJyutping,
-  'getJyutpingList' | 'getJyutpingCandidates'
->;
+export type JyutpingConverter = Pick<typeof ToJyutping, 'getJyutpingList'>;
 
 export const loadJyutpingConverter = async (): Promise<JyutpingConverter> => {
   const { default: converter } = await import('to-jyutping');

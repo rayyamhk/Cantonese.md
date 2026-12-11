@@ -5,7 +5,7 @@ import {
   loadJyutpingConverter,
   type JyutpingConverter,
 } from '@/lib/jyutpingConverter';
-import { render, screen, within } from '@/testing/test-utils';
+import { render, screen } from '@/testing/test-utils';
 import { TextConverter } from './TextConverter';
 
 vi.mock(import('@/lib/jyutpingConverter'), async (importOriginal) => ({
@@ -13,25 +13,17 @@ vi.mock(import('@/lib/jyutpingConverter'), async (importOriginal) => ({
   loadJyutpingConverter: vi.fn(),
 }));
 
-// The reading to-jyutping picks, then every candidate in its order
-const dictionary: Record<string, [string, ...string[]]> = {
-  我: ['ngo5', 'ngo5'],
-  哋: ['dei6', 'dei6'],
-  銀: ['ngan4', 'ngan4', 'ngan2'],
-  行: ['hong4', 'hong4', 'haang4', 'hang4'],
+// The reading to-jyutping picks for each character
+const dictionary: Record<string, string> = {
+  我: 'ngo5',
+  哋: 'dei6',
+  銀: 'ngan4',
+  行: 'hong4',
 };
 
 const converter: JyutpingConverter = {
   getJyutpingList: (text) =>
-    Array.from(text, (character) => [
-      character,
-      dictionary[character]?.[0] ?? null,
-    ]),
-  getJyutpingCandidates: (text) =>
-    Array.from(text, (character) => [
-      character,
-      dictionary[character]?.slice(1) ?? [],
-    ]),
+    Array.from(text, (character) => [character, dictionary[character] ?? null]),
 };
 
 let user: ReturnType<typeof userEvent.setup>;
@@ -46,11 +38,6 @@ const getTextBox = () => screen.getByRole('textbox', { name: '要轉換嘅文字
 // The Jyutping alone, as it is copied, not a reading over a character
 const findPlainLine = async (line: string) =>
   await screen.findByText(line, { ignore: 'rt, script, style' });
-
-const getReadingButton = (character: string, reading: string) =>
-  screen.getByRole('button', {
-    name: `${character}，而家讀 ${reading}，揀其他讀音`,
-  });
 
 // What the ruby view shows over each character
 const getRubyReadings = () =>
@@ -86,81 +73,28 @@ describe('TextConverter', () => {
     expect(screen.getByText('500/500')).toBeInTheDocument();
   });
 
-  it('should say where the Jyutping comes from, under the output', async () => {
+  it('should warn that the Jyutping may be wrong, and say where it comes from', async () => {
     render(<TextConverter />);
 
     await user.type(getTextBox(), '我');
 
-    expect(
-      await screen.findByRole('link', { name: /to-jyutping/ }),
-    ).toHaveAttribute('href', 'https://github.com/CanCLID/to-jyutping');
-    expect(screen.getByText(/未必準確/)).toBeInTheDocument();
+    expect(await screen.findByText(/未必準確/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /to-jyutping/ })).toHaveAttribute(
+      'href',
+      'https://github.com/CanCLID/to-jyutping',
+    );
   });
 
-  describe('a character with more than one reading', () => {
-    it('should be a button, unlike one with a single reading', async () => {
-      render(<TextConverter />);
+  it("should show only to-jyutping's reading, with nothing to press", async () => {
+    render(<TextConverter />);
 
-      await user.type(getTextBox(), '我行');
-      await findPlainLine('ngo5 hong4');
+    await user.type(getTextBox(), '銀行');
+    await findPlainLine('ngan4 hong4');
 
-      expect(getReadingButton('行', 'hong4')).toBeInTheDocument();
-      expect(
-        screen.queryByRole('button', { name: /^我，/ }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('should offer every candidate, with the current one marked', async () => {
-      render(<TextConverter />);
-      await user.type(getTextBox(), '行');
-      await findPlainLine('hong4');
-
-      await user.click(getReadingButton('行', 'hong4'));
-      const candidates = within(await screen.findByRole('dialog'))
-        .getAllByRole('button')
-        .map((button) => [
-          button.textContent,
-          button.getAttribute('aria-pressed'),
-        ]);
-
-      expect(candidates).toEqual([
-        ['hong4', 'true'],
-        ['haang4', 'false'],
-        ['hang4', 'false'],
-      ]);
-    });
-
-    it('should change both views to the reading chosen, and close', async () => {
-      render(<TextConverter />);
-      await user.type(getTextBox(), '銀行');
-      await findPlainLine('ngan4 hong4');
-
-      await user.click(getReadingButton('行', 'hong4'));
-      const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('button', { name: 'haang4' }));
-
-      expect(await findPlainLine('ngan4 haang4')).toBeInTheDocument();
-      expect(getRubyReadings()).toEqual(['ngan4', 'haang4']);
-      expect(getReadingButton('行', 'haang4')).toBeInTheDocument();
-      expect(screen.queryByRole('dialog')).toBeNull();
-    });
-
-    it('should forget every choice once the text is edited', async () => {
-      render(<TextConverter />);
-      await user.type(getTextBox(), '行');
-      await findPlainLine('hong4');
-      await user.click(getReadingButton('行', 'hong4'));
-      await user.click(
-        within(await screen.findByRole('dialog')).getByRole('button', {
-          name: 'haang4',
-        }),
-      );
-      await findPlainLine('haang4');
-
-      await user.type(getTextBox(), '我');
-
-      expect(await findPlainLine('hong4 ngo5')).toBeInTheDocument();
-    });
+    expect(getRubyReadings()).toEqual(['ngan4', 'hong4']);
+    expect(
+      screen.getAllByRole('button').map(({ textContent }) => textContent),
+    ).toEqual(['複製']);
   });
 
   it('should copy the Jyutping, and say so for a while', async () => {
