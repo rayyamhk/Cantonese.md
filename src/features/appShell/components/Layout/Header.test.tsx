@@ -58,7 +58,7 @@ describe('Header links', () => {
   const getNames = (items: Iterable<Element>) =>
     Array.from(items, (item) => item.textContent.trim());
 
-  it('should put 粵拼 after the menu of 粵語文化, on a wide screen', () => {
+  it('should put the menu of 粵拼 after the menu of 粵語文化, on a wide screen', () => {
     render(<Header />);
     const [nav] = screen.getAllByRole('navigation');
 
@@ -69,13 +69,25 @@ describe('Header links', () => {
       '關於我哋',
       '點樣貢獻',
     ]);
-    expect(within(nav!).getByRole('link', { name: '粵拼' })).toHaveAttribute(
+    expect(within(nav!).queryByRole('link', { name: '粵拼' })).toBeNull();
+  });
+
+  it('should open the menu of 粵拼, with 粵拼練習 and 粵拼轉換器', async () => {
+    render(<Header />);
+    const [nav] = screen.getAllByRole('navigation');
+
+    await user.click(within(nav!).getByRole('button', { name: '粵拼' }));
+
+    expect(
+      await screen.findByRole('link', { name: '粵拼練習' }),
+    ).toHaveAttribute('href', addresses.jyutpingPractice.path);
+    expect(screen.getByRole('link', { name: '粵拼轉換器' })).toHaveAttribute(
       'href',
-      addresses.jyutping.path,
+      addresses.jyutpingConverter.path,
     );
   });
 
-  it('should put 粵拼 after 歇後語, in the menu of a phone', async () => {
+  it('should put the tools of 粵拼 after 歇後語, in the menu of a phone', async () => {
     render(<Header />);
     await user.click(screen.getByRole('button', { name: '開啟選單' }));
     const menu = screen.getByRole('dialog');
@@ -84,13 +96,14 @@ describe('Header links', () => {
       'Cantonese.md',
       '首頁',
       '歇後語',
-      '粵拼',
+      '粵拼練習',
+      '粵拼轉換器',
       '關於我哋',
       '點樣貢獻',
     ]);
-    expect(within(menu).getByRole('link', { name: '粵拼' })).toHaveAttribute(
-      'href',
-      addresses.jyutping.path,
-    );
+    expect(within(menu).getByText('粵拼')).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('link', { name: '粵拼練習' }),
+    ).toHaveAttribute('href', addresses.jyutpingPractice.path);
   });
 });

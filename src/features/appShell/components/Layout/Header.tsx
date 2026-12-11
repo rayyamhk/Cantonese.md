@@ -63,13 +63,25 @@ export const Header = () => {
 
 const navItems = [
   { label: '首頁', href: addresses.home.path },
-  // After the menu of content types
-  { label: '粵拼', href: addresses.jyutping.path },
+  // After the menus
   { label: '關於我哋', href: addresses.aboutUs.path },
   { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;
 
-const cultureItems = [{ label: idiomsLabel, href: addresses.idioms.path }];
+// The content types, then the tools of 粵拼
+const menus = [
+  {
+    label: '粵語文化',
+    items: [{ label: idiomsLabel, href: addresses.idioms.path }],
+  },
+  {
+    label: '粵拼',
+    items: [
+      { label: '粵拼練習', href: addresses.jyutpingPractice.path },
+      { label: '粵拼轉換器', href: addresses.jyutpingConverter.path },
+    ],
+  },
+];
 
 type ResponsiveHeaderProps = {
   onOpenSearch: () => void;
@@ -106,26 +118,28 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
               >
                 {navItems[0].label}
               </ButtonLink>
-              <div className="flex flex-col gap-1">
-                <Typography
-                  variant="muted"
-                  className="px-3 py-2 text-sm font-medium"
-                >
-                  粵語文化
-                </Typography>
-                <div className="flex flex-col gap-1 pl-3">
-                  {cultureItems.map((item) => (
-                    <ButtonLink
-                      key={item.href}
-                      href={item.href}
-                      variant="link"
-                      className="justify-start"
-                    >
-                      {item.label}
-                    </ButtonLink>
-                  ))}
+              {menus.map((menu) => (
+                <div key={menu.label} className="flex flex-col gap-1">
+                  <Typography
+                    variant="muted"
+                    className="px-3 py-2 text-sm font-medium"
+                  >
+                    {menu.label}
+                  </Typography>
+                  <div className="flex flex-col gap-1 pl-3">
+                    {menu.items.map((item) => (
+                      <ButtonLink
+                        key={item.href}
+                        href={item.href}
+                        variant="link"
+                        className="justify-start"
+                      >
+                        {item.label}
+                      </ButtonLink>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ))}
               {navItems.slice(1).map((item) => (
                 <ButtonLink
                   key={item.href}
@@ -175,20 +189,22 @@ const DesktopHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
           </ButtonLink>
           <NavigationMenu>
             <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>粵語文化</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="w-48">
-                    {cultureItems.map((item) => (
-                      <li key={item.href}>
-                        <NavigationMenuLink
-                          render={<Link href={item.href}>{item.label}</Link>}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
+              {menus.map((menu) => (
+                <NavigationMenuItem key={menu.label}>
+                  <NavigationMenuTrigger>{menu.label}</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ul className="w-48">
+                      {menu.items.map((item) => (
+                        <li key={item.href}>
+                          <NavigationMenuLink
+                            render={<Link href={item.href}>{item.label}</Link>}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+              ))}
             </NavigationMenuList>
           </NavigationMenu>
           {navItems.slice(1).map((item) => (
