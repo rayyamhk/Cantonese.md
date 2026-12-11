@@ -35,7 +35,8 @@
     "test:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./src/scripts/test-production.ts",
     "gen:api": "tsx ./src/scripts/generate-api.ts",
     "gen:staticFiles": "tsx ./src/scripts/generate-staticFiles.ts",
-    "gen:content": "tsx ./src/scripts/generate-content.ts"
+    "gen:content": "tsx ./src/scripts/generate-content.ts",
+    "update:readings": "tsx ./src/scripts/update-readings.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
