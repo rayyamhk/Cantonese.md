@@ -69,8 +69,6 @@ export const dataAddresses = {
   idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
   // The readings that 粵拼字梯 accepts, from rime-cantonese under CC BY 4.0
   acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
-  // The characters 粵拼字梯 may show, from Unihan under the Unicode License
-  commonCharacters: `${DATA_DIRECTORY}/common-characters.json`,
 };
 
 // Where the site leads readers on GitHub: the repository, the source of an

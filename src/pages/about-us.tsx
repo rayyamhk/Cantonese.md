@@ -111,23 +111,6 @@ export default function AboutUsPage() {
           授權使用。本站只取字表標為「預設」同「常用」嘅讀音，再加幾個日常會讀嘅音。呢啲讀音唔屬於本站以
           CC0 釋出嘅資料。
         </Typography>
-        <Typography variant="body" className="text-muted-foreground">
-          粵拼字梯用嚟顯示讀音嘅常用字，來自 Unicode 嘅{' '}
-          <Link
-            href="https://www.unicode.org/reports/tr38/#kGradeLevel"
-            className="underline underline-offset-4"
-          >
-            Unihan
-          </Link>{' '}
-          資料庫（香港小學各年級要識嘅字），以{' '}
-          <Link
-            href="https://www.unicode.org/license.txt"
-            className="underline underline-offset-4"
-          >
-            Unicode License
-          </Link>{' '}
-          授權使用，版權屬 Unicode, Inc.。呢啲資料唔屬於本站以 CC0 釋出嘅資料。
-        </Typography>
       </Section>
     </Layout>
   );
