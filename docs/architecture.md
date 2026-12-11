@@ -17,8 +17,9 @@ The code is organized by feature, and each test sits beside the code it tests (s
 
 ```text
 eslint/                  # The project's own lint rules, each with its test
-public/api/              # Written by the build: the idiom summaries, the readings 粵拼字梯 accepts
+public/api/              # Written by the build: the idiom summaries, the readings 粵拼字梯 accepts, the characters it may show
 vendor/rime-cantonese/   # rime-cantonese's character list (CC BY 4.0), copied from one commit
+vendor/unihan/           # Unihan's school grades of characters (Unicode License), from one Unicode version
 src/
 ├── components/          # Components that no one feature owns, such as Section, CopyButton and Ruby
 │   └── ui/              # The Shadcn primitives
@@ -54,7 +55,7 @@ Idioms are the only content type, and there is no code that is generic over cont
 - `entryHistory.ts`, beside it, adds when each idiom was added and updated and who contributed, from Git. The build fails on an incomplete history, such as in a shallow clone.
 - The pages, the sitemap and the public JSON in `public/api/` are made from those entries. Build code never reads the JSON back.
 
-`pnpm gen:api` also writes the readings that 粵拼字梯 accepts to `public/api/`, from the copy of rime-cantonese's character list in `vendor/rime-cantonese/` and the site's own additions. The list is under CC BY 4.0, not CC0, so it stays apart from the entries, and its credit is on 關於我哋.
+`pnpm gen:api` also writes the readings that 粵拼字梯 accepts to `public/api/`, from the copy of rime-cantonese's character list in `vendor/rime-cantonese/` and the site's own additions. The list is under CC BY 4.0, not CC0, so it stays apart from the entries, and its credit is on 關於我哋. It also writes the common characters that 粵拼字梯 may show a syllable with, by school year, from the copy of Unihan's `kGradeLevel` in `vendor/unihan/`, under the Unicode License and credited there too.
 
 **In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼字梯 loads the readings, with `useAcceptedReadings`, and picks its ladders from both.
 
@@ -79,6 +80,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
 | The rules of 粵拼字梯, its routes and 懶音 hints                    | `jyutping/lib/jyutpingLadder.ts`                             |
 | Which readings of a character 粵拼字梯 accepts                      | `jyutping/lib/acceptedReadings.ts`                           |
+| Which common characters 粵拼字梯 may show                           | `jyutping/lib/commonCharacters.ts`                           |
 | Which ladders of 粵拼字梯 its records count                         | `jyutping/lib/ladderRecords.ts`                              |
 | What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
 | Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |

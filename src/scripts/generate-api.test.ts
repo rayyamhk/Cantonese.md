@@ -23,6 +23,13 @@ const writeCharacterList = (...rows: string[]) => {
   return listPath;
 };
 
+// A copy of Unihan's kGradeLevel field of the given lines, in a file
+const writeGradeList = (...lines: string[]) => {
+  const listPath = path.join(createTemporaryDirectory(), 'kGradeLevel.txt');
+  fs.writeFileSync(listPath, ['# Unihan', ...lines, ''].join('\n'), 'utf8');
+  return listPath;
+};
+
 describe('main', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -204,6 +211,76 @@ describe('main', () => {
     expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
     expect(console.error).toHaveBeenCalledWith(
       `❌ ${characterListPath}\n   Line 2 has a reading that is not Jyutping: nei`,
+    );
+  });
+
+  it('should write the common characters from the grade list', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const gradeListPath = writeGradeList(
+      'U+4E00\tkGradeLevel\t1',
+      'U+58DE\tkGradeLevel\t2',
+    );
+
+    expect(main({ entries, outputDirectory, gradeListPath })).toBe(0);
+
+    const charactersPath = path.join(
+      outputDirectory,
+      'api',
+      'common-characters.json',
+    );
+    expect(JSON.parse(fs.readFileSync(charactersPath, 'utf8'))).toEqual([
+      '一',
+      '壞',
+      '',
+      '',
+      '',
+      '',
+    ]);
+    expect(console.log).toHaveBeenCalledWith(
+      '✅ Generated common characters at public/api/common-characters.json (2 characters)',
+    );
+  });
+
+  it('should write the common characters from the copy of Unihan by default', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+
+    expect(main({ entries, outputDirectory })).toBe(0);
+
+    const charactersPath = path.join(
+      outputDirectory,
+      'api',
+      'common-characters.json',
+    );
+    const years = JSON.parse(fs.readFileSync(charactersPath, 'utf8'));
+    expect(years).toHaveLength(6);
+    expect(years[1]).toContain('壞');
+  });
+
+  it('should report a missing grade list and write nothing', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const gradeListPath = path.join(outputDirectory, 'kGradeLevel.txt');
+
+    expect(main({ entries, outputDirectory, gradeListPath })).toBe(1);
+
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ Cannot read the grade list at ${gradeListPath}`,
+    );
+  });
+
+  it('should report a grade list it cannot read and write nothing', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const gradeListPath = writeGradeList('U+4E00\tkGradeLevel\t7');
+
+    expect(main({ entries, outputDirectory, gradeListPath })).toBe(1);
+
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ ${gradeListPath}\n   Line 2 is not a kGradeLevel line: U+4E00\tkGradeLevel\t7`,
     );
   });
 

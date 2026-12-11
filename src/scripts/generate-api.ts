@@ -8,11 +8,11 @@ import {
 import { entryHistory } from '@/features/idioms/lib/entryHistory';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import {
-  type AcceptedReadings,
   acceptedReadings,
   type ReadingAddition,
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
+import { commonCharacters } from '@/features/jyutping/lib/commonCharacters';
 import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
@@ -20,27 +20,29 @@ type Options = {
   outputDirectory?: string; // What the site serves, which holds the data files
   characterListPath?: string; // The character list of rime-cantonese
   additions?: ReadingAddition[]; // The site's readings that the list marks 罕見
+  gradeListPath?: string; // Unihan's school grades of characters
   skipInvalid?: boolean;
 };
 
-// The readings that 粵拼字梯 accepts, or undefined after reporting why the
-// character list can't be used
-const readAcceptedReadings = (
-  characterListPath: string,
-  additions: ReadingAddition[],
-): AcceptedReadings | undefined => {
+// What a copied list builds, or undefined after reporting why the list can't
+// be used
+const readList = <Built>(
+  listPath: string,
+  name: string,
+  build: (list: string) => Built,
+): Built | undefined => {
   let list: string;
   try {
-    list = fs.readFileSync(characterListPath, 'utf8');
+    list = fs.readFileSync(listPath, 'utf8');
   } catch {
-    console.error(`❌ Cannot read the character list at ${characterListPath}`);
+    console.error(`❌ Cannot read the ${name} at ${listPath}`);
     return undefined;
   }
 
   try {
-    return acceptedReadings(list, additions);
+    return build(list);
   } catch (error) {
-    console.error(`❌ ${characterListPath}\n   ${(error as Error).message}`);
+    console.error(`❌ ${listPath}\n   ${(error as Error).message}`);
     return undefined;
   }
 };
@@ -53,12 +55,16 @@ export const main = ({
     'vendor/rime-cantonese/char.csv',
   ),
   additions = readingAdditions,
+  gradeListPath = path.join(process.cwd(), 'vendor/unihan/kGradeLevel.txt'),
   skipInvalid = false,
 }: Options = {}) => {
   const problems = entries.problems();
   const historyProblem = entryHistory.findProblem();
-  // Never skipped: the ladder can't run on part of the list
-  const readings = readAcceptedReadings(characterListPath, additions);
+  // Never skipped: the ladder can't run on part of either list
+  const readings = readList(characterListPath, 'character list', (list) =>
+    acceptedReadings(list, additions),
+  );
+  const common = readList(gradeListPath, 'grade list', commonCharacters);
 
   if (historyProblem) {
     console.error(`❌ ${historyProblem}`);
@@ -68,7 +74,11 @@ export const main = ({
     console.error(formatProblems(problems));
   }
 
-  if (!readings || ((historyProblem || problems.length > 0) && !skipInvalid)) {
+  if (
+    !readings ||
+    !common ||
+    ((historyProblem || problems.length > 0) && !skipInvalid)
+  ) {
     return 1;
   }
 
@@ -96,6 +106,16 @@ export const main = ({
   );
   console.log(
     `✅ Generated accepted readings at public${readingsAddress} (${Object.keys(readings).length} characters)`,
+  );
+
+  const commonAddress = dataAddresses.commonCharacters;
+  fs.writeFileSync(
+    path.join(outputDirectory, commonAddress),
+    JSON.stringify(common),
+    'utf8',
+  );
+  console.log(
+    `✅ Generated common characters at public${commonAddress} (${[...common.join('')].length} characters)`,
   );
 
   return 0;
