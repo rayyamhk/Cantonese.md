@@ -15,6 +15,14 @@ import { main } from './generate-api';
 const getApiPath = (outputDirectory: string) =>
   path.join(outputDirectory, 'api', 'idioms.json');
 
+// A character list of the given rows, as rime-cantonese writes it, in a file
+const writeCharacterList = (...rows: string[]) => {
+  const listPath = path.join(createTemporaryDirectory(), 'char.csv');
+  const header = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
+  fs.writeFileSync(listPath, [header, ...rows, ''].join('\n'), 'utf8');
+  return listPath;
+};
+
 describe('main', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -127,6 +135,75 @@ describe('main', () => {
     expect(console.error).toHaveBeenCalledWith('❌ No history');
     expect(console.error).toHaveBeenCalledWith(
       `❌ ${getRelativePath('菠蘿雞')}\n   The article is empty`,
+    );
+  });
+
+  it('should write the accepted readings from the character list', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const characterListPath = writeCharacterList(
+      '你,nei5,預設,,,',
+      '日,jat6,預設,,,',
+      '日,mik6,罕見,,,',
+    );
+
+    expect(
+      main({ entries, outputDirectory, characterListPath, additions: [] }),
+    ).toBe(0);
+
+    const readingsPath = path.join(
+      outputDirectory,
+      'api',
+      'accepted-readings.json',
+    );
+    expect(JSON.parse(fs.readFileSync(readingsPath, 'utf8'))).toEqual({
+      你: ['nei5'],
+      日: ['jat6'],
+    });
+    expect(console.log).toHaveBeenCalledWith(
+      '✅ Generated accepted readings at public/api/accepted-readings.json (2 characters)',
+    );
+  });
+
+  it('should write the accepted readings from the copy of rime-cantonese by default', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+
+    expect(main({ entries, outputDirectory })).toBe(0);
+
+    const readingsPath = path.join(
+      outputDirectory,
+      'api',
+      'accepted-readings.json',
+    );
+    expect(JSON.parse(fs.readFileSync(readingsPath, 'utf8'))).toMatchObject({
+      你: ['nei5'],
+    });
+  });
+
+  it('should report a missing character list and write nothing', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const characterListPath = path.join(outputDirectory, 'char.csv');
+
+    expect(main({ entries, outputDirectory, characterListPath })).toBe(1);
+
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ Cannot read the character list at ${characterListPath}`,
+    );
+  });
+
+  it('should report a character list it cannot read and write nothing', () => {
+    const { entries } = createTestIdiomEntries({ 賣魚佬沖涼: {} });
+    const outputDirectory = createTemporaryDirectory();
+    const characterListPath = writeCharacterList('你,nei,預設,,,');
+
+    expect(main({ entries, outputDirectory, characterListPath })).toBe(1);
+
+    expect(fs.existsSync(path.join(outputDirectory, 'api'))).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(
+      `❌ ${characterListPath}\n   Line 2 has a reading that is not Jyutping: nei`,
     );
   });
 

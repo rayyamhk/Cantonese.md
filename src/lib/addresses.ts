@@ -65,6 +65,8 @@ const DATA_DIRECTORY = '/api';
 export const dataAddresses = {
   directory: DATA_DIRECTORY,
   idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
+  // The readings that 粵拼字梯 accepts, from rime-cantonese under CC BY 4.0
+  acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
 };
 
 // Where the site leads readers on GitHub: the repository, the source of an

@@ -93,6 +93,24 @@ export default function AboutUsPage() {
           連同佢內置嘅字詞讀音，由粵語計算語言學基礎建設組（CanCLID）開發同維護。自動標註嘅粵拼唔屬於本站以
           CC0 釋出嘅資料。
         </Typography>
+        <Typography variant="body" className="text-muted-foreground">
+          粵拼字梯接受嘅讀音，來自 CanCLID 嘅{' '}
+          <Link
+            href="https://github.com/CanCLID/rime-cantonese-upstream"
+            className="underline underline-offset-4"
+          >
+            rime-cantonese
+          </Link>{' '}
+          字表，以{' '}
+          <Link
+            href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant"
+            className="underline underline-offset-4"
+          >
+            CC BY 4.0
+          </Link>{' '}
+          授權使用。本站只取字表標為「預設」同「常用」嘅讀音，再加幾個日常會讀嘅音。呢啲讀音唔屬於本站以
+          CC0 釋出嘅資料。
+        </Typography>
       </Section>
     </Layout>
   );
