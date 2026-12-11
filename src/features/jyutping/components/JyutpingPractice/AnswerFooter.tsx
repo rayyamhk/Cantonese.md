@@ -27,13 +27,14 @@ export const AnswerFooter = ({
   moveOnRef,
 }: AnswerFooterProps) => (
   <div className="grid w-full max-w-sm *:col-start-1 *:row-start-1">
-    <p
+    <Typography
+      variant="muted"
       id={problemId}
       aria-live="polite"
       className="text-destructive self-center text-center text-sm"
     >
       {problem}
-    </p>
+    </Typography>
     <div
       className={cn(
         'flex items-center justify-between gap-4',

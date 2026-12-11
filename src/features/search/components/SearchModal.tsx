@@ -185,11 +185,9 @@ const SearchStatus = ({ state }: { state: SearchState }) => {
 };
 
 const Message = ({ className, ...props }: ComponentProps<'p'>) => (
-  <p
-    className={cn(
-      'text-muted-foreground px-2 py-12 text-center text-sm',
-      className,
-    )}
+  <Typography
+    variant="muted"
+    className={cn('px-2 py-12 text-center text-sm', className)}
     {...props}
   />
 );

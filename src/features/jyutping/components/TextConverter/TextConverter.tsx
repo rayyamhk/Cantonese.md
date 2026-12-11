@@ -150,8 +150,8 @@ const Result = ({ conversion }: { conversion: Conversion }) => (
   <div className="flex flex-col gap-5">
     <RubyView segments={conversion.segments} />
     {/* The Jyutping alone, as it's copied */}
-    <p className="bg-muted/60 rounded-2xl px-4 py-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap md:text-base">
+    <Typography className="bg-muted/60 rounded-2xl px-4 py-3 font-mono leading-relaxed break-words whitespace-pre-wrap">
       {conversion.plainLine}
-    </p>
+    </Typography>
   </div>
 );
