@@ -3,68 +3,60 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import {
   acceptedReadings,
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
-import { commonCharacters } from '@/features/jyutping/lib/commonCharacters';
 import {
   createLadderMap,
   DIFFICULTIES,
   pickLadder,
 } from '@/features/jyutping/lib/jyutpingLadder';
-import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
+import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 
-// The map of 粵拼字梯 as the page makes it, from the copied lists and the idioms
-describe('the characters that 粵拼字梯 shows', () => {
-  const readList = (listPath: string) =>
-    fs.readFileSync(path.join(process.cwd(), listPath), 'utf8');
+// The table of 粵拼字梯 against the copied character list, as the page uses it
+describe('the syllables of 粵拼字梯', () => {
   const readings = acceptedReadings(
-    readList('vendor/rime-cantonese/char.csv'),
+    fs.readFileSync(
+      path.join(process.cwd(), 'vendor/rime-cantonese/char.csv'),
+      'utf8',
+    ),
     readingAdditions,
   );
-  const common = commonCharacters(readList('vendor/unihan/kGradeLevel.txt'));
-  const idioms = idiomEntries.list({ skipInvalid: true });
-  const explanations = idioms.map(({ explanation }) => explanation);
-  const map = createLadderMap(
-    readings,
-    phrasesFromIdioms(idioms),
-    explanations,
-    common,
-  );
-  const shown = [...map.characters.values()];
+  const tableSyllables = Object.keys(ladderSyllables);
 
-  it('should show each syllable with a character of the site or a common one', () => {
-    const siteText = new Set(
-      idioms.flatMap(({ term, answer, explanation }) => [
-        ...term,
-        ...answer,
-        ...explanation,
-      ]),
-    );
-    const commonSet = new Set(common.flatMap((year) => [...year]));
+  it('should list each syllable that the readings reach, and no other', () => {
+    const readSyllables = new Set(Object.values(readings).flat());
 
+    // A new syllable waits for a person to add it, shown or rare
     expect(
-      shown.filter(
-        (character) => !siteText.has(character) && !commonSet.has(character),
+      [...readSyllables].filter(
+        (syllable) => !Object.hasOwn(ladderSyllables, syllable),
       ),
+    ).toEqual([]);
+    expect(
+      tableSyllables.filter((syllable) => !readSyllables.has(syllable)),
     ).toEqual([]);
   });
 
-  it('should hide the syllables that only rare characters read', () => {
-    expect(map.characters.has('laai5')).toBe(false);
-    expect(map.characters.has('waai2')).toBe(false);
+  it('should list the syllables in order, for a person to find one', () => {
+    expect(tableSyllables).toEqual(tableSyllables.toSorted());
   });
 
-  it('should never show a simplified character for a traditional one', () => {
-    expect(shown).not.toContain('坏');
-    expect(map.characters.get('waai6')).toBe('壞');
+  it('should show each syllable with a character that reads it', () => {
+    expect(
+      Object.entries(ladderSyllables).filter(
+        ([syllable, character]) =>
+          character !== null && !readings[character]?.includes(syllable),
+      ),
+    ).toEqual([]);
   });
 
   it.each(DIFFICULTIES)(
     'should still pick ladders of %i steps',
     (difficulty) => {
+      const map = createLadderMap(readings, ladderSyllables);
+
       expect(pickLadder(map, difficulty, () => 0.5)).toMatchObject({
         par: difficulty,
       });

@@ -125,9 +125,13 @@ A reading of a character that the Jyutping ladder counts: marked 預設 or 常�
 _Avoid_: Pronunciation, valid reading
 
 **Shown character**:
-The one character the Jyutping ladder shows a syllable with, in a route, a hint or an answer: the one the phrases read it with most often, else one from the site's other text, else a common character from Unihan's school grades. A step the reader types keeps its own character.
+The one character the Jyutping ladder shows a common syllable with, as a start, a target or a rung of a route, chosen by a person in the ladder's table of syllables. A step the reader types keeps its own character.
 _Avoid_: Representative, default character
 
-**Hidden syllable**:
-A syllable with no shown character. A reader may step onto one, but routes go round it, and a ladder is only given if a route through shown syllables is as short as par.
-_Avoid_: Rare syllable, unknown syllable
+**Common syllable**:
+A syllable with a shown character. Starts, targets and routes are all common syllables, and par is counted through them.
+_Avoid_: Shown syllable, valid syllable
+
+**Rare syllable**:
+A syllable that some accepted reading reaches but that has no shown character. A reader may step onto one, but no ladder or route goes through it, and no ladder is given that a route through one would make shorter than par.
+_Avoid_: Hidden syllable, unknown syllable

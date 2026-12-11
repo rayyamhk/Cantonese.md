@@ -1,35 +1,19 @@
 import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { countMovements, type Idiom, open } from './helpers';
+import { countMovements, open } from './helpers';
 
 test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
   test.use({ viewport: { width: 320, height: 640 } });
 
-  // One phrase whose syllables make one ladder of 3 steps, 貓 maau1 to 狗 gau2,
-  // and readings made up to go with it. Each pick takes the first it can, so
-  // the ladder goes from 貓, and the next back from 狗.
+  // Readings made up so that the site's table shows five syllables, in its
+  // order gaau1, gaau2, gau2, maau1 and tin1, making one ladder of 3 steps, 貓
+  // maau1 to 狗 gau2. Each pick takes the fourth it can, so the ladder goes
+  // from 貓, and the next back from 狗.
   const serveLadder = async (page: Page) => {
     await page.addInitScript(() => {
-      Math.random = () => 0;
-    });
-    await page.route('**/api/idioms.json', async (route) => {
-      const response = await route.fetch();
-      const [summary] = (await response.json()) as Idiom[];
-      const phrase = { text: '貓交搞狗', jyutping: 'maau1 gaau1 gaau2 gau2' };
-      await route.fulfill({
-        response,
-        json: [
-          {
-            ...summary,
-            term: phrase.text,
-            termJyutping: phrase.jyutping,
-            answer: phrase.text,
-            answerJyutping: phrase.jyutping,
-          },
-        ],
-      });
+      Math.random = () => 0.7;
     });
     await page.route('**/api/accepted-readings.json', (route) =>
       route.fulfill({

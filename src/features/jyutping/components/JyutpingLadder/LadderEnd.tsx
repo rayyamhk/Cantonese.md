@@ -10,7 +10,6 @@ import type {
 import {
   describeResult,
   getLadderReportUrl,
-  getShownRoute,
 } from '@/features/jyutping/lib/ladderMessages';
 
 type LadderEndProps = {
@@ -28,7 +27,7 @@ export const LadderEnd = ({
   nextRef,
 }: LadderEndProps) => {
   const isDone = ladder.state === 'done';
-  const route = getShownRoute(ladder, result);
+  const { route } = result;
 
   return (
     <div className="relative flex flex-col items-center gap-4 text-center">
@@ -61,7 +60,7 @@ export const LadderEnd = ({
         <IconArrowRight />
       </Button>
       <Link
-        href={getLadderReportUrl(ladder, result.route)}
+        href={getLadderReportUrl(ladder, route)}
         className="text-muted-foreground text-xs"
       >
         讀音有錯？話我哋知

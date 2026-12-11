@@ -65,15 +65,6 @@ const describeRung = ({ character, syllable }: Rung) =>
   `${character} ${syllable}`;
 const describeRungs = (rungs: Rung[]) => rungs.map(describeRung);
 
-// The shortest route shown once a ladder is over: from the start once done,
-// beside the reader's, and from where the reader stopped once given up
-export const getShownRoute = (ladder: Ladder, { route }: LadderResult) => [
-  ladder.state === 'done'
-    ? ladder.start
-    : (ladder.steps.at(-1) ?? ladder.start),
-  ...route,
-];
-
 // What a screen reader hears of each move. A step is read in words, so that
 // nothing rests on what the page shows.
 export const announceLadder = ({ start, target, par }: Ladder) =>
@@ -92,7 +83,7 @@ export const announceUndo = (step: Step) => `撤回咗${describeRung(step)}。`;
 
 export const announceEnd = (ladder: Ladder, result: LadderResult) => {
   if (ladder.state !== 'done') {
-    return `答案：${describeRungs(getShownRoute(ladder, result)).join('、')}。`;
+    return `答案：${describeRungs(result.route).join('、')}。`;
   }
   const { stepCount, par, isFewest } = result;
   return isFewest

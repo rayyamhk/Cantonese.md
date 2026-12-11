@@ -1,25 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createTestIdiom } from '@/testing/mocks/idioms';
+import type { LadderSyllables } from '@/features/jyutping/lib/jyutpingLadder';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
-// One phrase whose syllables make one ladder of 3 steps, 貓 maau1 to 狗 gau2,
-// which the game gives one way and then the other
-const createPhrase = (text: string, jyutping: string) =>
-  createTestIdiom(text, {
-    term: text,
-    termJyutping: jyutping,
-    answer: text,
-    answerJyutping: jyutping,
-  });
-const summaries = [createPhrase('貓交搞狗', 'maau1 gaau1 gaau2 gau2')];
+// A small table in place of the real one: one ladder of 3 steps, 貓 maau1 to
+// 狗 gau2, which the game gives one way and then the other, as the table puts
+// 貓 first
+const syllables: LadderSyllables = {
+  maau1: '貓',
+  gaau1: '交',
+  gaau2: '搞',
+  gau2: '狗',
+  tin1: '天',
+  maau2: '冇',
+  maau3: null,
+  gaau3: null,
+  zau2: null,
+  zau3: null,
+};
 // Two more rungs past 狗, for ladders of 4 and 5 steps: 貓 maau1 to 走 zau2,
 // and 貓 to 奏 zau3
-const longerSummaries = [
-  createPhrase('貓交搞狗走奏', 'maau1 gaau1 gaau2 gau2 zau2 zau3'),
-];
+const longerSyllables = { ...syllables, zau2: '走', zau3: '奏' };
+const table = vi.hoisted(() => ({ syllables: {} as LadderSyllables }));
+vi.mock('@/features/jyutping/lib/ladderSyllables', () => ({
+  get ladderSyllables() {
+    return table.syllables;
+  },
+}));
+
 const readings = {
   貓: ['maau1'],
   交: ['gaau1'],
@@ -30,44 +40,23 @@ const readings = {
   㐂: ['gaau2', 'gaau3'],
   走: ['zau2'],
   奏: ['zau3'],
-  // Read by no phrase, so hidden unless common
-  㐁: ['maau3'],
   冇: ['maau2'],
+  // Rare: no ladder or route goes through it
+  㐁: ['maau3'],
 };
-// The common characters, by school year: 冇 shows maau2
-const commonCharacters = ['冇', '', '', '', '', ''];
 
 type Reply = 'loaded' | 'failed' | 'loading';
 
-// The idioms that the page loads
-let idioms = summaries;
-
-const setReplies = (replies: {
-  readings: Reply;
-  idioms: Reply;
-  common?: Reply;
-}) => {
-  const statuses: Record<string, Reply> = {
-    '/api/accepted-readings.json': replies.readings,
-    '/api/idioms.json': replies.idioms,
-    '/api/common-characters.json': replies.common ?? 'loaded',
-  };
-  // Read as each request comes, since a test may change the idioms first
-  const getBody = (url: string) =>
-    ({
-      '/api/accepted-readings.json': readings,
-      '/api/idioms.json': idioms,
-      '/api/common-characters.json': commonCharacters,
-    })[url];
+// The page loads only the readings: any other request fails the test
+const setReply = (reply: Reply) => {
   globalThis.fetch = vi.fn<typeof fetch>().mockImplementation((input) => {
     const url = String(input);
-    const reply = statuses[url];
-    if (!reply) throw new Error(`Unexpected request for ${url}`);
+    if (url !== '/api/accepted-readings.json') {
+      throw new Error(`Unexpected request for ${url}`);
+    }
     if (reply === 'loading') return new Promise<Response>(() => {});
     return Promise.resolve(
-      Response.json(getBody(url), {
-        status: reply === 'loaded' ? 200 : 500,
-      }),
+      Response.json(readings, { status: reply === 'loaded' ? 200 : 500 }),
     );
   });
 };
@@ -94,8 +83,8 @@ const add = async (character: string) => {
 
 beforeEach(() => {
   user = userEvent.setup();
-  idioms = summaries;
-  setReplies({ readings: 'loaded', idioms: 'loaded' });
+  table.syllables = syllables;
+  setReply('loaded');
   // The first of each pick: from 貓 maau1 to 狗 gau2
   vi.spyOn(Math, 'random').mockReturnValue(0);
 });
@@ -105,40 +94,25 @@ afterEach(() => {
 });
 
 describe('JyutpingLadder', () => {
-  it('should show a placeholder until the readings and idioms arrive', () => {
-    setReplies({ readings: 'loading', idioms: 'loaded' });
+  it('should show a placeholder until the readings arrive', () => {
+    setReply('loading');
     render(<JyutpingLadder />);
 
     expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('should show a placeholder until the common characters arrive', () => {
-    setReplies({ readings: 'loaded', idioms: 'loaded', common: 'loading' });
+  it('should say so when the readings fail to load, and load them on 再試', async () => {
+    setReply('failed');
     render(<JyutpingLadder />);
 
-    expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('載入失敗');
+
+    setReply('loaded');
+    await user.click(screen.getByRole('button', { name: '再試' }));
+
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
   });
-
-  it.each([
-    [{ readings: 'failed', idioms: 'loaded' }],
-    [{ readings: 'loaded', idioms: 'failed' }],
-    [{ readings: 'loaded', idioms: 'loaded', common: 'failed' }],
-  ] as const)(
-    'should say so when any fails to load, and load it on 再試: %o',
-    async (replies) => {
-      setReplies(replies);
-      render(<JyutpingLadder />);
-
-      expect(await screen.findByRole('alert')).toHaveTextContent('載入失敗');
-
-      setReplies({ readings: 'loaded', idioms: 'loaded' });
-      await user.click(screen.getByRole('button', { name: '再試' }));
-
-      expect(await screen.findByRole('textbox')).toBeInTheDocument();
-    },
-  );
 
   it('should show the start, a row for the next step, and the target with its par', async () => {
     render(<JyutpingLadder />);
@@ -405,7 +379,7 @@ describe('JyutpingLadder', () => {
   });
 
   it('should give a ladder of the saved difficulty', async () => {
-    idioms = longerSummaries;
+    table.syllables = longerSyllables;
     localStorage.setItem('jyutping-ladder-difficulty', '5');
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
@@ -423,7 +397,7 @@ describe('JyutpingLadder', () => {
   });
 
   it('should keep the ladder under way, and give the chosen difficulty from the next', async () => {
-    idioms = longerSummaries;
+    table.syllables = longerSyllables;
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     const rows = getRows();
@@ -701,7 +675,7 @@ describe('JyutpingLadder', () => {
     expect(hasConfetti()).toBe(false);
   });
 
-  it('should show the answer with a common character, and not a hidden one', async () => {
+  it('should show the answer through common syllables, and not a rare one', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('㐁');

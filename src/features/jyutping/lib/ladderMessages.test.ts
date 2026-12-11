@@ -11,7 +11,6 @@ import {
   describeResult,
   explainRefusal,
   getLadderReportUrl,
-  getShownRoute,
 } from './ladderMessages';
 
 const 交: Step = {
@@ -165,30 +164,6 @@ describe('getLadderReportUrl', () => {
   });
 });
 
-describe('getShownRoute', () => {
-  it('should run a shortest route from the start once done', () => {
-    const done: Ladder = { ...ladder, steps: [交, 搞, 狗], state: 'done' };
-    const route = [交, 搞, 狗];
-
-    expect(
-      getShownRoute(done, { stepCount: 3, par: 3, isFewest: true, route }),
-    ).toEqual([ladder.start, 交, 搞, 狗]);
-  });
-
-  it('should run it from the last step once given up', () => {
-    const givenUp: Ladder = { ...ladder, steps: [交], state: 'givenUp' };
-
-    expect(
-      getShownRoute(givenUp, {
-        stepCount: 1,
-        par: 3,
-        isFewest: false,
-        route: [搞, 狗],
-      }),
-    ).toEqual([交, 搞, 狗]);
-  });
-});
-
 describe('announcements', () => {
   it('should announce a new ladder', () => {
     expect(announceLadder(ladder)).toBe('由貓 maau1 行到狗 gau2，最少 3 步。');
@@ -234,7 +209,7 @@ describe('announcements', () => {
         stepCount: 1,
         par: 3,
         isFewest: false,
-        route: [搞, 狗],
+        route: [交, 搞, 狗],
       }),
     ).toBe('答案：交 gaau1、搞 gaau2、狗 gau2。');
   });

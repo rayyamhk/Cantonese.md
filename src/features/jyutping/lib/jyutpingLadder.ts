@@ -1,12 +1,11 @@
 // The rules of 粵拼字梯, a Jyutping ladder: from a start to a target, each step
 // is a character that reads one part away from the syllable above it, where a
 // part is the initial, the final or the tone. A ladder is plain data that each
-// move turns into the next. The readings and phrases come in as arguments.
+// move turns into the next. The readings and the table of syllables come in as
+// arguments.
 
 import { sample } from '@/lib/sample';
 import type { AcceptedReadings } from './acceptedReadings';
-import type { CommonCharacters } from './commonCharacters';
-import type { Phrase } from './jyutpingGame';
 
 export type Part = 'initial' | 'final' | 'tone';
 
@@ -222,113 +221,35 @@ export const undoStep = (ladder: Ladder): Ladder =>
 export const giveUp = (ladder: Ladder): Ladder =>
   ladder.state === 'climbing' ? { ...ladder, state: 'givenUp' } : ladder;
 
+// Each syllable with the one character the game shows for it, or null for a
+// rare syllable, which no ladder or route goes through
+export type LadderSyllables = Record<string, string | null>;
+
 // Every syllable that some character reads, the syllables one part from each,
-// and how to show each one
+// and the common ones with their characters
 export type LadderMap = {
   neighbours: Map<string, string[]>;
-  // The one character the game shows each syllable with, from the phrases,
-  // other text or the common characters. A syllable without one is hidden:
-  // a reader may step onto it, but routes go round it.
+  // Where ladders start and end, and what routes go through, in the table's
+  // order
   characters: Map<string, string>;
-  // A character for each hidden syllable, for a route that has no other way
-  hiddenCharacters: Map<string, string>;
-  familiar: Set<string>; // The syllables that phrases or other text show
-  rungs: Rung[]; // Where a ladder can start and end: one for each syllable
 };
 
-// Each character of a phrase with its syllable, where that is an accepted
-// reading of the character
-const phraseRungs = (readings: AcceptedReadings, phrases: Phrase[]) =>
-  phrases.flatMap(({ text, jyutping }) => {
-    const characters = [...text];
-    const syllables = jyutping.split(' ');
-    if (characters.length !== syllables.length) {
-      return [];
-    }
-    return characters.flatMap((character, index) => {
-      const syllable = syllables[index]!;
-      return Object.hasOwn(readings, character) &&
-        readings[character]?.includes(syllable)
-        ? [{ character, syllable }]
-        : [];
-    });
-  });
-
-// The common ideographs, before those of the extensions, such as 㐀
-const isCommonBlock = (character: string) => {
-  const code = character.codePointAt(0)!;
-  return code >= 0x4e00 && code <= 0x9fff;
-};
-
-// Each syllable with the character it is most often read with, of the given
-// ones, the first on a tie
-const mostCommonCharacters = (rungs: Rung[]) => {
-  const counts = new Map<string, Map<string, number>>();
-  for (const { character, syllable } of rungs) {
-    const forSyllable = counts.get(syllable) ?? new Map<string, number>();
-    forSyllable.set(character, (forSyllable.get(character) ?? 0) + 1);
-    counts.set(syllable, forSyllable);
-  }
-  return new Map(
-    [...counts].map(([syllable, forSyllable]) => [
-      syllable,
-      [...forSyllable].sort(([, a], [, b]) => b - a)[0]![0],
-    ]),
-  );
-};
-
-// Made once, when the readings and phrases have loaded. Other text the reader
-// has seen, such as the explanations of idioms, gives familiar characters for
-// syllables that no phrase shows, and the common characters for the rest that
-// they can.
+// Made once, when the readings have loaded. A character of the table counts
+// only where the readings say it reads its syllable.
 export const createLadderMap = (
   readings: AcceptedReadings,
-  phrases: Phrase[],
-  otherTexts: string[] = [],
-  common: CommonCharacters = [],
+  table: LadderSyllables,
 ): LadderMap => {
-  const rungs = phraseRungs(readings, phrases);
-  // Only a character with one reading, whose syllable a text can't mistake
-  const otherRungs = otherTexts.flatMap((text) =>
-    [...text].flatMap((character) => {
-      const own = Object.hasOwn(readings, character) && readings[character];
-      return own && own.length === 1 ? [{ character, syllable: own[0]! }] : [];
-    }),
+  const syllables = [...new Set(Object.values(readings).flat())];
+  const characters = new Map(
+    Object.entries(table).flatMap(([syllable, character]) =>
+      character &&
+      Object.hasOwn(readings, character) &&
+      readings[character]?.includes(syllable)
+        ? [[syllable, character] as const]
+        : [],
+    ),
   );
-  const characters = new Map([
-    ...mostCommonCharacters(otherRungs),
-    ...mostCommonCharacters(rungs),
-  ]);
-  const familiar = new Set(characters.keys());
-
-  // Then a common character that reads the syllable first, of the earliest
-  // year, then one that reads it after another reading
-  for (const isFirstReading of [true, false]) {
-    for (const character of common.flatMap((year) => [...year])) {
-      const own = Object.hasOwn(readings, character) ? readings[character] : [];
-      own?.forEach((syllable, index) => {
-        if ((index === 0) === isFirstReading && !characters.has(syllable)) {
-          characters.set(syllable, character);
-        }
-      });
-    }
-  }
-
-  // The rest are hidden, each with a character of the list for a route with no
-  // other way, one of the common block if it has one
-  const hiddenCharacters = new Map<string, string>();
-  for (const [character, own] of Object.entries(readings)) {
-    for (const syllable of own) {
-      const hidden = hiddenCharacters.get(syllable);
-      if (
-        !characters.has(syllable) &&
-        (!hidden || (!isCommonBlock(hidden) && isCommonBlock(character)))
-      ) {
-        hiddenCharacters.set(syllable, character);
-      }
-    }
-  }
-  const syllables = [...characters.keys(), ...hiddenCharacters.keys()];
 
   // Syllables one part apart share all but one part, so group them by the
   // other two
@@ -351,21 +272,7 @@ export const createLadderMap = (
       ).filter((other) => other !== syllable),
     );
   }
-
-  const seen = new Set<string>();
-  return {
-    neighbours,
-    characters,
-    hiddenCharacters,
-    familiar,
-    rungs: rungs.filter(({ syllable }) => {
-      if (seen.has(syllable)) {
-        return false;
-      }
-      seen.add(syllable);
-      return true;
-    }),
-  };
+  return { neighbours, characters };
 };
 
 // How many steps each syllable is from the given one, through those that may
@@ -389,78 +296,59 @@ const findDistances = (
   return distances;
 };
 
-// A shortest route from a syllable to the target through shown syllables,
-// without the syllable and ending with the target. Of the shortest, it takes
-// the one through the most familiar syllables. Only where shown syllables
-// lead nowhere does it go through hidden ones.
-const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] => {
-  const shownDistances = findDistances(
+// The syllables after the first on a shortest path to the last, through those
+// that may be passed, or none if there is no such path
+const findPath = (
+  map: LadderMap,
+  from: string,
+  to: string,
+  mayPass: (syllable: string) => boolean = () => true,
+) => {
+  const distances = findDistances(
     map,
-    target.syllable,
-    (syllable) => map.characters.has(syllable) || syllable === from,
+    to,
+    (syllable) => syllable === from || mayPass(syllable),
   );
-  const [distances, characters] = shownDistances.has(from)
-    ? [shownDistances, map.characters]
-    : [
-        findDistances(map, target.syllable),
-        new Map([...map.characters, ...map.hiddenCharacters]),
-      ];
-  if (!distances.has(from)) {
-    return [];
+  const path: string[] = [];
+  let syllable = from;
+  for (let distance = distances.get(from) ?? 0; distance > 0; distance--) {
+    const closer = distance - 1;
+    syllable = map.neighbours
+      .get(syllable)!
+      .find((next) => distances.get(next) === closer)!;
+    path.push(syllable);
   }
-
-  // How many familiar syllables the best route from each syllable passes
-  const scores = new Map<string, number>();
-  const nextOf = new Map<string, string>();
-  const score = (syllable: string): number => {
-    const known = scores.get(syllable);
-    if (known !== undefined) {
-      return known;
-    }
-    const distance = distances.get(syllable)!;
-    let best = 0;
-    for (const next of map.neighbours.get(syllable) ?? []) {
-      if (distances.get(next) !== distance - 1) {
-        continue;
-      }
-      const nextScore =
-        score(next) +
-        (next !== target.syllable && map.familiar.has(next) ? 1 : 0);
-      if (!nextOf.has(syllable) || nextScore > best) {
-        best = nextScore;
-        nextOf.set(syllable, next);
-      }
-    }
-    scores.set(syllable, best);
-    return best;
-  };
-  score(from);
-
-  const route: Rung[] = [];
-  for (
-    let syllable = nextOf.get(from);
-    syllable !== undefined;
-    syllable = nextOf.get(syllable)
-  ) {
-    route.push(
-      syllable === target.syllable
-        ? target
-        : { character: characters.get(syllable)!, syllable },
-    );
-  }
-  return route;
+  return path;
 };
 
-// 提示: names the part to change next on a shortest route
+const isCommon = (map: LadderMap) => (syllable: string) =>
+  map.characters.has(syllable);
+
+// A shortest route from a syllable to the target through common syllables,
+// without the syllable and ending with the target, or none if there is none
+const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] =>
+  findPath(map, from, target.syllable, isCommon(map)).map((syllable) =>
+    syllable === target.syllable
+      ? target
+      : { character: map.characters.get(syllable)!, syllable },
+  );
+
+// 提示: names the part to change next on a shortest route through common
+// syllables. Where none leads back to them, it names the part on a shortest
+// route through any: it shows no character, so no rare one.
 export const showHint = (ladder: Ladder, map: LadderMap): Ladder => {
   if (ladder.state !== 'climbing') {
     return ladder;
   }
   const last = lastSyllable(ladder);
-  const [next] = findRoute(map, last, ladder.target);
+  const { syllable } = ladder.target;
+  const [next] = [
+    ...findPath(map, last, syllable, isCommon(map)),
+    ...findPath(map, last, syllable),
+  ];
   return {
     ...ladder,
-    hint: (next && findChange(last, next.syllable)?.part) ?? null,
+    hint: next === undefined ? null : (findChange(last, next)?.part ?? null),
     hasUsedHint: true,
   };
 };
@@ -469,8 +357,9 @@ export type LadderResult = {
   stepCount: number;
   par: number;
   isFewest: boolean; // Done in par steps, whether or not with 提示
-  // A shortest route: from the start once done, beside the reader's, and from
-  // where the reader stopped once given up
+  // A shortest route, beginning with the rung it runs from: the start once
+  // done, beside the reader's, and where the reader stopped once given up,
+  // unless no route leads back from there
   route: Rung[];
 };
 
@@ -482,13 +371,18 @@ export const getResult = (
   if (ladder.state === 'climbing') {
     return undefined;
   }
+  const { start, steps, target, par } = ladder;
   const isDone = ladder.state === 'done';
-  const from = isDone ? ladder.start.syllable : lastSyllable(ladder);
+  const stopped = steps.at(-1) ?? start;
+  const fromStopped = isDone ? [] : findRoute(map, stopped.syllable, target);
   return {
-    stepCount: ladder.steps.length,
-    par: ladder.par,
-    isFewest: isDone && ladder.steps.length === ladder.par,
-    route: findRoute(map, from, ladder.target),
+    stepCount: steps.length,
+    par,
+    isFewest: isDone && steps.length === par,
+    route:
+      fromStopped.length > 0
+        ? [stopped, ...fromStopped]
+        : [start, ...findRoute(map, start.syllable, target)],
   };
 };
 
@@ -508,8 +402,9 @@ const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 // A new ladder whose par is the difficulty, with a start and a target from the
-// phrases, and a route as short through shown syllables. It is not the one
-// just played, unless no other is that long.
+// table, counted through common syllables. No route through rare syllables is
+// shorter, so no reader can beat par. It is not the one just played, unless no
+// other is that long.
 export const pickLadder = (
   map: LadderMap,
   difficulty: Difficulty,
@@ -520,16 +415,18 @@ export const pickLadder = (
     previous?.start.syllable === start.syllable &&
     previous.target.syllable === target.syllable;
 
+  const rungs = [...map.characters].map(([syllable, character]) => ({
+    character,
+    syllable,
+  }));
   let repeat: [Rung, Rung] | undefined;
-  for (const start of sample(map.rungs, map.rungs.length, random)) {
+  for (const start of sample(rungs, rungs.length, random)) {
     const distances = findDistances(map, start.syllable);
-    const shownDistances = findDistances(map, start.syllable, (syllable) =>
-      map.characters.has(syllable),
-    );
-    const targets = map.rungs.filter(
+    const commonDistances = findDistances(map, start.syllable, isCommon(map));
+    const targets = rungs.filter(
       ({ syllable }) =>
         distances.get(syllable) === difficulty &&
-        shownDistances.get(syllable) === difficulty,
+        commonDistances.get(syllable) === difficulty,
     );
     const others = targets.filter((target) => !isPrevious(start, target));
     const [target] = sample(others, 1, random);
