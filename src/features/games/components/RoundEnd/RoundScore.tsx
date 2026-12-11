@@ -1,6 +1,6 @@
 import { Typography } from '@/components/ui/Typography';
+import { Confetti } from '@/features/games/components/Confetti';
 import { Status } from '@/features/games/components/Status';
-import { Confetti } from './Confetti';
 
 type RoundScoreProps = {
   // What the reader did to score: 估中 or 答啱

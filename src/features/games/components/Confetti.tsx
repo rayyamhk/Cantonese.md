@@ -37,7 +37,8 @@ const confettiPieces = Array.from({ length: 40 }, (_, index) => {
   };
 });
 
-// Bursts once from behind the score. With reduce motion, there is none.
+// Bursts once from the middle of the nearest positioned box around it, behind
+// whatever is positioned after it. With reduce motion, there is none.
 export const Confetti = () => (
   <div
     aria-hidden
