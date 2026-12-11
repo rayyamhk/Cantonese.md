@@ -95,3 +95,27 @@ _Avoid_: Combo, run
 **Best score**:
 The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Each game keeps its own.
 _Avoid_: High score
+
+**Jyutping ladder**:
+The game at its own page, 粵拼字梯 at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It has no rounds.
+_Avoid_: Word ladder, sound ladder
+
+**Ladder**:
+One start and one target of the Jyutping ladder, each a character with its syllable, and the steps between them.
+_Avoid_: Puzzle, level
+
+**Part**:
+The initial (聲母), final (韻母) or tone (聲調) of a syllable. A syllabic m or ng, as in 唔 m4, is a final with no initial.
+_Avoid_: Component, element
+
+**Step**:
+A character typed into a ladder, with its accepted reading that is one part away from the syllable above it.
+_Avoid_: Move, guess
+
+**Par**:
+The fewest steps a ladder can be done in (最少步數).
+_Avoid_: Minimum, optimum
+
+**Accepted reading**:
+A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, or one of the site's additions. Unlike a reading, it belongs to a character, not a phrase.
+_Avoid_: Pronunciation, valid reading

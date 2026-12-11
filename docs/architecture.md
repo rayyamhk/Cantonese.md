@@ -26,7 +26,7 @@ src/
 ├── features/
 │   ├── appShell/        # What frames every page: layout, header, footer, SEO tags
 │   ├── idioms/          # Entries, schema, cards, the list and entry pages, the guessing game
-│   ├── jyutping/        # The Jyutping practice and converter, the reference table
+│   ├── jyutping/        # The Jyutping practice, ladder and converter, the reference table
 │   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
@@ -77,6 +77,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of a round: 10 items, the score, the streak               | `src/features/games/lib/round.ts`                            |
 | Running a game's rounds on the page, and saving the score           | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
+| The rules of 粵拼字梯, its routes and 懶音 hints                    | `jyutping/lib/jyutpingLadder.ts`                             |
 | Which readings of a character 粵拼字梯 accepts                      | `jyutping/lib/acceptedReadings.ts`                           |
 | What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
 | Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
