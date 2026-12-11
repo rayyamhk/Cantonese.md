@@ -57,7 +57,7 @@ Idioms are the only content type, and there is no code that is generic over cont
 
 `pnpm gen:api` also writes the readings that 粵拼字梯 accepts to `public/api/`, from the copy of rime-cantonese's character list in `vendor/rime-cantonese/` and the site's own additions. The list is under CC BY 4.0, not CC0, so it stays apart from the entries, and its credit is on 關於我哋. It also writes the common characters that 粵拼字梯 may show a syllable with, by school year, from the copy of Unihan's `kGradeLevel` in `vendor/unihan/`, under the Unicode License and credited there too.
 
-**In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼字梯 loads the readings, with `useAcceptedReadings`, and picks its ladders from both.
+**In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼字梯 loads the readings and the common characters, with `useAcceptedReadings` and `useCommonCharacters`, and picks its ladders from them and the idioms.
 
 **Routes**: a file in `src/pages/` only re-exports a page component and its `getStaticProps` from its feature. Every idiom at `src/contents/idioms/<fileName>.md` gets a page at `/idioms/<fileName>`. Each static page also has an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts it in the sitemap; a test checks that the two match.
 

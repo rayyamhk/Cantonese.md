@@ -214,7 +214,8 @@ describe('judgeStep', () => {
 });
 
 // A small map: 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2, and a route as short
-// through 㐀 maau2, which no phrase shows. From 㐁 maau3, only that one is.
+// through 㐀 maau2, which no phrase shows, so that it is hidden. From 㐁 maau3,
+// the shortest route is through it.
 const mapReadings: AcceptedReadings = {
   貓: ['maau1'],
   交: ['gaau1'],
@@ -373,10 +374,44 @@ describe('getResult', () => {
 
     expect(textMap.characters.get('maau3')).toBe('冇');
     expect(textMap.familiar.has('maau3')).toBe(true);
-    // 行 doesn't make maau2 familiar, but is still a common character for it,
-    // before 㐀 of the extensions
+    // Text can't say which syllable 行 reads there, so maau2 stays hidden
     expect(textMap.familiar.has('maau2')).toBe(false);
-    expect(textMap.characters.get('maau2')).toBe('行');
+    expect(textMap.characters.has('maau2')).toBe(false);
+  });
+
+  it('should show a syllable that no text has with a common character', () => {
+    const readings = {
+      ...mapReadings,
+      甲: ['haang4', 'maau2'], // maau2 second, in year 1
+      乙: ['maau2'], // In year 3
+      丙: ['maau2'], // In year 2
+      丁: ['maau2'], // In year 2, after 丙
+    };
+    const common = ['甲', '丁丙', '乙', '', '', ''];
+
+    // One read first that way, of the earliest year, first in the list
+    expect(
+      createLadderMap(readings, mapPhrases, [], common).characters.get('maau2'),
+    ).toBe('丁');
+    // Else one read that way after another reading
+    expect(
+      createLadderMap(readings, mapPhrases, [], ['甲']).characters.get('maau2'),
+    ).toBe('甲');
+    // A phrase still comes first
+    const phraseMap = createLadderMap(
+      readings,
+      [...mapPhrases, createPhrase('乙', 'maau2')],
+      [],
+      common,
+    );
+    expect(phraseMap.characters.get('maau2')).toBe('乙');
+  });
+
+  it('should hide a syllable that neither the text nor the common characters show', () => {
+    expect(map.characters.has('maau2')).toBe(false);
+    expect(map.characters.has('maau3')).toBe(false);
+    // A reader can still reach it
+    expect(map.neighbours.get('maau1')).toContain('maau2');
   });
 
   it('should prefer a route through syllables that other text shows', () => {
@@ -392,14 +427,51 @@ describe('getResult', () => {
     });
   });
 
-  it('should show a syllable that no phrase has with a character of the list', () => {
+  it('should show a route with a common character', () => {
+    const commonMap = createLadderMap(mapReadings, mapPhrases, [], ['㐀']);
     const ladder = takeTyped(startLadder(), '㐁');
 
-    expect(getResult(giveUp(ladder), map)?.route).toEqual([
+    expect(getResult(giveUp(ladder), commonMap)?.route).toEqual([
       { character: '㐀', syllable: 'maau2' },
       { character: '搞', syllable: 'gaau2' },
       { character: '狗', syllable: 'gau2' },
     ]);
+  });
+
+  it('should go round a hidden syllable from one, even when that is longer', () => {
+    // The reader is on hidden maau3, and maau2 beside it is hidden too
+    const ladder = takeTyped(startLadder(), '㐁');
+
+    expect(getResult(giveUp(ladder), map)?.route).toEqual([
+      { character: '貓', syllable: 'maau1' },
+      { character: '交', syllable: 'gaau1' },
+      { character: '搞', syllable: 'gaau2' },
+      { character: '狗', syllable: 'gau2' },
+    ]);
+    expect(showHint(ladder, map).hint).toBe('tone');
+  });
+
+  it('should go through hidden syllables only when there is no other way', () => {
+    // 㐃 gaau3 is hidden, and from 㐄 gaai3 only hidden syllables lead on
+    const readings = { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] };
+    const hiddenMap = createLadderMap(readings, mapPhrases);
+    const ladder: Ladder = {
+      ...startLadder(),
+      steps: [
+        {
+          character: '㐄',
+          syllable: 'gaai3',
+          change: { part: 'final', from: 'aau', to: 'aai' },
+        },
+      ],
+    };
+
+    expect(getResult(giveUp(ladder), hiddenMap)?.route).toEqual([
+      { character: '㐃', syllable: 'gaau3' },
+      { character: '搞', syllable: 'gaau2' },
+      { character: '狗', syllable: 'gau2' },
+    ]);
+    expect(showHint(ladder, hiddenMap).hint).toBe('final');
   });
 });
 
@@ -457,6 +529,44 @@ describe('pickLadder', () => {
       expect(next.start.syllable).toBe(first.target.syllable);
       expect(next.target.syllable).toBe(first.start.syllable);
     }
+  });
+
+  it('should only pick a ladder whose shortest route needs no hidden syllable', () => {
+    // maau1 → gaau1 → gaau2 → gau2, where only 㐀 reads gaau2
+    const readings = {
+      貓: ['maau1'],
+      交: ['gaau1'],
+      㐀: ['gaau2'],
+      狗: ['gau2'],
+    };
+    const phrases = [createPhrase('貓交狗', 'maau1 gaau1 gau2')];
+
+    expect(
+      pickLadder(createLadderMap(readings, phrases), 3, () => 0),
+    ).toBeUndefined();
+    expect(
+      pickLadder(createLadderMap(readings, phrases, [], ['㐀']), 3, () => 0),
+    ).toMatchObject({ par: 3 });
+  });
+
+  it('should count par through hidden syllables too', () => {
+    // 3 steps through hidden 㐀 gaau2, and 4 through common characters:
+    // maau1 → gaau1 → 乙 gaau3 → 丙 gau3 → gau2
+    const readings = {
+      貓: ['maau1'],
+      交: ['gaau1'],
+      㐀: ['gaau2'],
+      狗: ['gau2'],
+      乙: ['gaau3'],
+      丙: ['gau3'],
+    };
+    const phrases = [createPhrase('貓交狗', 'maau1 gaau1 gau2')];
+    const commonMap = createLadderMap(readings, phrases, [], ['乙丙']);
+
+    // Neither 3 steps, which shows no route that short, nor 4, which a
+    // reader could beat
+    expect(pickLadder(commonMap, 3, () => 0)).toBeUndefined();
+    expect(pickLadder(commonMap, 4, () => 0)).toBeUndefined();
   });
 
   it('should give nothing when no syllables are that far apart', () => {

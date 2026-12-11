@@ -5,15 +5,17 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { useAcceptedReadings } from '@/features/jyutping/hooks/useAcceptedReadings';
+import { useCommonCharacters } from '@/features/jyutping/hooks/useCommonCharacters';
 import { createLadderMap } from '@/features/jyutping/lib/jyutpingLadder';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { LadderBoard } from './LadderBoard';
 
-// 粵拼字梯. The readings and the idioms arrive in the browser, so the page's
-// HTML only holds a placeholder.
+// 粵拼字梯. The readings, the idioms and the common characters arrive in the
+// browser, so the page's HTML only holds a placeholder.
 export const JyutpingLadder = () => {
   const acceptedReadings = useAcceptedReadings();
   const idiomSummaries = useIdiomSummaries();
+  const commonCharacters = useCommonCharacters();
   const readings =
     acceptedReadings.state.status === 'ready'
       ? acceptedReadings.state.readings
@@ -22,23 +24,30 @@ export const JyutpingLadder = () => {
     idiomSummaries.state.status === 'ready'
       ? idiomSummaries.state.summaries
       : undefined;
-  // Starts and targets come from the phrases, and the explanations give
-  // familiar characters to show a route with
+  const common =
+    commonCharacters.state.status === 'ready'
+      ? commonCharacters.state.characters
+      : undefined;
+  // Starts and targets come from the phrases. The explanations give familiar
+  // characters to show a route with, and the common characters the rest.
   const map = useMemo(
     () =>
       readings &&
       idioms &&
+      common &&
       createLadderMap(
         readings,
         phrasesFromIdioms(idioms),
         idioms.map(({ explanation }) => explanation),
+        common,
       ),
-    [readings, idioms],
+    [readings, idioms, common],
   );
-  const failed = [acceptedReadings, idiomSummaries].flatMap((loading) =>
-    loading.state.status === 'failed'
-      ? [{ retry: loading.retry, isRetrying: loading.state.isRetrying }]
-      : [],
+  const failed = [acceptedReadings, idiomSummaries, commonCharacters].flatMap(
+    (loading) =>
+      loading.state.status === 'failed'
+        ? [{ retry: loading.retry, isRetrying: loading.state.isRetrying }]
+        : [],
   );
 
   return (

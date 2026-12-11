@@ -123,3 +123,11 @@ _Avoid_: Best score, stats
 **Accepted reading**:
 A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, or one of the site's additions. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
+
+**Shown character**:
+The one character the Jyutping ladder shows a syllable with, in a route, a hint or an answer: the one the phrases read it with most often, else one from the site's other text, else a common character from Unihan's school grades. A step the reader types keeps its own character.
+_Avoid_: Representative, default character
+
+**Hidden syllable**:
+A syllable with no shown character. A reader may step onto one, but routes go round it, and a ladder is only given if a route through shown syllables is as short as par.
+_Avoid_: Rare syllable, unknown syllable

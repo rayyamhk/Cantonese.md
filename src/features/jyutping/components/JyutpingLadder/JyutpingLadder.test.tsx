@@ -31,25 +31,42 @@ const readings = {
   㐂: ['gaau2', 'gaau3'],
   走: ['zau2'],
   奏: ['zau3'],
+  // Read by no phrase, so hidden unless common
+  㐁: ['maau3'],
+  冇: ['maau2'],
 };
+// The common characters, by school year: 冇 shows maau2
+const commonCharacters = ['冇', '', '', '', '', ''];
 
 type Reply = 'loaded' | 'failed' | 'loading';
 
 // The idioms that the page loads
 let idioms = summaries;
 
-const setReplies = (replies: { readings: Reply; idioms: Reply }) => {
+const setReplies = (replies: {
+  readings: Reply;
+  idioms: Reply;
+  common?: Reply;
+}) => {
   const statuses: Record<string, Reply> = {
     '/api/accepted-readings.json': replies.readings,
     '/api/idioms.json': replies.idioms,
+    '/api/common-characters.json': replies.common ?? 'loaded',
   };
+  // Read as each request comes, since a test may change the idioms first
+  const getBody = (url: string) =>
+    ({
+      '/api/accepted-readings.json': readings,
+      '/api/idioms.json': idioms,
+      '/api/common-characters.json': commonCharacters,
+    })[url];
   globalThis.fetch = vi.fn<typeof fetch>().mockImplementation((input) => {
     const url = String(input);
     const reply = statuses[url];
     if (!reply) throw new Error(`Unexpected request for ${url}`);
     if (reply === 'loading') return new Promise<Response>(() => {});
     return Promise.resolve(
-      Response.json(url === '/api/idioms.json' ? idioms : readings, {
+      Response.json(getBody(url), {
         status: reply === 'loaded' ? 200 : 500,
       }),
     );
@@ -97,11 +114,20 @@ describe('JyutpingLadder', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('should show a placeholder until the common characters arrive', () => {
+    setReplies({ readings: 'loaded', idioms: 'loaded', common: 'loading' });
+    render(<JyutpingLadder />);
+
+    expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
   it.each([
     [{ readings: 'failed', idioms: 'loaded' }],
     [{ readings: 'loaded', idioms: 'failed' }],
+    [{ readings: 'loaded', idioms: 'loaded', common: 'failed' }],
   ] as const)(
-    'should say so when either fails to load, and load it on 再試: %o',
+    'should say so when any fails to load, and load it on 再試: %o',
     async (replies) => {
       setReplies(replies);
       render(<JyutpingLadder />);
@@ -652,5 +678,17 @@ describe('JyutpingLadder', () => {
 
     expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
     expect(hasConfetti()).toBe(false);
+  });
+
+  it('should show the answer with a common character, and not a hidden one', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('㐁');
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    expect(getAnnouncement()).toHaveTextContent(
+      '答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',
+    );
   });
 });
