@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { IconAlertTriangle, IconLanguage, IconX } from '@tabler/icons-react';
+import { IconLanguage, IconX } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
+import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Button } from '@/components/ui/Button';
 import {
@@ -10,7 +11,6 @@ import {
   CardFooter,
   CardHeader,
 } from '@/components/ui/Card';
-import { Link } from '@/components/ui/Link';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
 import { Typography } from '@/components/ui/Typography';
@@ -129,7 +129,7 @@ export const TextConverter = () => {
         </CardContent>
         {conversion && (
           <CardFooter className="border-t">
-            <AccuracyWarning />
+            <JyutpingAccuracyNote />
           </CardFooter>
         )}
       </Card>
@@ -153,23 +153,5 @@ const Result = ({ conversion }: { conversion: Conversion }) => (
     <p className="bg-muted/60 rounded-2xl px-4 py-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap md:text-base">
       {conversion.plainLine}
     </p>
-  </div>
-);
-
-// to-jyutping picks one reading for each character from its context, and
-// gets some wrong, most often for characters with more than one reading
-const AccuracyWarning = () => (
-  <div className="flex items-start gap-2 text-amber-700 dark:text-amber-400">
-    <IconAlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-    <Typography variant="muted" className="text-inherit">
-      粵拼由{' '}
-      <Link
-        href="https://github.com/CanCLID/to-jyutping"
-        className="underline underline-offset-4"
-      >
-        to-jyutping
-      </Link>{' '}
-      自動轉換，未必準確，多音字尤其容易出錯。用之前請自己再核對。
-    </Typography>
   </div>
 );

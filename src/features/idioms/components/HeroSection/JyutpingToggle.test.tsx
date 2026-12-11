@@ -58,7 +58,9 @@ it('should turn off and say so when to-jyutping fails to load', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent(failureMessage);
   expect(getToggle()).toHaveAttribute('aria-pressed', 'false');
   expect(getToggle()).toHaveAttribute('aria-busy', 'false');
-  expect(screen.queryByText('粵拼由程式自動標註，或有錯漏')).toBeNull();
+  expect(
+    screen.queryByText('粵拼由程式自動生成，未必完全準確，多音字尤其要留意。'),
+  ).toBeNull();
 });
 
 it('should try again when pressed again, and drop the message once loaded', async () => {
@@ -66,7 +68,9 @@ it('should try again when pressed again, and drop the message once loaded', asyn
   await user.click(getToggle());
 
   expect(
-    await screen.findByText('粵拼由程式自動標註，或有錯漏'),
+    await screen.findByText(
+      '粵拼由程式自動生成，未必完全準確，多音字尤其要留意。',
+    ),
   ).toBeInTheDocument();
   expect(getToggle()).toHaveAttribute('aria-pressed', 'true');
   expect(screen.queryByRole('alert')).toBeNull();

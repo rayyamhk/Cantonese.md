@@ -101,16 +101,18 @@ describe('TextConverter', () => {
     expect(screen.getByText('500/500')).toBeInTheDocument();
   });
 
-  it('should warn that the Jyutping may be wrong, and say where it comes from', async () => {
+  it('should note that the Jyutping may be wrong', async () => {
     render(<TextConverter />);
 
     await user.type(getTextBox(), '我');
 
-    expect(await screen.findByText(/未必準確/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /to-jyutping/ })).toHaveAttribute(
-      'href',
-      'https://github.com/CanCLID/to-jyutping',
-    );
+    expect(
+      await screen.findByText(
+        '粵拼由程式自動生成，未必完全準確，多音字尤其要留意。',
+      ),
+    ).toBeInTheDocument();
+    // The credit to to-jyutping is on 關於我哋
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it("should show only to-jyutping's reading, with no character to press", async () => {

@@ -8,6 +8,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
+import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -17,11 +18,7 @@ import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { getDateString } from '@/lib/utils';
 import { ContributorAvatars } from './ContributorAvatars';
-import {
-  JyutpingFailure,
-  JyutpingNote,
-  JyutpingToggle,
-} from './JyutpingToggle';
+import { JyutpingFailure, JyutpingToggle } from './JyutpingToggle';
 
 export const HeroSection = ({
   entry,
@@ -74,7 +71,7 @@ export const HeroSection = ({
         </ButtonLink>
         <JyutpingToggle jyutping={jyutping} />
       </div>
-      {jyutping.isPressed && <JyutpingNote />}
+      {jyutping.isPressed && <JyutpingAccuracyNote />}
       {jyutping.hasFailed && <JyutpingFailure />}
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-4 text-sm sm:flex-row sm:gap-8">
         {entry.contributors.length > 0 && (
