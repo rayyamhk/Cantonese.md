@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createTestIdiom } from '@/testing/mocks/idioms';
@@ -7,14 +7,14 @@ import { JyutpingLadder } from './JyutpingLadder';
 
 // One phrase whose syllables make one ladder of 3 steps, 貓 maau1 to 狗 gau2,
 // which the game gives one way and then the other
-const summaries = [
-  createTestIdiom('貓交搞狗', {
-    term: '貓交搞狗',
-    termJyutping: 'maau1 gaau1 gaau2 gau2',
-    answer: '貓交搞狗',
-    answerJyutping: 'maau1 gaau1 gaau2 gau2',
-  }),
-];
+const createPhrase = (text: string, jyutping: string) =>
+  createTestIdiom(text, {
+    term: text,
+    termJyutping: jyutping,
+    answer: text,
+    answerJyutping: jyutping,
+  });
+const summaries = [createPhrase('貓交搞狗', 'maau1 gaau1 gaau2 gau2')];
 const readings = {
   貓: ['maau1'],
   交: ['gaau1'],
@@ -28,10 +28,8 @@ const readings = {
 
 type Reply = 'loaded' | 'failed' | 'loading';
 
-const bodies: Record<string, unknown> = Object.freeze({
-  '/api/accepted-readings.json': readings,
-  '/api/idioms.json': summaries,
-});
+// The idioms that the page loads
+let idioms = summaries;
 
 const setReplies = (replies: { readings: Reply; idioms: Reply }) => {
   const statuses: Record<string, Reply> = {
@@ -44,7 +42,9 @@ const setReplies = (replies: { readings: Reply; idioms: Reply }) => {
     if (!reply) throw new Error(`Unexpected request for ${url}`);
     if (reply === 'loading') return new Promise<Response>(() => {});
     return Promise.resolve(
-      Response.json(bodies[url], { status: reply === 'loaded' ? 200 : 500 }),
+      Response.json(url === '/api/idioms.json' ? idioms : readings, {
+        status: reply === 'loaded' ? 200 : 500,
+      }),
     );
   });
 };
@@ -68,9 +68,14 @@ const add = async (character: string) => {
 
 beforeEach(() => {
   user = userEvent.setup();
+  idioms = summaries;
   setReplies({ readings: 'loaded', idioms: 'loaded' });
   // The first of each pick: from 貓 maau1 to 狗 gau2
   vi.spyOn(Math, 'random').mockReturnValue(0);
+});
+
+afterEach(() => {
+  localStorage.clear();
 });
 
 describe('JyutpingLadder', () => {
@@ -268,4 +273,76 @@ describe('JyutpingLadder', () => {
     ]);
     expect(getField()).toHaveValue('');
   });
+
+  it.each([
+    [[], '試下改聲母'],
+    [['交'], '試下改聲調'],
+    [['交', '搞'], '試下改韻母'],
+  ])(
+    'should name the part to change next with 提示, after %o',
+    async (steps, hint) => {
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      for (const character of steps) {
+        await add(character);
+      }
+
+      await user.click(screen.getByRole('button', { name: '提示' }));
+
+      expect(screen.getByText(hint)).toBeInTheDocument();
+    },
+  );
+
+  it('should drop the hint after a step, until 提示 is pressed again', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '提示' }));
+
+    await add('交');
+
+    expect(screen.queryByText(/^試下改/)).not.toBeInTheDocument();
+  });
+
+  it('should show a shortest route from the last step with 睇答案, and 下一條', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    expect(screen.getByText('答案')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: '最短路線' }))
+        .getAllByRole('listitem')
+        .map((step) => step.textContent),
+    ).toEqual(['交 gaau1', '搞 gaau2', '狗 gau2']);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['done', ['交', '搞', '九']],
+    ['given up', ['睇答案']],
+  ])(
+    'should not offer 提示 or 睇答案 once the ladder is %s',
+    async (_, moves) => {
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+
+      for (const move of moves) {
+        if (move === '睇答案') {
+          await user.click(screen.getByRole('button', { name: move }));
+        } else {
+          await add(move);
+        }
+      }
+
+      expect(
+        screen.queryByRole('button', { name: '提示' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '睇答案' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

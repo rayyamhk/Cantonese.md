@@ -5,16 +5,19 @@ import { Typography } from '@/components/ui/Typography';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type Difficulty,
+  giveUp,
   type Judgement,
   judgeStep,
   type LadderMap,
   pickLadder,
+  showHint,
   type Step,
   takeStep,
   undoStep,
 } from '@/features/jyutping/lib/jyutpingLadder';
 import {
   describeChange,
+  describeHint,
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
 import { CharacterField } from './CharacterField';
@@ -51,7 +54,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     );
   }
 
-  const { start, target, par, steps, state } = ladder;
+  const { start, target, par, steps, hint, state } = ladder;
   const last = steps.at(-1) ?? start;
 
   const take = (step: Step) => {
@@ -151,17 +154,39 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
               </div>
             </div>
           )}
-          <Button
-            variant="ghost"
-            className="self-center"
-            onClick={() => {
-              setLadder(undoStep(ladder));
-              setJudgement(null);
-            }}
-            disabled={steps.length === 0}
-          >
-            撤回
-          </Button>
+          {hint && (
+            <Typography className="text-center">
+              {describeHint(hint)}
+            </Typography>
+          )}
+          <div className="flex justify-center gap-1">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setLadder(undoStep(ladder));
+                setJudgement(null);
+              }}
+              disabled={steps.length === 0}
+            >
+              撤回
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setLadder(showHint(ladder, map))}
+            >
+              提示
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setLadder(giveUp(ladder));
+                setTyped('');
+                setJudgement(null);
+              }}
+            >
+              睇答案
+            </Button>
+          </div>
         </div>
       ) : (
         <LadderEnd ladder={ladder} map={map} onNext={next} />

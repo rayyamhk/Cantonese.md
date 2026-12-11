@@ -2,10 +2,21 @@ import { describe, expect, it } from 'vitest';
 import type { Judgement, Ladder } from './jyutpingLadder';
 import {
   describeChange,
+  describeHint,
   describeResult,
   explainRefusal,
   getLadderReportUrl,
 } from './ladderMessages';
+
+describe('describeHint', () => {
+  it.each([
+    ['initial', '試下改聲母'],
+    ['final', '試下改韻母'],
+    ['tone', '試下改聲調'],
+  ] as const)('should name the %s', (part, hint) => {
+    expect(describeHint(part)).toBe(hint);
+  });
+});
 
 describe('describeChange', () => {
   it.each([

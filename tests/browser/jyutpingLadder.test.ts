@@ -129,6 +129,32 @@ test.describe('jyutping ladder', () => {
     expect(problems).toEqual([]);
   });
 
+  test('should give up a ladder with 睇答案, after a hint', async ({
+    page,
+    problems,
+  }) => {
+    await serveLadder(page);
+    await open(page, addresses.jyutpingLadder.path);
+    await add(page, '交');
+
+    await page.getByRole('button', { name: '提示' }).click();
+    await expect(page.getByText('試下改聲調')).toBeVisible();
+
+    await page.getByRole('button', { name: '睇答案' }).click();
+    await expect(page.getByText('答案', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
+    ).toHaveText(['交 gaau1', '搞 gaau2', '狗 gau2']);
+    await expect(page.getByRole('button', { name: '提示' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '睇答案' })).toHaveCount(0);
+    expect(await getOverflows(page)).toEqual([]);
+
+    await page.getByRole('button', { name: '下一條' }).click();
+    await expect(getField(page)).toBeVisible();
+
+    expect(problems).toEqual([]);
+  });
+
   test('should say so when the readings fail to load, and load them on 再試', async ({
     page,
   }) => {

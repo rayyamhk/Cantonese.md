@@ -18,6 +18,9 @@ export const partNames: Record<Part, string> = {
   tone: '聲調',
 };
 
+// 提示: the part to change next
+export const describeHint = (part: Part) => `試下改${partNames[part]}`;
+
 // No initial, as in 愛 oi3, is written out, so that the arrow has two ends
 const shown = (sound: string) => sound || '冇';
 
