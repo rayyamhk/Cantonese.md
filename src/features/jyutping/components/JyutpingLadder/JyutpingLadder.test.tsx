@@ -552,4 +552,75 @@ describe('JyutpingLadder', () => {
       '由狗 gau2 行到貓 maau1，最少 3 步。',
     );
   });
+
+  it('should leave the focus alone as the first ladder shows', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(document.body).toHaveFocus();
+  });
+
+  it.each([
+    ['a step', '交'],
+    ['a refusal', '天'],
+  ])(
+    'should keep the focus in the box after %s added with 加入',
+    async (_, character) => {
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      await user.type(getField(), character);
+
+      await user.click(screen.getByRole('button', { name: '加入' }));
+
+      expect(getField()).toHaveFocus();
+    },
+  );
+
+  it('should move the focus to the first reading to pick, then back to the box', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+
+    await add('㐂');
+    expect(screen.getByRole('button', { name: /^gaau2/ })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(getRows()[2]).toBe('㐂gaau2聲調 1 → 2');
+    expect(getField()).toHaveFocus();
+  });
+
+  it('should move the focus to 下一條 once a ladder is done, so that Enter starts the next', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await finish();
+    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(getRows()[0]).toBe('狗gau2起點');
+    expect(getField()).toHaveFocus();
+  });
+
+  it('should move the focus to 下一條 after 睇答案', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
+  });
+
+  it('should keep the focus on 撤回 while it can take back more, then move it to the box', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+    await add('搞');
+    const undo = screen.getByRole('button', { name: '撤回' });
+
+    await user.click(undo);
+    expect(undo).toHaveFocus();
+
+    await user.click(undo);
+    expect(getField()).toHaveFocus();
+  });
 });

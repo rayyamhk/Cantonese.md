@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
@@ -17,10 +18,11 @@ type LadderEndProps = {
   ladder: Ladder;
   map: LadderMap;
   onNext: () => void;
+  nextRef: RefObject<HTMLButtonElement | null>;
 };
 
 // Once a ladder is over: how it went, a shortest route, and the next ladder
-export const LadderEnd = ({ ladder, map, onNext }: LadderEndProps) => {
+export const LadderEnd = ({ ladder, map, onNext, nextRef }: LadderEndProps) => {
   const result = getResult(ladder, map);
   if (!result) {
     return null;
@@ -54,7 +56,7 @@ export const LadderEnd = ({ ladder, map, onNext }: LadderEndProps) => {
           ))}
         </ol>
       </div>
-      <Button onClick={onNext}>
+      <Button ref={nextRef} onClick={onNext}>
         下一條
         <IconArrowRight />
       </Button>

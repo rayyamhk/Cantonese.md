@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
+import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type Difficulty,
@@ -39,6 +40,11 @@ import { LadderEnd } from './LadderEnd';
 import { LadderRecordsLine } from './LadderRecordsLine';
 import { RungRow } from './RungRow';
 
+// Where the focus goes after a move: back to the box, to the first reading to
+// pick, or to 下一條. Enter adds a step in the box and presses a button, so a
+// ladder plays with the keyboard alone.
+type FocusTarget = 'field' | 'choice' | 'next';
+
 type LadderBoardProps = {
   map: LadderMap;
   readings: AcceptedReadings;
@@ -64,6 +70,14 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   // is heard twice.
   const [announcement, setAnnouncement] = useState('');
   const messageId = useId();
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const choiceRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // Not as the page opens: only a move the reader made takes the focus
+  const requestFocus = useFocusRequest<FocusTarget>(null, (target) => {
+    const targets = { field: fieldRef, choice: choiceRef, next: nextRef };
+    targets[target].current?.focus();
+  });
 
   // A ladder under way keeps its length: the choice is for the next
   const choose = (chosen: Difficulty) => {
@@ -106,6 +120,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setTyped('');
     setJudgement(null);
     setAnnouncement(announceStep(step) + (isDone ? end(after) : ''));
+    requestFocus(isDone ? 'next' : 'field');
   };
 
   const add = () => {
@@ -115,11 +130,13 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
       return;
     }
     setJudgement(judged);
-    setAnnouncement(
-      judged.result === 'choice'
-        ? announceChoice(judged.steps)
-        : explainRefusal(judged, last.syllable),
-    );
+    if (judged.result === 'choice') {
+      setAnnouncement(announceChoice(judged.steps));
+      requestFocus('choice');
+    } else {
+      setAnnouncement(explainRefusal(judged, last.syllable));
+      requestFocus('field');
+    }
   };
 
   const undo = () => {
@@ -127,6 +144,10 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setJudgement(null);
     const taken = steps.at(-1);
     setAnnouncement(taken ? announceUndo(taken) : '');
+    // 撤回 keeps the focus until there is nothing left to take back
+    if (steps.length === 1) {
+      requestFocus('field');
+    }
   };
 
   const hintAt = () => {
@@ -141,6 +162,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setTyped('');
     setJudgement(null);
     setAnnouncement(end(after));
+    requestFocus('next');
   };
 
   const next = () => {
@@ -149,6 +171,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setTyped('');
     setJudgement(null);
     setAnnouncement(after ? announceLadder(after) : '');
+    requestFocus('field');
   };
 
   const refusal =
@@ -200,6 +223,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
               }}
             >
               <CharacterField
+                ref={fieldRef}
                 value={typed}
                 onChange={(event) => {
                   setTyped(event.target.value);
@@ -230,9 +254,10 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
                   你諗緊邊個音？
                 </Typography>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {judgement.steps.map((step) => (
+                  {judgement.steps.map((step, index) => (
                     <Button
                       key={step.syllable}
+                      ref={index === 0 ? choiceRef : undefined}
                       variant="outline"
                       onClick={() => take(step)}
                     >
@@ -264,7 +289,12 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
             </div>
           </div>
         ) : (
-          <LadderEnd ladder={ladder} map={map} onNext={next} />
+          <LadderEnd
+            ladder={ladder}
+            map={map}
+            onNext={next}
+            nextRef={nextRef}
+          />
         )}
         <Status>{announcement}</Status>
       </Card>
