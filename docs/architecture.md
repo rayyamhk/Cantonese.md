@@ -19,7 +19,7 @@ The code is organized by feature, and each test sits beside the code it tests (s
 eslint/                  # The project's own lint rules, each with its test
 public/api/              # The idiom summaries, written by the build
 src/
-├── components/          # Components that no one feature owns, such as Section and LoadFailure
+├── components/          # Components that no one feature owns, such as Section, LoadFailure and CopyButton
 │   └── ui/              # The Shadcn primitives
 ├── contents/idioms/     # The entries: Markdown files with frontmatter
 ├── features/

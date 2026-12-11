@@ -1,16 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCalendar,
-  IconCheck,
   IconGitCommit,
   IconShare,
   IconUsers,
 } from '@tabler/icons-react';
 import { Backdrop } from '@/components/Backdrop';
+import { CopyButton } from '@/components/CopyButton';
 import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
 import { Section } from '@/components/Section';
-import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
 import type { JyutpingReadingsState } from '@/features/idioms/hooks/useJyutpingReadings';
@@ -29,39 +28,17 @@ export const HeroSection = ({
   jyutping: JyutpingReadingsState;
   children: ReactNode; // The heading, which differs between content types
 }) => {
-  const [isCopied, setIsCopied] = useState(false);
-
-  const handleShare = async () => {
-    if (typeof navigator === 'undefined') {
-      return;
-    }
-
-    const { shareUrl } = addresses.idiom(entry.fileName);
-    await navigator.clipboard.writeText(shareUrl);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
-
   return (
     <Section className="flex flex-col items-center gap-6 text-center">
       <Backdrop />
       {children}
       <div className="mt-2 flex items-center gap-3">
-        <Button
-          onClick={handleShare}
-          className={
-            isCopied
-              ? 'bg-green-600 text-white hover:bg-green-700 dark:bg-green-600 dark:text-white dark:hover:bg-green-700'
-              : ''
-          }
+        <CopyButton
+          text={addresses.idiom(entry.fileName).shareUrl}
+          icon={<IconShare className="animate-in zoom-in" />}
         >
-          {isCopied ? (
-            <IconCheck className="animate-in zoom-in spin-in" />
-          ) : (
-            <IconShare className="animate-in zoom-in" />
-          )}
-          {isCopied ? '已複製' : '分享'}
-        </Button>
+          分享
+        </CopyButton>
         <ButtonLink
           href={githubAddresses.idiomSource(entry.fileName)}
           variant="outline"

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { IconLanguage, IconX } from '@tabler/icons-react';
+import { IconCopy, IconLanguage, IconX } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
+import { CopyButton } from '@/components/CopyButton';
 import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +20,6 @@ import {
   type Conversion,
 } from '@/features/jyutping/lib/jyutpingConversion';
 import { jyutpingConverterQuery } from '@/lib/jyutpingConverterQuery';
-import { CopyButton } from './CopyButton';
 import { RubyView } from './RubyView';
 
 const MAX_LENGTH = 500;
@@ -104,7 +104,14 @@ export const TextConverter = () => {
           </Typography>
           {conversion && (
             <CardAction>
-              <CopyButton text={conversion.plainLine} />
+              <CopyButton
+                text={conversion.plainLine}
+                icon={<IconCopy />}
+                variant="outline"
+                size="sm"
+              >
+                複製
+              </CopyButton>
             </CardAction>
           )}
         </CardHeader>
