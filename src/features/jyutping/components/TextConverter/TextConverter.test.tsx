@@ -44,13 +44,41 @@ const getRubyReadings = () =>
   [...document.querySelectorAll('rt')].map(({ textContent }) => textContent);
 
 describe('TextConverter', () => {
-  it('should show nothing but the text box before anything is typed', async () => {
+  it('should say where the Jyutping will show before anything is typed', async () => {
     render(<TextConverter />);
 
     expect(getTextBox()).toHaveAttribute('placeholder');
     expect(await screen.findByText('0/500')).toBeInTheDocument();
+    expect(screen.getByText('打字之後，粵拼會喺度出現。')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '複製' })).toBeNull();
     expect(document.querySelector('ruby')).toBeNull();
+  });
+
+  it('should offer examples to try, and convert the one pressed', async () => {
+    render(<TextConverter />);
+
+    await user.click(
+      screen.getByRole('button', { name: '我哋去銀行攞錢，跟住去行街。' }),
+    );
+
+    expect(getTextBox()).toHaveValue('我哋去銀行攞錢，跟住去行街。');
+    expect(
+      await screen.findByRole('button', { name: '複製' }),
+    ).toBeInTheDocument();
+    expect(getRubyReadings()).toContain('ngan4');
+  });
+
+  it('should clear the text, ready to type again', async () => {
+    render(<TextConverter />);
+    expect(screen.queryByRole('button', { name: '清除' })).toBeNull();
+    await user.type(getTextBox(), '我哋');
+    await findPlainLine('ngo5 dei6');
+
+    await user.click(screen.getByRole('button', { name: '清除' }));
+
+    expect(getTextBox()).toHaveValue('');
+    expect(getTextBox()).toHaveFocus();
+    expect(screen.getByText('打字之後，粵拼會喺度出現。')).toBeInTheDocument();
   });
 
   it('should convert as it is typed', async () => {
@@ -85,16 +113,16 @@ describe('TextConverter', () => {
     );
   });
 
-  it("should show only to-jyutping's reading, with nothing to press", async () => {
+  it("should show only to-jyutping's reading, with no character to press", async () => {
     render(<TextConverter />);
 
     await user.type(getTextBox(), '銀行');
     await findPlainLine('ngan4 hong4');
 
     expect(getRubyReadings()).toEqual(['ngan4', 'hong4']);
-    expect(
-      screen.getAllByRole('button').map(({ textContent }) => textContent),
-    ).toEqual(['複製']);
+    // The characters, with their readings over them
+    const rubyView = document.querySelector('ruby')!.parentElement!;
+    expect(rubyView.querySelector('button, [role=button]')).toBeNull();
   });
 
   it('should copy the Jyutping, and say so for a while', async () => {
