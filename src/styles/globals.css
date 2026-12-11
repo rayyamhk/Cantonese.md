@@ -133,6 +133,11 @@
   --tracking-normal: 0em;
 }
 
+/* Room between lines for a reading over each character: see src/components/Ruby.tsx */
+@theme {
+  --leading-ruby: 2.8;
+}
+
 /* Effects of the games, used with motion-safe: so that reduce motion stops them */
 @theme {
   --animate-pop: pop 300ms ease-out;

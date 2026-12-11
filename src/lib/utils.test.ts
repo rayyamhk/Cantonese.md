@@ -16,4 +16,14 @@ describe('cn', () => {
   it('should keep a line height that comes after the text size', () => {
     expect(cn('text-base', 'leading-none')).toBe('text-base leading-none');
   });
+
+  // The theme's line height for text with ruby readings
+  it('should let leading-ruby replace an earlier line height', () => {
+    expect(cn('leading-normal', 'leading-ruby')).toBe('leading-ruby');
+  });
+
+  // As the text size's modifier, so that no text size can drop it
+  it('should keep ruby as the line height of a text size', () => {
+    expect(cn('text-sm leading-normal', 'text-2xl/ruby')).toBe('text-2xl/ruby');
+  });
 });

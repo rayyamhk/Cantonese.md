@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
+import { Ruby, RubyReading } from '@/components/Ruby';
 import { Link } from '@/components/ui/Link';
 import { Separator } from '@/components/ui/Separator';
 import { Typography } from '@/components/ui/Typography';
@@ -64,19 +65,15 @@ const components: Components = {
   ),
   code: ({ children }) => <Typography variant="code">{children}</Typography>,
   hr: () => <Separator />,
+  // From rehypeJyutping, while readings are shown
+  ruby: ({ children }) => <Ruby>{children}</Ruby>,
+  rt: ({ children }) => <RubyReading>{children}</RubyReading>,
 };
 
-// While readings are shown, a little space around each character keeps a
-// long reading such as loeng5 from running into the next one, as it does in
-// the browser's own ruby layout. The layout itself stays the browser's, so
-// that headings and links keep their names without a space between characters.
-const readingClassNames = [
-  // Room for the readings between lines, also in a quote, which sets its own
-  '[&_:is(p,li,blockquote)]:leading-[3] [&_blockquote_p]:leading-[3]',
-  '[&_ruby]:mx-[0.15em]',
-  // The padding lifts each reading a little off its character
-  '[&_rt]:text-[max(0.7em,11px)] [&_rt]:pb-[0.3em] [&_rt]:text-muted-foreground',
-];
+// While readings are shown, room for them between lines, also in a quote,
+// which sets its own
+const readingClassNames =
+  '[&_:is(p,li,blockquote)]:leading-ruby [&_blockquote_p]:leading-ruby';
 
 export const MarkdownRenderer = ({
   content,
