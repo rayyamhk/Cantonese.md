@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { type Idiom, open } from './helpers';
+import { countMovements, type Idiom, open } from './helpers';
 
 test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
@@ -129,6 +129,81 @@ test.describe('jyutping ladder', () => {
     ]);
 
     expect(problems).toEqual([]);
+  });
+
+  // The keyframes an element runs, or none
+  const getAnimationName = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).animationName);
+
+  // What the reader sees moving on the board
+  const getBoard = (page: Page) =>
+    page.locator('[data-slot=card]').filter({ has: getRows(page).first() });
+
+  // Everything on the board that the confetti covers, which should be nothing.
+  // A part scrolled away or under the header is not covered by it.
+  const getUnderConfetti = (page: Page) =>
+    getBoard(page).evaluate((board) => {
+      const confetti = board.querySelector<HTMLElement>('[data-confetti]')!;
+      confetti.style.pointerEvents = 'auto';
+      const covered = [...board.querySelectorAll('p, button, a, li')]
+        .filter((part) => !part.matches('.sr-only'))
+        .filter((part) => {
+          const box = part.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          );
+          return top?.closest('[data-confetti]') != null;
+        })
+        .map((part) => part.textContent);
+      confetti.style.pointerEvents = '';
+      return covered;
+    });
+
+  test('should shake a refusal, slide a step in, and throw confetti on par', async ({
+    page,
+  }) => {
+    await serveLadder(page);
+    await open(page, addresses.jyutpingLadder.path);
+
+    await add(page, '天');
+    expect(await getAnimationName(getField(page))).toBe('shake');
+
+    await add(page, '交');
+    expect(await getAnimationName(getRows(page).nth(1))).toBe('enter');
+
+    await add(page, '搞');
+    await add(page, '九');
+    const confetti = getBoard(page).locator('[data-confetti]');
+    await expect(confetti).toBeVisible();
+    expect(await countMovements(confetti)).toBeGreaterThan(0);
+
+    // The whole board in view, once the last step has slid in, which lifts it
+    // above everything while it moves
+    await page.setViewportSize({ width: 320, height: 1200 });
+    await getBoard(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => countMovements(getRows(page).last())).toBe(0);
+    expect(await getUnderConfetti(page)).toEqual([]);
+  });
+
+  test('should keep still with reduce motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await serveLadder(page);
+    await open(page, addresses.jyutpingLadder.path);
+
+    await add(page, '天');
+    await expect(getField(page)).toHaveAttribute('aria-invalid', 'true');
+    expect(await getAnimationName(getField(page))).toBe('none');
+
+    await add(page, '交');
+    await expect(getRows(page)).toHaveCount(4);
+    expect(await getAnimationName(getRows(page).nth(1))).toBe('none');
+
+    await add(page, '搞');
+    await add(page, '九');
+    await expect(page.getByText('最少步數！')).toBeVisible();
+    await expect(getBoard(page).locator('[data-confetti]')).toBeHidden();
+    expect(await countMovements(getBoard(page))).toBe(0);
   });
 
   test('should keep the records after a reload, without problems', async ({

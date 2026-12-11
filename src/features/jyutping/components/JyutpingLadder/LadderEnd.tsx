@@ -3,10 +3,9 @@ import { IconArrowRight } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import {
-  getResult,
-  type Ladder,
-  type LadderMap,
+import type {
+  Ladder,
+  LadderResult,
 } from '@/features/jyutping/lib/jyutpingLadder';
 import {
   describeResult,
@@ -16,22 +15,23 @@ import {
 
 type LadderEndProps = {
   ladder: Ladder;
-  map: LadderMap;
+  result: LadderResult;
   onNext: () => void;
   nextRef: RefObject<HTMLButtonElement | null>;
 };
 
 // Once a ladder is over: how it went, a shortest route, and the next ladder
-export const LadderEnd = ({ ladder, map, onNext, nextRef }: LadderEndProps) => {
-  const result = getResult(ladder, map);
-  if (!result) {
-    return null;
-  }
+export const LadderEnd = ({
+  ladder,
+  result,
+  onNext,
+  nextRef,
+}: LadderEndProps) => {
   const isDone = ladder.state === 'done';
   const route = getShownRoute(ladder, result);
 
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
+    <div className="relative flex flex-col items-center gap-4 text-center">
       <Typography variant="h4" as="p">
         {isDone ? describeResult(result) : '答案'}
       </Typography>

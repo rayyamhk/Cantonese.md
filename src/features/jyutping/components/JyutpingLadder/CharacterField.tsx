@@ -1,10 +1,12 @@
 import { type ComponentProps, useRef } from 'react';
 import { Input } from '@/components/ui/Input';
+import { cn } from '@/lib/utils';
 
 // Where the reader types the character of the next step. Most type it with an
 // input method, where Enter picks a candidate, so Enter adds the step only once
 // nothing is being composed.
 export const CharacterField = ({
+  className,
   onKeyDown,
   onCompositionStart,
   onCompositionEnd,
@@ -20,7 +22,7 @@ export const CharacterField = ({
       autoCapitalize="off"
       spellCheck={false}
       // 16px, or a phone zooms in on it
-      className="h-10 text-center text-base md:text-base"
+      className={cn('h-10 text-center text-base md:text-base', className)}
       onCompositionStart={(event) => {
         isComposing.current = true;
         onCompositionStart?.(event);

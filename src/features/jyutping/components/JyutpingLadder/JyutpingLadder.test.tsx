@@ -623,4 +623,34 @@ describe('JyutpingLadder', () => {
     await user.click(undo);
     expect(getField()).toHaveFocus();
   });
+
+  const hasConfetti = () => document.querySelector('[data-confetti]') !== null;
+
+  it('should throw confetti for a ladder done in par steps', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await finish();
+
+    expect(hasConfetti()).toBe(true);
+  });
+
+  it.each([
+    ['done in more steps', ['交', '搞', '交', '搞', '九']],
+    ['given up', ['睇答案']],
+  ])('should throw no confetti for a ladder %s', async (_, moves) => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    for (const move of moves) {
+      if (move === '睇答案') {
+        await user.click(screen.getByRole('button', { name: move }));
+      } else {
+        await add(move);
+      }
+    }
+
+    expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
+    expect(hasConfetti()).toBe(false);
+  });
 });

@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
+import { Confetti } from '@/features/games/components/Confetti';
 import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
@@ -102,6 +103,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
 
   const { start, target, par, steps, hint, state } = ladder;
   const last = steps.at(-1) ?? start;
+  const result = getResult(ladder, map); // Once it is over
 
   // Ends a ladder, done or given up
   const end = (after: Ladder) => {
@@ -189,14 +191,19 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
           </Typography>
         )}
       </div>
-      <Card className="mx-auto w-full max-w-md gap-5 px-4 md:px-6">
-        <ol aria-label="字梯" className="flex flex-col gap-2">
+      {/* Positioned for the confetti, and its parts too, to show above it */}
+      <Card className="relative mx-auto w-full max-w-md gap-5 px-4 md:px-6">
+        {/* First, so that the positioned parts after it show above it */}
+        {state === 'done' && result?.isFewest && <Confetti />}
+        <ol aria-label="字梯" className="relative flex flex-col gap-2">
           <RungRow {...start} detail="起點" />
           {steps.map((step, index) => (
             <RungRow
-              key={index}
+              // A new step slides in, even where one was taken back
+              key={`${index}:${step.syllable}`}
               {...step}
               detail={describeChange(step.change)}
+              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
             />
           ))}
           {state === 'climbing' && (
@@ -214,7 +221,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
         </ol>
 
         {state === 'climbing' ? (
-          <div className="flex flex-col gap-3">
+          <div className="relative flex flex-col gap-3">
             <form
               className="flex gap-2"
               onSubmit={(event) => {
@@ -231,6 +238,8 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
                   setAnnouncement('');
                 }}
                 aria-invalid={refusal ? true : undefined}
+                // Shakes again for a refusal once the reader has typed again
+                className={refusal ? 'motion-safe:animate-shake' : undefined}
                 aria-describedby={messageId}
               />
               <Button type="submit" size="lg" className="h-10">
@@ -289,12 +298,14 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
             </div>
           </div>
         ) : (
-          <LadderEnd
-            ladder={ladder}
-            map={map}
-            onNext={next}
-            nextRef={nextRef}
-          />
+          result && (
+            <LadderEnd
+              ladder={ladder}
+              result={result}
+              onNext={next}
+              nextRef={nextRef}
+            />
+          )
         )}
         <Status>{announcement}</Status>
       </Card>
