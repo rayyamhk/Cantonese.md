@@ -37,18 +37,23 @@ export const addresses = {
   home: createAddress(),
   aboutUs: createAddress('about-us'),
   contribute: createAddress('contribute'),
-  jyutping: createAddress('jyutping'),
   jyutpingPractice: createAddress('jyutping', 'practice'),
   jyutpingConverter: createAddress('jyutping', 'converter'),
   idioms: createAddress('idioms'),
   idiom: (fileName: string) => createAddress('idioms', fileName),
 };
 
+// Addresses with no page of their own, which send the reader on to one that
+// has. Temporary, so that a page can come back there: see docs/adr/0003.
+export const redirects = [
+  // 粵拼練習 was here before it moved, and a hub of 粵拼 may come back
+  { from: '/jyutping', to: addresses.jyutpingPractice.path },
+];
+
 export const staticPageAddresses = [
   addresses.home,
   addresses.aboutUs,
   addresses.contribute,
-  addresses.jyutping,
   addresses.jyutpingPractice,
   addresses.jyutpingConverter,
 ];

@@ -68,7 +68,8 @@ const navItems = [
   { label: '點樣貢獻', href: addresses.contribute.path },
 ] as const;
 
-// The content types, then the tools of 粵拼
+// The content types, then the tools of 粵拼. /jyutping itself has no page for
+// now: see docs/adr/0003
 const menus = [
   {
     label: '粵語文化',

@@ -22,7 +22,7 @@ A pull request runs steps 1, 2 and 6. A newer push to the same branch cancels a 
 
 A failure in either check fails the run, but the new version stays online.
 
-**`pnpm test:deployment <url>`** requests a few pages, the public JSON, `robots.txt`, `sitemap.xml`, a script, an image and an unknown address, and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts), change them there too. It refuses `cantonese.md`, since a request there before the second purge could cache an old page (see below).
+**`pnpm test:deployment <url>`** requests a few pages, the public JSON, `robots.txt`, `sitemap.xml`, a script, an image, an unknown address and /jyutping, which redirects to 粵拼練習 ([ADR 0003](./adr/0003-send-jyutping-to-the-practice-for-now.md)), and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts), change them there too. It refuses `cantonese.md`, since a request there before the second purge could cache an old page (see below).
 
 **`pnpm test:production <url>`** compares the build id of the home page, the list page and an entry page on cantonese.md with that of the deployment at `<url>`, and tries again for about a minute.
 

@@ -33,6 +33,20 @@ const findFile = (directory: string, encodedPath: string) => {
   }
 };
 
+// Where each address in the _redirects file sends the reader. Cloudflare
+// reads it as "from to status"; this site uses only 302.
+const readRedirects = (directory: string) => {
+  const file = findFile(directory, '/_redirects');
+  const lines = file ? fs.readFileSync(file, 'utf8').split('\n') : [];
+
+  return new Map(
+    lines
+      .map((line) => line.trim().split(/\s+/))
+      .filter(([from, to]) => from && to && !from.startsWith('#'))
+      .map(([from, to]) => [from!, to!]),
+  );
+};
+
 // Answers addresses like Cloudflare Pages does, except for its headers
 export const createSiteServer = (directory: string) =>
   http.createServer((request, response) => {
@@ -53,8 +67,12 @@ export const createSiteServer = (directory: string) =>
       pagePath === '/' ? '/index.html' : `${pagePath}.html`,
     );
     const file = page ?? findFile(directory, pathname);
+    // Followed before any file, as Cloudflare does
+    const redirect = readRedirects(directory).get(pathname);
 
-    if (page && pagePath !== pathname) {
+    if (redirect) {
+      response.writeHead(302, { Location: redirect }).end();
+    } else if (page && pagePath !== pathname) {
       response.writeHead(308, { Location: pagePath + search }).end();
     } else if (file) {
       send(200, file);

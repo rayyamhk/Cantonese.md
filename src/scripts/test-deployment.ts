@@ -5,7 +5,8 @@ import { addresses, dataAddresses } from '../lib/addresses.ts';
 
 type Expected = {
   status: number;
-  contentType: string;
+  contentType?: string; // Unchecked when not given
+  location?: string; // The path a redirect sends to, on the same site
   headers?: Record<string, string>;
 };
 
@@ -49,6 +50,19 @@ const image: Expected = {
   },
 };
 
+// /jyutping was 粵拼練習 before it moved: see docs/adr/0003
+const redirectToPractice: Expected = {
+  status: 302,
+  location: '/jyutping/practice',
+};
+
+// The path of a redirect's location, when it stays on the same site
+const toLocalPath = (location: string | null, origin: string) => {
+  if (location === null) return null;
+  const url = new URL(location, origin);
+  return url.origin === origin ? url.pathname + url.search : location;
+};
+
 const findLink = (html: string, start: string, end: string) =>
   [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
     .map(([, link]) => link!)
@@ -79,7 +93,15 @@ const findProblems = async (origin: string, timeout: number) => {
       const { headers } = response;
       const differences = Object.entries({
         status: [expected.status, response.status],
-        'content-type': [expected.contentType, headers.get('content-type')],
+        ...(expected.contentType && {
+          'content-type': [expected.contentType, headers.get('content-type')],
+        }),
+        ...(expected.location && {
+          location: [
+            expected.location,
+            toLocalPath(headers.get('location'), origin),
+          ],
+        }),
         ...Object.fromEntries(
           Object.entries(expected.headers ?? {}).map(([name, value]) => [
             name,
@@ -112,6 +134,7 @@ const findProblems = async (origin: string, timeout: number) => {
     check(list.path, page),
     check(addresses.aboutUs.path, page),
     check(addresses.contribute.path, page),
+    check('/jyutping', redirectToPractice),
     check('/robots.txt', {
       status: 200,
       contentType: 'text/plain; charset=utf-8',

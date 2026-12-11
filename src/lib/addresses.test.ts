@@ -18,7 +18,6 @@ describe('addresses', () => {
   it.each([
     [addresses.aboutUs, 'about-us'],
     [addresses.contribute, 'contribute'],
-    [addresses.jyutping, 'jyutping'],
     [addresses.idioms, 'idioms'],
   ])('should give %o no trailing slash', (address, name) => {
     expect(address.path).toBe(`/${name}`);
@@ -32,7 +31,7 @@ describe('addresses', () => {
   it.each([
     [addresses.jyutpingPractice, 'practice'],
     [addresses.jyutpingConverter, 'converter'],
-  ])('should put %o under the Jyutping hub', (address, name) => {
+  ])('should put %o under /jyutping', (address, name) => {
     expect(address.path).toBe(`/jyutping/${name}`);
     expect(address.canonicalUrl).toBe(`https://cantonese.md/jyutping/${name}`);
     expect(address.shareUrl).toBe(`https://cantonese.md/jyutping/${name}`);

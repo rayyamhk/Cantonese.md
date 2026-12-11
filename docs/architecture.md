@@ -25,7 +25,7 @@ src/
 ├── features/
 │   ├── appShell/        # What frames every page: layout, header, footer, SEO tags
 │   ├── idioms/          # Entries, schema, cards, the list and entry pages, the guessing game
-│   ├── jyutping/        # The /jyutping hub, the Jyutping practice and converter, the reference table
+│   ├── jyutping/        # The Jyutping practice and converter, the reference table
 │   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
@@ -61,20 +61,20 @@ Idioms are the only content type, and there is no code that is generic over cont
 
 Each of these is the only place that decides its concern, so a change there changes it everywhere.
 
-| Concern                                                    | Module                                                       |
-| :--------------------------------------------------------- | :----------------------------------------------------------- |
-| An idiom's frontmatter and types                           | `src/features/idioms/lib/idiomSchema.ts`                     |
-| The Jyutping format                                        | `src/lib/jyutpingFormat.ts`                                  |
-| Sorting entries, splitting them into pages, suggestions    | `src/features/idioms/lib/entrySelection.ts`                  |
-| A list's order and page in its address                     | `src/features/idioms/lib/listAddress.ts`                     |
-| Which entries match a search                               | `src/features/search/hooks/useSearch/entrySearch.ts`         |
-| Every page address, and the addresses of data and GitHub   | `src/lib/addresses.ts`                                       |
-| A page's title, description, canonical address and JSON-LD | `src/lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`    |
-| Light or dark, run before the page paints                  | `src/features/theme/lib/theme.ts`                            |
-| The rules of a round: 10 items, the score, the streak      | `src/features/games/lib/round.ts`                            |
-| Running a game's rounds on the page, and saving the score  | `src/features/games/hooks/useRounds/`                        |
-| The rules of 估一估 and of 粵拼練習                        | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
-| What 粵拼轉換器 makes of any text                          | `jyutping/lib/jyutpingConversion.ts`                         |
-| Loading to-jyutping, once for every page                   | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
+| Concern                                                             | Module                                                       |
+| :------------------------------------------------------------------ | :----------------------------------------------------------- |
+| An idiom's frontmatter and types                                    | `src/features/idioms/lib/idiomSchema.ts`                     |
+| The Jyutping format                                                 | `src/lib/jyutpingFormat.ts`                                  |
+| Sorting entries, splitting them into pages, suggestions             | `src/features/idioms/lib/entrySelection.ts`                  |
+| A list's order and page in its address                              | `src/features/idioms/lib/listAddress.ts`                     |
+| Which entries match a search                                        | `src/features/search/hooks/useSearch/entrySearch.ts`         |
+| Every page address, redirects, and the addresses of data and GitHub | `src/lib/addresses.ts`                                       |
+| A page's title, description, canonical address and JSON-LD          | `src/lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`    |
+| Light or dark, run before the page paints                           | `src/features/theme/lib/theme.ts`                            |
+| The rules of a round: 10 items, the score, the streak               | `src/features/games/lib/round.ts`                            |
+| Running a game's rounds on the page, and saving the score           | `src/features/games/hooks/useRounds/`                        |
+| The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
+| What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
+| Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
 
 Each game binds its own rules to the shared round, and loads its own items. The rest of what a module does is in its comments and tests.

@@ -150,3 +150,21 @@ describe('_headers', () => {
     );
   });
 });
+
+describe('_redirects', () => {
+  // Each rule, without the comments
+  const rules = () =>
+    generate()
+      .read('_redirects')
+      .split('\n')
+      .filter((line) => line.trim() && !line.startsWith('#'))
+      .map((line) => line.split(/\s+/));
+
+  // Cloudflare matches each form of an address on its own
+  it('should send /jyutping, with or without its slash, to 粵拼練習 for now', () => {
+    expect(rules()).toEqual([
+      ['/jyutping', addresses.jyutpingPractice.path, '302'],
+      ['/jyutping/', addresses.jyutpingPractice.path, '302'],
+    ]);
+  });
+});

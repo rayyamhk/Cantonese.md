@@ -56,6 +56,7 @@ skills-lock.json
 public/api/*
 public/sitemap.xml
 public/_headers
+public/_redirects
 TODO.md
 
 # local issue tracker

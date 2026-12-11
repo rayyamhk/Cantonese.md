@@ -52,7 +52,7 @@
 | `pnpm gen:content <term>`     | Create the file of a new idiom                                                                  |
 | `pnpm gen:api`                | Generate API files to `public/api/`; fail if any entry has problems                             |
 | `pnpm gen:api --skip-invalid` | Same, but report problems and leave those entries out                                           |
-| `pnpm gen:staticFiles`        | Generate static files to `public/`, include sitemap.xml and \_headers                           |
+| `pnpm gen:staticFiles`        | Generate static files to `public/`, include sitemap.xml, \_headers and \_redirects              |
 
 ### Browser Tests
 

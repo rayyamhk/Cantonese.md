@@ -33,6 +33,7 @@ const createDeployment = (): Record<string, Response> => ({
   '/idioms/%E8%8F%A0%E8%98%BF%E9%9B%9E': page(),
   '/about-us': page(),
   '/contribute': page(),
+  '/jyutping': { status: 302, headers: { Location: '/jyutping/practice' } },
   '/api/idioms.json': {
     ...page(JSON.stringify([{ fileName: '菠蘿雞' }])),
     headers: { ...page().headers, 'Content-Type': 'application/json' },
@@ -187,6 +188,12 @@ it.each([
     page('[]'),
     'content-type "application/json", got "text/html; charset=utf-8"',
   ],
+  ['/jyutping', page(), 'status 302, got 200'],
+  [
+    '/jyutping',
+    { status: 302, headers: { Location: '/jyutping/converter' } },
+    'location "/jyutping/practice", got "/jyutping/converter"',
+  ],
 ])('should name a wrong answer from %s', async (path, response, message) => {
   deployment[path] = response;
   const { code, output } = await run();
@@ -232,6 +239,13 @@ it('should report every problem, each once', async () => {
       '   /_next/static/chunks/a.js: expected content-type "application/javascript", got "text/javascript"',
     ]),
   );
+});
+
+it('should take a redirect to a full address on the same site', async () => {
+  const origin = await startServer();
+  deployment['/jyutping']!.headers['Location'] = `${origin}/jyutping/practice`;
+
+  expect((await run([origin])).code).toBe(0);
 });
 
 it('should not report what it could not look for', async () => {

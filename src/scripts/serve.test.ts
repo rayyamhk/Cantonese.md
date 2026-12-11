@@ -11,11 +11,14 @@ const files = {
   'index.html': 'home',
   'idioms.html': 'list',
   'idioms/菠蘿雞.html': 'entry',
+  'moved.html': 'moved',
   '404.html': 'not found',
   'robots.txt': 'robots',
   'logo.svg': '<svg/>',
   'api/idioms.json': '[]',
   '_next/static/main.js': 'script',
+  _redirects:
+    '# A comment\n/old /idioms 302\n/old/ /idioms 302\n/moved / 302\n',
 };
 
 let directory: string;
@@ -105,6 +108,30 @@ describe('answers, like Cloudflare does', () => {
       type: 'text/html; charset=utf-8',
       body: 'not found',
     });
+  });
+});
+
+describe('_redirects', () => {
+  it.each([
+    ['/old', '/idioms'],
+    ['/old/', '/idioms'],
+    ['/old?page=2', '/idioms'],
+  ])('%s by sending to %s, as it says', async (address, location) => {
+    expect(await get(address)).toMatchObject({ status: 302, location });
+  });
+
+  // Like Cloudflare, before looking for a file
+  it('should send an address on, even with a page there', async () => {
+    expect(await get('/moved')).toMatchObject({
+      status: 302,
+      location: '/',
+    });
+  });
+
+  it('should answer as usual without it', async () => {
+    fs.rmSync(path.join(directory, '_redirects'));
+
+    expect(await get('/old')).toMatchObject({ status: 404 });
   });
 });
 
