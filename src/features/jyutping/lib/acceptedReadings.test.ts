@@ -1,9 +1,5 @@
-// @vitest-environment node
-
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { acceptedReadings, readingAdditions } from './acceptedReadings';
+import { acceptedReadings } from './acceptedReadings';
 
 const HEADER = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
 
@@ -115,33 +111,5 @@ describe('acceptedReadings', () => {
     expect(() =>
       acceptedReadings(`${HEADER}\n\n你,nei5,預設,,,\n`, []),
     ).toThrow('Line 2 should have 6 fields');
-  });
-});
-
-describe('the copied list of rime-cantonese', () => {
-  const list = fs.readFileSync(
-    path.join(process.cwd(), 'vendor/rime-cantonese/char.csv'),
-    'utf8',
-  );
-  const readings = acceptedReadings(list, readingAdditions);
-
-  it('should give each addition as a reading', () => {
-    for (const { character, reading } of readingAdditions) {
-      expect(readings[character]).toContain(reading);
-    }
-  });
-
-  it('should leave out 懶音, changed tones and rare readings', () => {
-    expect(readings).toMatchObject({
-      你: ['nei5'],
-      我: ['ngo5'],
-      愛: ['oi3'],
-      日: ['jat6'],
-      行: ['haang4', 'hang4', 'hang6', 'hong4'],
-    });
-  });
-
-  it('should give 聽 its reading in 聽日', () => {
-    expect(readings['聽']).toEqual(['teng1', 'ting3', 'ting1']);
   });
 });

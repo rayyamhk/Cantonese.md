@@ -17,8 +17,7 @@ The code is organized by feature, and each test sits beside the code it tests (s
 
 ```text
 eslint/                  # The project's own lint rules, each with its test
-public/api/              # Written by the build: the idiom summaries and the readings 粵拼字梯 accepts
-vendor/rime-cantonese/   # rime-cantonese's character list (CC BY 4.0), copied from one commit
+public/api/              # The idiom summaries, written by the build, and the readings 粵拼字梯 accepts, checked in
 src/
 ├── components/          # Components that no one feature owns, such as Section, CopyButton and Ruby
 │   └── ui/              # The Shadcn primitives
@@ -54,7 +53,7 @@ Idioms are the only content type, and there is no code that is generic over cont
 - `entryHistory.ts`, beside it, adds when each idiom was added and updated and who contributed, from Git. The build fails on an incomplete history, such as in a shallow clone.
 - The pages, the sitemap and the public JSON in `public/api/` are made from those entries. Build code never reads the JSON back.
 
-`pnpm gen:api` also writes the readings that 粵拼字梯 accepts to `public/api/`, from the copy of rime-cantonese's character list in `vendor/rime-cantonese/` and the site's own additions. The list is under CC BY 4.0, not CC0, so it stays apart from the entries, and its credit is on 關於我哋. The character 粵拼字梯 shows for each syllable needs no build: a person keeps the table in `jyutping/lib/ladderSyllables.ts`, and a contents test checks it against the readings.
+The readings that 粵拼字梯 accepts are checked in at `public/api/accepted-readings.json`, made from rime-cantonese's character list at one commit and the site's own additions. No build makes them: a person runs `pnpm update:readings <commit>` and reviews the change. The list is under CC BY 4.0, not CC0, so the readings stay apart from the entries, and their credit is in the README and on 關於我哋. The character 粵拼字梯 shows for each syllable needs no build: a person keeps the table in `jyutping/lib/ladderSyllables.ts`, and a contents test checks it against the readings.
 
 **In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼字梯 loads the readings, with `useAcceptedReadings`, and picks its ladders from them and its table of syllables.
 

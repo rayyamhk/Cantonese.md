@@ -1,2 +1,4 @@
 package-lock.yaml
 pnpm-lock.yaml
+# Written by `pnpm update:readings`, in its own layout
+public/api/accepted-readings.json

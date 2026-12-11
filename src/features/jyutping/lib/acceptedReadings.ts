@@ -1,8 +1,9 @@
 // The readings of each character that 粵拼字梯 accepts, made from the
-// character list of rime-cantonese (vendor/rime-cantonese/char.csv). The list
-// labels every reading by how common it is, and leaves out 懶音 forms such as
-// lei5 for 你, so the ladder takes only what it marks 預設 or 常用, as one
-// syllable and not a changed tone, plus the site's own additions.
+// character list of rime-cantonese by `pnpm update:readings`, which writes
+// them to public/api/accepted-readings.json. The list labels every reading by
+// how common it is, and leaves out 懶音 forms such as lei5 for 你, so the
+// ladder takes only what it marks 預設 or 常用, as one syllable and not a
+// changed tone, plus the site's own additions.
 
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;

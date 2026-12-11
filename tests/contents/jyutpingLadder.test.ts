@@ -3,10 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  acceptedReadings,
-  readingAdditions,
-} from '@/features/jyutping/lib/acceptedReadings';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   createLadderMap,
   DIFFICULTIES,
@@ -14,15 +11,14 @@ import {
 } from '@/features/jyutping/lib/jyutpingLadder';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 
-// The table of 粵拼字梯 against the copied character list, as the page uses it
+// The table of 粵拼字梯 against the checked-in readings, as the page uses it
 describe('the syllables of 粵拼字梯', () => {
-  const readings = acceptedReadings(
+  const readings = JSON.parse(
     fs.readFileSync(
-      path.join(process.cwd(), 'vendor/rime-cantonese/char.csv'),
+      path.join(process.cwd(), 'public/api/accepted-readings.json'),
       'utf8',
     ),
-    readingAdditions,
-  );
+  ) as AcceptedReadings;
   const tableSyllables = Object.keys(ladderSyllables);
 
   it('should list each syllable that the readings reach, and no other', () => {

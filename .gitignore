@@ -54,6 +54,8 @@ skills-lock.json
 
 !public/api
 public/api/*
+# Checked in, and updated by hand with `pnpm update:readings`
+!public/api/accepted-readings.json
 public/sitemap.xml
 public/_headers
 public/_redirects
