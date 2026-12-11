@@ -81,7 +81,7 @@ The table under the Jyutping practice, 粵拼對照表: the six tones, and the s
 _Avoid_: Cheat sheet, help
 
 **Round**:
-One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score.
+One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. The Jyutping ladder has none.
 _Avoid_: Game, session, level
 
 **Option**:
@@ -89,11 +89,11 @@ One of the four answers offered for a term in the guessing game, of which only o
 _Avoid_: Choice, distractor
 
 **Streak**:
-The right answers in a row in a round (連中). A wrong answer ends it.
+The right answers in a row in a round (連中). A wrong answer ends it. Only the guessing game and the Jyutping practice have one.
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Each game keeps its own.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps ladder records instead.
 _Avoid_: High score
 
 **Jyutping ladder**:
@@ -115,6 +115,10 @@ _Avoid_: Move, guess
 **Par**:
 The fewest steps a ladder can be done in (最少步數).
 _Avoid_: Minimum, optimum
+
+**Ladder records**:
+How many ladders the reader has done, and how many of those in par steps without 提示, kept in their browser and nowhere else. A ladder ended with 睇答案 counts for neither.
+_Avoid_: Best score, stats
 
 **Accepted reading**:
 A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, or one of the site's additions. Unlike a reading, it belongs to a character, not a phrase.

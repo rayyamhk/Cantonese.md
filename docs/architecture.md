@@ -79,6 +79,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
 | The rules of 粵拼字梯, its routes and 懶音 hints                    | `jyutping/lib/jyutpingLadder.ts`                             |
 | Which readings of a character 粵拼字梯 accepts                      | `jyutping/lib/acceptedReadings.ts`                           |
+| Which ladders of 粵拼字梯 its records count                         | `jyutping/lib/ladderRecords.ts`                              |
 | What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
 | Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
 
