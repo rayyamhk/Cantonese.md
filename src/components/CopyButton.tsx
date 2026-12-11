@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -23,25 +24,24 @@ export const CopyButton = ({
   className,
   ...props
 }: CopyButtonProps) => {
-  // When it last copied, so that each press says so for the whole time
-  const [copiedAt, setCopiedAt] = useState<number>();
+  const [isCopied, setIsCopied] = useState(false);
+  // Started at the press itself, not once React has drawn it, so that each
+  // press says so for the whole time
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => {
-    if (copiedAt === undefined) return;
-    const timeout = setTimeout(() => setCopiedAt(undefined), COPIED_FOR);
-    return () => clearTimeout(timeout);
-  }, [copiedAt]);
+  useEffect(() => () => clearTimeout(timeout.current), []);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedAt(Date.now());
     } catch {
       // Such as when the browser refuses access: the label stays as it is
+      return;
     }
+    clearTimeout(timeout.current);
+    setIsCopied(true);
+    timeout.current = setTimeout(() => setIsCopied(false), COPIED_FOR);
   };
-
-  const isCopied = copiedAt !== undefined;
 
   return (
     <>
