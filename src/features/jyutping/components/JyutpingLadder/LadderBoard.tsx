@@ -24,9 +24,11 @@ import {
   describeHint,
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
+import { recordLadder } from '@/features/jyutping/lib/ladderRecords';
 import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
 import { LadderEnd } from './LadderEnd';
+import { LadderRecordsLine } from './LadderRecordsLine';
 import { RungRow } from './RungRow';
 
 type LadderBoardProps = {
@@ -76,7 +78,12 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const last = steps.at(-1) ?? start;
 
   const take = (step: Step) => {
-    setLadder(takeStep(ladder, step));
+    const after = takeStep(ladder, step);
+    // Counted once, by the step that finishes the ladder
+    if (after.state === 'done' && ladder.state !== 'done') {
+      recordLadder(after);
+    }
+    setLadder(after);
     setTyped('');
     setJudgement(null);
   };
@@ -225,6 +232,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
           <LadderEnd ladder={ladder} map={map} onNext={next} />
         )}
       </Card>
+      <LadderRecordsLine />
     </div>
   );
 };

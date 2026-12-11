@@ -419,4 +419,56 @@ describe('JyutpingLadder', () => {
     expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
     expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
   });
+
+  const getRecords = () => screen.queryByText(/^完成/);
+  const finish = async () => {
+    for (const character of ['交', '搞', '九']) {
+      await add(character);
+    }
+  };
+
+  it('should not show the records before a ladder is done', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRecords()).not.toBeInTheDocument();
+  });
+
+  it('should show the saved records', async () => {
+    localStorage.setItem('jyutping-ladder-records', '{"done":7,"fewest":2}');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRecords()).toHaveTextContent('完成 7 條・最少步數 2 條');
+  });
+
+  it('should count a ladder done in par steps without 提示', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await finish();
+
+    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
+  });
+
+  it('should count a ladder done with 提示 only as done', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await user.click(screen.getByRole('button', { name: '提示' }));
+    await finish();
+
+    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 0 條');
+  });
+
+  it('should not count a ladder given up with 睇答案', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+    await user.click(screen.getByRole('button', { name: '下一條' }));
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
+  });
 });
