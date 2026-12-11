@@ -131,6 +131,60 @@ test.describe('jyutping ladder', () => {
     expect(problems).toEqual([]);
   });
 
+  test('should play a ladder with the keyboard alone', async ({ page }) => {
+    await serveLadder(page);
+    await open(page, addresses.jyutpingLadder.path);
+    await expect(getRows(page)).toHaveCount(3);
+    const status = page.getByRole('status');
+
+    // Tab through the page to the box, as a reader on a keyboard would
+    for (let presses = 0; presses < 30; presses++) {
+      if (
+        await getField(page).evaluate(
+          (field) => field === document.activeElement,
+        )
+      ) {
+        break;
+      }
+      await page.keyboard.press('Tab');
+    }
+    await expect(getField(page)).toBeFocused();
+
+    // A refusal keeps the focus in the box, to type again
+    await page.keyboard.type('天');
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('天讀 tin1，同 maau1 唔係只差一樣。');
+    await expect(getField(page)).toBeFocused();
+    await page.keyboard.press('Backspace');
+
+    await page.keyboard.type('交');
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('交，gaau1，改咗聲母。');
+    await expect(getField(page)).toBeFocused();
+
+    // The first reading takes the focus, and Enter picks it
+    await page.keyboard.type('㐂');
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('你諗緊邊個音？gaau2 定 gaau3？');
+    await expect(page.getByRole('button', { name: /^gaau2/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('㐂，gaau2，改咗聲調。');
+    await expect(getField(page)).toBeFocused();
+
+    await page.keyboard.type('九');
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText(
+      '九，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+    );
+    const next = page.getByRole('button', { name: '下一條' });
+    await expect(next).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('由狗 gau2 行到貓 maau1，最少 3 步。');
+    await expect(getRows(page).first()).toHaveText('狗gau2起點');
+    await expect(getField(page)).toBeFocused();
+  });
+
   // The keyframes an element runs, or none
   const getAnimationName = (locator: Locator) =>
     locator.evaluate((element) => getComputedStyle(element).animationName);
