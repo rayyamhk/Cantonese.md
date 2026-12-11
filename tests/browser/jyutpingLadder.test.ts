@@ -61,10 +61,12 @@ test.describe('jyutping ladder', () => {
     await getField(page).press('Enter');
   };
 
-  // What is pushed out sideways, which nothing may be on a phone
+  // What is pushed out sideways, which nothing may be on a phone. Text only
+  // for screen readers is clipped to a pixel on purpose.
   const getOverflows = (page: Page) =>
     page.getByRole('main').evaluate((main) =>
       [main, ...main.querySelectorAll('*')]
+        .filter((part) => !part.matches('.sr-only'))
         .filter((part) => part.scrollWidth > part.clientWidth + 1)
         .filter((part) => getComputedStyle(part).overflowX !== 'visible')
         .map((part) => part.outerHTML.slice(0, 200)),
@@ -160,7 +162,11 @@ test.describe('jyutping ladder', () => {
     await add(page, '交');
 
     await page.getByRole('button', { name: '提示' }).click();
-    await expect(page.getByText('試下改聲調')).toBeVisible();
+    // Shown, and heard from the status line
+    await expect(
+      page.getByRole('paragraph').filter({ hasText: '試下改聲調' }),
+    ).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('試下改聲調');
 
     await page.getByRole('button', { name: '睇答案' }).click();
     await expect(page.getByText('答案', { exact: true })).toBeVisible();

@@ -1,5 +1,6 @@
-// What 粵拼字梯 says: what a step changed, why one is refused, and how a
-// ladder ended. The rules in jyutpingLadder.ts give only the data.
+// What 粵拼字梯 says, on the page and to screen readers: what a step changed,
+// why one is refused, and how a ladder ended. The rules in jyutpingLadder.ts
+// give only the data.
 
 import { githubAddresses } from '@/lib/addresses';
 import type {
@@ -10,6 +11,7 @@ import type {
   LazySound,
   Part,
   Rung,
+  Step,
 } from './jyutpingLadder';
 
 export const partNames: Record<Part, string> = {
@@ -59,8 +61,44 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
 export const describeResult = ({ stepCount, par, isFewest }: LadderResult) =>
   isFewest ? '最少步數！' : `${stepCount} 步（最少 ${par} 步）`;
 
-const describeRungs = (rungs: Rung[]) =>
-  rungs.map(({ character, syllable }) => `${character} ${syllable}`);
+const describeRung = ({ character, syllable }: Rung) =>
+  `${character} ${syllable}`;
+const describeRungs = (rungs: Rung[]) => rungs.map(describeRung);
+
+// The shortest route shown once a ladder is over: from the start once done,
+// beside the reader's, and from where the reader stopped once given up
+export const getShownRoute = (ladder: Ladder, { route }: LadderResult) => [
+  ladder.state === 'done'
+    ? ladder.start
+    : (ladder.steps.at(-1) ?? ladder.start),
+  ...route,
+];
+
+// What a screen reader hears of each move. A step is read in words, so that
+// nothing rests on what the page shows.
+export const announceLadder = ({ start, target, par }: Ladder) =>
+  `由${describeRung(start)} 行到${describeRung(target)}，最少 ${par} 步。`;
+
+export const announceStep = ({ character, syllable, change }: Step) =>
+  `${character}，${syllable}，改咗${partNames[change.part]}。`;
+
+export const announceChoice = (steps: Step[]) => {
+  const readings = steps.map(({ syllable }) => syllable);
+  const last = readings.pop();
+  return `你諗緊邊個音？${readings.join('、')} 定 ${last}？`;
+};
+
+export const announceUndo = (step: Step) => `撤回咗${describeRung(step)}。`;
+
+export const announceEnd = (ladder: Ladder, result: LadderResult) => {
+  if (ladder.state !== 'done') {
+    return `答案：${describeRungs(getShownRoute(ladder, result)).join('、')}。`;
+  }
+  const { stepCount, par, isFewest } = result;
+  return isFewest
+    ? `行到終點！用咗 ${stepCount} 步，係最少步數。`
+    : `行到終點！用咗 ${stepCount} 步，最少 ${par} 步。`;
+};
 
 // An issue that lists every character the ladder showed with its reading, for
 // the reader to say which one is wrong

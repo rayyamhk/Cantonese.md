@@ -2,12 +2,15 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
+import { Status } from '@/features/games/components/Status';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type Difficulty,
+  getResult,
   giveUp,
   type Judgement,
   judgeStep,
+  type Ladder,
   type LadderMap,
   pickLadder,
   showHint,
@@ -20,6 +23,11 @@ import {
   saveDifficulty,
 } from '@/features/jyutping/lib/ladderDifficulty';
 import {
+  announceChoice,
+  announceEnd,
+  announceLadder,
+  announceStep,
+  announceUndo,
   describeChange,
   describeHint,
   explainRefusal,
@@ -51,6 +59,10 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     Judgement,
     { result: 'step' }
   > | null>(null);
+  // What a screen reader hears of the last move. Nothing as the page opens,
+  // and nothing once the reader types again, so that the same refusal twice
+  // is heard twice.
+  const [announcement, setAnnouncement] = useState('');
   const messageId = useId();
 
   // A ladder under way keeps its length: the choice is for the next
@@ -77,30 +89,66 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const { start, target, par, steps, hint, state } = ladder;
   const last = steps.at(-1) ?? start;
 
+  // Ends a ladder, done or given up
+  const end = (after: Ladder) => {
+    const result = getResult(after, map);
+    return result ? announceEnd(after, result) : '';
+  };
+
   const take = (step: Step) => {
     const after = takeStep(ladder, step);
+    const isDone = after.state === 'done' && ladder.state !== 'done';
     // Counted once, by the step that finishes the ladder
-    if (after.state === 'done' && ladder.state !== 'done') {
+    if (isDone) {
       recordLadder(after);
     }
     setLadder(after);
     setTyped('');
     setJudgement(null);
+    setAnnouncement(announceStep(step) + (isDone ? end(after) : ''));
   };
 
   const add = () => {
     const judged = judgeStep(ladder, readings, typed);
     if (judged.result === 'step') {
       take(judged.step);
-    } else {
-      setJudgement(judged);
+      return;
     }
+    setJudgement(judged);
+    setAnnouncement(
+      judged.result === 'choice'
+        ? announceChoice(judged.steps)
+        : explainRefusal(judged, last.syllable),
+    );
+  };
+
+  const undo = () => {
+    setLadder(undoStep(ladder));
+    setJudgement(null);
+    const taken = steps.at(-1);
+    setAnnouncement(taken ? announceUndo(taken) : '');
+  };
+
+  const hintAt = () => {
+    const after = showHint(ladder, map);
+    setLadder(after);
+    setAnnouncement(after.hint ? describeHint(after.hint) : '');
+  };
+
+  const answer = () => {
+    const after = giveUp(ladder);
+    setLadder(after);
+    setTyped('');
+    setJudgement(null);
+    setAnnouncement(end(after));
   };
 
   const next = () => {
-    setLadder(pickLadder(map, difficulty, Math.random, ladder));
+    const after = pickLadder(map, difficulty, Math.random, ladder);
+    setLadder(after);
     setTyped('');
     setJudgement(null);
+    setAnnouncement(after ? announceLadder(after) : '');
   };
 
   const refusal =
@@ -156,6 +204,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
                 onChange={(event) => {
                   setTyped(event.target.value);
                   setJudgement(null);
+                  setAnnouncement('');
                 }}
                 aria-invalid={refusal ? true : undefined}
                 aria-describedby={messageId}
@@ -167,7 +216,6 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
             <Typography
               variant="muted"
               id={messageId}
-              aria-live="polite"
               className="text-destructive min-h-5 text-center"
             >
               {refusal}
@@ -202,28 +250,15 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
             <div className="flex justify-center gap-1">
               <Button
                 variant="ghost"
-                onClick={() => {
-                  setLadder(undoStep(ladder));
-                  setJudgement(null);
-                }}
+                onClick={undo}
                 disabled={steps.length === 0}
               >
                 撤回
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setLadder(showHint(ladder, map))}
-              >
+              <Button variant="ghost" onClick={hintAt}>
                 提示
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setLadder(giveUp(ladder));
-                  setTyped('');
-                  setJudgement(null);
-                }}
-              >
+              <Button variant="ghost" onClick={answer}>
                 睇答案
               </Button>
             </div>
@@ -231,6 +266,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
         ) : (
           <LadderEnd ladder={ladder} map={map} onNext={next} />
         )}
+        <Status>{announcement}</Status>
       </Card>
       <LadderRecordsLine />
     </div>

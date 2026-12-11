@@ -63,6 +63,9 @@ const getRows = () =>
     .getAllByRole('listitem', { hidden: true })
     .map((row) => row.textContent);
 
+// What only screen readers hear, besides what the page shows
+const hidden = 'script, style, [role=status]';
+
 const getField = () => screen.getByRole('textbox', { name: '下一步嘅字' });
 
 let user: ReturnType<typeof userEvent.setup>;
@@ -298,7 +301,7 @@ describe('JyutpingLadder', () => {
 
       await user.click(screen.getByRole('button', { name: '提示' }));
 
-      expect(screen.getByText(hint)).toBeInTheDocument();
+      expect(screen.getByText(hint, { ignore: hidden })).toBeVisible();
     },
   );
 
@@ -309,7 +312,9 @@ describe('JyutpingLadder', () => {
 
     await add('交');
 
-    expect(screen.queryByText(/^試下改/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/^試下改/, { ignore: hidden }),
+    ).not.toBeInTheDocument();
   });
 
   it('should show a shortest route from the last step with 睇答案, and 下一條', async () => {
@@ -470,5 +475,81 @@ describe('JyutpingLadder', () => {
     await user.click(screen.getByRole('button', { name: '睇答案' }));
 
     expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
+  });
+
+  // What a screen reader hears last
+  const getAnnouncement = () => screen.getByRole('status');
+
+  it('should announce nothing as the first ladder shows', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getAnnouncement()).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    ['a step', ['交'], '交，gaau1，改咗聲母。'],
+    ['a refusal', ['天'], '天讀 tin1，同 maau1 唔係只差一樣。'],
+    [
+      'the question of a choice',
+      ['交', '㐂'],
+      '你諗緊邊個音？gaau2 定 gaau3？',
+    ],
+    [
+      'the end of a ladder',
+      ['交', '搞', '九'],
+      '九，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+    ],
+  ])('should announce %s', async (_, characters, announcement) => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    for (const character of characters) {
+      await add(character);
+    }
+
+    expect(getAnnouncement()).toHaveTextContent(announcement);
+  });
+
+  it('should announce the same refusal again once it is typed again', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('天');
+
+    await user.type(getField(), '{Backspace}');
+    expect(getAnnouncement()).toBeEmptyDOMElement();
+    await user.type(getField(), '天{Enter}');
+
+    expect(getAnnouncement()).toHaveTextContent(
+      '天讀 tin1，同 maau1 唔係只差一樣。',
+    );
+  });
+
+  it.each([
+    ['提示', [], '試下改聲母'],
+    ['撤回', ['交'], '撤回咗交 gaau1。'],
+    ['睇答案', [], '答案：貓 maau1、交 gaau1、搞 gaau2、狗 gau2。'],
+  ])('should announce what %s does', async (name, characters, announcement) => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    for (const character of characters) {
+      await add(character);
+    }
+
+    await user.click(screen.getByRole('button', { name }));
+
+    expect(getAnnouncement()).toHaveTextContent(announcement);
+  });
+
+  it('should announce the next ladder', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    await user.click(screen.getByRole('button', { name: '下一條' }));
+
+    expect(getAnnouncement()).toHaveTextContent(
+      '由狗 gau2 行到貓 maau1，最少 3 步。',
+    );
   });
 });

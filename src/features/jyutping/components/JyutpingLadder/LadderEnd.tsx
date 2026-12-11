@@ -10,6 +10,7 @@ import {
 import {
   describeResult,
   getLadderReportUrl,
+  getShownRoute,
 } from '@/features/jyutping/lib/ladderMessages';
 
 type LadderEndProps = {
@@ -25,9 +26,7 @@ export const LadderEnd = ({ ladder, map, onNext }: LadderEndProps) => {
     return null;
   }
   const isDone = ladder.state === 'done';
-  // From the start, beside the reader's route, or from where they stopped
-  const from = isDone ? ladder.start : (ladder.steps.at(-1) ?? ladder.start);
-  const route = [from, ...result.route];
+  const route = getShownRoute(ladder, result);
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">

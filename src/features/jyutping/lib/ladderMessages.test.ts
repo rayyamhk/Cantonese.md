@@ -1,12 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import type { Judgement, Ladder } from './jyutpingLadder';
+import type { Judgement, Ladder, Step } from './jyutpingLadder';
 import {
+  announceChoice,
+  announceEnd,
+  announceLadder,
+  announceStep,
+  announceUndo,
   describeChange,
   describeHint,
   describeResult,
   explainRefusal,
   getLadderReportUrl,
+  getShownRoute,
 } from './ladderMessages';
+
+const 交: Step = {
+  character: '交',
+  syllable: 'gaau1',
+  change: { part: 'initial', from: 'm', to: 'g' },
+};
+const 搞: Step = {
+  character: '搞',
+  syllable: 'gaau2',
+  change: { part: 'tone', from: '1', to: '2' },
+};
+const 九: Step = {
+  character: '九',
+  syllable: 'gau2',
+  change: { part: 'final', from: 'aau', to: 'au' },
+};
+const ladder: Ladder = {
+  start: { character: '貓', syllable: 'maau1' },
+  target: { character: '狗', syllable: 'gau2' },
+  par: 3,
+  steps: [],
+  hint: null,
+  hasUsedHint: false,
+  state: 'climbing',
+};
+const 狗 = { character: '狗', syllable: 'gau2' };
 
 describe('describeHint', () => {
   it.each([
@@ -130,5 +162,80 @@ describe('getLadderReportUrl', () => {
         '出處：粵拼字梯。',
       ].join('\n'),
     });
+  });
+});
+
+describe('getShownRoute', () => {
+  it('should run a shortest route from the start once done', () => {
+    const done: Ladder = { ...ladder, steps: [交, 搞, 九], state: 'done' };
+    const route = [交, 搞, 狗];
+
+    expect(
+      getShownRoute(done, { stepCount: 3, par: 3, isFewest: true, route }),
+    ).toEqual([ladder.start, 交, 搞, 狗]);
+  });
+
+  it('should run it from the last step once given up', () => {
+    const givenUp: Ladder = { ...ladder, steps: [交], state: 'givenUp' };
+
+    expect(
+      getShownRoute(givenUp, {
+        stepCount: 1,
+        par: 3,
+        isFewest: false,
+        route: [搞, 狗],
+      }),
+    ).toEqual([交, 搞, 狗]);
+  });
+});
+
+describe('announcements', () => {
+  it('should announce a new ladder', () => {
+    expect(announceLadder(ladder)).toBe('由貓 maau1 行到狗 gau2，最少 3 步。');
+  });
+
+  it('should announce a step with the part it changed', () => {
+    expect(announceStep(交)).toBe('交，gaau1，改咗聲母。');
+  });
+
+  it.each([
+    [[搞, { ...搞, syllable: 'gaau3' }], '你諗緊邊個音？gaau2 定 gaau3？'],
+    [
+      [搞, { ...搞, syllable: 'gaau3' }, { ...搞, syllable: 'gaau6' }],
+      '你諗緊邊個音？gaau2、gaau3 定 gaau6？',
+    ],
+  ])('should ask which reading is meant: %#', (steps, question) => {
+    expect(announceChoice(steps)).toBe(question);
+  });
+
+  it('should announce a step taken back', () => {
+    expect(announceUndo(交)).toBe('撤回咗交 gaau1。');
+  });
+
+  it.each([
+    [3, true, '行到終點！用咗 3 步，係最少步數。'],
+    [5, false, '行到終點！用咗 5 步，最少 3 步。'],
+  ])(
+    'should announce a ladder done in %i steps',
+    (stepCount, isFewest, announcement) => {
+      const done: Ladder = { ...ladder, state: 'done' };
+
+      expect(
+        announceEnd(done, { stepCount, par: 3, isFewest, route: [] }),
+      ).toBe(announcement);
+    },
+  );
+
+  it('should announce the answer to a ladder given up', () => {
+    const givenUp: Ladder = { ...ladder, steps: [交], state: 'givenUp' };
+
+    expect(
+      announceEnd(givenUp, {
+        stepCount: 1,
+        par: 3,
+        isFewest: false,
+        route: [搞, 狗],
+      }),
+    ).toBe('答案：交 gaau1、搞 gaau2、狗 gau2。');
   });
 });
