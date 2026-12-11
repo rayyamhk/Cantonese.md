@@ -121,7 +121,11 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setLadder(after);
     setTyped('');
     setJudgement(null);
-    setAnnouncement(announceStep(step) + (isDone ? end(after) : ''));
+    // The reader's step, and the target if the game added it
+    const added = after.steps.slice(ladder.steps.length);
+    setAnnouncement(
+      added.map(announceStep).join('') + (isDone ? end(after) : ''),
+    );
     requestFocus(isDone ? 'next' : 'field');
   };
 
@@ -214,7 +218,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
               下一步
             </li>
           )}
-          {/* Once done, the last step reads the target's syllable */}
+          {/* Once done, the target is the last step */}
           {state !== 'done' && (
             <RungRow {...target} detail={`終點・最少 ${par} 步`} />
           )}

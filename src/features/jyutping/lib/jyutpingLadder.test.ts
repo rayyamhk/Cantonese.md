@@ -251,22 +251,51 @@ const takeTyped = (ladder: Ladder, typed: string) => {
 };
 
 describe('the ladder', () => {
-  it('should add a step, and be done on the target syllable', () => {
-    const climbed = ['交', '搞'].reduce(takeTyped, startLadder());
-    expect(climbed.state).toBe('climbing');
+  it('should add a step, not the target, from further away', () => {
+    const climbed = takeTyped(startLadder(), '交');
 
-    // 九 reads gau2 too, so it finishes the ladder in place of 狗
-    const done = takeTyped(climbed, '九');
+    expect(climbed.state).toBe('climbing');
+    expect(climbed.steps.map(({ character }) => character)).toEqual(['交']);
+  });
+
+  it('should add the target as the last step once a step is one part from it', () => {
+    const done = ['交', '搞'].reduce(takeTyped, startLadder());
+
     expect(done.state).toBe('done');
-    expect(done.steps.map(({ character }) => character)).toEqual([
-      '交',
-      '搞',
-      '九',
+    expect(done.steps).toEqual([
+      expect.objectContaining({ character: '交' }),
+      expect.objectContaining({ character: '搞' }),
+      {
+        character: '狗',
+        syllable: 'gau2',
+        change: { part: 'final', from: 'aau', to: 'au' },
+      },
     ]);
   });
 
+  it('should add the target after a picked reading one part from it', () => {
+    // 㐂 reads gaau2, one part from gau2, and gaau3, which is not
+    const readings = { ...mapReadings, 㐂: ['gaau2', 'gaau3'] };
+    const climbed = takeTyped(startLadder(), '交');
+    const judgement = judgeStep(climbed, readings, '㐂');
+    if (judgement.result !== 'choice') {
+      throw new Error(`㐂 was not a choice: ${judgement.result}`);
+    }
+    const [gaau2, gaau3] = judgement.steps;
+
+    const done = takeStep(climbed, gaau2!);
+    expect(done.state).toBe('done');
+    expect(done.steps.map(({ syllable }) => syllable)).toEqual([
+      'gaau1',
+      'gaau2',
+      'gau2',
+    ]);
+    expect(takeStep(climbed, gaau3!).state).toBe('climbing');
+  });
+
   it('should take back the last step', () => {
-    const climbed = ['交', '搞'].reduce(takeTyped, startLadder());
+    // maau1 → gaau1 → maau1, neither one part from the target
+    const climbed = ['交', '貓'].reduce(takeTyped, startLadder());
 
     const undone = undoStep(climbed);
 
@@ -286,7 +315,7 @@ describe('the ladder', () => {
   });
 
   it('should change no more once done or given up', () => {
-    const done = ['交', '搞', '九'].reduce(takeTyped, startLadder());
+    const done = ['交', '搞'].reduce(takeTyped, startLadder());
     const givenUp = giveUp(takeTyped(startLadder(), '交'));
 
     for (const over of [done, givenUp]) {
@@ -316,7 +345,8 @@ describe('getResult', () => {
   });
 
   it('should count the steps against par, with a shortest route from the start', () => {
-    const done = ['交', '搞', '九'].reduce(takeTyped, startLadder());
+    // The target, added after 搞, counts as a step
+    const done = ['交', '搞'].reduce(takeTyped, startLadder());
 
     expect(getResult(done, map)).toEqual({
       stepCount: 3,
@@ -332,11 +362,8 @@ describe('getResult', () => {
   });
 
   it('should not count a longer ladder as the fewest steps', () => {
-    // maau1 → gaau1 → gaau2 → gaau1 → gaau2 → gau2
-    const done = ['交', '搞', '交', '搞', '狗'].reduce(
-      takeTyped,
-      startLadder(),
-    );
+    // maau1 → gaau1 → maau1 → gaau1 → gaau2 → gau2
+    const done = ['交', '貓', '交', '搞'].reduce(takeTyped, startLadder());
 
     expect(getResult(done, map)).toMatchObject({
       stepCount: 5,

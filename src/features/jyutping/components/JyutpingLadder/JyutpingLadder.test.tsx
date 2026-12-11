@@ -25,7 +25,6 @@ const readings = {
   交: ['gaau1'],
   搞: ['gaau2'],
   狗: ['gau2'],
-  九: ['gau2'],
   天: ['tin1'],
   // Two readings one tone from gaau1
   㐂: ['gaau2', 'gaau3'],
@@ -200,9 +199,10 @@ describe('JyutpingLadder', () => {
     ).toEqual(['gaau2（聲調 1 → 2）', 'gaau3（聲調 1 → 3）']);
     expect(getRows()).toHaveLength(4);
 
-    await user.click(within(choice).getByRole('button', { name: /gaau2/ }));
+    // gaau3 is two parts from the target's gau2, so the ladder goes on
+    await user.click(within(choice).getByRole('button', { name: /gaau3/ }));
 
-    expect(getRows()[2]).toBe('㐂gaau2聲調 1 → 2');
+    expect(getRows()[2]).toBe('㐂gaau3聲調 1 → 3');
     expect(
       screen.queryByRole('group', { name: '你諗緊邊個音？' }),
     ).not.toBeInTheDocument();
@@ -245,12 +245,12 @@ describe('JyutpingLadder', () => {
     expect(getRows()).toHaveLength(4);
   });
 
-  it('should end on the target syllable, with the result and a shortest route', async () => {
+  it('should end one part from the target, adding it as the last step, with the result and a shortest route', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    // 九 reads gau2, as 狗 does
-    for (const character of ['交', '搞', '九']) {
+    // 搞 gaau2 is one part from 狗 gau2
+    for (const character of ['交', '搞']) {
       await add(character);
     }
 
@@ -258,7 +258,7 @@ describe('JyutpingLadder', () => {
       '貓maau1起點',
       '交gaau1聲母 m → g',
       '搞gaau2聲調 1 → 2',
-      '九gau2韻母 aau → au',
+      '狗gau2韻母 aau → au',
     ]);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.getByText('最少步數！')).toBeInTheDocument();
@@ -273,7 +273,8 @@ describe('JyutpingLadder', () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    for (const character of ['交', '搞', '交', '搞', '狗']) {
+    // maau1 → gaau1 → maau1 → gaau1 → gaau2, then the target
+    for (const character of ['交', '貓', '交', '搞']) {
       await add(character);
     }
 
@@ -283,22 +284,23 @@ describe('JyutpingLadder', () => {
   it('should report a reading from the 粵拼錯誤 template', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
-    for (const character of ['交', '搞', '九']) {
-      await add(character);
-    }
+    // 㐂, read gaau2, is on no route, so only the reader's steps show it
+    await add('交');
+    await add('㐂');
+    await user.click(screen.getByRole('button', { name: /^gaau2/ }));
 
     const link = screen.getByRole('link', { name: /讀音有錯？話我哋知/ });
     const url = new URL(link.getAttribute('href')!);
 
     expect(url.searchParams.get('template')).toBe('jyutping_error.md');
     expect(url.searchParams.get('body')).toContain('出處：粵拼字梯。');
-    expect(url.searchParams.get('body')).toContain('九 gau2');
+    expect(url.searchParams.get('body')).toContain('㐂 gaau2');
   });
 
   it('should start another ladder with 下一條, not the one just played', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
-    for (const character of ['交', '搞', '九']) {
+    for (const character of ['交', '搞']) {
       await add(character);
     }
 
@@ -315,7 +317,6 @@ describe('JyutpingLadder', () => {
   it.each([
     [[], '試下改聲母'],
     [['交'], '試下改聲調'],
-    [['交', '搞'], '試下改韻母'],
   ])(
     'should name the part to change next with 提示, after %o',
     async (steps, hint) => {
@@ -361,7 +362,8 @@ describe('JyutpingLadder', () => {
   });
 
   it.each([
-    ['done', ['交', '搞', '九']],
+    // One step from the target, where 提示 would name its last change
+    ['done', ['交', '搞']],
     ['given up', ['睇答案']],
   ])(
     'should not offer 提示 or 睇答案 once the ladder is %s',
@@ -453,7 +455,7 @@ describe('JyutpingLadder', () => {
 
   const getRecords = () => screen.queryByText(/^完成/);
   const finish = async () => {
-    for (const character of ['交', '搞', '九']) {
+    for (const character of ['交', '搞']) {
       await add(character);
     }
   };
@@ -522,9 +524,9 @@ describe('JyutpingLadder', () => {
       '你諗緊邊個音？gaau2 定 gaau3？',
     ],
     [
-      'the end of a ladder',
-      ['交', '搞', '九'],
-      '九，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+      'the step added last, and the end of a ladder',
+      ['交', '搞'],
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
     ],
   ])('should announce %s', async (_, characters, announcement) => {
     render(<JyutpingLadder />);
@@ -610,9 +612,28 @@ describe('JyutpingLadder', () => {
     await add('㐂');
     expect(screen.getByRole('button', { name: /^gaau2/ })).toHaveFocus();
 
-    await user.keyboard('{Enter}');
-    expect(getRows()[2]).toBe('㐂gaau2聲調 1 → 2');
+    // To gaau3, two parts from the target, so the ladder goes on
+    await user.keyboard('{Tab}{Enter}');
+    expect(getRows()[2]).toBe('㐂gaau3聲調 1 → 3');
     expect(getField()).toHaveFocus();
+  });
+
+  it('should end after a reading picked one part from the target, with the focus on 下一條', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+    await add('㐂');
+
+    await user.keyboard('{Enter}');
+
+    expect(getRows().slice(2)).toEqual([
+      '㐂gaau2聲調 1 → 2',
+      '狗gau2韻母 aau → au',
+    ]);
+    expect(getAnnouncement()).toHaveTextContent(
+      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+    );
+    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
   });
 
   it('should move the focus to 下一條 once a ladder is done, so that Enter starts the next', async () => {
@@ -640,7 +661,7 @@ describe('JyutpingLadder', () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('交');
-    await add('搞');
+    await add('貓');
     const undo = screen.getByRole('button', { name: '撤回' });
 
     await user.click(undo);
@@ -662,7 +683,7 @@ describe('JyutpingLadder', () => {
   });
 
   it.each([
-    ['done in more steps', ['交', '搞', '交', '搞', '九']],
+    ['done in more steps', ['交', '貓', '交', '搞']],
     ['given up', ['睇答案']],
   ])('should throw no confetti for a ladder %s', async (_, moves) => {
     render(<JyutpingLadder />);

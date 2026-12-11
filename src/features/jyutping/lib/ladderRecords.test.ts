@@ -23,7 +23,7 @@ const createLadder = (overrides: Partial<Ladder> = {}): Ladder => ({
   steps: [
     { character: '交', syllable: 'gaau1', change },
     { character: '搞', syllable: 'gaau2', change },
-    { character: '九', syllable: 'gau2', change },
+    { character: '狗', syllable: 'gau2', change },
   ],
   hint: null,
   hasUsedHint: false,

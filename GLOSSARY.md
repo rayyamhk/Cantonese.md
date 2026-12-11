@@ -109,7 +109,7 @@ The initial (聲母), final (韻母) or tone (聲調) of a syllable. A syllabic 
 _Avoid_: Component, element
 
 **Step**:
-A character typed into a ladder, with its accepted reading that is one part away from the syllable above it.
+A character typed into a ladder, with its accepted reading that is one part away from the syllable above it. Once a step is one part from the target, the game adds the target as the last step, which counts too.
 _Avoid_: Move, guess
 
 **Par**:

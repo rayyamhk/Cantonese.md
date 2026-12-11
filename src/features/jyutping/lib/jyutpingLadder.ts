@@ -57,8 +57,8 @@ export const findChange = (from: string, to: string): Change | undefined => {
 // a route
 export type Rung = { character: string; syllable: string };
 
-// A character the reader typed, with its reading one part from the syllable
-// above it
+// A rung one part from the syllable above it: a character the reader typed,
+// with that reading, or the target, which the game adds last
 export type Step = Rung & { change: Change };
 
 // What a 懶音 form changes in the reading: an initial, such as n to l, where
@@ -189,8 +189,10 @@ export const judgeStep = (
   return { result: 'tooFar', character, readings: own };
 };
 
-// Adds a step, finishing the ladder on the target's syllable, whatever the
-// character. A step that is not one part from the last is not taken.
+// Adds a step. One part from the target, it adds the target too, which counts
+// as a step, and the ladder is done: the target is already on the board, so
+// that step would ask nothing of the reader. A step that is not one part from
+// the last is not taken.
 export const takeStep = (ladder: Ladder, step: Step): Ladder => {
   if (
     ladder.state !== 'climbing' ||
@@ -198,11 +200,15 @@ export const takeStep = (ladder: Ladder, step: Step): Ladder => {
   ) {
     return ladder;
   }
+  const { target } = ladder;
+  const change = findChange(step.syllable, target.syllable);
   return {
     ...ladder,
-    steps: [...ladder.steps, step],
+    steps: change
+      ? [...ladder.steps, step, { ...target, change }]
+      : [...ladder.steps, step],
     hint: null,
-    state: step.syllable === ladder.target.syllable ? 'done' : 'climbing',
+    state: change ? 'done' : 'climbing',
   };
 };
 

@@ -38,7 +38,6 @@ test.describe('jyutping ladder', () => {
           交: ['gaau1'],
           搞: ['gaau2'],
           狗: ['gau2'],
-          九: ['gau2'],
           天: ['tin1'],
           // Two readings one tone from gaau1
           㐂: ['gaau2', 'gaau3'],
@@ -110,8 +109,8 @@ test.describe('jyutping ladder', () => {
     await choice.getByRole('button', { name: /gaau2/ }).click();
     await expect(getRows(page).nth(2)).toHaveText(/㐂\s*gaau2\s*聲調 1 → 2/);
 
-    // 九 reads gau2, as 狗 does
-    await add(page, '九');
+    // gaau2 is one part from 狗 gau2, so the game adds it and the ladder ends
+    await expect(getRows(page).last()).toHaveText(/狗\s*gau2\s*韻母 aau → au/);
     await expect(page.getByText('最少步數！')).toBeVisible();
     await expect(
       page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
@@ -162,19 +161,22 @@ test.describe('jyutping ladder', () => {
     await expect(status).toHaveText('交，gaau1，改咗聲母。');
     await expect(getField(page)).toBeFocused();
 
-    // The first reading takes the focus, and Enter picks it
+    // The first reading takes the focus, Tab goes to the next, and Enter
+    // picks it
     await page.keyboard.type('㐂');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText('你諗緊邊個音？gaau2 定 gaau3？');
     await expect(page.getByRole('button', { name: /^gaau2/ })).toBeFocused();
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await expect(status).toHaveText('㐂，gaau2，改咗聲調。');
+    await expect(status).toHaveText('㐂，gaau3，改咗聲調。');
     await expect(getField(page)).toBeFocused();
 
-    await page.keyboard.type('九');
+    // gaau2 is one part from 狗 gau2, so the game adds it and the ladder ends
+    await page.keyboard.type('搞');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText(
-      '九，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 4 步，最少 3 步。',
     );
     const next = page.getByRole('button', { name: '下一條' });
     await expect(next).toBeFocused();
@@ -227,7 +229,6 @@ test.describe('jyutping ladder', () => {
     expect(await getAnimationName(getRows(page).nth(1))).toBe('enter');
 
     await add(page, '搞');
-    await add(page, '九');
     const confetti = getBoard(page).locator('[data-confetti]');
     await expect(confetti).toBeVisible();
     expect(await countMovements(confetti)).toBeGreaterThan(0);
@@ -254,7 +255,6 @@ test.describe('jyutping ladder', () => {
     expect(await getAnimationName(getRows(page).nth(1))).toBe('none');
 
     await add(page, '搞');
-    await add(page, '九');
     await expect(page.getByText('最少步數！')).toBeVisible();
     await expect(getBoard(page).locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(getBoard(page))).toBe(0);
@@ -270,7 +270,7 @@ test.describe('jyutping ladder', () => {
     await expect(getField(page)).toBeVisible();
     await expect(records).toHaveCount(0);
 
-    for (const character of ['交', '搞', '九']) {
+    for (const character of ['交', '搞']) {
       await add(page, character);
     }
     await expect(records).toHaveText('完成 1 條・最少步數 1 條');

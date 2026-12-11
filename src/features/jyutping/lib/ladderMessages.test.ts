@@ -24,8 +24,9 @@ const 搞: Step = {
   syllable: 'gaau2',
   change: { part: 'tone', from: '1', to: '2' },
 };
-const 九: Step = {
-  character: '九',
+// The target, as the step the game adds last
+const 狗: Step = {
+  character: '狗',
   syllable: 'gau2',
   change: { part: 'final', from: 'aau', to: 'au' },
 };
@@ -38,7 +39,6 @@ const ladder: Ladder = {
   hasUsedHint: false,
   state: 'climbing',
 };
-const 狗 = { character: '狗', syllable: 'gau2' };
 
 describe('describeHint', () => {
   it.each([
@@ -167,7 +167,7 @@ describe('getLadderReportUrl', () => {
 
 describe('getShownRoute', () => {
   it('should run a shortest route from the start once done', () => {
-    const done: Ladder = { ...ladder, steps: [交, 搞, 九], state: 'done' };
+    const done: Ladder = { ...ladder, steps: [交, 搞, 狗], state: 'done' };
     const route = [交, 搞, 狗];
 
     expect(
