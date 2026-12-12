@@ -97,12 +97,20 @@ The highest score of any round of a game finished in the reader's browser, kept 
 _Avoid_: High score
 
 **Jyutping ladder**:
-The game at its own page, 粵拼Ladder at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It has no rounds.
+The game at its own page, 粵拼Ladder at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It gives one ladder a day, the same for everyone, and has no rounds.
 _Avoid_: Word ladder, sound ladder
 
 **Ladder**:
 One start and one target of the Jyutping ladder, each a character with its syllable, and the steps between them.
 _Avoid_: Puzzle, level
+
+**Ladder schedule**:
+The start and target the Jyutping ladder gives each day, checked in a year at a time. A day begins at midnight in Hong Kong, and one past the end of the schedule takes the ladder of the same date in an earlier year.
+_Avoid_: Calendar, puzzle list
+
+**Ladder number**:
+Which day of its year a ladder belongs to, shown above the board as 第 345 題. It starts again at 1 each 1 January.
+_Avoid_: Puzzle number, index
 
 **Part**:
 The initial (聲母), final (韻母) or tone (聲調) of a syllable. A syllabic m or ng, as in 唔 m4, is a final with no initial.
@@ -121,7 +129,7 @@ Steps a reader climbed and then went back from, by 撤回 or by tapping a rung a
 _Avoid_: History, branch, checkpoint
 
 **Par**:
-The fewest steps a ladder can be done in (最少步數).
+The fewest steps a ladder can be done in (最少步數), shown above the board as how hard the day's ladder is (難度): 3, 4 or 5 steps.
 _Avoid_: Minimum, optimum
 
 **Ladder time**:

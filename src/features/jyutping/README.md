@@ -1,6 +1,6 @@
 # How 粵拼Ladder works
 
-粵拼Ladder (the Jyutping ladder, at `/jyutping/ladder`) gives the reader a start and a target, each a character with its syllable. The reader climbs from one to the other by typing characters. Each character must read one part away from the syllable above it, where a part is the initial (聲母), the final (韻母) or the tone (聲調).
+粵拼Ladder (the Jyutping ladder, at `/jyutping/ladder`) gives the reader a start and a target, each a character with its syllable. There is one ladder a day, the same for everyone. The reader climbs from one to the other by typing characters. Each character must read one part away from the syllable above it, where a part is the initial (聲母), the final (韻母) or the tone (聲調).
 
 ```text
 貓 maau1   start
@@ -13,10 +13,11 @@ The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md).
 
 ## Where the data comes from
 
-The game needs two things, and both are checked in. No build makes either.
+The game needs three things, and all are checked in. No build makes any of them.
 
 | Data                      | File                                | What it holds                                                            |
 | :------------------------ | :---------------------------------- | :----------------------------------------------------------------------- |
+| The **ladder schedule**   | `public/api/ladder-schedule.json`   | Each day mapped to its start and target                                  |
 | The **accepted readings** | `public/api/accepted-readings.json` | Each character mapped to the readings the game counts: 26,974 characters |
 | The table of syllables    | `lib/ladderSyllables.ts`            | Each syllable mapped to its **shown character**, or `null`               |
 
@@ -24,7 +25,9 @@ The game needs two things, and both are checked in. No build makes either.
 
 **The table of syllables.** It has a row for every syllable that some accepted reading reaches. A row with a character makes a **common syllable**: ladders start, end and route through it, and the game shows that character for it. A row with `null` makes a **rare syllable**: the reader may step onto it, but the game never shows it. The comments in the table are a guide for whoever edits it. On a rare row they list the characters that read the syllable, and 建議 marks one that could show it.
 
-The browser loads the readings with `useAcceptedReadings`. The table is bundled with the page. Once the readings arrive, `JyutpingLadder` builds the map once, in a `useMemo`, and hands it to `LadderBoard`.
+**The ladder schedule.** `pnpm update:ladders` writes it. See [The daily schedule](#the-daily-schedule).
+
+The browser loads the readings with `useAcceptedReadings` and the whole schedule with `useLadderSchedule`. If either fails, the page shows the same error and 再試. The table is bundled with the page. Once both arrive, `JyutpingLadder` builds the map once, in a `useMemo`, and hands it to `DailyLadder`.
 
 ## The map
 
@@ -35,23 +38,75 @@ The browser loads the readings with `useAcceptedReadings`. The table is bundled 
 
 `splitSyllable` splits a syllable into its parts. It tries the two-letter initials first, so `gw` is not read as `g`. A syllabic `m` or `ng`, as in 唔 m4 and 吳 ng4, is a final with no initial. No initial is the empty string, as in 愛 oi3.
 
-## Picking a ladder
+## The daily schedule
 
-`pickLadder(map, difficulty, random, previous)` picks a start and a target whose **par** is the difficulty: 3, 4 or 5 steps.
+Each line of the schedule is a day with its start and target, each a character and its syllable:
+
+```json
+"2026-12-11": ["貓 maau1", "狗 gau2"],
+```
+
+The syllable is there because some characters stand for two. The **par** is not there: `createLadder` works it out from the two syllables. Anyone can open the file and see the ladders to come. That is accepted.
+
+### The day
+
+A day begins at 00:00 in Hong Kong, by the reader's own clock, wherever they are. `lib/ladderSchedule.ts` holds the date rules. The number above the board, as in 第 345 題, counts from 1 January, so it starts again each year.
+
+Past the last day in the file, a day takes the ladder of the same date in the latest earlier year that has it: 3 February 2029 takes that of 2028, or of 2027 where the file has no 2028. A 29 February that no earlier year has takes the first ladder in the file, because 28 February or 1 March would show twice in a row. So the game never stops for want of a new year. It only repeats itself.
+
+### Adding a year
+
+Run `pnpm update:ladders`, review the diff and commit it. `pnpm check` prints a warning once fewer than 60 days are left, but does not fail.
+
+The script fills any day missing between the first and the last. Only if none is missing does it add one year after the last. It never changes a day that has a ladder. If it cannot follow the rules below, it stops and writes nothing.
+
+- No pair comes twice in the whole file, in either direction.
+- A character that starts or ends a ladder does not do so again within 30 days.
+- The weekday sets the steps: 3 on Monday and Tuesday, 4 from Wednesday to Saturday, 5 on Sunday.
+
+Pairs 5 steps apart are rare. There were 116 when the schedule began, against 112,672 of 4 steps and 460,820 of 3. One a week lasts about a year and a half. After that, a Sunday gets a ladder of 4 steps, and the script lists the days where that happened.
+
+### Picking a ladder
+
+`pickLadder(map, difficulty, random, isAllowed)` picks a start and a target whose par is the difficulty: 3, 4 or 5 steps. Only the script uses it.
 
 ```text
 for each common syllable, in a random order, as the start
   distances       = steps to every syllable, through any syllable
   commonDistances = steps to every syllable, through common syllables only
   targets = common syllables where both distances equal the difficulty
-  pick a random target that is not the ladder just played
-if every start's only targets repeat the last ladder, play it again
-if none at all, there is no ladder (the page says 搵唔到字梯)
+  pick a random target that is allowed with this start
+if no start has one, there is no ladder
 ```
 
 Both distances must match. A target whose common route is 4 steps, but which a rare syllable brings within 3, is never picked. Otherwise a reader who knew a rare character could finish in fewer steps than par. Both distances come from a breadth-first search (`findDistances`).
 
-`Math.random` is passed in, so the tests can fix it.
+### What can break a scheduled ladder
+
+The schedule is made once, but the page plays it with the table and the readings as they are on the day. So a later change to either can break a ladder that was fine when it was picked.
+
+| Change                                                      | Effect on the days already scheduled                                                                                                           |
+| :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giving a rare syllable a character, in `ladderSyllables.ts` | **Safe.** The steps stay the same. 提示 and 最短路線 may go through the new character.                                                         |
+| Showing a common syllable with another character            | **Safe.** A start or target keeps the character in the schedule. Other rungs of a route show the new one.                                      |
+| Turning a character back to `null`                          | **Can break a ladder.** If the target or every shortest route needs that syllable, no answer is as short as possible, or there is none.        |
+| `pnpm update:readings`, or a change to `readingAdditions`   | **Can break a ladder.** A new reading can open a shortcut. A reading taken away can leave a start or target that no longer reads its syllable. |
+
+`pnpm test:contents`, which is part of `pnpm check`, tests every day in the file against the table and the readings. Days gone by count too, since later years can repeat them. It names each broken day and says why:
+
+```text
+2027-03-16: no shortest route from wai6 to gaau1 goes through common syllables only
+```
+
+It fails for a start or target that no longer reads its syllable, for an answer that is not the shortest possible, and for a ladder of fewer than 3 or more than 5 steps. A ladder that only changes length within 3 to 5 steps still passes, and the page shows its new difficulty.
+
+**To fix it:**
+
+1. Delete the line of each day the test names from `public/api/ladder-schedule.json`. Mind the comma if it is the last line.
+2. Run `pnpm update:ladders`. It fills only those days and leaves the rest as they are. Deleting the last line leaves no gap to fill, so the script adds a year from that day instead, which is fine too.
+3. Run `pnpm test:contents` again, then commit the schedule together with the change that broke it.
+
+If the change was not worth it, undo it instead, and the schedule is fine again. If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲再試下。 for that day, and the next day's works as usual.
 
 ## Climbing
 
@@ -99,7 +154,7 @@ Going back never throws steps away. The steps left are kept in `paths`, newest f
 
 `getBranches(ladder, length)` gives the paths that leave the current steps at the rung after `length` of them (0 for the start), one for each next step. The board shows them as chips under that rung: 另一條 above the last rung, 行過 at it. A chip shows the next step and how many steps the path goes on for, and leads to the path's end.
 
-The paths last only for the ladder: the next ladder starts with none, and once a ladder is over nothing goes back. The result counts only the steps that reached the target.
+The paths last only for the ladder: the next day's starts with none, and once a ladder is over nothing goes back. The result counts only the steps that reached the target.
 
 `findPath` finds the routes. It runs the breadth-first search backwards from the target, then walks from the reader's syllable to whichever neighbour is one step closer.
 
@@ -130,9 +185,21 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 - **Done:** 成功完成, the steps against par, and 所需時間. The confetti is thrown for every ladder done, in par steps or not. 最短路線 shows only when the reader took more steps than par.
 - **Given up:** 答案, and the route as the answer. No confetti and no time.
 
-Below that are 下一條 and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
+Below that are the way to the next ladder and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
-The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and it does not go in `localStorage`, so a new visit starts again at 3 steps. The only thing the ladder page keeps is whether the reader has seen 玩法.
+`NextLadder` counts down to midnight in Hong Kong, such as 下一條：07:59:59. Once the new day begins, it says 今日嘅Ladder出咗喇！ and shows 展開新一日, which starts the new ladder.
+
+The page never swaps a ladder by itself. A reader still climbing at midnight keeps theirs, and gets 展開新一日 once it ends.
+
+### What is kept
+
+`lib/finishedLadder.ts` saves the day of the last ladder finished, done or given up, as `jyutping-ladder:finished` in `localStorage`, such as `2026-12-11`. It is the ladder's own day, so finishing yesterday's after midnight leaves today's to play. Nothing else of a ladder is saved, so there is little to carry over when the game changes.
+
+- **A reload before the end** starts the day's ladder over: no steps, no paths, no hint, and the clock at 0:00.
+- **A reload after the end** shows 今日嘅Ladder玩完喇 and the countdown, without the steps or the time.
+- **With storage blocked**, the game works, but a reload always starts over.
+
+The game counts no ladders done, and keeps no best score or streak. Besides the day finished, the page keeps only whether the reader has seen 玩法.
 
 ## 玩法
 
@@ -147,35 +214,46 @@ The dialog opens by itself on the first visit only. Closing it in any way, with 
 
 ## Testing it by hand
 
-In `pnpm dev` only, a line under the board shows a shortest route from the last step to the target, such as 開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2. It comes from `getRoute` and updates after each step. Follow it to finish in par, stray from it to finish in more steps, or step onto a rare syllable to see the route go round it. After two rare steps there may be no common way back, and the line says 由呢度冇常用路線.
+In `pnpm dev` only, `?date=2028-02-29` opens that day's ladder. The built site ignores it. At the end, 展開新一日 goes to today's, as the day is not today. To play a finished day again, delete `jyutping-ladder:finished` from the browser's `localStorage`.
+
+Also in `pnpm dev` only, a line under the board shows a shortest route from the last step to the target, such as 開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2. It comes from `getRoute` and updates after each step. Follow it to finish in par, stray from it to finish in more steps, or step onto a rare syllable to see the route go round it. After two rare steps there may be no common way back, and the line says 由呢度冇常用路線.
 
 `LadderBoard` shows `LadderRouteLine` only when `process.env.NODE_ENV` is `development`. Next.js fixes that value when it builds, so the built site leaves the line out, and a browser test checks that it does.
 
 ## Where each piece lives
 
-| What                                                                     | File                                                                 |
-| :----------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| The rules: parts, the map, judging, moves, hints, results, picking       | `lib/jyutpingLadder.ts`                                              |
-| Which readings of a character count                                      | `lib/acceptedReadings.ts`                                            |
-| The shown character of each syllable                                     | `lib/ladderSyllables.ts`                                             |
-| Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                                              |
-| Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx`                       |
-| One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`                          |
-| The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`                          |
-| A rung, which goes back to it while climbing                             | `components/JyutpingLadder/RungRow.tsx`                              |
-| The chips for the paths tried, under a rung                              | `components/JyutpingLadder/LadderBranches.tsx`                       |
-| The route line, in development only                                      | `components/JyutpingLadder/LadderRouteLine.tsx`                      |
-| 玩法: what counts as a step, and the demo                                | `components/JyutpingLadder/LadderInstructions.tsx`, `LadderDemo.tsx` |
-| Whether the reader has seen 玩法                                         | `lib/ladderInstructions.ts`                                          |
-| Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`                                     |
+| What                                                               | File                                                                 |
+| :----------------------------------------------------------------- | :------------------------------------------------------------------- |
+| The rules: parts, the map, judging, moves, hints, results, picking | `lib/jyutpingLadder.ts`                                              |
+| Which readings of a character count                                | `lib/acceptedReadings.ts`                                            |
+| The shown character of each syllable                               | `lib/ladderSyllables.ts`                                             |
+| Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                                              |
+| Which ladder a day has, and when a day begins and ends             | `lib/ladderSchedule.ts`                                              |
+| The day of the last ladder finished                                | `lib/finishedLadder.ts`                                              |
+| Loading the data and building the map                              | `components/JyutpingLadder/JyutpingLadder.tsx`                       |
+| The day's ladder, or that it is over, and the new day's            | `components/JyutpingLadder/DailyLadder.tsx`                          |
+| One ladder: the moves, the focus, the announcements, the timer     | `components/JyutpingLadder/LadderBoard.tsx`                          |
+| The time so far, while climbing                                    | `components/JyutpingLadder/LadderClock.tsx`                          |
+| The countdown, and 展開新一日                                      | `components/JyutpingLadder/NextLadder.tsx`                           |
+| A rung, which goes back to it while climbing                       | `components/JyutpingLadder/RungRow.tsx`                              |
+| The chips for the paths tried, under a rung                        | `components/JyutpingLadder/LadderBranches.tsx`                       |
+| The route line, in development only                                | `components/JyutpingLadder/LadderRouteLine.tsx`                      |
+| 玩法: what counts as a step, and the demo                          | `components/JyutpingLadder/LadderInstructions.tsx`, `LadderDemo.tsx` |
+| Whether the reader has seen 玩法                                   | `lib/ladderInstructions.ts`                                          |
+| Fetching rime-cantonese's list and writing the readings            | `src/scripts/update-readings.ts`                                     |
+| Adding days to the schedule, and what is wrong with one            | `src/scripts/update-ladders.ts`                                      |
 
 `jyutpingLadder.ts` holds only data and rules. All text a reader sees is in `ladderMessages.ts`.
 
 ## Changing it
 
-- **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders, and can lower the par of some pairs.
+Run `pnpm test:contents` after any of these. If it names a day of the schedule, see [What can break a scheduled ladder](#what-can-break-a-scheduled-ladder).
+
+- **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders to schedule.
 - **To show a different character for a syllable**, change its row.
-- **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README.
+- **To hide a syllable again**, turn its character back to `null`. This can break scheduled ladders.
+- **To add a year of ladders**, run `pnpm update:ladders`.
+- **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README. This can break scheduled ladders.
 - **To accept a reading the list marks 罕見**, add it to `readingAdditions` with an example word, then rerun the script.
 
 `tests/contents/jyutpingLadder.test.ts` checks the table against the readings:
@@ -184,4 +262,4 @@ In `pnpm dev` only, a line under the board shows a shortest route from the last 
 - each shown character reads its syllable
 - each difficulty can still pick a ladder
 
-`tests/contents/acceptedReadings.test.ts` checks the shape of the readings and the additions. Run `pnpm test:contents` after either change.
+`tests/contents/acceptedReadings.test.ts` checks the shape of the readings and the additions. `tests/contents/ladderSchedule.test.ts` checks that every scheduled ladder still works and that no day is missing.
