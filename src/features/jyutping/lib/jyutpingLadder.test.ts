@@ -4,6 +4,7 @@ import {
   createLadderMap,
   findChange,
   getResult,
+  getRoute,
   giveUp,
   judgeStep,
   type Ladder,
@@ -468,6 +469,51 @@ describe('getResult', () => {
     expect(getResult(giveUp(ladder), rareMap)?.route).toEqual([貓, 交, 搞, 狗]);
     // It names only the part, so it shows no rare character
     expect(showHint(ladder, rareMap).hint).toBe('final');
+  });
+});
+
+describe('getRoute', () => {
+  const 貓 = { character: '貓', syllable: 'maau1' };
+  const 交 = { character: '交', syllable: 'gaau1' };
+  const 搞 = { character: '搞', syllable: 'gaau2' };
+  const 狗 = { character: '狗', syllable: 'gau2' };
+
+  it('should give a shortest route from the start, through common syllables only', () => {
+    // maau2 is as short a way, but rare
+    expect(getRoute(startLadder(), map)).toEqual([交, 搞, 狗]);
+  });
+
+  it('should give a shortest route from the last step', () => {
+    expect(getRoute(takeTyped(startLadder(), '交'), map)).toEqual([搞, 狗]);
+  });
+
+  it('should go round a rare syllable from one', () => {
+    expect(getRoute(takeTyped(startLadder(), '㐁'), map)).toEqual([
+      貓,
+      交,
+      搞,
+      狗,
+    ]);
+  });
+
+  it('should give none where no common route leads back', () => {
+    // From 㐄 gaai3, only rare 㐃 gaau3 leads on
+    const rareMap = createLadderMap(
+      { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] },
+      { ...mapSyllables, gaau3: null, gaai3: null },
+    );
+    const ladder: Ladder = {
+      ...startLadder(),
+      steps: [
+        {
+          character: '㐄',
+          syllable: 'gaai3',
+          change: { part: 'final', from: 'aau', to: 'aai' },
+        },
+      ],
+    };
+
+    expect(getRoute(ladder, rareMap)).toEqual([]);
   });
 });
 

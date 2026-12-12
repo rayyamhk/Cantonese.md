@@ -119,20 +119,27 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and nothing goes in `localStorage`, so a new visit starts again at 3 steps.
 
+## Testing it by hand
+
+In `pnpm dev` only, a line under the board shows a shortest route from the last step to the target, such as 開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2. It comes from `getRoute` and updates after each step. Follow it to finish in par, stray from it to finish in more steps, or step onto a rare syllable to see the route go round it. After two rare steps there may be no common way back, and the line says 由呢度冇常用路線.
+
+`LadderBoard` shows `LadderRouteLine` only when `process.env.NODE_ENV` is `development`. Next.js fixes that value when it builds, so the built site leaves the line out, and a browser test checks that it does.
+
 ## Where each piece lives
 
-| What                                                                     | File                                           |
-| :----------------------------------------------------------------------- | :--------------------------------------------- |
-| The rules: parts, the map, judging, moves, hints, results, picking       | `lib/jyutpingLadder.ts`                        |
-| Which readings of a character count                                      | `lib/acceptedReadings.ts`                      |
-| The shown character of each syllable                                     | `lib/ladderSyllables.ts`                       |
-| Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                        |
-| Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx` |
-| One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`    |
-| The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`    |
-| Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`               |
+| What                                                                     | File                                            |
+| :----------------------------------------------------------------------- | :---------------------------------------------- |
+| The rules: parts, the map, judging, moves, hints, results, picking       | `lib/jyutpingLadder.ts`                         |
+| Which readings of a character count                                      | `lib/acceptedReadings.ts`                       |
+| The shown character of each syllable                                     | `lib/ladderSyllables.ts`                        |
+| Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                         |
+| Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx`  |
+| One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`     |
+| The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`     |
+| The route line, in development only                                      | `components/JyutpingLadder/LadderRouteLine.tsx` |
+| Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`                |
 
-`jyutpingLadder.ts` holds only data and rules. All text is in `ladderMessages.ts`.
+`jyutpingLadder.ts` holds only data and rules. All text a reader sees is in `ladderMessages.ts`.
 
 ## Changing it
 

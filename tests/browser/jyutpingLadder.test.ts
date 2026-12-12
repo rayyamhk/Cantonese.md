@@ -69,6 +69,8 @@ test.describe('jyutping ladder', () => {
       '下一步',
       /狗\s*gau2\s*終點・最少 3 步/,
     ]);
+    // The route line is for pnpm dev only
+    await expect(page.getByText(/^開發模式/)).toHaveCount(0);
 
     // A character too far is refused, and stays to be changed
     await add(page, '天');

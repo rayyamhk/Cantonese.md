@@ -333,6 +333,12 @@ const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] =>
       : { character: map.characters.get(syllable)!, syllable },
   );
 
+// A shortest route from the last rung to the target through common syllables,
+// without the last rung, or none where no common route leads back. The game
+// shows it while climbing only in development.
+export const getRoute = (ladder: Ladder, map: LadderMap): Rung[] =>
+  findRoute(map, lastSyllable(ladder), ladder.target);
+
 // 提示: names the part to change next on a shortest route through common
 // syllables. Where none leads back to them, it names the part on a shortest
 // route through any: it shows no character, so no rare one.

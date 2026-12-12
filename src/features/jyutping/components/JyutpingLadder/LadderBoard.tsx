@@ -9,6 +9,7 @@ import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings'
 import {
   type Difficulty,
   getResult,
+  getRoute,
   giveUp,
   type Judgement,
   judgeStep,
@@ -34,6 +35,7 @@ import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
+import { LadderRouteLine } from './LadderRouteLine';
 import { RungRow } from './RungRow';
 
 // Where the focus goes after a move: back to the box, to the first reading to
@@ -317,6 +319,10 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
         )}
         <Status>{announcement}</Status>
       </Card>
+      {/* Only in pnpm dev: the build leaves it out */}
+      {process.env.NODE_ENV === 'development' && state === 'climbing' && (
+        <LadderRouteLine route={getRoute(ladder, map)} />
+      )}
     </div>
   );
 };

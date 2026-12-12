@@ -19,6 +19,7 @@ const syllables: LadderSyllables = {
   gaau3: null,
   zau2: null,
   zau3: null,
+  gaai3: null,
 };
 // Two more rungs past 狗, for ladders of 4 and 5 steps: 貓 maau1 to 走 zau2,
 // and 貓 to 奏 zau3
@@ -43,6 +44,9 @@ const readings = {
   冇: ['maau2'],
   // Rare: no ladder or route goes through it
   㐁: ['maau3'],
+  // Rare, and from gaai3 only rare gaau3 leads on
+  㐃: ['gaau3'],
+  㐄: ['gaai3'],
 };
 
 type Reply = 'loaded' | 'failed' | 'loading';
@@ -96,6 +100,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   localStorage.clear();
 });
 
@@ -440,6 +445,47 @@ describe('JyutpingLadder', () => {
     await finish();
 
     expect(screen.queryByText(/完成/)).not.toBeInTheDocument();
+  });
+
+  const getRouteLine = () => screen.queryByText(/^開發模式/);
+
+  it('should show no route while climbing, outside development', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRouteLine()).not.toBeInTheDocument();
+  });
+
+  it('should show a shortest route from the last step in development, until the ladder ends', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRouteLine()).toHaveTextContent(
+      '開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2',
+    );
+
+    await add('交');
+
+    expect(getRouteLine()).toHaveTextContent(
+      '開發模式・最短路線：搞 gaau2 → 狗 gau2',
+    );
+
+    await add('搞');
+
+    expect(getRouteLine()).not.toBeInTheDocument();
+  });
+
+  it('should say so in development where no common route leads back', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    for (const character of ['交', '㐃', '㐄']) {
+      await add(character);
+    }
+
+    expect(getRouteLine()).toHaveTextContent('開發模式・由呢度冇常用路線');
   });
 
   it("should keep nothing in the browser's storage", async () => {
