@@ -4,8 +4,9 @@
 
 import { addresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
-import type { Ladder, LadderResult } from './jyutpingLadder';
+import type { LadderResult } from './jyutpingLadder';
 import { describeDate, describeTime } from './ladderMessages';
+import type { FinishedClimb } from './ladderSchedule';
 import type { Part } from './syllableParts';
 
 const squares: Record<Part, string> = {
@@ -15,10 +16,8 @@ const squares: Record<Part, string> = {
 };
 
 export const getShareText = (
-  day: string,
-  ladder: Ladder,
+  { day, ladder, time }: FinishedClimb,
   { stepCount, par, isFewest }: LadderResult,
-  time: number,
 ) => {
   const { start, target, steps, hintCount } = ladder;
   const isDone = ladder.state === 'done';

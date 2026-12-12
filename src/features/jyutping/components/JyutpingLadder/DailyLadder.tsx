@@ -14,6 +14,7 @@ import {
   describeDay,
 } from '@/features/jyutping/lib/ladderMessages';
 import {
+  type DailyClimb,
   getDay,
   getScheduledEnds,
   isDay,
@@ -44,15 +45,13 @@ type DailyLadderProps = {
 // only in the browser, once the data has loaded, as the page's HTML cannot
 // know the day.
 export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
-  const openDay = (day: string) => {
+  const openDay = (day: string): DailyClimb | undefined => {
     const ends = getScheduledEnds(schedule, day);
     const ladder = ends && createLadder(map, ...ends);
     // One finished on an earlier visit shows as it ended
-    return { day, ladder, ...(ladder && getFinished(day, ladder)) };
+    return ladder && (getFinished({ day, ladder }) ?? { day, ladder });
   };
-  const [{ day, ladder, time }, setOpened] = useState(() =>
-    openDay(getFirstDay()),
-  );
+  const [opened, setOpened] = useState(() => openDay(getFirstDay()));
   // Not as the page opens: only a move the reader made takes the focus
   const [hasAsked, setHasAsked] = useState(false);
   // What a screen reader hears of the last move. Nothing as the page opens,
@@ -61,15 +60,15 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
   const [announcement, setAnnouncement] = useState('');
 
   const startNewDay = () => {
-    const opened = openDay(getDay(Date.now()));
-    setOpened(opened);
+    const climb = openDay(getDay(Date.now()));
+    setOpened(climb);
     setHasAsked(true);
     setAnnouncement(
-      opened.ladder?.state === 'climbing' ? announceLadder(opened.ladder) : '',
+      climb?.ladder.state === 'climbing' ? announceLadder(climb.ladder) : '',
     );
   };
 
-  if (!ladder) {
+  if (!opened) {
     return (
       <Card className="mx-auto max-w-md items-center px-6 text-center">
         <Typography>搵唔到字梯，遲啲再試下。</Typography>
@@ -77,6 +76,7 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
     );
   }
 
+  const { day, ladder } = opened;
   return (
     <div className="relative flex flex-col gap-4">
       <Typography variant="lead" className="text-center">
@@ -84,14 +84,12 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
       </Typography>
       <LadderBoard
         key={day}
-        day={day}
         map={map}
         readings={readings}
-        firstLadder={ladder}
-        firstTime={time}
+        firstClimb={opened}
         isFocused={hasAsked}
         onAnnounce={setAnnouncement}
-        onOver={(after, taken) => saveFinished(day, after, taken)}
+        onOver={saveFinished}
         next={<NextLadder day={day} onNewDay={startNewDay} />}
       />
       <Status>{announcement}</Status>

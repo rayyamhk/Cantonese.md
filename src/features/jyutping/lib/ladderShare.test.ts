@@ -39,10 +39,8 @@ const share = (
   changedResult: Partial<LadderResult> = {},
 ) =>
   getShareText(
-    '2026-12-12',
-    { ...ladder, ...changes },
+    { day: '2026-12-12', ladder: { ...ladder, ...changes }, time: 83_000 },
     { ...result, ...changedResult },
-    83_000,
   );
 
 describe('getShareText', () => {

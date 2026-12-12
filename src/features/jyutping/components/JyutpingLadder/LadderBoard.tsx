@@ -32,6 +32,10 @@ import {
   describeHint,
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
+import type {
+  DailyClimb,
+  FinishedClimb,
+} from '@/features/jyutping/lib/ladderSchedule';
 import { CharacterField } from './CharacterField';
 import { LadderBranches } from './LadderBranches';
 import { LadderClock } from './LadderClock';
@@ -48,35 +52,32 @@ type FocusTarget = 'field' | 'choice' | 'end';
 type Clock = { startedAt: number; time?: number };
 
 type LadderBoardProps = {
-  day: string; // The ladder's own, such as 2026-12-11
   map: LadderMap;
   readings: AcceptedReadings;
-  firstLadder: Ladder; // Without steps or, from an earlier visit, over
-  firstTime?: number; // How long it took, where it is over
+  firstClimb: DailyClimb; // Without steps or, from an earlier visit, over
   isFocused: boolean; // Whether the board takes the focus as it shows
   onAnnounce: (announcement: string) => void; // For a screen reader to say
-  onOver: (ladder: Ladder, time: number) => void; // Once done or given up
+  onOver: (climb: FinishedClimb) => void; // Once done or given up
   next: ReactNode; // Shown at the end
 };
 
 // One ladder, from its start to its target. Another takes a new board.
 export const LadderBoard = ({
-  day,
   map,
   readings,
-  firstLadder,
-  firstTime,
+  firstClimb,
   isFocused,
   onAnnounce,
   onOver,
   next,
 }: LadderBoardProps) => {
-  const [ladder, setLadder] = useState(firstLadder);
+  const [ladder, setLadder] = useState(firstClimb.ladder);
   const [clock, setClock] = useState<Clock>(() => ({
     startedAt: Date.now(),
-    time: firstTime,
+    time: firstClimb.time,
   }));
-  const wasOver = firstLadder.state !== 'climbing';
+  const { day } = firstClimb;
+  const wasOver = firstClimb.ladder.state !== 'climbing';
   const [typed, setTyped] = useState('');
   // Why the last character was not a step, or the readings to pick from
   const [judgement, setJudgement] = useState<Exclude<
@@ -102,7 +103,7 @@ export const LadderBoard = ({
   const end = (after: Ladder) => {
     const time = Date.now() - clock.startedAt;
     setClock({ ...clock, time });
-    onOver(after, time);
+    onOver({ day, ladder: after, time });
     const result = getResult(after, map);
     return result ? announceEnd(after, result, time) : '';
   };
@@ -311,10 +312,8 @@ export const LadderBoard = ({
         ) : (
           result && (
             <LadderEnd
-              day={day}
-              ladder={ladder}
+              climb={{ day, ladder, time: clock.time ?? 0 }}
               result={result}
-              time={clock.time ?? 0}
               titleRef={endRef}
               onAnnounce={onAnnounce}
               next={next}

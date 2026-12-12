@@ -2,24 +2,20 @@ import type { ReactNode, RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import type {
-  Ladder,
-  LadderResult,
-} from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderResult } from '@/features/jyutping/lib/jyutpingLadder';
 import {
   describeHintCount,
   describeResult,
   describeTime,
   getLadderReportUrl,
 } from '@/features/jyutping/lib/ladderMessages';
+import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
 import { getShareText } from '@/features/jyutping/lib/ladderShare';
 import { LadderShareButton } from './LadderShareButton';
 
 type LadderEndProps = {
-  day: string; // The ladder's own, such as 2026-12-11
-  ladder: Ladder;
+  climb: FinishedClimb;
   result: LadderResult;
-  time: number; // How long it took, in milliseconds
   titleRef: RefObject<HTMLParagraphElement | null>;
   onAnnounce: (announcement: string) => void; // For a screen reader to say
   next: ReactNode; // How the reader gets to the next ladder
@@ -29,14 +25,13 @@ type LadderEndProps = {
 // shows the time, and a shortest route only where the reader's was longer. Once
 // given up, it shows the route as the answer, and no time.
 export const LadderEnd = ({
-  day,
-  ladder,
+  climb,
   result,
-  time,
   titleRef,
   onAnnounce,
   next,
 }: LadderEndProps) => {
+  const { ladder, time } = climb;
   const isDone = ladder.state === 'done';
   const isRouteShown = !isDone || !result.isFewest;
   // The report lists only what the page shows
@@ -91,7 +86,7 @@ export const LadderEnd = ({
         </div>
       )}
       <LadderShareButton
-        text={getShareText(day, ladder, result, time)}
+        text={getShareText(climb, result)}
         onAnnounce={onAnnounce}
       />
       {next}

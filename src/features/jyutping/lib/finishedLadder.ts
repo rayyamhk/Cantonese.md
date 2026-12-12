@@ -4,11 +4,17 @@
 // version of the game kept, counts as no ladder: the day's starts over, and
 // nothing has to be carried over.
 
-import { giveUp, type Ladder, takeStep } from './jyutpingLadder';
-import { formatRung, parseRung } from './ladderSchedule';
+import { giveUp, takeStep } from './jyutpingLadder';
+import {
+  type DailyClimb,
+  type FinishedClimb,
+  formatRung,
+  parseRung,
+} from './ladderSchedule';
 
 const key = 'jyutping-ladder:finished';
 
+// As kept, with its steps alone
 type Finished = {
   day: string; // The ladder's own, such as 2026-12-11
   steps: string[]; // Each such as 交 gaau1, with the target last once done
@@ -27,7 +33,7 @@ const isFinished = (kept: unknown): kept is Finished => {
   );
 };
 
-export const saveFinished = (day: string, ladder: Ladder, time: number) => {
+export const saveFinished = ({ day, ladder, time }: FinishedClimb) => {
   const finished: Finished = {
     day,
     steps: ladder.steps.map(formatRung),
@@ -50,9 +56,12 @@ const readFinished = () => {
   }
 };
 
-// The day's ladder as the reader finished it, from the ladder without steps,
-// and how long it took, or nothing where they have not finished it
-export const getFinished = (day: string, ladder: Ladder) => {
+// The day's ladder as the reader finished it, from the ladder without steps, or
+// nothing where they have not finished it
+export const getFinished = ({
+  day,
+  ladder,
+}: DailyClimb): FinishedClimb | undefined => {
   const finished = readFinished();
   if (finished?.day !== day) {
     return undefined;
@@ -66,6 +75,6 @@ export const getFinished = (day: string, ladder: Ladder) => {
     .reduce(takeStep, { ...ladder, hintCount: hints });
   // Fewer fit where the day's ladder has been replaced since
   return climbed.steps.length === steps.length
-    ? { ladder: giveUp(climbed), time }
+    ? { day, ladder: giveUp(climbed), time }
     : undefined;
 };

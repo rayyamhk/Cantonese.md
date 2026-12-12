@@ -3,12 +3,23 @@
 // from today, so every reader gets the same ladder on the same day. A day is
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
+import type { Ladder } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
 
 // Each day's start and target, as a character and its syllable: 貓 maau1. The
 // syllable says which reading is meant, and keeps the day as it is when the
 // table of syllables shows another character for it later.
 export type LadderSchedule = Record<string, [start: string, target: string]>;
+
+// A day's ladder as the reader climbs it
+export type DailyClimb = {
+  day: string; // Such as 2026-12-11
+  ladder: Ladder;
+  time?: number; // How long it took, in milliseconds, once it is over
+};
+
+// One that is over, done or given up
+export type FinishedClimb = Required<DailyClimb>;
 
 const DAY = 24 * 60 * 60 * 1000;
 // Hong Kong has no summer time

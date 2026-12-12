@@ -32,22 +32,23 @@ describe('the ladder finished last', () => {
     ['given up', giveUp(oneStep)],
     ['given up without a step', giveUp(ladder)],
   ])('should come back as it ended once %s', (_, over) => {
-    saveFinished('2026-12-11', over, 83_000);
+    saveFinished({ day: '2026-12-11', ladder: over, time: 83_000 });
 
-    expect(getFinished('2026-12-11', ladder)).toEqual({
+    expect(getFinished({ day: '2026-12-11', ladder })).toEqual({
+      day: '2026-12-11',
       ladder: over,
       time: 83_000,
     });
   });
 
   it('should be only the last, and only for its own day', () => {
-    expect(getFinished('2026-12-11', ladder)).toBeUndefined();
+    expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
 
-    saveFinished('2026-12-11', done, 83_000);
-    expect(getFinished('2026-12-12', ladder)).toBeUndefined();
+    saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 });
+    expect(getFinished({ day: '2026-12-12', ladder })).toBeUndefined();
 
-    saveFinished('2026-12-12', done, 83_000);
-    expect(getFinished('2026-12-11', ladder)).toBeUndefined();
+    saveFinished({ day: '2026-12-12', ladder: done, time: 83_000 });
+    expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
     expect(localStorage).toHaveLength(1);
   });
 
@@ -71,7 +72,7 @@ describe('the ladder finished last', () => {
   ])('should be none where what is kept is %s', (_, kept) => {
     localStorage.setItem(key, kept);
 
-    expect(getFinished('2026-12-11', ladder)).toBeUndefined();
+    expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
   });
 
   it('should be none where storage is blocked', () => {
@@ -81,7 +82,9 @@ describe('the ladder finished last', () => {
       });
     }
 
-    expect(() => saveFinished('2026-12-11', done, 83_000)).not.toThrow();
-    expect(getFinished('2026-12-11', ladder)).toBeUndefined();
+    expect(() =>
+      saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 }),
+    ).not.toThrow();
+    expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
   });
 });
