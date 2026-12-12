@@ -39,7 +39,7 @@ export const open = async (page: Page, path: string) => {
 
 // Keyframe animations, and transitions of position or size. Buttons fade their
 // colours too, which reduce motion allows.
-// As if the reader had been before, so that 點樣玩 of the Jyutping ladder,
+// As if the reader had been before, so that 玩法 of the Jyutping ladder,
 // which opens by itself on a first visit, does not cover the page
 export const skipLadderInstructions = (page: Page) =>
   page.addInitScript(() => {

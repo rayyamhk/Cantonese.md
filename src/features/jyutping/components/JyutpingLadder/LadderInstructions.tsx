@@ -65,8 +65,8 @@ export const EXAMPLES: Example[] = [
   },
 ];
 
-// 點樣玩: what counts as a step, then a whole ladder played. It opens by itself
-// on a first visit, and 點樣玩 opens it again.
+// 玩法: what counts as a step, then a whole ladder played. It opens by itself
+// on a first visit, and the 點樣玩 button opens it again.
 export const LadderInstructions = () => {
   // The build cannot know whether the reader has been, so it opens nothing
   const hasSeen = useSyncExternalStore(
@@ -92,7 +92,7 @@ export const LadderInstructions = () => {
       </DialogTrigger>
       <DialogContent className="flex max-h-[calc(100dvh-1.5rem)] flex-col text-left">
         <DialogHeader className="gap-2 pe-14 pb-4">
-          <DialogTitle className="text-lg">點樣玩</DialogTitle>
+          <DialogTitle className="text-lg">玩法</DialogTitle>
           <DialogDescription>
             由起點行到終點。每一步打一個字，佢嘅粵拼同上一個字只可以差一樣：聲母、韻母或者聲調。
           </DialogDescription>

@@ -207,12 +207,12 @@ test.describe('jyutping ladder', () => {
     expect(problems).toEqual([]);
   });
 
-  test('should show 點樣玩 on a first visit only, fitting a phone', async ({
+  test('should show 玩法 on a first visit only, fitting a phone', async ({
     page,
     problems,
   }) => {
     await open(page, addresses.jyutpingLadder.path);
-    const dialog = page.getByRole('dialog', { name: '點樣玩' });
+    const dialog = page.getByRole('dialog', { name: '玩法' });
     await expect(dialog).toBeVisible();
 
     // The demo plays: 交 joins the ladder, with its initial marked

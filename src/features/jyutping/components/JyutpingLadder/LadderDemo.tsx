@@ -129,7 +129,7 @@ export const LadderDemo = () => {
         <div className="flex h-9 items-center gap-2">
           {isDone ? (
             <p className="motion-safe:animate-in motion-safe:fade-in w-full text-center text-sm font-medium">
-              搞同狗只差一樣，自動完成！
+              最後一步自動完成！
             </p>
           ) : (
             <>

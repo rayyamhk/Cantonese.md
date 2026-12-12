@@ -113,7 +113,7 @@ A character typed into a ladder, with its accepted reading that is one part away
 _Avoid_: Move, guess
 
 **Ladder instructions**:
-What the 點樣玩 dialog of the Jyutping ladder shows: what counts as a step, and a whole ladder played a character at a time. It opens by itself on a reader's first visit, and the 點樣玩 button opens it again.
+What the 玩法 dialog of the Jyutping ladder shows: what counts as a step, and a whole ladder played a character at a time. It opens by itself on a reader's first visit, and the 點樣玩 button opens it again.
 _Avoid_: Tutorial, onboarding, guide
 
 **Path tried**:

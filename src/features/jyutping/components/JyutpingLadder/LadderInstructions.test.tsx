@@ -38,7 +38,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const getDialog = () => screen.getByRole('dialog', { name: '點樣玩' });
+const getDialog = () => screen.getByRole('dialog', { name: '玩法' });
 
 const getDemo = () => within(getDialog()).getByRole('figure', { name: '示範' });
 
@@ -173,7 +173,7 @@ describe('LadderInstructions', () => {
       '狗gau2韻母 aau → au',
     ]);
     expect(getDemoMarks()[3]).toEqual(['au']);
-    expect(getDemo()).toHaveTextContent('搞同狗只差一樣，自動完成！');
+    expect(getDemo()).toHaveTextContent('最後一步自動完成！');
 
     // And again from the start
     await wait(4000);

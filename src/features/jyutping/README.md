@@ -132,14 +132,14 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 Below that are 下一條 and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
-The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and it does not go in `localStorage`, so a new visit starts again at 3 steps. The only thing the ladder page keeps is whether the reader has seen 點樣玩.
+The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and it does not go in `localStorage`, so a new visit starts again at 3 steps. The only thing the ladder page keeps is whether the reader has seen 玩法.
 
-## 點樣玩
+## 玩法
 
-`LadderInstructions` is the 點樣玩 button under the page's lead and the dialog it opens. The dialog shows only what a first player needs:
+`LadderInstructions` is the 點樣玩 button under the page's lead and the dialog it opens, titled 玩法. The dialog shows only what a first player needs:
 
 - **What counts as a step:** one example for each part, one from 鴉 aa1, which has no initial, and one that changes two parts and isn't allowed. The part that differs is marked in that part's colour. A unit test checks each example against `findChange`, so a wrong one fails.
-- **A whole ladder played:** `LadderDemo` plays 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2 on a small board. Each character is typed into the box, 加入 is pressed, and the step joins the ladder with the part it changed marked. After 搞 the game adds 狗, as it does on the board, and then it plays again. The demo only shows. Screen readers get a sentence that says the same. With reduce motion it shows the finished ladder and doesn't move.
+- **A whole ladder played:** `LadderDemo` plays 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2 on a small board. Each character is typed into the box, 加入 is pressed, and the step joins the ladder with the part it changed marked. After 搞 the game adds 狗, as it does on the board, saying 最後一步自動完成！, and then it plays again. The demo only shows. Screen readers get a sentence that says the same. With reduce motion it shows the finished ladder and doesn't move.
 
 Going back, the timer, hints and the difficulty are left out, because the board shows them.
 
@@ -165,8 +165,8 @@ In `pnpm dev` only, a line under the board shows a shortest route from the last 
 | A rung, which goes back to it while climbing                             | `components/JyutpingLadder/RungRow.tsx`                              |
 | The chips for the paths tried, under a rung                              | `components/JyutpingLadder/LadderBranches.tsx`                       |
 | The route line, in development only                                      | `components/JyutpingLadder/LadderRouteLine.tsx`                      |
-| 點樣玩: what counts as a step, and the demo                              | `components/JyutpingLadder/LadderInstructions.tsx`, `LadderDemo.tsx` |
-| Whether the reader has seen 點樣玩                                       | `lib/ladderInstructions.ts`                                          |
+| 玩法: what counts as a step, and the demo                                | `components/JyutpingLadder/LadderInstructions.tsx`, `LadderDemo.tsx` |
+| Whether the reader has seen 玩法                                         | `lib/ladderInstructions.ts`                                          |
 | Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`                                     |
 
 `jyutpingLadder.ts` holds only data and rules. All text a reader sees is in `ladderMessages.ts`.
