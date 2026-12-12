@@ -32,7 +32,7 @@ The game needs three things, and all are checked in. No build makes any of them.
 
 **The ladder schedule.** `pnpm update:ladders` writes it. See [The daily schedule](#the-daily-schedule).
 
-The browser loads the readings with `useAcceptedReadings` and the whole schedule with `useLadderSchedule`. If either fails, the page shows the same error and 再試. The table is bundled with the page. Once both arrive, `JyutpingLadder` builds the map once, in a `useMemo`, and hands it to `DailyLadder`.
+The browser loads the readings and the whole schedule with `useDataFile`. If either fails, the page shows the same error and 再試. The table is bundled with the page. Once both arrive, `JyutpingLadder` builds the map once, in a `useMemo`, and hands it to `DailyLadder`.
 
 ## The map
 

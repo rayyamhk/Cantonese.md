@@ -57,7 +57,7 @@ The readings that 粵拼Ladder accepts are checked in at `public/api/accepted-re
 
 The ladder of each day is checked in at `public/api/ladder-schedule.json`. A person runs `pnpm update:ladders` to replace it with a year from that day. A change to the readings or the table can break a scheduled ladder: a contents test names the days, and [How 粵拼Ladder works](../src/features/jyutping/README.md#what-can-break-a-scheduled-ladder) says how to fix them.
 
-**In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼Ladder loads the readings and the schedule, with `useAcceptedReadings` and `useLadderSchedule`, and shows the ladder of the day in Hong Kong.
+**In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼Ladder loads the readings and the schedule, with `useDataFile`, and shows the ladder of the day in Hong Kong.
 
 **Routes**: a file in `src/pages/` only re-exports a page component and its `getStaticProps` from its feature. Every idiom at `src/contents/idioms/<fileName>.md` gets a page at `/idioms/<fileName>`. Each static page also has an address in `staticPageAddresses` (`src/lib/addresses.ts`), which puts it in the sitemap; a test checks that the two match.
 

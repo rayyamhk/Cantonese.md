@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@/testing/test-utils';
-import { useAcceptedReadings } from './useAcceptedReadings';
+import { useDataFile } from './useDataFile';
 
-const readings = { 貓: ['maau1'], 狗: ['gau2'] };
+const address = '/api/some-data.json';
+const data = { 貓: ['maau1'], 狗: ['gau2'] };
 
 const fetchMock = vi.fn<typeof fetch>();
 
 const reply = (status: 'loaded' | 'failed' | 'loading') =>
   fetchMock.mockImplementation((input) => {
-    expect(String(input)).toBe('/api/accepted-readings.json');
+    expect(String(input)).toBe(address);
     if (status === 'loading') return new Promise<Response>(() => {});
     return Promise.resolve(
-      Response.json(readings, { status: status === 'loaded' ? 200 : 500 }),
+      Response.json(data, { status: status === 'loaded' ? 200 : 500 }),
     );
   });
 
@@ -20,21 +21,21 @@ beforeEach(() => {
   globalThis.fetch = fetchMock;
 });
 
-describe('useAcceptedReadings', () => {
-  it('should load the accepted readings once', async () => {
+describe('useDataFile', () => {
+  it('should load the file once', async () => {
     reply('loaded');
-    const { result } = renderHook(() => useAcceptedReadings());
+    const { result } = renderHook(() => useDataFile(address));
 
     expect(result.current.state).toEqual({ status: 'loading' });
     await waitFor(() =>
-      expect(result.current.state).toEqual({ status: 'ready', readings }),
+      expect(result.current.state).toEqual({ status: 'ready', data }),
     );
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it('should stay failed while it tries again, and load them then', async () => {
+  it('should stay failed while it tries again, and load it then', async () => {
     reply('failed');
-    const { result } = renderHook(() => useAcceptedReadings());
+    const { result } = renderHook(() => useDataFile(address));
     await waitFor(() =>
       expect(result.current.state).toEqual({
         status: 'failed',
@@ -52,16 +53,16 @@ describe('useAcceptedReadings', () => {
     );
   });
 
-  it('should load them on trying again', async () => {
+  it('should load it on trying again', async () => {
     reply('failed');
-    const { result } = renderHook(() => useAcceptedReadings());
+    const { result } = renderHook(() => useDataFile(address));
     await waitFor(() => expect(result.current.state.status).toBe('failed'));
 
     reply('loaded');
     await act(() => result.current.retry());
 
     await waitFor(() =>
-      expect(result.current.state).toEqual({ status: 'ready', readings }),
+      expect(result.current.state).toEqual({ status: 'ready', data }),
     );
   });
 });
