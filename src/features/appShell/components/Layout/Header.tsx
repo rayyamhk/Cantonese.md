@@ -78,9 +78,9 @@ const menus = [
   {
     label: '粵拼',
     items: [
+      { label: '粵拼Ladder', href: addresses.jyutpingLadder.path },
       { label: '粵拼練習', href: addresses.jyutpingPractice.path },
       { label: '粵拼轉換器', href: addresses.jyutpingConverter.path },
-      { label: '粵拼Ladder', href: addresses.jyutpingLadder.path },
     ],
   },
 ];
