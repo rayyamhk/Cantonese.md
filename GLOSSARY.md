@@ -77,7 +77,7 @@ The tool at its own page, 粵拼轉換器 at /jyutping/converter, which turns an
 _Avoid_: Jyutping lookup, transliterator
 
 **Jyutping reference**:
-The table under the Jyutping practice, 粵拼對照表: the six tones, and the spellings readers who speak Cantonese often get wrong, each with example characters and their syllables.
+The tables under the Jyutping practice and the Jyutping ladder, 聲母韻母聲調表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
 _Avoid_: Cheat sheet, help
 
 **Round**:

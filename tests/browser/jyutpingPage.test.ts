@@ -494,7 +494,7 @@ test.describe('jyutping practice', () => {
     const reference = tones.locator('..');
     const heading = reference.getByRole('heading', {
       level: 2,
-      name: '粵拼對照表',
+      name: '聲母韻母聲調表',
     });
     await expect(heading).toBeVisible();
     const board = (await getBoard(page).boundingBox())!;

@@ -1,12 +1,16 @@
 import { renderToString } from 'react-dom/server';
 import ToJyutping from 'to-jyutping';
 import { describe, expect, it } from 'vitest';
+import { splitSyllable } from '@/features/jyutping/lib/jyutpingLadder';
 import { render, screen, within } from '@/testing/test-utils';
 import {
+  FINAL_ROWS,
+  INITIALS,
   JyutpingReference,
   TONES,
-  TRICKY_SPELLINGS,
 } from './JyutpingReference';
+
+const finals = FINAL_ROWS.flatMap(({ finals }) => finals);
 
 describe('JyutpingReference', () => {
   // Like every section of the site: found by its heading, not as a landmark
@@ -14,7 +18,7 @@ describe('JyutpingReference', () => {
     render(<JyutpingReference />);
 
     expect(
-      screen.getByRole('heading', { level: 2, name: '粵拼對照表' }),
+      screen.getByRole('heading', { level: 2, name: '聲母韻母聲調表' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
@@ -23,11 +27,47 @@ describe('JyutpingReference', () => {
   it('should show all of it in the page HTML', () => {
     const html = renderToString(<JyutpingReference />);
 
-    expect(html).toContain('粵拼對照表');
+    expect(html).toContain('聲母韻母聲調表');
+    expect(html).toContain('爸');
+    expect(html).toContain('gaai1');
     expect(html).toContain('詩');
-    expect(html).toContain('si1');
-    expect(html).toContain('j 讀英文 y 嘅音，唔係 z。');
     expect(html).toContain('https://lshk.org/jyutping-scheme/');
+  });
+
+  it('should show the 19 initials and no initial, each with an example', () => {
+    render(<JyutpingReference />);
+
+    const initials = screen.getByRole('list', { name: '聲母' });
+    expect(
+      within(initials)
+        .getAllByRole('listitem')
+        .map((initial) => initial.textContent),
+    ).toEqual([
+      ...['b爸 baa1', 'p怕 paa3', 'm媽 maa1', 'f花 faa1'],
+      ...['d打 daa2', 't他 taa1', 'n拿 naa4', 'l啦 laa1'],
+      ...['g家 gaa1', 'k卡 kaa1', 'ng牙 ngaa4', 'h蝦 haa1'],
+      ...['gw瓜 gwaa1', 'kw誇 kwaa1', 'w蛙 waa1', '冇鴉 aa1'],
+      ...['z渣 zaa1', 'c茶 caa4', 's沙 saa1', 'j也 jaa5'],
+    ]);
+  });
+
+  it('should show the finals by their vowel, each with an example', () => {
+    render(<JyutpingReference />);
+
+    const table = screen.getByRole('table', { name: '韻母' });
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((header) => header.textContent),
+    ).toEqual(['aa', 'a', 'e', 'i', 'o', 'u', 'oe', 'eo', 'yu', '鼻音']);
+    expect(
+      within(table)
+        .getAllByRole('listitem')
+        .map((final) => final.textContent),
+    ).toEqual(
+      expect.arrayContaining(['aai街 gaai1', 'eoi水 seoi2', 'ng五 ng5']),
+    );
+    expect(within(table).getAllByRole('listitem')).toHaveLength(53);
   });
 
   it('should show the six tones', () => {
@@ -42,28 +82,12 @@ describe('JyutpingReference', () => {
     ]);
   });
 
-  it('should show the spellings readers trip on, with a tip and examples', () => {
-    render(<JyutpingReference />);
-
-    const spellings = screen.getByRole('table', { name: '易錯嘅拼法' });
-    const row = within(spellings).getByRole('row', { name: /^z、c、s 定 j/ });
-    expect(row).toHaveTextContent('j 讀英文 y 嘅音，唔係 z。');
-    expect(row).toHaveTextContent('之zi1衣ji1字zi6二ji6');
-    expect(
-      within(spellings)
-        .getAllByRole('rowheader')
-        .map((header) => header.textContent),
-    ).toEqual([
-      expect.stringMatching(/^z、c、s 定 j/),
-      expect.stringMatching(/^oe 定 eo/),
-      expect.stringMatching(/^yu/),
-      expect.stringMatching(/^aa 定 a/),
-      expect.stringMatching(/^-p、-t、-k 結尾/),
-    ]);
-  });
-
   // A typo in the table would teach a wrong spelling
-  it.each([...TONES, ...TRICKY_SPELLINGS.flatMap(({ examples }) => examples)])(
+  it.each([
+    ...TONES,
+    ...INITIALS.map(({ example }) => example),
+    ...finals.map(({ example }) => example),
+  ])(
     'should read $character as $syllable, as to-jyutping does',
     ({ character, syllable }) => {
       expect(ToJyutping.getJyutpingList(character)).toEqual([
@@ -71,6 +95,26 @@ describe('JyutpingReference', () => {
       ]);
     },
   );
+
+  it.each(INITIALS)(
+    'should give an example of the initial $initial',
+    ({ initial, example }) => {
+      expect(splitSyllable(example.syllable).initial).toBe(initial);
+    },
+  );
+
+  it.each(finals)(
+    'should give an example of the final $final',
+    ({ final, example }) => {
+      expect(splitSyllable(example.syllable).final).toBe(final);
+    },
+  );
+
+  it('should show each final once', () => {
+    const names = finals.map(({ final }) => final);
+
+    expect(new Set(names).size).toBe(names.length);
+  });
 
   it("should link to LSHK's full Jyutping chart", () => {
     render(<JyutpingReference />);
