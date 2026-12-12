@@ -7,17 +7,20 @@ test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
   test.use({ viewport: { width: 320, height: 640 } });
 
-  // Readings made up so that the site's table shows five syllables, in its
-  // order gaau1, gaau2, gau2, maau1 and tin1, making one ladder of 3 steps, 貓
-  // maau1 to 狗 gau2. Each pick takes the fourth it can, so the ladder goes
-  // from 貓, and the next back from 狗. The clock stands still, so each ladder
-  // takes 0 秒, while timers still run.
+  // Readings made up so that 貓 maau1 is 3 steps from 狗 gau2, and two days that
+  // go there and then back. The clock stands still, so each ladder takes 0 秒,
+  // while timers still run.
   const serveLadder = async (page: Page) => {
-    await page.addInitScript(() => {
-      Math.random = () => 0.7;
-    });
     await skipLadderInstructions(page);
-    await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
+    await page.clock.setFixedTime(new Date('2026-12-11T10:00:00+08:00'));
+    await page.route('**/api/ladder-schedule.json', (route) =>
+      route.fulfill({
+        json: {
+          '2026-12-11': ['貓 maau1', '狗 gau2'],
+          '2026-12-12': ['狗 gau2', '貓 maau1'],
+        },
+      }),
+    );
     await page.route('**/api/accepted-readings.json', (route) =>
       route.fulfill({
         json: {
@@ -32,6 +35,9 @@ test.describe('jyutping ladder', () => {
       }),
     );
   };
+
+  const passMidnight = (page: Page) =>
+    page.clock.setFixedTime(new Date('2026-12-12T00:00:00+08:00'));
 
   const getField = (page: Page) =>
     page.getByRole('textbox', { name: '下一步嘅字' });
@@ -58,13 +64,17 @@ test.describe('jyutping ladder', () => {
         .map((part) => part.outerHTML.slice(0, 200)),
     );
 
-  test('should play a ladder to the end, then the next', async ({
+  test('should play the ladder of the day to the end, then the next day', async ({
     page,
     problems,
   }) => {
     await serveLadder(page);
-    await open(page, addresses.jyutpingLadder.path);
+    // ?date= is for pnpm dev only
+    await open(page, `${addresses.jyutpingLadder.path}?date=2026-12-12`);
 
+    await expect(
+      page.getByText('第 345 題・2026年12月11日・難度 3 步'),
+    ).toBeVisible();
     await expect(getRows(page)).toHaveText([
       /貓\s*maau1\s*起點/,
       '下一步',
@@ -108,8 +118,14 @@ test.describe('jyutping ladder', () => {
       page.getByRole('link', { name: /讀音有錯？話我哋知/ }),
     ).toHaveAttribute('href', /template=jyutping_error.md/);
     expect(await getOverflows(page)).toEqual([]);
+    await expect(page.getByText('下一條：14:00:00')).toBeVisible();
 
-    await page.getByRole('button', { name: '下一條' }).click();
+    await passMidnight(page);
+    await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
+    await page.getByRole('button', { name: '展開新一日' }).click();
+    await expect(
+      page.getByText('第 346 題・2026年12月12日・難度 3 步'),
+    ).toBeVisible();
     await expect(getRows(page)).toHaveText([
       /狗\s*gau2\s*起點/,
       '下一步',
@@ -171,9 +187,13 @@ test.describe('jyutping ladder', () => {
     await expect(
       page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
     ).toHaveText(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
-    const next = page.getByRole('button', { name: '下一條' });
-    await expect(next).toBeFocused();
+    await expect(page.getByText('成功完成', { exact: true })).toBeFocused();
 
+    await passMidnight(page);
+    const next = page.getByRole('button', { name: '展開新一日' });
+    await expect(next).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(status).toHaveText('由狗 gau2 行到貓 maau1，最少 3 步。');
     await expect(getRows(page).first()).toHaveText('狗gau2起點');
@@ -347,8 +367,18 @@ test.describe('jyutping ladder', () => {
     await expect(page.getByRole('button', { name: '睇答案' })).toHaveCount(0);
     expect(await getOverflows(page)).toEqual([]);
 
-    await page.getByRole('button', { name: '下一條' }).click();
-    await expect(getField(page)).toBeVisible();
+    // Over for the day, on the next visit too
+    await page.reload();
+    await expect(page.getByText('今日嘅Ladder玩完喇')).toBeVisible();
+    await expect(page.getByText('下一條：14:00:00')).toBeVisible();
+    await expect(getField(page)).toHaveCount(0);
+    expect(await getOverflows(page)).toEqual([]);
+
+    await passMidnight(page);
+    await expect(
+      page.getByRole('button', { name: '展開新一日' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
 
     expect(problems).toEqual([]);
   });

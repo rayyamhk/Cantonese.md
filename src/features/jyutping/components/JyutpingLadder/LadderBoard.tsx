@@ -1,13 +1,11 @@
-import { useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
-  type Difficulty,
   followPath,
   getResult,
   getRoute,
@@ -17,8 +15,6 @@ import {
   judgeStep,
   type Ladder,
   type LadderMap,
-  pickLadder,
-  type Rung,
   showHint,
   type Step,
   takeStep,
@@ -29,7 +25,6 @@ import {
   announceChoice,
   announceEnd,
   announceGoBack,
-  announceLadder,
   announceStep,
   announceUndo,
   describeChange,
@@ -37,7 +32,6 @@ import {
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
 import { CharacterField } from './CharacterField';
-import { DifficultyPicker } from './DifficultyPicker';
 import { LadderBranches } from './LadderBranches';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
@@ -45,9 +39,9 @@ import { LadderRouteLine } from './LadderRouteLine';
 import { RungRow } from './RungRow';
 
 // Where the focus goes after a move: back to the box, to the first reading to
-// pick, or to 下一條. Enter adds a step in the box and presses a button, so a
-// ladder plays with the keyboard alone.
-type FocusTarget = 'field' | 'choice' | 'next';
+// pick, or to how the ladder ended. Enter adds a step in the box and presses a
+// button, so a ladder plays with the keyboard alone.
+type FocusTarget = 'field' | 'choice' | 'end';
 
 // When the ladder on the board showed, and how long it took once it ended
 type Clock = { startedAt: number; time?: number };
@@ -57,17 +51,24 @@ const startClock = (): Clock => ({ startedAt: Date.now() });
 type LadderBoardProps = {
   map: LadderMap;
   readings: AcceptedReadings;
+  firstLadder: Ladder; // As it starts, without steps
+  isFocused: boolean; // Whether the box takes the focus as the board shows
+  onAnnounce: (announcement: string) => void; // For a screen reader to say
+  onOver: () => void; // Once done or given up
+  next: ReactNode; // Shown at the end
 };
 
-// One ladder at a time, from its start to its target, then the next. Made
-// only in the browser, once the readings have loaded, so that each visit gets
-// its own ladder and the page's HTML holds none.
-export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
-  // Kept only while the reader stays
-  const [difficulty, setDifficulty] = useState<Difficulty>(3);
-  const [ladder, setLadder] = useState(() =>
-    pickLadder(map, difficulty, Math.random),
-  );
+// One ladder, from its start to its target. Another takes a new board.
+export const LadderBoard = ({
+  map,
+  readings,
+  firstLadder,
+  isFocused,
+  onAnnounce,
+  onOver,
+  next,
+}: LadderBoardProps) => {
+  const [ladder, setLadder] = useState(firstLadder);
   const [clock, setClock] = useState(startClock);
   const [typed, setTyped] = useState('');
   // Why the last character was not a step, or the readings to pick from
@@ -75,40 +76,17 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     Judgement,
     { result: 'step' }
   > | null>(null);
-  // What a screen reader hears of the last move. Nothing as the page opens,
-  // and nothing once the reader types again, so that the same refusal twice
-  // is heard twice.
-  const [announcement, setAnnouncement] = useState('');
   const messageId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const choiceRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // Not as the page opens: only a move the reader made takes the focus
-  const requestFocus = useFocusRequest<FocusTarget>(null, (target) => {
-    const targets = { field: fieldRef, choice: choiceRef, next: nextRef };
-    targets[target].current?.focus();
-  });
-
-  // A ladder under way keeps its length: the choice is for the next
-  const choose = (chosen: Difficulty) => {
-    setDifficulty(chosen);
-    if (!ladder) {
-      setLadder(pickLadder(map, chosen, Math.random));
-      setClock(startClock());
-    }
-  };
-  const picker = <DifficultyPicker difficulty={difficulty} onChange={choose} />;
-
-  if (!ladder) {
-    return (
-      <div className="flex flex-col gap-4">
-        {picker}
-        <Card className="mx-auto max-w-md items-center px-6 text-center">
-          <Typography>搵唔到字梯，遲啲再試下。</Typography>
-        </Card>
-      </div>
-    );
-  }
+  const endRef = useRef<HTMLParagraphElement>(null);
+  const requestFocus = useFocusRequest<FocusTarget>(
+    isFocused ? 'field' : null,
+    (target) => {
+      const targets = { field: fieldRef, choice: choiceRef, end: endRef };
+      targets[target].current?.focus();
+    },
+  );
 
   const { start, target, par, steps, hint, state } = ladder;
   const last = steps.at(-1) ?? start;
@@ -118,6 +96,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const end = (after: Ladder) => {
     const time = Date.now() - clock.startedAt;
     setClock({ ...clock, time });
+    onOver();
     const result = getResult(after, map);
     return result ? announceEnd(after, result, time) : '';
   };
@@ -130,10 +109,8 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setJudgement(null);
     // The reader's step, and the target if the game added it
     const added = after.steps.slice(ladder.steps.length);
-    setAnnouncement(
-      added.map(announceStep).join('') + (isDone ? end(after) : ''),
-    );
-    requestFocus(isDone ? 'next' : 'field');
+    onAnnounce(added.map(announceStep).join('') + (isDone ? end(after) : ''));
+    requestFocus(isDone ? 'end' : 'field');
   };
 
   const add = () => {
@@ -144,10 +121,10 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     }
     setJudgement(judged);
     if (judged.result === 'choice') {
-      setAnnouncement(announceChoice(judged.steps));
+      onAnnounce(announceChoice(judged.steps));
       requestFocus('choice');
     } else {
-      setAnnouncement(explainRefusal(judged, last.syllable));
+      onAnnounce(explainRefusal(judged, last.syllable));
       requestFocus('field');
     }
   };
@@ -156,7 +133,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setLadder(undoStep(ladder));
     setJudgement(null);
     const taken = steps.at(-1);
-    setAnnouncement(taken ? announceUndo(taken) : '');
+    onAnnounce(taken ? announceUndo(taken) : '');
     // 撤回 keeps the focus until there is nothing left to take back
     if (steps.length === 1) {
       requestFocus('field');
@@ -168,7 +145,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     const after = goBackTo(ladder, length);
     setLadder(after);
     setJudgement(null);
-    setAnnouncement(announceGoBack(after.steps.at(-1) ?? start));
+    onAnnounce(announceGoBack(after.steps.at(-1) ?? start));
     requestFocus('field');
   };
 
@@ -177,7 +154,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     const after = followPath(ladder, path);
     setLadder(after);
     setJudgement(null);
-    setAnnouncement(announceBranch(after.steps.at(-1) ?? start));
+    onAnnounce(announceBranch(after.steps.at(-1) ?? start));
     requestFocus('field');
   };
 
@@ -197,7 +174,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const hintAt = () => {
     const after = showHint(ladder, map);
     setLadder(after);
-    setAnnouncement(after.hint ? describeHint(after.hint) : '');
+    onAnnounce(after.hint ? describeHint(after.hint) : '');
   };
 
   const answer = () => {
@@ -205,23 +182,8 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     setLadder(after);
     setTyped('');
     setJudgement(null);
-    setAnnouncement(end(after));
-    requestFocus('next');
-  };
-
-  const next = () => {
-    // Not the ladder just played, unless no other is that long
-    const isOther = (from: Rung, to: Rung) =>
-      from.syllable !== start.syllable || to.syllable !== target.syllable;
-    const after =
-      pickLadder(map, difficulty, Math.random, isOther) ??
-      pickLadder(map, difficulty, Math.random);
-    setLadder(after);
-    setClock(startClock());
-    setTyped('');
-    setJudgement(null);
-    setAnnouncement(after ? announceLadder(after) : '');
-    requestFocus('field');
+    onAnnounce(end(after));
+    requestFocus('end');
   };
 
   const refusal =
@@ -231,21 +193,11 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col items-center gap-2">
-        {picker}
-        {difficulty !== par && (
-          <Typography variant="muted">
-            下一條開始改做 {difficulty} 步
-          </Typography>
-        )}
-      </div>
       {/* Positioned for the confetti, and its parts too, to show above it */}
       <Card className="relative mx-auto w-full max-w-md gap-5 px-4 md:px-6">
         {/* First, so that the positioned parts after it show above it */}
         {state === 'done' && <Confetti />}
-        {state === 'climbing' && (
-          <LadderClock key={clock.startedAt} startedAt={clock.startedAt} />
-        )}
+        {state === 'climbing' && <LadderClock startedAt={clock.startedAt} />}
         <ol aria-label="字梯" className="relative flex flex-col gap-2">
           <RungRow {...start} detail="起點" {...rungProps(0)} />
           {steps.map((step, index) => (
@@ -287,7 +239,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
                 onChange={(event) => {
                   setTyped(event.target.value);
                   setJudgement(null);
-                  setAnnouncement('');
+                  onAnnounce('');
                 }}
                 aria-invalid={refusal ? true : undefined}
                 // Shakes again for a refusal once the reader has typed again
@@ -355,12 +307,11 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
               ladder={ladder}
               result={result}
               time={clock.time ?? 0}
-              onNext={next}
-              nextRef={nextRef}
+              titleRef={endRef}
+              next={next}
             />
           )
         )}
-        <Status>{announcement}</Status>
       </Card>
       {/* Only in pnpm dev: the build leaves it out */}
       {process.env.NODE_ENV === 'development' && state === 'climbing' && (

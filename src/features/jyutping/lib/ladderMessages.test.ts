@@ -9,6 +9,8 @@ import {
   describeChange,
   describeHint,
   describeResult,
+  describeCountdown,
+  describeDay,
   describeTime,
   explainRefusal,
   getLadderReportUrl,
@@ -140,6 +142,26 @@ describe('describeTime', () => {
     [4_503_000, '75:03'],
   ])('should show %i ms as %s', (time, shown) => {
     expect(describeTime(time)).toBe(shown);
+  });
+});
+
+describe('describeCountdown', () => {
+  it.each([
+    [24 * 3600 * 1000, '24:00:00'],
+    [3_723_000, '01:02:03'],
+    // A second under way counts
+    [999, '00:00:01'],
+  ])('should count down %i ms as %s', (time, shown) => {
+    expect(describeCountdown(time)).toBe(shown);
+  });
+});
+
+describe('describeDay', () => {
+  it.each([
+    ['2026-12-11', 4, '第 345 題・2026年12月11日・難度 4 步'],
+    ['2027-01-01', 3, '第 1 題・2027年1月1日・難度 3 步'],
+  ])('should describe %s, of %i steps', (day, par, shown) => {
+    expect(describeDay(day, par)).toBe(shown);
   });
 });
 

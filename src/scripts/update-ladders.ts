@@ -25,6 +25,7 @@ import {
   addDays,
   countDays,
   getDay,
+  isDay,
   type LadderSchedule,
   parseRung,
 } from '@/features/jyutping/lib/ladderSchedule';
@@ -90,11 +91,6 @@ const addYear = (day: string) => {
   const sameDate = `${Number(day.slice(0, 4)) + 1}${day.slice(4)}`;
   return isDay(sameDate) ? sameDate : addDays(day, 365);
 };
-
-const isDay = (text: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(text) &&
-  !Number.isNaN(Date.parse(text)) &&
-  addDays(text, 0) === text;
 
 const listDays = (first: string, last: string) =>
   Array.from({ length: countDays(first, last) + 1 }, (_, index) =>

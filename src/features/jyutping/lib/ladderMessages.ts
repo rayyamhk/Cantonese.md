@@ -13,6 +13,7 @@ import type {
   Rung,
   Step,
 } from './jyutpingLadder';
+import { getDayNumber } from './ladderSchedule';
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',
@@ -73,7 +74,26 @@ export const describeTime = (time: number) => {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 };
 
-// The same in words, for screen readers, such as 1 分 23 秒
+// How long until the next ladder, such as 07:59:59. A second under way counts
+// as whole, so that it never reads 00:00:00.
+export const describeCountdown = (time: number) => {
+  const seconds = Math.ceil(time / 1000);
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+};
+
+// Such as 第 345 題・2026年12月11日・難度 4 步
+export const describeDay = (day: string, par: number) => {
+  const [year, month, date] = day.split('-').map(Number);
+  return `第 ${getDayNumber(day)} 題・${year}年${month}月${date}日・難度 ${par} 步`;
+};
+
+// How long a ladder took in words, for screen readers, such as 1 分 23 秒
 export const sayTime = (time: number) => {
   const { minutes, seconds } = splitTime(time);
   if (minutes === 0) {

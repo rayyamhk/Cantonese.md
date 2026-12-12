@@ -25,6 +25,11 @@ export const getDayEnd = (day: string) =>
 export const addDays = (day: string, count: number) =>
   new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
 
+export const isDay = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+  !Number.isNaN(Date.parse(text)) &&
+  addDays(text, 0) === text;
+
 export const countDays = (from: string, to: string) =>
   (Date.parse(to) - Date.parse(from)) / DAY;
 

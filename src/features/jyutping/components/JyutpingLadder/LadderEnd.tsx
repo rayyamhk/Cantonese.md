@@ -1,6 +1,5 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
-import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import type {
@@ -17,19 +16,18 @@ type LadderEndProps = {
   ladder: Ladder;
   result: LadderResult;
   time: number; // How long it took, in milliseconds
-  onNext: () => void;
-  nextRef: RefObject<HTMLButtonElement | null>;
+  titleRef: RefObject<HTMLParagraphElement | null>;
+  next: ReactNode; // How the reader gets to the next ladder
 };
 
-// Once a ladder is over: how it went, and the next ladder. Once done, it
-// shows the time, and a shortest route only where the reader's was longer.
+// Once a ladder is over: how it went, and what is next. Once done, it shows the time, and a shortest route only where the reader's was longer.
 // Once given up, it shows the route as the answer, and no time.
 export const LadderEnd = ({
   ladder,
   result,
   time,
-  onNext,
-  nextRef,
+  titleRef,
+  next,
 }: LadderEndProps) => {
   const isDone = ladder.state === 'done';
   const isRouteShown = !isDone || !result.isFewest;
@@ -39,7 +37,14 @@ export const LadderEnd = ({
   return (
     <div className="relative flex flex-col items-center gap-4 text-center">
       <div className="flex flex-col items-center gap-1">
-        <Typography variant="h4" as="p">
+        {/* Takes the focus once the ladder is over, but not with Tab */}
+        <Typography
+          ref={titleRef}
+          variant="h4"
+          as="p"
+          tabIndex={-1}
+          className="outline-none"
+        >
           {isDone ? '成功完成' : '答案'}
         </Typography>
         {isDone && (
@@ -74,10 +79,7 @@ export const LadderEnd = ({
           </ol>
         </div>
       )}
-      <Button ref={nextRef} onClick={onNext}>
-        下一條
-        <IconArrowRight />
-      </Button>
+      {next}
       <Link
         href={getLadderReportUrl(ladder, route)}
         className="text-muted-foreground text-xs"

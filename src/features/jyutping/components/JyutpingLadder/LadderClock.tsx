@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { IconClock } from '@tabler/icons-react';
 import { Typography } from '@/components/ui/Typography';
+import { useNow } from '@/features/jyutping/hooks/useNow';
 import { describeTime } from '@/features/jyutping/lib/ladderMessages';
 
 type LadderClockProps = {
@@ -10,11 +10,7 @@ type LadderClockProps = {
 // How long the ladder has taken so far, moving on each second. As a timer, a
 // screen reader reads it when asked, not each time it moves.
 export const LadderClock = ({ startedAt }: LadderClockProps) => {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, []);
+  const now = useNow();
 
   return (
     <Typography

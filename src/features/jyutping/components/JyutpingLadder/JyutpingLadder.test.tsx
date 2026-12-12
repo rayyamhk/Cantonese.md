@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { LadderSyllables } from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { act, render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
-// A small table in place of the real one: one ladder of 3 steps, 貓 maau1 to
-// 狗 gau2, which the game gives one way and then the other, as the table puts
-// 貓 first
+// A small table in place of the real one, in which 貓 maau1 is 3 steps from 狗
+// gau2
 const syllables: LadderSyllables = {
   maau1: '貓',
   gaau1: '交',
@@ -21,13 +21,9 @@ const syllables: LadderSyllables = {
   zau3: null,
   gaai3: null,
 };
-// Two more rungs past 狗, for ladders of 4 and 5 steps: 貓 maau1 to 走 zau2,
-// and 貓 to 奏 zau3
-const longerSyllables = { ...syllables, zau2: '走', zau3: '奏' };
-const table = vi.hoisted(() => ({ syllables: {} as LadderSyllables }));
 vi.mock('@/features/jyutping/lib/ladderSyllables', () => ({
   get ladderSyllables() {
-    return table.syllables;
+    return syllables;
   },
 }));
 
@@ -49,18 +45,31 @@ const readings = {
   㐄: ['gaai3'],
 };
 
+// One ladder a day, there and then back
+const schedule: LadderSchedule = {
+  '2026-12-11': ['貓 maau1', '狗 gau2'],
+  '2026-12-12': ['狗 gau2', '貓 maau1'],
+};
+
+const files: Record<string, unknown> = {
+  '/api/accepted-readings.json': readings,
+  '/api/ladder-schedule.json': schedule,
+};
+
 type Reply = 'loaded' | 'failed' | 'loading';
 
-// The page loads only the readings: any other request fails the test
-const setReply = (reply: Reply) => {
+// The page loads only these files: any other request fails the test. A reply
+// other than loaded can be for one of them alone.
+const setReply = (reply: Reply, only?: string) => {
   globalThis.fetch = vi.fn<typeof fetch>().mockImplementation((input) => {
     const url = String(input);
-    if (url !== '/api/accepted-readings.json') {
+    if (!Object.hasOwn(files, url)) {
       throw new Error(`Unexpected request for ${url}`);
     }
-    if (reply === 'loading') return new Promise<Response>(() => {});
+    const own = only === undefined || only === url ? reply : 'loaded';
+    if (own === 'loading') return new Promise<Response>(() => {});
     return Promise.resolve(
-      Response.json(readings, { status: reply === 'loaded' ? 200 : 500 }),
+      Response.json(files[url], { status: own === 'loaded' ? 200 : 500 }),
     );
   });
 };
@@ -87,21 +96,30 @@ const add = async (character: string) => {
 
 // Moves the clock on, which stands still otherwise
 const wait = (time: number) => act(() => vi.advanceTimersByTime(time));
+const moveTo = (time: string) => wait(Date.parse(time) - Date.now());
+
+const midnight = '2026-12-12T00:00:00+08:00';
+
+// From the end of the first day's ladder to the second day's
+const startNextDay = async () => {
+  moveTo(midnight);
+  await user.click(screen.getByRole('button', { name: '展開新一日' }));
+};
 
 beforeEach(() => {
   // Only the clock's: the readings load and the reader types as they would
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.setSystemTime('2026-12-11T10:00:00+08:00');
   user = userEvent.setup();
-  table.syllables = syllables;
   setReply('loaded');
-  // The first of each pick: from 貓 maau1 to 狗 gau2
-  vi.spyOn(Math, 'random').mockReturnValue(0);
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   localStorage.clear();
+  history.replaceState(null, '', '/');
 });
 
 describe('JyutpingLadder', () => {
@@ -113,17 +131,23 @@ describe('JyutpingLadder', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('should say so when the readings fail to load, and load them on 再試', async () => {
-    setReply('failed');
-    render(<JyutpingLadder />);
+  it.each([
+    ['readings', '/api/accepted-readings.json'],
+    ['schedule', '/api/ladder-schedule.json'],
+  ])(
+    'should say so when the %s fail to load, and load them on 再試',
+    async (_, file) => {
+      setReply('failed', file);
+      render(<JyutpingLadder />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('載入失敗');
+      expect(await screen.findByRole('alert')).toHaveTextContent('載入失敗');
 
-    setReply('loaded');
-    await user.click(screen.getByRole('button', { name: '再試' }));
+      setReply('loaded');
+      await user.click(screen.getByRole('button', { name: '再試' }));
 
-    expect(await screen.findByRole('textbox')).toBeInTheDocument();
-  });
+      expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    },
+  );
 
   it('should show the start, a row for the next step, and the target with its par', async () => {
     render(<JyutpingLadder />);
@@ -286,7 +310,7 @@ describe('JyutpingLadder', () => {
     expect(getBranches()).toEqual(['行過：交 gaau1']);
   });
 
-  it('should go back no more once over, and forget the paths for the next ladder', async () => {
+  it('should go back no more once over, and forget the paths for the next day', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('交');
@@ -297,7 +321,7 @@ describe('JyutpingLadder', () => {
     expect(getGoBacks()).toEqual([]);
     expect(getBranches()).toEqual([]);
 
-    await user.click(screen.getByRole('button', { name: '下一條' }));
+    await startNextDay();
     await add('搞');
     await user.click(screen.getByRole('button', { name: '撤回' }));
     expect(getBranches()).toEqual(['行過：搞 gaau2']);
@@ -385,23 +409,6 @@ describe('JyutpingLadder', () => {
     expect(url.searchParams.get('body')).not.toContain('搞');
   });
 
-  it('should start another ladder with 下一條, not the one just played', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    for (const character of ['交', '搞']) {
-      await add(character);
-    }
-
-    await user.click(screen.getByRole('button', { name: '下一條' }));
-
-    expect(getRows()).toEqual([
-      '狗gau2起點',
-      '下一步',
-      '貓maau1終點・最少 3 步',
-    ]);
-    expect(getField()).toHaveValue('');
-  });
-
   it.each([
     [[], '試下改聲母'],
     [['交'], '試下改聲調'],
@@ -432,7 +439,7 @@ describe('JyutpingLadder', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('should show a shortest route from the last step with 睇答案, and 下一條', async () => {
+  it('should show a shortest route from the last step with 睇答案', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('交');
@@ -446,7 +453,6 @@ describe('JyutpingLadder', () => {
         .map((step) => step.textContent),
     ).toEqual(['交 gaau1', '搞 gaau2', '狗 gau2']);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
   });
 
   it.each([
@@ -475,65 +481,6 @@ describe('JyutpingLadder', () => {
       ).not.toBeInTheDocument();
     },
   );
-
-  // The difficulty buttons, as 「3 步」 pressed or not
-  const getDifficulties = () =>
-    within(screen.getByRole('group', { name: '難度' }))
-      .getAllByRole('button')
-      .map(
-        (button) =>
-          `${button.textContent}${button.getAttribute('aria-pressed') === 'true' ? ' ✓' : ''}`,
-      );
-
-  it('should start at 3 steps', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
-  });
-
-  it('should start at 3 steps on the next visit, whatever was chosen before', async () => {
-    table.syllables = longerSyllables;
-    const { unmount } = render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    await user.click(screen.getByRole('button', { name: '5 步' }));
-    unmount();
-
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
-  });
-
-  it('should keep the ladder under way, and give the chosen difficulty from the next', async () => {
-    table.syllables = longerSyllables;
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    const rows = getRows();
-
-    await user.click(screen.getByRole('button', { name: '4 步' }));
-
-    expect(getDifficulties()).toEqual(['3 步', '4 步 ✓', '5 步']);
-    expect(getRows()).toEqual(rows);
-    expect(screen.getByText('下一條開始改做 4 步')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
-    await user.click(screen.getByRole('button', { name: '下一條' }));
-
-    expect(getRows().at(-1)).toMatch(/最少 4 步$/);
-    expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
-  });
-
-  it("should say nothing when the difficulty chosen is the ladder's", async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    await user.click(screen.getByRole('button', { name: '4 步' }));
-    await user.click(screen.getByRole('button', { name: '3 步' }));
-
-    expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
-    expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
-  });
 
   const finish = async () => {
     for (const character of ['交', '搞']) {
@@ -589,16 +536,6 @@ describe('JyutpingLadder', () => {
     }
 
     expect(getRouteLine()).toHaveTextContent('開發模式・由呢度冇常用路線');
-  });
-
-  it("should keep nothing in the browser's storage", async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    await user.click(screen.getByRole('button', { name: '4 步' }));
-    await finish();
-
-    expect(localStorage).toHaveLength(0);
   });
 
   // What a screen reader hears last
@@ -665,18 +602,6 @@ describe('JyutpingLadder', () => {
     expect(getAnnouncement()).toHaveTextContent(announcement);
   });
 
-  it('should announce the next ladder', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
-
-    await user.click(screen.getByRole('button', { name: '下一條' }));
-
-    expect(getAnnouncement()).toHaveTextContent(
-      '由狗 gau2 行到貓 maau1，最少 3 步。',
-    );
-  });
-
   it('should leave the focus alone as the first ladder shows', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
@@ -714,7 +639,7 @@ describe('JyutpingLadder', () => {
     expect(getField()).toHaveFocus();
   });
 
-  it('should end after a reading picked one part from the target, with the focus on 下一條', async () => {
+  it('should end after a reading picked one part from the target, with the focus on the result', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('交');
@@ -729,28 +654,25 @@ describe('JyutpingLadder', () => {
     expect(getAnnouncement()).toHaveTextContent(
       '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 0 秒。',
     );
-    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
+    expect(screen.getByText('成功完成')).toHaveFocus();
   });
 
-  it('should move the focus to 下一條 once a ladder is done, so that Enter starts the next', async () => {
+  it('should move the focus to the result once a ladder is done', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
     await finish();
-    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
 
-    await user.keyboard('{Enter}');
-    expect(getRows()[0]).toBe('狗gau2起點');
-    expect(getField()).toHaveFocus();
+    expect(screen.getByText('成功完成')).toHaveFocus();
   });
 
-  it('should move the focus to 下一條 after 睇答案', async () => {
+  it('should move the focus to the answer after 睇答案', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
     await user.click(screen.getByRole('button', { name: '睇答案' }));
 
-    expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
+    expect(screen.getByText('答案')).toHaveFocus();
   });
 
   it('should keep the focus on 撤回 while it can take back more, then move it to the box', async () => {
@@ -789,7 +711,7 @@ describe('JyutpingLadder', () => {
 
     await user.click(screen.getByRole('button', { name: '睇答案' }));
 
-    expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
+    expect(screen.getByText('答案')).toBeInTheDocument();
     expect(hasConfetti()).toBe(false);
   });
 
@@ -844,14 +766,204 @@ describe('JyutpingLadder', () => {
     expect(screen.queryByText(/時間/)).not.toBeInTheDocument();
   });
 
-  it('should start the clock again for the next ladder', async () => {
+  it('should start the clock again for the next day', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     wait(83_000);
     await user.click(screen.getByRole('button', { name: '睇答案' }));
 
-    await user.click(screen.getByRole('button', { name: '下一條' }));
+    await startNextDay();
 
     expect(getClock()).toHaveTextContent('0:00');
+  });
+
+  // Today's ladder, its number and how hard it is
+  it("should show the day's number, date and difficulty", async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(
+      screen.getByText('第 345 題・2026年12月11日・難度 3 步'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '難度' })).toBeNull();
+  });
+
+  it.each([
+    ['2026-12-11T23:59:59+08:00', '貓maau1起點'],
+    [midnight, '狗gau2起點'],
+    // The evening of the 11th for a reader in London
+    ['2026-12-11T17:00:00Z', '狗gau2起點'],
+  ])("should show, at %s, the ladder of Hong Kong's day", async (time, row) => {
+    vi.setSystemTime(time);
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRows()[0]).toBe(row);
+  });
+
+  it('should show the ladder of an earlier year past the end of the schedule', async () => {
+    vi.setSystemTime('2029-12-12T10:00:00+08:00');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRows()[0]).toBe('狗gau2起點');
+    expect(screen.getByText(/^第 346 題・2029年12月12日/)).toBeInTheDocument();
+  });
+
+  const getCountdown = () => screen.queryByText(/^下一條：/);
+  const getNextDay = () => screen.queryByRole('button', { name: '展開新一日' });
+
+  it.each([
+    ['done', finish],
+    ['given up', () => user.click(screen.getByText('睇答案'))],
+  ])(
+    'should count down to the next ladder once %s, then offer it',
+    async (_, end) => {
+      vi.setSystemTime('2026-12-11T22:58:57+08:00');
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      expect(getCountdown()).not.toBeInTheDocument();
+
+      await end();
+
+      expect(getCountdown()).toHaveTextContent('下一條：01:01:03');
+      expect(getNextDay()).not.toBeInTheDocument();
+
+      wait(1000);
+      expect(getCountdown()).toHaveTextContent('下一條：01:01:02');
+
+      moveTo(midnight);
+      expect(getCountdown()).not.toBeInTheDocument();
+      expect(screen.getByText('今日嘅Ladder出咗喇！')).toBeInTheDocument();
+      expect(getNextDay()).toBeInTheDocument();
+    },
+  );
+
+  it("should start the new day's ladder with 展開新一日, saying so, with the focus in the box", async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+
+    await startNextDay();
+
+    expect(getRows()).toEqual([
+      '狗gau2起點',
+      '下一步',
+      '貓maau1終點・最少 3 步',
+    ]);
+    expect(screen.getByText(/^第 346 題/)).toBeInTheDocument();
+    expect(getAnnouncement()).toHaveTextContent(
+      '由狗 gau2 行到貓 maau1，最少 3 步。',
+    );
+    expect(getField()).toHaveValue('');
+    expect(getField()).toHaveFocus();
+  });
+
+  it('should keep the ladder under way past midnight, and offer the new one at its end', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+
+    moveTo(midnight);
+
+    expect(getRows()).toHaveLength(4);
+    expect(screen.getByText(/^第 345 題/)).toBeInTheDocument();
+    expect(getNextDay()).not.toBeInTheDocument();
+
+    await add('搞');
+
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+    expect(getCountdown()).not.toBeInTheDocument();
+    expect(getNextDay()).toBeInTheDocument();
+    // So that the new day's is still to play after a reload
+    expect(localStorage.getItem('jyutping-ladder:finished')).toBe('2026-12-11');
+  });
+
+  it("should keep only the finished day in the browser's storage", async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+    expect(localStorage).toHaveLength(0);
+
+    await add('搞');
+
+    expect({ ...localStorage }).toEqual({
+      'jyutping-ladder:finished': '2026-12-11',
+    });
+  });
+
+  // As after a reload
+  const visitAgain = (unmount: () => void) => {
+    unmount();
+    render(<JyutpingLadder />);
+  };
+
+  it('should start over on a visit before the end', async () => {
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+    wait(83_000);
+
+    visitAgain(unmount);
+
+    await screen.findByRole('textbox');
+    expect(getRows()).toHaveLength(3);
+    expect(getClock()).toHaveTextContent('0:00');
+  });
+
+  it.each([
+    ['done', finish],
+    ['given up', () => user.click(screen.getByText('睇答案'))],
+  ])(
+    "should say that today's is over on a visit after it is %s, and count down",
+    async (_, end) => {
+      const { unmount } = render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      await end();
+
+      visitAgain(unmount);
+
+      expect(await screen.findByText('今日嘅Ladder玩完喇')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: '字梯' })).toBeNull();
+      expect(screen.getByText(/^第 345 題/)).toBeInTheDocument();
+      expect(getCountdown()).toHaveTextContent('下一條：14:00:00');
+
+      moveTo(midnight);
+      expect(screen.queryByText('今日嘅Ladder玩完喇')).not.toBeInTheDocument();
+      await user.click(getNextDay()!);
+
+      expect(getRows()[0]).toBe('狗gau2起點');
+      expect(getField()).toHaveFocus();
+    },
+  );
+
+  it('should still play where storage is blocked, and start over on a visit', async () => {
+    for (const method of ['getItem', 'setItem'] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new Error('Blocked');
+      });
+    }
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+
+    visitAgain(unmount);
+
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['in development', 'development', '?date=2026-12-12', '狗gau2起點'],
+    ['in development', 'development', '?date=2026-02-30', '貓maau1起點'],
+    ['in the built site', 'production', '?date=2026-12-12', '貓maau1起點'],
+  ])('should, %s (%s), show for %s: %s', async (_, env, search, row) => {
+    vi.stubEnv('NODE_ENV', env);
+    history.replaceState(null, '', `/${search}`);
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getRows()[0]).toBe(row);
   });
 });
