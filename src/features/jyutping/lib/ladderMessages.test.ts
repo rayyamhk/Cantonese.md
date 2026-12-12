@@ -9,8 +9,10 @@ import {
   describeChange,
   describeHint,
   describeResult,
+  describeTime,
   explainRefusal,
   getLadderReportUrl,
+  sayTime,
 } from './ladderMessages';
 
 const 交: Step = {
@@ -128,6 +130,29 @@ describe('describeResult', () => {
   });
 });
 
+describe('describeTime', () => {
+  it.each([
+    [0, '0:00'],
+    [5_999, '0:05'],
+    [83_000, '1:23'],
+    // Past an hour, the minutes go on
+    [4_503_000, '75:03'],
+  ])('should show %i ms as %s', (time, shown) => {
+    expect(describeTime(time)).toBe(shown);
+  });
+});
+
+describe('sayTime', () => {
+  it.each([
+    [0, '0 秒'],
+    [23_999, '23 秒'],
+    [83_000, '1 分 23 秒'],
+    [120_000, '2 分鐘'],
+  ])('should say %i ms as %s', (time, said) => {
+    expect(sayTime(time)).toBe(said);
+  });
+});
+
 describe('getLadderReportUrl', () => {
   it('should list each character shown, once, from the 粵拼錯誤 template', () => {
     const ladder: Ladder = {
@@ -188,15 +213,15 @@ describe('announcements', () => {
   });
 
   it.each([
-    [3, true, '行到終點！用咗 3 步，係最少步數。'],
-    [5, false, '行到終點！用咗 5 步，最少 3 步。'],
+    [3, true, '行到終點！用咗 3 步，係最少步數，時間 1 分 23 秒。'],
+    [5, false, '行到終點！用咗 5 步，最少 3 步，時間 1 分 23 秒。'],
   ])(
     'should announce a ladder done in %i steps',
     (stepCount, isFewest, announcement) => {
       const done: Ladder = { ...ladder, state: 'done' };
 
       expect(
-        announceEnd(done, { stepCount, par: 3, isFewest, route: [] }),
+        announceEnd(done, { stepCount, par: 3, isFewest, route: [] }, 83_000),
       ).toBe(announcement);
     },
   );
@@ -205,12 +230,16 @@ describe('announcements', () => {
     const givenUp: Ladder = { ...ladder, steps: [交], state: 'givenUp' };
 
     expect(
-      announceEnd(givenUp, {
-        stepCount: 1,
-        par: 3,
-        isFewest: false,
-        route: [交, 搞, 狗],
-      }),
+      announceEnd(
+        givenUp,
+        {
+          stepCount: 1,
+          par: 3,
+          isFewest: false,
+          route: [交, 搞, 狗],
+        },
+        83_000,
+      ),
     ).toBe('答案：交 gaau1、搞 gaau2、狗 gau2。');
   });
 });

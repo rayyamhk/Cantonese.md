@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { LadderSyllables } from '@/features/jyutping/lib/jyutpingLadder';
-import { render, screen, within } from '@/testing/test-utils';
+import { act, render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
 // A small table in place of the real one: one ladder of 3 steps, 貓 maau1 to
@@ -81,7 +81,12 @@ const add = async (character: string) => {
   await user.type(getField(), `${character}{Enter}`);
 };
 
+// Moves the clock on, which stands still otherwise
+const wait = (time: number) => act(() => vi.advanceTimersByTime(time));
+
 beforeEach(() => {
+  // Only the clock's: the readings load and the reader types as they would
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
   user = userEvent.setup();
   table.syllables = syllables;
   setReply('loaded');
@@ -90,6 +95,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   localStorage.clear();
 });
 
@@ -500,7 +506,7 @@ describe('JyutpingLadder', () => {
     [
       'the step added last, and the end of a ladder',
       ['交', '搞'],
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數，時間 0 秒。',
     ],
   ])('should announce %s', async (_, characters, announcement) => {
     render(<JyutpingLadder />);
@@ -605,7 +611,7 @@ describe('JyutpingLadder', () => {
       '狗gau2韻母 aau → au',
     ]);
     expect(getAnnouncement()).toHaveTextContent(
-      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數。',
+      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數，時間 0 秒。',
     );
     expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
   });
@@ -685,5 +691,55 @@ describe('JyutpingLadder', () => {
     expect(getAnnouncement()).toHaveTextContent(
       '答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',
     );
+  });
+
+  const getClock = () => screen.getByRole('timer', { name: '時間' });
+
+  it('should time the ladder from when it shows', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(getClock()).toHaveTextContent('0:00');
+
+    wait(83_000);
+
+    expect(getClock()).toHaveTextContent('1:23');
+  });
+
+  it('should stop the clock once the ladder is done, and show its time', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    wait(83_000);
+    for (const character of ['交', '搞']) {
+      await add(character);
+    }
+
+    wait(10_000);
+
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.getByText('時間 1:23')).toBeInTheDocument();
+    expect(getAnnouncement()).toHaveTextContent('時間 1 分 23 秒。');
+  });
+
+  it('should show no time for a ladder given up', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    wait(83_000);
+
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^時間/)).not.toBeInTheDocument();
+  });
+
+  it('should start the clock again for the next ladder', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    wait(83_000);
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+
+    await user.click(screen.getByRole('button', { name: '下一條' }));
+
+    expect(getClock()).toHaveTextContent('0:00');
   });
 });

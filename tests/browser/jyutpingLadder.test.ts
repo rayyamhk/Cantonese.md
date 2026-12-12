@@ -10,11 +10,13 @@ test.describe('jyutping ladder', () => {
   // Readings made up so that the site's table shows five syllables, in its
   // order gaau1, gaau2, gau2, maau1 and tin1, making one ladder of 3 steps, 貓
   // maau1 to 狗 gau2. Each pick takes the fourth it can, so the ladder goes
-  // from 貓, and the next back from 狗.
+  // from 貓, and the next back from 狗. The clock stands still, so each ladder
+  // takes 0 秒, while timers still run.
   const serveLadder = async (page: Page) => {
     await page.addInitScript(() => {
       Math.random = () => 0.7;
     });
+    await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
     await page.route('**/api/accepted-readings.json', (route) =>
       route.fulfill({
         json: {
@@ -160,7 +162,7 @@ test.describe('jyutping ladder', () => {
     await page.keyboard.type('搞');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText(
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 4 步，最少 3 步。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 4 步，最少 3 步，時間 0 秒。',
     );
     const next = page.getByRole('button', { name: '下一條' });
     await expect(next).toBeFocused();

@@ -116,6 +116,10 @@ _Avoid_: Move, guess
 The fewest steps a ladder can be done in (最少步數).
 _Avoid_: Minimum, optimum
 
+**Ladder time**:
+How long a ladder has taken (時間), from when it shows until it ends. Shown while climbing and once done, never kept, and not counted by the ladder records.
+_Avoid_: Score, record time
+
 **Ladder records**:
 How many ladders the reader has done, and how many of those in par steps without 提示, kept in their browser and nowhere else. A ladder ended with 睇答案 counts for neither.
 _Avoid_: Best score, stats

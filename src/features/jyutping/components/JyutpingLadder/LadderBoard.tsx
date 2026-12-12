@@ -37,6 +37,7 @@ import {
 import { recordLadder } from '@/features/jyutping/lib/ladderRecords';
 import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
+import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
 import { LadderRecordsLine } from './LadderRecordsLine';
 import { RungRow } from './RungRow';
@@ -45,6 +46,11 @@ import { RungRow } from './RungRow';
 // pick, or to 下一條. Enter adds a step in the box and presses a button, so a
 // ladder plays with the keyboard alone.
 type FocusTarget = 'field' | 'choice' | 'next';
+
+// When the ladder on the board showed, and how long it took once it ended
+type Clock = { startedAt: number; time?: number };
+
+const startClock = (): Clock => ({ startedAt: Date.now() });
 
 type LadderBoardProps = {
   map: LadderMap;
@@ -60,6 +66,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const [ladder, setLadder] = useState(() =>
     pickLadder(map, difficulty, Math.random),
   );
+  const [clock, setClock] = useState(startClock);
   const [typed, setTyped] = useState('');
   // Why the last character was not a step, or the readings to pick from
   const [judgement, setJudgement] = useState<Exclude<
@@ -86,6 +93,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     saveDifficulty(chosen);
     if (!ladder) {
       setLadder(pickLadder(map, chosen, Math.random));
+      setClock(startClock());
     }
   };
   const picker = <DifficultyPicker difficulty={difficulty} onChange={choose} />;
@@ -105,10 +113,12 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const last = steps.at(-1) ?? start;
   const result = getResult(ladder, map); // Once it is over
 
-  // Ends a ladder, done or given up
+  // Ends a ladder, done or given up: stops the clock, and says how it ended
   const end = (after: Ladder) => {
+    const time = Date.now() - clock.startedAt;
+    setClock({ ...clock, time });
     const result = getResult(after, map);
-    return result ? announceEnd(after, result) : '';
+    return result ? announceEnd(after, result, time) : '';
   };
 
   const take = (step: Step) => {
@@ -174,6 +184,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   const next = () => {
     const after = pickLadder(map, difficulty, Math.random, ladder);
     setLadder(after);
+    setClock(startClock());
     setTyped('');
     setJudgement(null);
     setAnnouncement(after ? announceLadder(after) : '');
@@ -199,6 +210,9 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
       <Card className="relative mx-auto w-full max-w-md gap-5 px-4 md:px-6">
         {/* First, so that the positioned parts after it show above it */}
         {state === 'done' && result?.isFewest && <Confetti />}
+        {state === 'climbing' && (
+          <LadderClock key={clock.startedAt} startedAt={clock.startedAt} />
+        )}
         <ol aria-label="字梯" className="relative flex flex-col gap-2">
           <RungRow {...start} detail="起點" />
           {steps.map((step, index) => (
@@ -306,6 +320,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
             <LadderEnd
               ladder={ladder}
               result={result}
+              time={clock.time ?? 0}
               onNext={next}
               nextRef={nextRef}
             />

@@ -61,6 +61,27 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
 export const describeResult = ({ stepCount, par, isFewest }: LadderResult) =>
   isFewest ? '最少步數！' : `${stepCount} 步（最少 ${par} 步）`;
 
+// The whole seconds of a time in milliseconds, as minutes and seconds
+const splitTime = (time: number) => {
+  const seconds = Math.floor(time / 1000);
+  return { minutes: Math.floor(seconds / 60), seconds: seconds % 60 };
+};
+
+// How long a ladder took, such as 1:23. Past an hour, the minutes go on.
+export const describeTime = (time: number) => {
+  const { minutes, seconds } = splitTime(time);
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+};
+
+// The same in words, for screen readers, such as 1 分 23 秒
+export const sayTime = (time: number) => {
+  const { minutes, seconds } = splitTime(time);
+  if (minutes === 0) {
+    return `${seconds} 秒`;
+  }
+  return seconds === 0 ? `${minutes} 分鐘` : `${minutes} 分 ${seconds} 秒`;
+};
+
 const describeRung = ({ character, syllable }: Rung) =>
   `${character} ${syllable}`;
 const describeRungs = (rungs: Rung[]) => rungs.map(describeRung);
@@ -81,14 +102,20 @@ export const announceChoice = (steps: Step[]) => {
 
 export const announceUndo = (step: Step) => `撤回咗${describeRung(step)}。`;
 
-export const announceEnd = (ladder: Ladder, result: LadderResult) => {
+// The time counts only once the ladder is done
+export const announceEnd = (
+  ladder: Ladder,
+  result: LadderResult,
+  time: number,
+) => {
   if (ladder.state !== 'done') {
     return `答案：${describeRungs(result.route).join('、')}。`;
   }
   const { stepCount, par, isFewest } = result;
-  return isFewest
-    ? `行到終點！用咗 ${stepCount} 步，係最少步數。`
-    : `行到終點！用咗 ${stepCount} 步，最少 ${par} 步。`;
+  const steps = isFewest
+    ? `用咗 ${stepCount} 步，係最少步數`
+    : `用咗 ${stepCount} 步，最少 ${par} 步`;
+  return `行到終點！${steps}，時間 ${sayTime(time)}。`;
 };
 
 // An issue that lists every character the ladder showed with its reading, for
