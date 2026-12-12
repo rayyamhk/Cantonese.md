@@ -1,24 +1,28 @@
 // The rules of 粵拼Ladder, a Jyutping ladder: from a start to a target, each step
 // is a character that reads one part away from the syllable above it, where a
 // part is the initial, the final or the tone. A ladder is plain data that each
-// move turns into the next. The readings and the table of syllables come in as
+// move turns into the next. The readings and the map of syllables come in as
 // arguments.
 
 import { sample } from '@/lib/sample';
 import type { AcceptedReadings } from './acceptedReadings';
 import {
+  findDistances,
+  findPar,
+  findPath,
+  findRoute,
+  isCommon,
+  type LadderMap,
+  type Rung,
+} from './ladderMap';
+import {
   type Change,
   findChange,
   joinParts,
   type Part,
-  PARTS,
   type Parts,
   splitSyllable,
 } from './syllableParts';
-
-// A character with one of its readings: the start, the target, or a step of
-// a route
-export type Rung = { character: string; syllable: string };
 
 // A rung one part from the syllable above it: a character the reader typed,
 // with that reading, or the target, which the game adds last
@@ -248,118 +252,6 @@ export const getBranches = (ladder: Ladder, length: number): Step[][] => {
 export const giveUp = (ladder: Ladder): Ladder =>
   ladder.state === 'climbing' ? { ...ladder, state: 'givenUp' } : ladder;
 
-// Each syllable with the one character the game shows for it, or null for a
-// rare syllable, which no ladder or route goes through
-export type LadderSyllables = Record<string, string | null>;
-
-// Every syllable that some character reads, the syllables one part from each,
-// and the common ones with their characters
-export type LadderMap = {
-  neighbours: Map<string, string[]>;
-  // Where ladders start and end, and what routes go through, in the table's
-  // order
-  characters: Map<string, string>;
-};
-
-// Made once, when the readings have loaded. A character of the table counts
-// only where the readings say it reads its syllable.
-export const createLadderMap = (
-  readings: AcceptedReadings,
-  table: LadderSyllables,
-): LadderMap => {
-  const syllables = [...new Set(Object.values(readings).flat())];
-  const characters = new Map(
-    Object.entries(table).flatMap(([syllable, character]) =>
-      character &&
-      Object.hasOwn(readings, character) &&
-      readings[character]?.includes(syllable)
-        ? [[syllable, character] as const]
-        : [],
-    ),
-  );
-
-  // Syllables one part apart share all but one part, so group them by the
-  // other two
-  const groups = new Map<string, string[]>();
-  for (const syllable of syllables) {
-    const parts = splitSyllable(syllable);
-    for (const part of PARTS) {
-      const key = `${part}:${joinParts({ ...parts, [part]: '*' })}`;
-      groups.set(key, [...(groups.get(key) ?? []), syllable]);
-    }
-  }
-  const neighbours = new Map<string, string[]>();
-  for (const syllable of syllables) {
-    const parts = splitSyllable(syllable);
-    neighbours.set(
-      syllable,
-      PARTS.flatMap(
-        (part) =>
-          groups.get(`${part}:${joinParts({ ...parts, [part]: '*' })}`) ?? [],
-      ).filter((other) => other !== syllable),
-    );
-  }
-  return { neighbours, characters };
-};
-
-// How many steps each syllable is from the given one, through those that may
-// be passed
-const findDistances = (
-  map: LadderMap,
-  from: string,
-  mayPass: (syllable: string) => boolean = () => true,
-) => {
-  const distances = new Map([[from, 0]]);
-  const queue = [from];
-  for (const syllable of queue) {
-    const distance = distances.get(syllable)! + 1;
-    for (const next of map.neighbours.get(syllable) ?? []) {
-      if (!distances.has(next) && mayPass(next)) {
-        distances.set(next, distance);
-        queue.push(next);
-      }
-    }
-  }
-  return distances;
-};
-
-// The syllables after the first on a shortest path to the last, through those
-// that may be passed, or none if there is no such path
-const findPath = (
-  map: LadderMap,
-  from: string,
-  to: string,
-  mayPass: (syllable: string) => boolean = () => true,
-) => {
-  const distances = findDistances(
-    map,
-    to,
-    (syllable) => syllable === from || mayPass(syllable),
-  );
-  const path: string[] = [];
-  let syllable = from;
-  for (let distance = distances.get(from) ?? 0; distance > 0; distance--) {
-    const closer = distance - 1;
-    syllable = map.neighbours
-      .get(syllable)!
-      .find((next) => distances.get(next) === closer)!;
-    path.push(syllable);
-  }
-  return path;
-};
-
-const isCommon = (map: LadderMap) => (syllable: string) =>
-  map.characters.has(syllable);
-
-// A shortest route from a syllable to the target through common syllables,
-// without the syllable and ending with the target, or none if there is none
-const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] =>
-  findPath(map, from, target.syllable, isCommon(map)).map((syllable) =>
-    syllable === target.syllable
-      ? target
-      : { character: map.characters.get(syllable)!, syllable },
-  );
-
 // A shortest route from the last rung to the target through common syllables,
 // without the last rung, or none where no common route leads back. The game
 // shows it while climbing only in development.
@@ -434,13 +326,6 @@ const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
 });
 
 export type Difficulty = (typeof DIFFICULTIES)[number];
-
-// The steps between two syllables through common ones, where no route through
-// rare ones is shorter, or nothing
-export const findPar = (map: LadderMap, from: string, to: string) => {
-  const par = findDistances(map, from, isCommon(map)).get(to);
-  return par === findDistances(map, from).get(to) ? par : undefined;
-};
 
 // A new ladder from a start to a target, or nothing where they have no par
 export const createLadder = (

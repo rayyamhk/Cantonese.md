@@ -8,9 +8,9 @@ import type {
   Ladder,
   LadderResult,
   LazySound,
-  Rung,
   Step,
 } from './jyutpingLadder';
+import type { Rung } from './ladderMap';
 import { getDayNumber } from './ladderSchedule';
 import type { Change, Part } from './syllableParts';
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { LadderSyllables } from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { act, render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';

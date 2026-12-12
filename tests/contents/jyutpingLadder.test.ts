@@ -5,10 +5,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
-  createLadderMap,
   DIFFICULTIES,
   pickLadder,
 } from '@/features/jyutping/lib/jyutpingLadder';
+import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 
 // The table of 粵拼Ladder against the checked-in readings, as the page uses it

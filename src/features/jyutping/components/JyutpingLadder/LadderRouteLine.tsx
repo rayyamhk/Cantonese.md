@@ -1,5 +1,5 @@
 import { Typography } from '@/components/ui/Typography';
-import type { Rung } from '@/features/jyutping/lib/jyutpingLadder';
+import type { Rung } from '@/features/jyutping/lib/ladderMap';
 
 type LadderRouteLineProps = {
   route: Rung[]; // From the last step, without it

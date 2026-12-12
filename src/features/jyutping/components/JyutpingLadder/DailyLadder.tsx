@@ -7,10 +7,8 @@ import {
   getFinished,
   saveFinished,
 } from '@/features/jyutping/lib/finishedLadder';
-import {
-  createLadder,
-  type LadderMap,
-} from '@/features/jyutping/lib/jyutpingLadder';
+import { createLadder } from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderMap } from '@/features/jyutping/lib/ladderMap';
 import {
   announceLadder,
   describeDay,

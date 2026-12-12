@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createLadderMap } from '@/features/jyutping/lib/jyutpingLadder';
+import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
 import {

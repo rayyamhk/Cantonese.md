@@ -15,12 +15,12 @@ import {
   type Judgement,
   judgeStep,
   type Ladder,
-  type LadderMap,
   showHint,
   type Step,
   takeStep,
   undoStep,
 } from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderMap } from '@/features/jyutping/lib/ladderMap';
 import {
   announceBranch,
   announceChoice,

@@ -11,12 +11,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/Dialog';
-import type { Rung } from '@/features/jyutping/lib/jyutpingLadder';
 import {
   hasSeenInstructions,
   markInstructionsSeen,
   subscribeToInstructions,
 } from '@/features/jyutping/lib/ladderInstructions';
+import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { partNames } from '@/features/jyutping/lib/ladderMessages';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';

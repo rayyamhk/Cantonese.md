@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useDataFile } from '@/features/jyutping/hooks/useDataFile';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import { createLadderMap } from '@/features/jyutping/lib/jyutpingLadder';
+import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { dataAddresses } from '@/lib/addresses';

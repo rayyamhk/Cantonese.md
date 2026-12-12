@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getFinished, saveFinished } from './finishedLadder';
-import {
-  createLadder,
-  createLadderMap,
-  giveUp,
-  type Ladder,
-  takeStep,
-} from './jyutpingLadder';
+import { createLadder, giveUp, type Ladder, takeStep } from './jyutpingLadder';
+import { createLadderMap } from './ladderMap';
 
 const key = 'jyutping-ladder:finished';
 

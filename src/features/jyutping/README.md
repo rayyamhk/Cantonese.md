@@ -267,7 +267,8 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | What                                                               | File                                                                 |
 | :----------------------------------------------------------------- | :------------------------------------------------------------------- |
 | The parts of a syllable, and which one changed                     | `lib/syllableParts.ts`                                               |
-| The rules: the map, judging, the moves, hints, results and picking | `lib/jyutpingLadder.ts`                                              |
+| The syllables one part apart, and the shortest routes between them | `lib/ladderMap.ts`                                                   |
+| The rules: judging, 懶音, the moves, hints, results and picking    | `lib/jyutpingLadder.ts`                                              |
 | Which readings of a character count                                | `lib/acceptedReadings.ts`                                            |
 | The shown character of each syllable                               | `lib/ladderSyllables.ts`                                             |
 | Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                                              |
