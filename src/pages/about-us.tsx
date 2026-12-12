@@ -101,15 +101,7 @@ export default function AboutUsPage() {
           >
             rime-cantonese
           </Link>{' '}
-          字表，以{' '}
-          <Link
-            href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant"
-            className="underline underline-offset-4"
-          >
-            CC BY 4.0
-          </Link>{' '}
-          授權使用。本站只取字表標為「預設」同「常用」嘅讀音，再加幾個日常會讀嘅音。呢啲讀音唔屬於本站以
-          CC0 釋出嘅資料。
+          字表，以 CC BY 4.0 授權使用。呢啲讀音唔屬於本站以 CC0 釋出嘅資料。
         </Typography>
       </Section>
     </Layout>
