@@ -73,7 +73,7 @@ test.describe('jyutping ladder', () => {
     await open(page, `${addresses.jyutpingLadder.path}?date=2026-12-12`);
 
     await expect(
-      page.getByText('第 345 題・2026年12月11日・難度 3 步'),
+      page.getByText('第 345 題・2026年12月11日・難度：3 步'),
     ).toBeVisible();
     await expect(getRows(page)).toHaveText([
       /貓\s*maau1\s*起點/,
@@ -124,7 +124,7 @@ test.describe('jyutping ladder', () => {
     await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
     await page.getByRole('button', { name: '展開新一日' }).click();
     await expect(
-      page.getByText('第 346 題・2026年12月12日・難度 3 步'),
+      page.getByText('第 346 題・2026年12月12日・難度：3 步'),
     ).toBeVisible();
     await expect(getRows(page)).toHaveText([
       /狗\s*gau2\s*起點/,

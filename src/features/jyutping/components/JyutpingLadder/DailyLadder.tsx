@@ -82,7 +82,7 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
 
   return (
     <div className="relative flex flex-col gap-4">
-      <Typography variant="muted" className="text-center">
+      <Typography variant="lead" className="text-center">
         {describeDay(day, ladder.par)}
       </Typography>
       {isOver ? (

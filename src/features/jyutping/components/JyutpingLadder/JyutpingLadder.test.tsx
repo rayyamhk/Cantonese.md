@@ -783,7 +783,7 @@ describe('JyutpingLadder', () => {
     await screen.findByRole('textbox');
 
     expect(
-      screen.getByText('第 345 題・2026年12月11日・難度 3 步'),
+      screen.getByText('第 345 題・2026年12月11日・難度：3 步'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: '難度' })).toBeNull();
   });

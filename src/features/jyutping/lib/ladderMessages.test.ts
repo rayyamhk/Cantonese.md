@@ -158,8 +158,8 @@ describe('describeCountdown', () => {
 
 describe('describeDay', () => {
   it.each([
-    ['2026-12-11', 4, '第 345 題・2026年12月11日・難度 4 步'],
-    ['2027-01-01', 3, '第 1 題・2027年1月1日・難度 3 步'],
+    ['2026-12-11', 4, '第 345 題・2026年12月11日・難度：4 步'],
+    ['2027-01-01', 3, '第 1 題・2027年1月1日・難度：3 步'],
   ])('should describe %s, of %i steps', (day, par, shown) => {
     expect(describeDay(day, par)).toBe(shown);
   });
