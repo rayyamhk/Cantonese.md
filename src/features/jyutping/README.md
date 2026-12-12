@@ -139,7 +139,7 @@ The game counts no ladders done and keeps no best score. The chosen difficulty a
 `LadderInstructions` is the 點樣玩 button under the page's heading and the dialog it opens, titled 玩法. The dialog shows only what a first player needs:
 
 - **What counts as a step:** one example for each part, one from 鴉 aa1, which has no initial, and one that changes two parts and isn't allowed. The part that differs is marked in that part's colour. A unit test checks each example against `findChange`, so a wrong one fails.
-- **A whole ladder played:** `LadderDemo` plays 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2 on a small board. Each character is typed into the box, 加入 is pressed, and the step joins the ladder with the part it changed marked. After 搞 the game adds 狗, as it does on the board, saying 最後一步自動完成！, and then it plays again. The demo only shows. Screen readers get a sentence that says the same. With reduce motion it shows the finished ladder and doesn't move.
+- **A whole ladder played:** `LadderDemo` plays 貓 maau1 → 膠 gaau1 → 搞 gaau2 → 狗 gau2 on a small board. Each character is typed into the box, 加入 is pressed, and the step joins the ladder with the part it changed marked. After 搞 the game adds 狗, as it does on the board, saying 最後一步自動完成！, and then it plays again. The demo only shows. Screen readers get a sentence that says the same. With reduce motion it shows the finished ladder and doesn't move.
 
 Going back, the timer, hints and the difficulty are left out, because the board shows them.
 

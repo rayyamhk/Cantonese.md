@@ -20,9 +20,9 @@ const climb = (rungs: Rung[]): Step[] =>
     change: findChange((rungs[index - 1] ?? start).syllable, rung.syllable)!,
   }));
 
-// 交 and 搞 are typed; 搞 is one part from 狗, so the game adds 狗
+// 膠 and 搞 are typed; 搞 is one part from 狗, so the game adds 狗
 const steps = climb([
-  { character: '交', syllable: 'gaau1' },
+  { character: '膠', syllable: 'gaau1' },
   { character: '搞', syllable: 'gaau2' },
   target,
 ]);
@@ -44,7 +44,7 @@ const typing = (typed: string, climbed: number): Frame[] => [
 // and the step joins the ladder. Once done, it waits, then plays again.
 const frames: Frame[] = [
   { typed: '', isPressed: false, climbed: 0, time: 1000 },
-  ...typing('交', 0),
+  ...typing('膠', 0),
   { typed: '', isPressed: false, climbed: 1, time: 1600 },
   ...typing('搞', 1),
   { typed: '', isPressed: false, climbed: 2, time: 900 },
@@ -99,7 +99,7 @@ export const LadderDemo = () => {
         示範
       </figcaption>
       <p className="sr-only">
-        由貓 maau1 行到狗 gau2：打交 gaau1，改聲母；再打搞
+        由貓 maau1 行到狗 gau2：打膠 gaau1，改聲母；再打搞
         gaau2，改聲調。搞同狗只差韻母，遊戲自動加埋狗，完成。
       </p>
       <div

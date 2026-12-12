@@ -215,7 +215,7 @@ test.describe('jyutping ladder', () => {
     const dialog = page.getByRole('dialog', { name: '玩法' });
     await expect(dialog).toBeVisible();
 
-    // The demo plays: 交 joins the ladder, with its initial marked
+    // The demo plays: 膠 joins the ladder, with its initial marked
     const demo = dialog.getByRole('figure', { name: '示範' });
     await expect(demo.locator('li mark').first()).toHaveText('g', {
       timeout: 4000,

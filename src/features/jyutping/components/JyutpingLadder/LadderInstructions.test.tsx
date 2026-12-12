@@ -107,9 +107,9 @@ describe('LadderInstructions', () => {
         .getAllByRole('listitem')
         .map((row) => row.textContent),
     ).toEqual([
-      '聲母貓 maau1→交 gaau1',
+      '聲母貓 maau1→膠 gaau1',
       '韻母搞 gaau2→狗 gau2',
-      '聲調交 gaau1→搞 gaau2',
+      '聲調膠 gaau1→搞 gaau2',
       '聲母鴉 aa1→蝦 haa1冇聲母都計',
       '唔得貓 maau1→搞 gaau2差咗兩樣',
     ]);
@@ -149,14 +149,14 @@ describe('LadderInstructions', () => {
       '狗gau2終點・最少 3 步',
     ]);
 
-    // 交 is typed in, then added
+    // 膠 is typed in, then added
     await wait(1000);
-    expect(within(getDemo()).getByText('交')).toBeInTheDocument();
+    expect(within(getDemo()).getByText('膠')).toBeInTheDocument();
     expect(getDemoRows()).toHaveLength(3);
     await wait(1000);
     expect(getDemoRows()).toEqual([
       '貓maau1起點',
-      '交gaau1聲母 m → g',
+      '膠gaau1聲母 m → g',
       '下一步',
       '狗gau2終點・最少 3 步',
     ]);
@@ -168,7 +168,7 @@ describe('LadderInstructions', () => {
     await wait(1000);
     expect(getDemoRows()).toEqual([
       '貓maau1起點',
-      '交gaau1聲母 m → g',
+      '膠gaau1聲母 m → g',
       '搞gaau2聲調 1 → 2',
       '狗gau2韻母 aau → au',
     ]);
@@ -185,7 +185,7 @@ describe('LadderInstructions', () => {
 
     expect(within(getDemo()).queryAllByRole('listitem')).toEqual([]);
     expect(getDemo()).toHaveTextContent(
-      '由貓 maau1 行到狗 gau2：打交 gaau1，改聲母；再打搞 gaau2，改聲調。搞同狗只差韻母，遊戲自動加埋狗，完成。',
+      '由貓 maau1 行到狗 gau2：打膠 gaau1，改聲母；再打搞 gaau2，改聲調。搞同狗只差韻母，遊戲自動加埋狗，完成。',
     );
   });
 

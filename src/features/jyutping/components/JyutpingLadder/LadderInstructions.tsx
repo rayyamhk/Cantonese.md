@@ -39,7 +39,7 @@ export const EXAMPLES: Example[] = [
   {
     part: 'initial',
     from: { character: '貓', syllable: 'maau1' },
-    to: { character: '交', syllable: 'gaau1' },
+    to: { character: '膠', syllable: 'gaau1' },
   },
   {
     part: 'final',
@@ -48,7 +48,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     part: 'tone',
-    from: { character: '交', syllable: 'gaau1' },
+    from: { character: '膠', syllable: 'gaau1' },
     to: { character: '搞', syllable: 'gaau2' },
   },
   {
