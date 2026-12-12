@@ -22,7 +22,8 @@ export type LadderMap = {
 };
 
 // Made once, when the readings have loaded. A character of the table counts
-// only where the readings say it reads its syllable.
+// only where the readings say it reads its syllable, so a stale row drops out
+// rather than show a wrong reading.
 export const createLadderMap = (
   readings: AcceptedReadings,
   table: LadderSyllables,

@@ -14,7 +14,8 @@ import {
 
 const key = 'jyutping-ladder:finished';
 
-// As kept, with its steps alone
+// As kept, with its steps alone: they are climbed again by the rules, so how it
+// ended is worked out, not kept
 type Finished = {
   day: string; // The ladder's own, such as 2026-12-11
   steps: string[]; // Each such as 交 gaau1, with the target last once done

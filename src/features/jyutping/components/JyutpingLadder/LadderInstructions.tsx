@@ -66,8 +66,9 @@ export const EXAMPLES: Example[] = [
   },
 ];
 
-// 玩法: what counts as a step, then a whole ladder played. It opens by itself
-// on a first visit, and the 點樣玩 button opens it again.
+// 玩法: what counts as a step, then a whole ladder played. It leaves out going
+// back, the timer and the hints, as the board shows them. It opens by itself on
+// a first visit, and the 點樣玩 button opens it again.
 export const LadderInstructions = () => {
   // The build cannot know whether the reader has been, so it opens nothing
   const hasSeen = useSyncExternalStore(
