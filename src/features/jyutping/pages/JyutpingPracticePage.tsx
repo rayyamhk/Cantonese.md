@@ -13,7 +13,7 @@ export const JyutpingPracticePage = () => {
         <Backdrop />
         <Typography variant="h1">粵拼練習</Typography>
       </Section>
-      {/* 聲母韻母聲調表 directly below the board */}
+      {/* 粵拼對照表 directly below the board */}
       <JyutpingPractice />
       <JyutpingReference />
     </Layout>

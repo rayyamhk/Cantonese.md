@@ -26,6 +26,12 @@ test.describe('jyutping practice', () => {
   const getField = (page: Page, index = 0) =>
     getBoard(page).getByRole('textbox').nth(index);
 
+  // 粵拼對照表: what holds its heading and its boxes
+  const getReference = (page: Page) =>
+    page
+      .getByRole('heading', { level: 2, name: '粵拼對照表' })
+      .locator('../..');
+
   const getBoardHeight = (page: Page) =>
     getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
 
@@ -489,14 +495,12 @@ test.describe('jyutping practice', () => {
     await open(page, practicePath);
     await expect(getField(page)).toBeVisible();
     // What holds the tables, under its heading
-    const tones = page.getByRole('table', { name: '六個聲調' });
-    await expect(tones).toBeVisible();
-    const reference = tones.locator('..');
-    const heading = reference.getByRole('heading', {
-      level: 2,
-      name: '聲母韻母聲調表',
-    });
+    const heading = page.getByRole('heading', { level: 2, name: '粵拼對照表' });
     await expect(heading).toBeVisible();
+    const reference = getReference(page);
+    await expect(
+      reference.getByRole('table', { name: '六個聲調' }),
+    ).toBeVisible();
     const board = (await getBoard(page).boundingBox())!;
 
     // Directly below the board
@@ -517,6 +521,56 @@ test.describe('jyutping practice', () => {
           .map((part) => part.outerHTML.slice(0, 200)),
       ),
     ).toEqual([]);
+  });
+
+  // The tones across the top; below, the initials beside the finals, wider
+  // than they. Too narrow for both, the three stack, the tones first.
+  test.describe('the reference, by the width of the screen', () => {
+    const getBoxes = async (page: Page) => {
+      const reference = getReference(page);
+      const parts = [
+        reference.getByRole('table', { name: '六個聲調' }),
+        reference.getByRole('list', { name: '聲母' }),
+        reference.getByRole('table', { name: '韻母' }),
+      ];
+      await expect(parts[2]!).toBeAttached();
+      // The box each part sits in, as its parent, all measured from where the
+      // page is scrolled now
+      return Promise.all(
+        parts.map(async (part) => (await part.locator('..').boundingBox())!),
+      );
+    };
+
+    test('should set the initials beside the finals on a wide screen', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, practicePath);
+      const [tones, initials, finals] = await getBoxes(page);
+
+      expect(initials!.y).toBeGreaterThan(tones!.y + tones!.height);
+      expect(finals!.y).toBe(initials!.y);
+      expect(finals!.x).toBeGreaterThan(initials!.x + initials!.width);
+      expect(finals!.width).toBeGreaterThan(initials!.width);
+      // The tones span both
+      expect(tones!.x).toBe(initials!.x);
+      expect(tones!.x + tones!.width).toBeCloseTo(finals!.x + finals!.width, 0);
+    });
+
+    for (const width of [900, 320]) {
+      test(`should stack the three, ${width} pixels wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, practicePath);
+        const [tones, initials, finals] = await getBoxes(page);
+
+        expect(initials!.y).toBeGreaterThan(tones!.y + tones!.height);
+        expect(finals!.y).toBeGreaterThan(initials!.y + initials!.height);
+        for (const box of [initials!, finals!]) {
+          expect(box.x).toBe(tones!.x);
+          expect(box.width).toBe(tones!.width);
+        }
+      });
+    }
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {

@@ -16,7 +16,7 @@ export const JyutpingLadderPage = () => {
           由起點行到終點。每一步打一個字，佢嘅粵拼同上一步只可以差一樣：聲母、韻母或者聲調。
         </Typography>
       </Section>
-      {/* 聲母韻母聲調表 directly below the board */}
+      {/* 粵拼對照表 directly below the board */}
       <JyutpingLadder />
       <JyutpingReference />
     </Layout>

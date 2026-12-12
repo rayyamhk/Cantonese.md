@@ -18,16 +18,31 @@ describe('JyutpingReference', () => {
     render(<JyutpingReference />);
 
     expect(
-      screen.getByRole('heading', { level: 2, name: '聲母韻母聲調表' }),
+      screen.getByRole('heading', { level: 2, name: '粵拼對照表' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  // So that on a phone, where they stack, the tones come first
+  it('should show the tones, then the initials, then the finals', () => {
+    render(<JyutpingReference />);
+
+    const tones = screen.getByRole('table', { name: '六個聲調' });
+    const initials = screen.getByRole('list', { name: '聲母' });
+    const finals = screen.getByRole('table', { name: '韻母' });
+    expect(tones.compareDocumentPosition(initials)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(initials.compareDocumentPosition(finals)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it('should show all of it in the page HTML', () => {
     const html = renderToString(<JyutpingReference />);
 
-    expect(html).toContain('聲母韻母聲調表');
+    expect(html).toContain('粵拼對照表');
     expect(html).toContain('爸');
     expect(html).toContain('gaai1');
     expect(html).toContain('詩');
