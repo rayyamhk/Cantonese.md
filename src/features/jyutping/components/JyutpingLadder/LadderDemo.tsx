@@ -1,5 +1,4 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
-import { buttonVariants } from '@/components/ui/Button';
 import {
   findChange,
   type Part,
@@ -104,7 +103,8 @@ export const LadderDemo = () => {
       </p>
       <div
         aria-hidden
-        className="bg-muted/30 flex flex-col gap-3 rounded-3xl p-3"
+        // A picture of the board: nothing in it reacts to the pointer
+        className="bg-muted/30 pointer-events-none flex flex-col gap-3 rounded-3xl p-3 select-none"
       >
         <ol className="flex min-h-63 flex-col gap-1.5">
           <DemoRung {...start} detail="起點" />
@@ -142,9 +142,10 @@ export const LadderDemo = () => {
                 <span className="bg-foreground ms-px h-5 w-px motion-safe:animate-pulse" />
               </span>
               <span
+                // Looks like the board's 加入, without its hover and press,
+                // and is pressed only by the demo
                 className={cn(
-                  buttonVariants(),
-                  'h-9 transition-transform',
+                  'bg-primary text-primary-foreground inline-flex h-9 items-center rounded-4xl px-3 text-sm font-medium transition-transform',
                   isPressed && 'scale-90 opacity-80',
                 )}
               >

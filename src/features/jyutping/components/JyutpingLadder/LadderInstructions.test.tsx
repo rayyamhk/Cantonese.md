@@ -180,6 +180,15 @@ describe('LadderInstructions', () => {
     expect(getDemoRows()).toHaveLength(3);
   });
 
+  // Only a picture of the board, so nothing in it seems to be pressed
+  it('should show 加入 reacting to neither hover nor clicks', () => {
+    render(<LadderInstructions />);
+
+    const add = within(getDemo()).getByText('加入');
+    expect(add.className).not.toMatch(/(hover|active|focus-visible):/);
+    expect(add.closest('[aria-hidden]')).toHaveClass('pointer-events-none');
+  });
+
   it('should tell screen readers the whole demo, which only shows', () => {
     render(<LadderInstructions />);
 
