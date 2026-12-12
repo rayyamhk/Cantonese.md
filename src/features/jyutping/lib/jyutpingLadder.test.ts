@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from './acceptedReadings';
 import {
+  createLadder,
   createLadderMap,
   findChange,
   followPath,
@@ -672,14 +673,28 @@ describe('pickLadder', () => {
     expect(ends(pickLadder(rowMap, 5, () => 0))).toEqual(['maau1', 'zau6']);
   });
 
-  it('should not pick the ladder just played', () => {
+  it('should pick only a ladder that is allowed', () => {
     for (const value of [0, 0.3, 0.6, 0.99]) {
       const first = pickLadder(rowMap, 5, () => value)!;
-      const next = pickLadder(rowMap, 5, () => value, first)!;
+      const next = pickLadder(
+        rowMap,
+        5,
+        () => value,
+        (start) => start.syllable !== first.start.syllable,
+      )!;
 
       expect(next.start.syllable).toBe(first.target.syllable);
       expect(next.target.syllable).toBe(first.start.syllable);
     }
+
+    expect(
+      pickLadder(
+        rowMap,
+        5,
+        () => 0,
+        () => false,
+      ),
+    ).toBeUndefined();
   });
 
   it('should not pick a ladder whose shortest route needs a rare syllable', () => {
@@ -747,5 +762,46 @@ describe('pickLadder', () => {
     });
 
     expect(pickLadder(shortMap, 3, () => 0)).toBeUndefined();
+  });
+});
+
+describe('createLadder', () => {
+  const readings = { ...exampleReadings, 㐀: ['gaau2'] };
+  const syllables: LadderSyllables = {
+    maau1: '貓',
+    gaau1: '交',
+    gaau2: '搞',
+    gau2: '狗',
+    tin1: '天',
+  };
+  const start = { character: '貓', syllable: 'maau1' };
+  // Not the character the table shows for gau2
+  const target = { character: '九', syllable: 'gau2' };
+
+  it('should count the par between two ends, keeping their characters', () => {
+    expect(
+      createLadder(createLadderMap(readings, syllables), start, target),
+    ).toEqual({
+      start,
+      target,
+      par: 3,
+      steps: [],
+      paths: [],
+      hint: null,
+      hasUsedHint: false,
+      state: 'climbing',
+    });
+  });
+
+  it('should give nothing where the shortest route needs a rare syllable, or there is none', () => {
+    const rareMap = createLadderMap(readings, { ...syllables, gaau2: null });
+
+    expect(createLadder(rareMap, start, target)).toBeUndefined();
+    expect(
+      createLadder(createLadderMap(readings, syllables), start, {
+        character: '天',
+        syllable: 'tin1',
+      }),
+    ).toBeUndefined();
   });
 });

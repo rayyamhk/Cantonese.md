@@ -471,40 +471,75 @@ const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
 
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+// The steps between two syllables through common ones, where no route through
+// rare ones is shorter, or nothing
+export const findPar = (map: LadderMap, from: string, to: string) => {
+  const par = findDistances(map, from, isCommon(map)).get(to);
+  return par === findDistances(map, from).get(to) ? par : undefined;
+};
+
+// A new ladder from a start to a target, or nothing where they have no par
+export const createLadder = (
+  map: LadderMap,
+  start: Rung,
+  target: Rung,
+): Ladder | undefined => {
+  const par = findPar(map, start.syllable, target.syllable);
+  return par === undefined ? undefined : newLadder(start, target, par);
+};
+
+// The common syllables at each par from a start. A schedule asks for the same
+// ones every day, so they are kept for as long as the map is.
+const targetsOfMap = new WeakMap<LadderMap, Map<string, Map<number, Rung[]>>>();
+
+const getTargets = (map: LadderMap, start: string) => {
+  const targetsOfStart =
+    targetsOfMap.get(map) ?? new Map<string, Map<number, Rung[]>>();
+  targetsOfMap.set(map, targetsOfStart);
+  const known = targetsOfStart.get(start);
+  if (known) {
+    return known;
+  }
+
+  const targets = new Map<number, Rung[]>();
+  const distances = findDistances(map, start);
+  const commonDistances = findDistances(map, start, isCommon(map));
+  for (const [syllable, par] of commonDistances) {
+    if (par === distances.get(syllable)) {
+      const character = map.characters.get(syllable)!;
+      const atPar = targets.get(par) ?? [];
+      atPar.push({ character, syllable });
+      targets.set(par, atPar);
+    }
+  }
+  targetsOfStart.set(start, targets);
+  return targets;
+};
+
 // A new ladder whose par is the difficulty, with a start and a target from the
 // table, counted through common syllables. No route through rare syllables is
-// shorter, so no reader can beat par. It is not the one just played, unless no
-// other is that long.
+// shorter, so no reader can beat par. Only ends that are allowed are picked,
+// so there may be no ladder left.
 export const pickLadder = (
   map: LadderMap,
   difficulty: Difficulty,
   random: () => number,
-  previous?: Ladder,
+  isAllowed: (start: Rung, target: Rung) => boolean = () => true,
 ): Ladder | undefined => {
-  const isPrevious = (start: Rung, target: Rung) =>
-    previous?.start.syllable === start.syllable &&
-    previous.target.syllable === target.syllable;
-
   const rungs = [...map.characters].map(([syllable, character]) => ({
     character,
     syllable,
   }));
-  let repeat: [Rung, Rung] | undefined;
   for (const start of sample(rungs, rungs.length, random)) {
-    const distances = findDistances(map, start.syllable);
-    const commonDistances = findDistances(map, start.syllable, isCommon(map));
-    const targets = rungs.filter(
-      ({ syllable }) =>
-        distances.get(syllable) === difficulty &&
-        commonDistances.get(syllable) === difficulty,
+    const targets = getTargets(map, start.syllable).get(difficulty) ?? [];
+    const [target] = sample(
+      targets.filter((target) => isAllowed(start, target)),
+      1,
+      random,
     );
-    const others = targets.filter((target) => !isPrevious(start, target));
-    const [target] = sample(others, 1, random);
     if (target) {
       return newLadder(start, target, difficulty);
     }
-    const [previousTarget] = targets;
-    repeat ??= previousTarget && [start, previousTarget];
   }
-  return repeat && newLadder(...repeat, difficulty);
+  return undefined;
 };

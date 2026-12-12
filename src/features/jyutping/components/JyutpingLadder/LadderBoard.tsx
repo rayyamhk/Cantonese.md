@@ -18,6 +18,7 @@ import {
   type Ladder,
   type LadderMap,
   pickLadder,
+  type Rung,
   showHint,
   type Step,
   takeStep,
@@ -209,7 +210,12 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   };
 
   const next = () => {
-    const after = pickLadder(map, difficulty, Math.random, ladder);
+    // Not the ladder just played, unless no other is that long
+    const isOther = (from: Rung, to: Rung) =>
+      from.syllable !== start.syllable || to.syllable !== target.syllable;
+    const after =
+      pickLadder(map, difficulty, Math.random, isOther) ??
+      pickLadder(map, difficulty, Math.random);
     setLadder(after);
     setClock(startClock());
     setTyped('');

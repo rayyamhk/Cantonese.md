@@ -69,6 +69,8 @@ export const dataAddresses = {
   idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
   // The readings that 粵拼Ladder accepts, from rime-cantonese under CC BY 4.0
   acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
+  // The start and target 粵拼Ladder gives each day
+  ladderSchedule: `${DATA_DIRECTORY}/ladder-schedule.json`,
 };
 
 // Where the site leads readers on GitHub: the repository, the source of an
