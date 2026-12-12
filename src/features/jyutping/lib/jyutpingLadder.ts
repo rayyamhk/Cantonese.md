@@ -146,8 +146,9 @@ export type Ladder = {
   state: 'climbing' | 'done' | 'givenUp';
 };
 
-const lastSyllable = ({ steps, start }: Ladder) =>
-  (steps.at(-1) ?? start).syllable;
+// The rung that the next step goes on from: the last step, or the start
+export const getLastRung = ({ steps, start }: Ladder): Rung =>
+  steps.at(-1) ?? start;
 
 const chineseCharacter = /^\p{Script=Han}$/u;
 
@@ -168,7 +169,7 @@ export const judgeStep = (
     return { result: 'noReadings', character };
   }
 
-  const last = lastSyllable(ladder);
+  const last = getLastRung(ladder).syllable;
   const steps = own.flatMap((syllable) => {
     const change = findChange(last, syllable);
     return change ? [{ character, syllable, change }] : [];
@@ -199,7 +200,7 @@ export const judgeStep = (
 export const takeStep = (ladder: Ladder, step: Step): Ladder => {
   if (
     ladder.state !== 'climbing' ||
-    !findChange(lastSyllable(ladder), step.syllable)
+    !findChange(getLastRung(ladder).syllable, step.syllable)
   ) {
     return ladder;
   }
@@ -400,7 +401,7 @@ const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] =>
 // without the last rung, or none where no common route leads back. The game
 // shows it while climbing only in development.
 export const getRoute = (ladder: Ladder, map: LadderMap): Rung[] =>
-  findRoute(map, lastSyllable(ladder), ladder.target);
+  findRoute(map, getLastRung(ladder).syllable, ladder.target);
 
 // 提示: names the part to change next on a shortest route through common
 // syllables. Where none leads back to them, it names the part on a shortest
@@ -410,7 +411,7 @@ export const showHint = (ladder: Ladder, map: LadderMap): Ladder => {
   if (ladder.state !== 'climbing') {
     return ladder;
   }
-  const last = lastSyllable(ladder);
+  const last = getLastRung(ladder).syllable;
   const { syllable } = ladder.target;
   const [next] = [
     ...findPath(map, last, syllable, isCommon(map)),
@@ -442,7 +443,7 @@ export const getResult = (
   }
   const { start, steps, target, par } = ladder;
   const isDone = ladder.state === 'done';
-  const stopped = steps.at(-1) ?? start;
+  const stopped = getLastRung(ladder);
   const fromStopped = isDone ? [] : findRoute(map, stopped.syllable, target);
   return {
     stepCount: steps.length,

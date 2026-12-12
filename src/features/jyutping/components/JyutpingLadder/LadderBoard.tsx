@@ -7,6 +7,7 @@ import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   followPath,
+  getLastRung,
   getResult,
   getRoute,
   giveUp,
@@ -95,7 +96,6 @@ export const LadderBoard = ({
   );
 
   const { start, target, par, steps, hint, state } = ladder;
-  const last = steps.at(-1) ?? start;
   const result = getResult(ladder, map); // Once it is over
 
   // Ends a ladder, done or given up: stops the clock, and says how it ended
@@ -130,7 +130,7 @@ export const LadderBoard = ({
       onAnnounce(announceChoice(judged.steps));
       requestFocus('choice');
     } else {
-      onAnnounce(explainRefusal(judged, last.syllable));
+      onAnnounce(explainRefusal(judged, getLastRung(ladder).syllable));
       requestFocus('field');
     }
   };
@@ -151,7 +151,7 @@ export const LadderBoard = ({
     const after = goBackTo(ladder, length);
     setLadder(after);
     setJudgement(null);
-    onAnnounce(announceGoBack(after.steps.at(-1) ?? start));
+    onAnnounce(announceGoBack(getLastRung(after)));
     requestFocus('field');
   };
 
@@ -160,7 +160,7 @@ export const LadderBoard = ({
     const after = followPath(ladder, path);
     setLadder(after);
     setJudgement(null);
-    onAnnounce(announceBranch(after.steps.at(-1) ?? start));
+    onAnnounce(announceBranch(getLastRung(after)));
     requestFocus('field');
   };
 
@@ -194,7 +194,7 @@ export const LadderBoard = ({
 
   const refusal =
     judgement && judgement.result !== 'choice'
-      ? explainRefusal(judgement, last.syllable)
+      ? explainRefusal(judgement, getLastRung(ladder).syllable)
       : null;
 
   return (
