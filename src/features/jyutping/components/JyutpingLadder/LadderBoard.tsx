@@ -21,10 +21,6 @@ import {
   undoStep,
 } from '@/features/jyutping/lib/jyutpingLadder';
 import {
-  readDifficulty,
-  saveDifficulty,
-} from '@/features/jyutping/lib/ladderDifficulty';
-import {
   announceChoice,
   announceEnd,
   announceLadder,
@@ -34,7 +30,7 @@ import {
   describeHint,
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
-import { recordLadder } from '@/features/jyutping/lib/ladderRecords';
+import { countLadder, NO_RECORDS } from '@/features/jyutping/lib/ladderRecords';
 import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
 import { LadderClock } from './LadderClock';
@@ -59,10 +55,11 @@ type LadderBoardProps = {
 
 // One ladder at a time, from its start to its target, then the next. Made
 // only in the browser, once the readings have loaded, so that each visit gets
-// its own ladder and the page's HTML holds none. That is also why it can read
-// the saved difficulty as it starts.
+// its own ladder and the page's HTML holds none.
 export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
-  const [difficulty, setDifficulty] = useState(readDifficulty);
+  // Kept only while the reader stays, as are the records
+  const [difficulty, setDifficulty] = useState<Difficulty>(3);
+  const [records, setRecords] = useState(NO_RECORDS);
   const [ladder, setLadder] = useState(() =>
     pickLadder(map, difficulty, Math.random),
   );
@@ -90,7 +87,6 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
   // A ladder under way keeps its length: the choice is for the next
   const choose = (chosen: Difficulty) => {
     setDifficulty(chosen);
-    saveDifficulty(chosen);
     if (!ladder) {
       setLadder(pickLadder(map, chosen, Math.random));
       setClock(startClock());
@@ -126,7 +122,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     const isDone = after.state === 'done' && ladder.state !== 'done';
     // Counted once, by the step that finishes the ladder
     if (isDone) {
-      recordLadder(after);
+      setRecords(countLadder(records, after));
     }
     setLadder(after);
     setTyped('');
@@ -328,7 +324,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
         )}
         <Status>{announcement}</Status>
       </Card>
-      <LadderRecordsLine />
+      <LadderRecordsLine {...records} />
     </div>
   );
 };

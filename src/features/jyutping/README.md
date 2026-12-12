@@ -117,21 +117,21 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 `LadderEnd` shows the result, a link that opens a GitHub issue listing every character the ladder showed (for a reader to report a wrong reading), and 下一條.
 
-**Ladder records** (`lib/ladderRecords.ts`) count ladders done, and those done in par steps without 提示. They are kept in `localStorage`. A ladder ended with 睇答案 counts for neither. The chosen difficulty is kept in `localStorage` too (`lib/ladderDifficulty.ts`), and a change applies from the next ladder.
+**Ladder records** (`lib/ladderRecords.ts`) count ladders done on this visit, and those done in par steps without 提示. A ladder ended with 睇答案 counts for neither. The chosen difficulty applies from the next ladder. `LadderBoard` keeps both in its state, and nothing goes in `localStorage`, so a new visit starts again at 3 steps with no records.
 
 ## Where each piece lives
 
-| What                                                                     | File                                              |
-| :----------------------------------------------------------------------- | :------------------------------------------------ |
-| The rules: parts, the map, judging, moves, hints, results, picking       | `lib/jyutpingLadder.ts`                           |
-| Which readings of a character count                                      | `lib/acceptedReadings.ts`                         |
-| The shown character of each syllable                                     | `lib/ladderSyllables.ts`                          |
-| Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                           |
-| Records and the saved difficulty                                         | `lib/ladderRecords.ts`, `lib/ladderDifficulty.ts` |
-| Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx`    |
-| One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`       |
-| The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`       |
-| Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`                  |
+| What                                                                     | File                                           |
+| :----------------------------------------------------------------------- | :--------------------------------------------- |
+| The rules: parts, the map, judging, moves, hints, results, picking       | `lib/jyutpingLadder.ts`                        |
+| Which readings of a character count                                      | `lib/acceptedReadings.ts`                      |
+| The shown character of each syllable                                     | `lib/ladderSyllables.ts`                       |
+| Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                        |
+| What the ladder records count                                            | `lib/ladderRecords.ts`                         |
+| Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx` |
+| One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`    |
+| The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`    |
+| Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`               |
 
 `jyutpingLadder.ts` holds only data and rules. All text is in `ladderMessages.ts`.
 

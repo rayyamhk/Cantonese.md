@@ -384,18 +384,13 @@ describe('JyutpingLadder', () => {
     expect(getDifficulties()).toEqual(['3 步 ✓', '4 步', '5 步']);
   });
 
-  it('should give a ladder of the saved difficulty', async () => {
+  it('should start at 3 steps on the next visit, whatever was chosen before', async () => {
     table.syllables = longerSyllables;
-    localStorage.setItem('jyutping-ladder-difficulty', '5');
-    render(<JyutpingLadder />);
+    const { unmount } = render(<JyutpingLadder />);
     await screen.findByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '5 步' }));
+    unmount();
 
-    expect(getDifficulties()).toEqual(['3 步', '4 步', '5 步 ✓']);
-    expect(getRows().at(-1)).toMatch(/最少 5 步$/);
-  });
-
-  it('should ignore a saved difficulty that is not 3, 4 or 5', async () => {
-    localStorage.setItem('jyutping-ladder-difficulty', '7');
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
@@ -413,7 +408,6 @@ describe('JyutpingLadder', () => {
     expect(getDifficulties()).toEqual(['3 步', '4 步 ✓', '5 步']);
     expect(getRows()).toEqual(rows);
     expect(screen.getByText('下一條開始改做 4 步')).toBeInTheDocument();
-    expect(localStorage.getItem('jyutping-ladder-difficulty')).toBe('4');
 
     await user.click(screen.getByRole('button', { name: '睇答案' }));
     await user.click(screen.getByRole('button', { name: '下一條' }));
@@ -447,12 +441,27 @@ describe('JyutpingLadder', () => {
     expect(getRecords()).not.toBeInTheDocument();
   });
 
-  it('should show the saved records', async () => {
-    localStorage.setItem('jyutping-ladder-records', '{"done":7,"fewest":2}');
+  it('should count afresh on the next visit', async () => {
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
+    unmount();
+
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    expect(getRecords()).toHaveTextContent('完成 7 條・最少步數 2 條');
+    expect(getRecords()).not.toBeInTheDocument();
+  });
+
+  it("should keep nothing in the browser's storage", async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await user.click(screen.getByRole('button', { name: '4 步' }));
+    await finish();
+
+    expect(localStorage).toHaveLength(0);
   });
 
   it('should count a ladder done in par steps without 提示', async () => {

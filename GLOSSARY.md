@@ -93,7 +93,7 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps ladder records instead.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder counts ladder records instead, for one visit only.
 _Avoid_: High score
 
 **Jyutping ladder**:
@@ -121,7 +121,7 @@ How long a ladder has taken (時間), from when it shows until it ends. Shown wh
 _Avoid_: Score, record time
 
 **Ladder records**:
-How many ladders the reader has done, and how many of those in par steps without 提示, kept in their browser and nowhere else. A ladder ended with 睇答案 counts for neither.
+How many ladders the reader has done on this visit, and how many of those in par steps without 提示. Nothing is kept once they leave. A ladder ended with 睇答案 counts for neither.
 _Avoid_: Best score, stats
 
 **Accepted reading**:

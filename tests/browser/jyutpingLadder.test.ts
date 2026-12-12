@@ -246,7 +246,7 @@ test.describe('jyutping ladder', () => {
     expect(await countMovements(getBoard(page))).toBe(0);
   });
 
-  test('should keep the records after a reload, without problems', async ({
+  test('should count the records afresh after a reload, without problems', async ({
     page,
     problems,
   }) => {
@@ -263,7 +263,7 @@ test.describe('jyutping ladder', () => {
 
     await page.reload();
     await expect(getField(page)).toBeVisible();
-    await expect(records).toHaveText('完成 1 條・最少步數 1 條');
+    await expect(records).toHaveCount(0);
 
     expect(problems).toEqual([]);
   });
