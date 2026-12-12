@@ -17,17 +17,17 @@
 export const ladderSyllables: Record<string, string | null> = {
   aa1: '鴉',
   aa2: '啞',
-  aa3: '阿',
-  aa4: '呀',
+  aa3: '亞',
+  aa4: '啊',
   aa5: null, // 咓
   aai1: '唉',
   aai2: null, // 毐
-  aai3: null, // 隘 䅬 嗄 嗌 砨 賹 阨 阸 餲 伌 …（共 12 個）（建議：隘）
+  aai3: '嗌', // 隘 䅬 嗄 嗌 砨 賹 阨 阸 餲 伌 …（共 12 個）（建議：隘）
   aak1: '握',
   aak2: null, // 鈪（建議：鈪）
   aak3: null, // 軶 鈪
   aan3: null, // 晏 䳡 妟 姲 洝 騴 鴳 鷃 𠹵 暥 …（共 14 個）（建議：晏）
-  aang1: null, // 甇 甖 罃 罌 䓨
+  aang1: '罌', // 甇 甖 罃 罌 䓨
   aap3: '鴨',
   aat3: '壓',
   aat6: null, // 䦪
@@ -36,9 +36,9 @@ export const ladderSyllables: Record<string, string | null> = {
   aau3: '拗',
   ai1: null, // 繄 鷖 㙠
   ai2: '矮',
-  ai3: null, // 翳 医 嫕 屓 屭 曀 殪 瘞 瘱 縊 …（共 25 個）（建議：翳）
+  ai3: '翳',
   ak1: '喔',
-  am1: null, // 庵 菴 鵪 匎 厂 垵 媕 广 痷 盦 …（共 28 個）（建議：庵）
+  am1: '庵', // 庵 菴 鵪 匎 厂 垵 媕 广 痷 盦 …（共 28 個）（建議：庵）
   am2: null, // 唵 啽 垵 揞 晻 闇 罯 隌 黬 㽢
   am3: '暗',
   an2: null, // 䅰
@@ -46,7 +46,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ang1: '鶯',
   ang2: null, // 𬒔
   ang3: null, // 䙬
-  ap1: null, // 匎 搕 罨 罯 鰪 㔩 㷈 䞩
+  ap1: '罨', // 匎 搕 罨 罯 鰪 㔩 㷈 䞩
   at1: null, // 扤
   au1: '歐',
   au2: '嘔',
@@ -135,7 +135,7 @@ export const ladderSyllables: Record<string, string | null> = {
   bui3: '狽',
   bui5: null, // 𠁞
   bui6: '背', // 背 reads bui3 first. Others: 悖 焙 㹀 偝 唄 姵 孛 怫 …（共 17 個）
-  buk1: null, // 卜 卟 獛 虲 襮 鳪 鸔 𪋿 㓀 䃼 …（共 11 個）（建議：卜）
+  buk1: '卜', // 卜 卟 獛 虲 襮 鳪 鸔 𪋿 㓀 䃼 …（共 11 個）（建議：卜）
   buk6: '伏',
   bun1: '搬',
   bun2: '本',
@@ -144,7 +144,7 @@ export const ladderSyllables: Record<string, string | null> = {
   bung2: '捧',
   bung6: null, // 䭰 埄 埲 塜 塳 𩗴 槰 㷯
   but1: null, // 𠼭
-  but3: null, // 缽 鉢 哱 癶 砵 襏 鮁 鱍 盋 驋 …（共 13 個）（建議：缽）
+  but3: '缽',
   but6: '撥',
   caa1: '差',
   caa2: null, // 鑔 䊬
@@ -159,14 +159,14 @@ export const ladderSyllables: Record<string, string | null> = {
   caak6: '賊',
   caam1: '參',
   caam2: '慘',
-  caam3: null, // 懺 杉 讖 儳 摲 旵 懴 檆 䱿 忏（建議：懺）
+  caam3: '懺',
   caam4: '慚',
   caam5: null, // 㔆 劖
   caan1: '餐',
   caan2: '產',
   caan3: '燦',
   caan4: '殘',
-  caang1: null, // 傖 撐 瞠 撑 棦 橕 牚 琤 罉 鎗 …（共 16 個）（建議：撐）
+  caang1: '撐', // 傖 撐 瞠 撑 棦 橕 牚 琤 罉 鎗 …（共 16 個）（建議：撐）
   caang2: '橙',
   caang3: '撐',
   caang4: null, // 倀 埩 掁 揨 撜 朾 棖 檙 鍠 鏳 …（共 15 個）
@@ -182,9 +182,9 @@ export const ladderSyllables: Record<string, string | null> = {
   cai3: '切',
   cai4: '齊',
   cai5: null, // 璾 薺 鱭 萕
-  cak1: null, // 惻 畟 墄 䔴（建議：惻）
+  cak1: '惻', // 惻 畟 墄 䔴（建議：惻）
   cam1: '侵',
-  cam2: null, // 傖 寢 噆 墋 寑 曋 梫 磣 贂 踸 …（共 18 個）（建議：寢）
+  cam2: '寢', // 傖 寢 噆 墋 寑 曋 梫 磣 贂 踸 …（共 18 個）（建議：寢）
   cam3: null, // 㤈 唚 噆 𩂈 吢 抋 謲 㽩 䈜 䜟 …（共 11 個）
   cam4: '沉',
   cam5: null, // 蕈
@@ -230,7 +230,7 @@ export const ladderSyllables: Record<string, string | null> = {
   cik3: null, // 捇 蚇
   cim1: '簽',
   cim2: null, // 諂 讇（建議：諂）
-  cim3: null, // 僭 塹 暹 㟻 䃸 槧 韂 𨗴 壍 嬱 …（共 15 個）（建議：僭）
+  cim3: '僭', // 僭 塹 暹 㟻 䃸 槧 韂 𨗴 壍 嬱 …（共 15 個）（建議：僭）
   cim4: '潛',
   cim5: null, // 僭 槧
   cin1: '千',
@@ -242,7 +242,7 @@ export const ladderSyllables: Record<string, string | null> = {
   cing2: '拯',
   cing3: '稱', // 稱 reads cing1 first. Others: 秤 偁 凊 掅 碃 靘 儬 濪 …（共 10 個）
   cing4: '酲',
-  cip3: null, // 妾 呫 唼 菨 詀 謵 踥 迠 鏶 鯜 …（共 20 個）（建議：妾）
+  cip3: '妾', // 妾 呫 唼 菨 詀 謵 踥 迠 鏶 鯜 …（共 20 個）（建議：妾）
   cit3: '切',
   ciu1: '超',
   ciu2: '悄',
@@ -259,7 +259,7 @@ export const ladderSyllables: Record<string, string | null> = {
   coeng3: '唱',
   coeng4: '長',
   coet2: null, // 𠻘
-  coi1: null, // 啋（建議：啋）
+  coi1: '啋', // 啋（建議：啋）
   coi2: '彩',
   coi3: '菜',
   coi4: '材',
@@ -292,7 +292,7 @@ export const ladderSyllables: Record<string, string | null> = {
   cyun4: '全',
   cyun5: null, // 瑑
   cyut1: null, // 𠾼
-  cyut3: null, // 撮 倅 捽 椊 歠 猝 繓 踅 𢸶 酫（建議：撮）
+  cyut3: '撮', // 撮 倅 捽 椊 歠 猝 繓 踅 𢸶 酫（建議：撮）
   cyut6: null, // 𠾼
   daa1: '打',
   daa2: '打',
@@ -321,14 +321,14 @@ export const ladderSyllables: Record<string, string | null> = {
   dak1: '得',
   dak6: '特',
   dam1: null, // 䏙 揼（建議：揼）
-  dam2: null, // 丼 抌 揼 沊 澸 紞 衴 黕 瓭 㕪 …（共 12 個）
+  dam2: '揼', // 丼 抌 揼 沊 澸 紞 衴 黕 瓭 㕪 …（共 12 個）
   dam3: null, // 揼 紞 髧 𦂥
   dam4: null, // 榃
   dam6: null, // 𨂽 𧿒
   dan1: null, // 墪
-  dan2: null, // 躉 墪 𣎴 𧄌（建議：躉）
+  dan2: '躉', // 躉 墪 𣎴 𧄌（建議：躉）
   dan3: null, // 扽 撉 撴 蹾 㩐
-  dan6: null, // 燉 伅 崸 扽 炖 踲（建議：燉）
+  dan6: '燉', // 燉 伅 崸 扽 炖 踲（建議：燉）
   dang1: '燈',
   dang2: '等',
   dang3: '凳',
@@ -341,15 +341,15 @@ export const ladderSyllables: Record<string, string | null> = {
   dau2: '斗',
   dau3: '鬥',
   dau6: '豆',
-  de1: null, // 爹（建議：爹）
-  de2: null, // 嗲 襶（建議：嗲）
+  de1: '爹',
+  de2: '嗲',
   dei6: '地',
   dek2: '笛',
   dek3: null, // 趯
   dek6: null, // 篴 糴 𥣞 䨀
   deng1: '釘',
   deng2: '頂',
-  deng3: null, // 掟（建議：掟）
+  deng3: '掟', // 掟（建議：掟）
   deng6: '訂',
   deoi1: '堆',
   deoi2: null, // 㨃 䇏 頧 𢵌 𢷮 𦞙
@@ -357,7 +357,7 @@ export const ladderSyllables: Record<string, string | null> = {
   deoi6: '隊',
   deon1: '敦',
   deon6: '鈍',
-  deot1: null, // 咄 柮 胐 飿（建議：咄）
+  deot1: '咄', // 咄 柮 胐 飿（建議：咄）
   di1: '啲',
   dik1: '的',
   dik6: '滴',
@@ -489,7 +489,7 @@ export const ladderSyllables: Record<string, string | null> = {
   fung4: '縫',
   fung6: '奉',
   fut3: '闊',
-  ga3: null, // 㗎（建議：㗎）
+  ga3: '㗎', // 㗎（建議：㗎）
   ga4: null, // 嘎
   gaa1: '家',
   gaa2: '假',
@@ -510,7 +510,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gaang3: null, // 挭 浭 筻 𨁈
   gaap3: '甲',
   gaat3: null, // 呷 戛 嘠 尜 恝 揳 擖 釓 匄 戞 …（共 11 個）
-  gaat6: null, // 曱（建議：曱）
+  gaat6: '曱', // 曱（建議：曱）
   gaau1: '交',
   gaau2: '搞',
   gaau3: '教',
@@ -521,10 +521,10 @@ export const ladderSyllables: Record<string, string | null> = {
   gam1: '今',
   gam2: '噉',
   gam3: '咁',
-  gam6: null, // 㩒 撳 笒 鈙 凚 齽 㱈 䑤 䫴 䶖（建議：㩒）
+  gam6: '㩒', // 㩒 撳 笒 鈙 凚 齽 㱈 䑤 䫴 䶖（建議：㩒）
   gan1: '斤',
   gan2: '僅',
-  gan3: null, // 艮 覲 伒 呁 峎 茛 蓳 螼 靳 龩 …（共 13 個）
+  gan3: '艮', // 艮 覲 伒 呁 峎 茛 蓳 螼 靳 龩 …（共 13 個）
   gan6: '近',
   gang1: '更', // 更 reads gaang1 first. Others: 庚 粳 羹 㹴 揯 浭 秔 絚 …（共 25 個）
   gang2: '埂',
@@ -544,7 +544,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gei1: '機',
   gei2: '己',
   gei3: '記',
-  gei6: '妓',
+  gei6: '技',
   geng1: '驚',
   geng2: '頸',
   geng3: '鏡',
@@ -571,7 +571,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ging2: '境',
   ging3: '莖',
   ging6: '競', // 競 reads ging3 first. Others: 勁 痙 倞 劤 殑 誩 𠗊 曔 …（共 9 個）
-  gip1: null, // 喼（建議：喼）
+  gip1: '喼', // 喼（建議：喼）
   gip3: '劫',
   gip6: null, // 陜
   git3: '結',
@@ -580,7 +580,7 @@ export const ladderSyllables: Record<string, string | null> = {
   giu2: '繳',
   giu3: '叫',
   giu4: null, // 䱁
-  giu6: null, // 撬 嶠 㠐（建議：撬）
+  giu6: '撬', // 撬 嶠 㠐（建議：撬）
   go1: '哥',
   go2: '嗰',
   go3: '個',
@@ -612,7 +612,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gu3: '顧',
   gui2: null, // 𣪘
   gui3: null, // 䏗 䐴 椢
-  gui6: null, // 攰 癐（建議：攰）
+  gui6: '攰', // 攰 癐（建議：攰）
   guk1: '穀',
   guk6: '焗',
   gun1: '棺',
@@ -631,7 +631,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gwaai1: '乖',
   gwaai2: '拐',
   gwaai3: '怪',
-  gwaak3: null, // 摑（建議：摑）
+  gwaak3: '摑', // 摑（建議：摑）
   gwaan1: '關',
   gwaan3: '慣',
   gwaang6: null, // 俇 誆
@@ -644,7 +644,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gwan1: '軍',
   gwan2: '滾',
   gwan3: '棍',
-  gwan6: null, // 郡 珺 鵘 𨛦（建議：郡）
+  gwan6: '郡', // 郡 珺 鵘 𨛦（建議：郡）
   gwang1: '轟',
   gwang2: null, // 𡆀
   gwat1: '骨',
@@ -654,10 +654,10 @@ export const ladderSyllables: Record<string, string | null> = {
   gwi1: null, // 𪚩
   gwik1: null, // 䱛 侐 殈 洫 淢 湨 犑 狊 綌 聝 …（共 32 個）
   gwing1: null, // 䮐 冂 坰 扃 駉 冋 埛 駫 㺾
-  gwing2: null, // 炯 迥 㢠 䔛 䢛 冏 囧 扃 檾 泂 …（共 35 個）（建議：炯）
+  gwing2: '炯', // 炯 迥 㢠 䔛 䢛 冏 囧 扃 檾 泂 …（共 35 個）（建議：炯）
   gwing3: null, // 澃
   gwit1: null, // 𠵯
-  gwo1: null, // 戈 咼 堝 撾 瘑 簻 緺 薖 鐹 𠯫 …（共 14 個）（建議：戈）
+  gwo1: '戈', // 戈 咼 堝 撾 瘑 簻 緺 薖 鐹 𠯫 …（共 14 個）（建議：戈）
   gwo2: '果',
   gwo3: '過',
   gwok3: '國',
@@ -675,7 +675,7 @@ export const ladderSyllables: Record<string, string | null> = {
   haa2: null, // 吓 嗄 襾（建議：吓）
   haa3: null, // 㙈 懗
   haa4: '暇',
-  haa5: '下',
+  haa5: '吓',
   haa6: '下',
   haai1: '揩',
   haai3: null, // 噧 㖑 㰡
@@ -686,7 +686,7 @@ export const ladderSyllables: Record<string, string | null> = {
   haak3: '嚇',
   haak6: null, // 䞦 楁 垎
   haam1: null, // 䩂
-  haam2: null, // 餡 㘚 豃 闞 鬫 㦿 㺖（建議：餡）
+  haam2: '餡', // 餡 㘚 豃 闞 鬫 㦿 㺖（建議：餡）
   haam3: '喊',
   haam4: '鹹',
   haam5: null, // 檻 壏 糮 菡 豏 轞 𡐖 㺝（建議：檻）
@@ -699,7 +699,7 @@ export const ladderSyllables: Record<string, string | null> = {
   haang1: '坑',
   haang4: '行',
   haap3: '狹',
-  haap6: null, // 匣 狎 㭱 冾 匧 柙 珨 祫 笚 篋 …（共 22 個）（建議：匣）
+  haap6: '匣', // 匣 狎 㭱 冾 匧 柙 珨 祫 笚 篋 …（共 22 個）（建議：匣）
   haau1: '敲',
   haau2: '巧',
   haau3: '孝',
@@ -708,20 +708,20 @@ export const ladderSyllables: Record<string, string | null> = {
   hai1: null, // 屄 閪 㞓 𡚦
   hai2: '喺',
   hai3: null, // 㚛 㰥
-  hai4: null, // 兮 奚 谿 蹊 傒 徯 榽 螇 豯 貕 …（共 17 個）（建議：兮）
+  hai4: '兮', // 兮 奚 谿 蹊 傒 徯 榽 螇 豯 貕 …（共 17 個）（建議：兮）
   hai5: null, // 匸 奊 徯 謑 𥉐
   hai6: '係',
   hak1: '黑',
   ham1: '堪',
   ham2: '砍',
-  ham3: null, // 勘 嵌 瞰 凵 唅 埳 堿 墈 崁 歁 …（共 21 個）（建議：勘）
+  ham3: '磡', // 勘 嵌 瞰 凵 唅 埳 堿 墈 崁 歁 …（共 21 個）（建議：勘）
   ham4: '含',
   ham5: null, // 頷 撖 淊 肣 蜭 顄 蛿（建議：頷）
   ham6: '冚',
   han2: '很',
   han4: '痕',
   han6: '恨',
-  hang1: '莖', // 莖 reads ging3 first. Others: 亨 吭 哼 鏗 䃘 啈 挳 摼 …（共 26 個）（建議：亨）
+  hang1: '亨', // 莖 reads ging3 first. Others: 亨 吭 哼 鏗 䃘 啈 挳 摼 …（共 26 個）（建議：亨）
   hang2: '肯',
   hang4: '衡',
   hang5: null, // 涬
@@ -762,7 +762,7 @@ export const ladderSyllables: Record<string, string | null> = {
   hit3: '歇',
   hiu1: '僥',
   hiu2: '曉',
-  hiu3: null, // 竅 髚 㢗（建議：竅）
+  hiu3: '竅', // 竅 髚 㢗（建議：竅）
   hm1: null, // 噷
   hng1: null, // 哼
   hng6: null, // 啈
@@ -771,7 +771,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ho3: null, // 艐
   ho4: '荷',
   ho6: '賀',
-  hoe1: null, // 靴 㗾 吙 蒆 鞾（建議：靴）
+  hoe1: '靴', // 靴 㗾 吙 蒆 鞾（建議：靴）
   hoe4: null, // 㗾
   hoeng1: '香',
   hoeng2: '響',
@@ -784,8 +784,8 @@ export const ladderSyllables: Record<string, string | null> = {
   hoi6: '害',
   hok3: '殼',
   hok6: '鶴',
-  hon1: '看',
-  hon2: '刊', // 刊 reads hon1 first. Others: 侃 焊 罕 偘 刋 厂 捍 暵 …（共 16 個）
+  hon1: '刊',
+  hon2: '罕', // 刊 reads hon1 first. Others: 侃 焊 罕 偘 刋 厂 捍 暵 …（共 16 個）
   hon3: '漢',
   hon4: '寒',
   hon5: '旱',
@@ -798,7 +798,7 @@ export const ladderSyllables: Record<string, string | null> = {
   hong6: '項',
   hot3: '喝',
   hot6: null, // 曷 毼 螛 鶡 㮫 㹇 䕣 䫘
-  hou1: null, // 蒿 嚆 茠 薅 薧 髇 髛 䒵 䜰 䯌（建議：蒿）
+  hou1: '蒿', // 蒿 嚆 茠 薅 薧 髇 髛 䒵 䜰 䯌（建議：蒿）
   hou2: '好',
   hou3: '耗',
   hou4: '毫',
@@ -811,20 +811,20 @@ export const ladderSyllables: Record<string, string | null> = {
   hung4: '紅',
   hung6: null, // 訌 澒 蕻 銾 閧 闀 㶹 䜤
   hyun1: '圈',
-  hyun2: null, // 犬 䘆 咺 晅 烜 甽 畎 虇 諼 𡿨 …（共 13 個）（建議：犬）
+  hyun2: '犬', // 犬 䘆 咺 晅 烜 甽 畎 虇 諼 𡿨 …（共 13 個）（建議：犬）
   hyun3: '勸',
   hyut3: '血',
   jaa1: null, // 吔
   jaa5: '也',
-  jaa6: null, // 廿 卄（建議：廿）
-  jaai2: null, // 踹 跴（建議：踹）
+  jaa6: '廿', // 廿 卄（建議：廿）
+  jaai2: '踹', // 踹 跴（建議：踹）
   jaai5: null, // 䑂
   jaak3: null, // 猰 窫 䝟
   jaang3: null, // 𨅝 𨆪
   jaap3: null, // 擪 𡀞 𣚕
   jaau1: null, // 㕭 𠰋
   jai5: null, // 曳 孬 𠯋（建議：曳）
-  jai6: null, // 拽 㵩 勩 呭 抴 捙 枍 枻 玴 詍 …（共 29 個）（建議：拽）
+  jai6: '拽', // 拽 㵩 勩 呭 抴 捙 枍 枻 玴 詍 …（共 29 個）（建議：拽）
   jam1: '陰',
   jam2: '飲',
   jam3: '蔭',
@@ -836,8 +836,8 @@ export const ladderSyllables: Record<string, string | null> = {
   jan3: '印',
   jan4: '人',
   jan5: '引',
-  jan6: null, // 仞 刃 孕 紉 胤 軔 釁 靭 韌 匁 …（共 39 個）（建議：孕）
-  jap1: null, // 揖 泣 翕 邑 䓃 俋 唈 圔 姶 悒 …（共 30 個）（建議：揖）
+  jan6: '孕', // 仞 刃 孕 紉 胤 軔 釁 靭 韌 匁 …（共 39 個）（建議：孕）
+  jap1: '泣', // 揖 泣 翕 邑 䓃 俋 唈 圔 姶 悒 …（共 30 個）（建議：揖）
   jap6: '入',
   jat1: '一',
   jat6: '日',
@@ -853,7 +853,7 @@ export const ladderSyllables: Record<string, string | null> = {
   jeng4: '贏',
   jeoi1: null, // 嬃
   jeoi4: null, // 䬐 桵 緌 甤 䅑
-  jeoi5: null, // 蕊 擩 橤 緌 繠 蕋 蘂 蘃（建議：蕊）
+  jeoi5: '蕊', // 蕊 擩 橤 緌 繠 蕋 蘂 蘃（建議：蕊）
   jeoi6: '銳',
   jeon2: null, // 膶（建議：膶）
   jeon6: '潤',
@@ -877,32 +877,32 @@ export const ladderSyllables: Record<string, string | null> = {
   jin4: '然',
   jin5: null, // 兗 俔 嵃 巘 抁 晛 椼 沇 熯 甗 …（共 24 個）
   jin6: '現',
-  jing1: '應',
+  jing1: '英',
   jing2: '影',
   jing3: '應', // 應 reads jing1 first. Others: 褮 譍 𪈠 噟 応 軈 㒣 㣹 …（共 10 個）
   jing4: '形',
   jing5: null, // 梬 浧 矨 郢 㹵 䀴
   jing6: '認',
-  jip3: null, // 醃 擪 擫 殗 痷 饁 𩸆 嚈 鄓 餣 …（共 18 個）（建議：醃）
+  jip3: '醃', // 醃 擪 擫 殗 痷 饁 𩸆 嚈 鄓 餣 …（共 18 個）（建議：醃）
   jip6: '葉',
-  jit3: null, // 噎 謁 暍 黦 齧 䊦 䥟 䭇 𬖋（建議：噎）
+  jit3: '噎', // 噎 謁 暍 黦 齧 䊦 䥟 䭇 𬖋（建議：噎）
   jit6: '熱',
   jiu1: '腰',
   jiu2: '妖',
   jiu3: '要',
   jiu4: '謠',
-  jiu5: null, // 舀 偠 崾 抭 揄 榚 溔 皛 遶 隢 …（共 18 個）（建議：舀）
+  jiu5: '舀', // 舀 偠 崾 抭 揄 榚 溔 皛 遶 隢 …（共 18 個）（建議：舀）
   jiu6: '耀',
-  jo1: null, // 唷 喲（建議：唷）
+  jo1: '唷', // 唷 喲（建議：唷）
   joek3: '約',
   joek6: '藥',
   joeng1: '央',
-  joeng2: null, // 姎 岟 抰 柍 炴 紻 駚 䇦 䒋
+  joeng2: '抰', // 姎 岟 抰 柍 炴 紻 駚 䇦 䒋
   joeng3: null, // 䬬 詇 㿮
   joeng4: '洋',
   joeng5: '養',
   joeng6: '樣',
-  juk1: null, // 勗 旭 毓 沃 煜 郁 勖 喐 彧 戫 …（共 40 個）（建議：旭）
+  juk1: '旭', // 勗 旭 毓 沃 煜 郁 勖 喐 彧 戫 …（共 40 個）（建議：旭）
   juk6: '肉',
   jung1: '翁',
   jung2: '湧',
@@ -911,7 +911,7 @@ export const ladderSyllables: Record<string, string | null> = {
   jung6: '用',
   jyu1: '於',
   jyu2: '魚',
-  jyu3: null, // 嫗 酗 呴 喣 棜 醧 飫 饇 秗 䣱 …（共 11 個）（建議：酗）
+  jyu3: '酗', // 嫗 酗 呴 喣 棜 醧 飫 饇 秗 䣱 …（共 11 個）（建議：酗）
   jyu4: '魚',
   jyu5: '雨',
   jyu6: '預',
@@ -923,7 +923,7 @@ export const ladderSyllables: Record<string, string | null> = {
   jyun6: '願',
   jyut3: null, // 乚 噦 爇 釔 鳦 黦 妜 㜧 䆕 䆢 …（共 11 個）
   jyut6: '越',
-  kaa1: '咖', // 咖 reads gaa3 first. Others: 卡 佧 咔 揢 擖 胩 鉲 𡛨 …（共 12 個）（建議：卡）
+  kaa1: '卡', // 咖 reads gaa3 first. Others: 卡 佧 咔 揢 擖 胩 鉲 𡛨 …（共 12 個）（建議：卡）
   kaa2: null, // 跒
   kaa3: null, // 髂 胢 䯊
   kaai2: '楷',
@@ -932,7 +932,7 @@ export const ladderSyllables: Record<string, string | null> = {
   kaak1: null, // 緙
   kaak3: null, // 緙 䘔
   kaam5: null, // 檻
-  kaat1: null, // 卡 咭（建議：咭）
+  kaat1: '咭', // 卡 咭（建議：咭）
   kaat3: null, // 擖
   kaau3: '靠',
   kai1: '溪',
@@ -940,7 +940,7 @@ export const ladderSyllables: Record<string, string | null> = {
   kai3: '契',
   kak1: null, // 揢 𠸉 㩿
   kam1: '襟',
-  kam2: null, // 冚 妗 搇 𠹸 𢫏（建議：冚）
+  kam2: '冚', // 冚 妗 搇 𠹸 𢫏（建議：冚）
   kam4: '琴',
   kam5: null, // 妗
   kan4: '勤',
@@ -955,7 +955,7 @@ export const ladderSyllables: Record<string, string | null> = {
   kau4: '球',
   kau5: '舅',
   ke1: null, // 𡲢
-  ke2: null, // 茄 拁 𨔽 㧝（建議：茄）
+  ke2: '茄', // 茄 拁 𨔽 㧝（建議：茄）
   ke4: '騎',
   kei1: '畸',
   kei2: null, // 䄎 𨀣
@@ -969,13 +969,13 @@ export const ladderSyllables: Record<string, string | null> = {
   keoi5: '佢',
   keu4: null, // 𠵇
   kik1: null, // 揢 𠽤 𢲈 欫 缼
-  kim4: null, // 坩 箝 鈐 鉗 黔 仱 岒 忴 拑 羬 …（共 15 個）（建議：鉗）
+  kim4: '鉗', // 坩 箝 鈐 鉗 黔 仱 岒 忴 拑 羬 …（共 15 個）（建議：鉗）
   kin2: null, // 㨴
   kin3: null, // 菣
-  kin4: null, // 虔 墘 掮 揵 榩 騝 鰬 乹 㓺 㨜 …（共 11 個）（建議：虔）
+  kin4: '虔', // 虔 墘 掮 揵 榩 騝 鰬 乹 㓺 㨜 …（共 11 個）（建議：虔）
   king1: '傾',
   king2: null, // 頃 䔛 廎 漀 謦 㩩 䯧（建議：頃）
-  king4: null, // 擎 瓊 鯨 㯳 㼇 剠 勍 嬛 惸 憌 …（共 35 個）（建議：擎）
+  king4: '擎', // 擎 瓊 鯨 㯳 㼇 剠 勍 嬛 惸 憌 …（共 35 個）（建議：擎）
   kip1: null, // 𥈲
   kit3: '揭',
   kiu2: null, // 轎 蹻（建議：轎）
@@ -998,12 +998,12 @@ export const ladderSyllables: Record<string, string | null> = {
   kong2: null, // 忼 儣 㢜
   kong3: '抗',
   kong4: null, // 抂 鵟 忹 軖 㾠
-  ku1: null, // 笟 箍 箛 篐 圐 㗄（建議：箍）
+  ku1: '箍', // 笟 箍 箛 篐 圐 㗄（建議：箍）
   kui2: '潰',
   kui3: null, // 儈 劊 廥 憒 旝 槶 澮 禬 聵 蔮 …（共 14 個）
   kuk1: '曲',
   kung4: '窮',
-  kut3: '括', // 括 reads gwaat3 first. Others: 豁 䒷 姡 懖 栝 泧 濊 眓 …（共 24 個）
+  kut3: '豁', // 括 reads gwaat3 first. Others: 豁 䒷 姡 懖 栝 泧 濊 眓 …（共 24 個）
   kwaa1: '誇',
   kwaa2: null, // 侉 骻 咵 㡁
   kwaa3: null, // 挎 胯 舿 骻
@@ -1018,7 +1018,7 @@ export const ladderSyllables: Record<string, string | null> = {
   kwai3: null, // 䰎 媿 硊 觖 騩 尯 䯣
   kwai4: '攜',
   kwai5: '愧',
-  kwan1: null, // 坤 崑 昆 琨 囷 堃 堒 峮 晜 焜 …（共 34 個）（建議：坤）
+  kwan1: '昆', // 坤 崑 昆 琨 囷 堃 堒 峮 晜 焜 …（共 34 個）（建議：坤）
   kwan2: '菌',
   kwan3: '困',
   kwan4: '群',
@@ -1032,16 +1032,16 @@ export const ladderSyllables: Record<string, string | null> = {
   kwong4: '狂',
   kyun4: '權',
   kyut3: '決',
-  la3: null, // 嘞（建議：嘞）
+  la3: '嘞', // 嘞（建議：嘞）
   la4: null, // 嚹
-  laa1: null, // 啦 砬 鞡 磖 㖸 𤰚（建議：啦）
-  laa2: null, // 揦 𢲡（建議：揦）
+  laa1: '啦', // 啦 砬 鞡 磖 㖸 𤰚（建議：啦）
+  laa2: '揦', // 揦 𢲡（建議：揦）
   laa3: '罅',
   laa4: null, // 嚹
   laa5: null, // 揦
   laai1: '拉',
-  laai2: null, // 舐 𦧺（建議：舐）
-  laai3: null, // 癩 藾（建議：癩）
+  laai2: '舐', // 舐 𦧺（建議：舐）
+  laai3: '癩', // 癩 藾（建議：癩）
   laai4: null, // 腉 顂 㜨 䍲
   laai5: null, // 𣧂 㜷
   laai6: '賴',
@@ -1052,7 +1052,7 @@ export const ladderSyllables: Record<string, string | null> = {
   laam4: '籃',
   laam5: '覽',
   laam6: '纜',
-  laan1: null, // 躝（建議：躝）
+  laan1: '躝', // 躝（建議：躝）
   laan2: null, // 𢦂
   laan4: '蘭',
   laan5: '懶',
@@ -1064,8 +1064,8 @@ export const ladderSyllables: Record<string, string | null> = {
   laap6: '臘',
   laat3: null, // 瘌 鬎
   laat6: '辣',
-  laau1: null, // 撈（建議：撈）
-  laau4: null, // 撈 𥒚 巙 賿 蹘 䃩 䴃
+  laau1: '撈', // 撈（建議：撈）
+  laau4: '撈', // 撈 𥒚 巙 賿 蹘 䃩 䴃
   lai2: null, // 捩 㦒 𡂖 𡅏（建議：捩）
   lai4: '嚟',
   lai5: '禮',
@@ -1073,12 +1073,12 @@ export const ladderSyllables: Record<string, string | null> = {
   lak1: null, // 㪐
   lak3: null, // 嘞
   lak6: '勒', // 勒 reads laak6 first. Others: 肋 仂 屴 扐 朸 氻 泐 玏 …（共 20 個）
-  lam1: null, // 冧 𣺉（建議：冧）
-  lam3: null, // 冧
+  lam1: '冧', // 冧 𣺉（建議：冧）
+  lam3: '冧', // 冧
   lam4: '臨',
   lam5: '凜',
   lam6: null, // 㨆
-  lan2: null, // 撚 𠹌 𨶙 𡳞
+  lan2: '𨶙', // 撚 𠹌 𨶙 𡳞
   lan4: null, // 𠹹
   lang1: null, // 舲 𠹌 㘄
   lang3: null, // 𠹌
@@ -1087,8 +1087,8 @@ export const ladderSyllables: Record<string, string | null> = {
   lap6: null, // 岦 搚 苙 鴗 𠈔 𨚪 𩶘 竔
   lat1: '甩',
   lau1: '褸',
-  lau2: null, // 摟 瘤 㚼 靵 㱙（建議：摟）
-  lau4: '樓',
+  lau2: '摟', // 摟 瘤 㚼 靵 㱙（建議：摟）
+  lau4: '流',
   lau5: '柳',
   lau6: '漏',
   le4: null, // 咧 𠻗（建議：咧）
@@ -1100,7 +1100,7 @@ export const ladderSyllables: Record<string, string | null> = {
   lek1: '叻',
   lek6: null, // 壢 癧 𠠝
   lem2: null, // 𦧷
-  leng1: null, // 僆 𡃁（建議：𡃁）
+  leng1: '𡃁', // 僆 𡃁（建議：𡃁）
   leng3: '靚',
   leng5: '領',
   leoi1: null, // 𨀤 𨂐 𧒽
@@ -1108,7 +1108,7 @@ export const ladderSyllables: Record<string, string | null> = {
   leoi5: '侶',
   leoi6: '累',
   leon1: null, // 㖥 噒
-  leon2: null, // 卵（建議：卵）
+  leon2: '卵', // 卵（建議：卵）
   leon4: '輪',
   leon5: null, // 僯 稐 撛 耣
   leon6: '論',
@@ -1116,7 +1116,7 @@ export const ladderSyllables: Record<string, string | null> = {
   leot6: '律',
   leu1: null, // 𠺫
   li1: null, // 唎 𨉖
-  lik1: null, // 瀝 礫 靂 嚦 扐 擽 櫟 櫪 濼 瓅 …（共 19 個）（建議：瀝）
+  lik1: '瀝', // 瀝 礫 靂 嚦 扐 擽 櫟 櫪 濼 瓅 …（共 19 個）（建議：瀝）
   lik6: '力',
   lim2: '簾',
   lim3: null, // 蹨
@@ -1127,12 +1127,12 @@ export const ladderSyllables: Record<string, string | null> = {
   lin4: '連',
   lin5: null, // 攆 輦 僆 摙 璉 鄻 𨃨（建議：攆）
   lin6: '練',
-  ling1: null, // 拎 㩕（建議：拎）
+  ling1: '拎', // 拎 㩕（建議：拎）
   ling2: null, // 擰（建議：擰）
   ling4: '凌',
   ling5: '嶺',
   ling6: '另',
-  lip1: null, // 𨋢 䢂（建議：𨋢）
+  lip1: '𨋢', // 𨋢 䢂（建議：𨋢）
   lip6: '獵',
   lit3: null, // 𤹐
   lit6: '烈',
@@ -1179,7 +1179,7 @@ export const ladderSyllables: Record<string, string | null> = {
   lung4: '籠',
   lung5: '籠', // 籠 reads lung4 first. Others: 壟 攏 隴 儱 壠 徿 篢 龓 …（共 11 個）
   lung6: '弄',
-  lyun1: null, // 攣 癵（建議：攣）
+  lyun1: '攣', // 攣 癵（建議：攣）
   lyun2: '戀',
   lyun4: '聯',
   lyun5: null, // 孌 脟 臠 纞
@@ -1208,19 +1208,19 @@ export const ladderSyllables: Record<string, string | null> = {
   maang2: null, // 蜢（建議：蜢）
   maang4: '盲',
   maang5: '猛',
-  maang6: null, // 孟 䓝 𠗠（建議：孟）
+  maang6: '孟', // 孟 䓝 𠗠（建議：孟）
   maat3: '抹',
   maat6: null, // 袜 韈 韤
   maau1: '貓',
   maau4: '茅',
   maau5: '牡',
   maau6: '貌',
-  mai1: null, // 咪 劘（建議：咪）
+  mai1: '咪', // 咪 劘（建議：咪）
   mai3: null, // 襼
   mai4: '迷',
   mai5: '米',
   mai6: null, // 咪 袂 㜆（建議：袂）
-  mak1: null, // 嘜 嚜（建議：嘜）
+  mak1: '嘜', // 嘜 嚜（建議：嘜）
   mak2: null, // 癦 𦢓
   mak6: '脈',
   mam1: null, // 𩜠
@@ -1230,14 +1230,14 @@ export const ladderSyllables: Record<string, string | null> = {
   man4: '紋',
   man5: '吻',
   man6: '問',
-  mang1: null, // 䫤 掹 擝 𠵼（建議：掹）
+  mang1: '掹', // 䫤 掹 擝 𠵼（建議：掹）
   mang2: null, // 忟 𢛴 𤷪
   mang3: null, // 掹 㟿
   mang4: '萌',
   mang6: null, // 顭 㜴
   mat1: '乜',
   mat6: '密',
-  mau1: null, // 踎（建議：踎）
+  mau1: '踎', // 踎（建議：踎）
   mau4: '牟',
   mau5: '某',
   mau6: '茂',
@@ -1258,7 +1258,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ming4: '明',
   ming5: '冥',
   ming6: '命', // 命 reads meng6 first. Others: 暝 詺 𠵴 掵 椧 䒌
-  mit1: null, // 搣（建議：搣）
+  mit1: '搣', // 搣（建議：搣）
   mit6: '滅',
   miu2: '廟',
   miu4: '苗',
@@ -1270,7 +1270,7 @@ export const ladderSyllables: Record<string, string | null> = {
   mo5: null, // 懡 䩋
   mo6: null, // 塺 礳 耱 藦
   mok1: '剝',
-  mok2: null, // 膜（建議：膜）
+  mok2: '膜', // 膜（建議：膜）
   mok6: '莫',
   mong1: '芒',
   mong4: '茫',
@@ -1292,8 +1292,8 @@ export const ladderSyllables: Record<string, string | null> = {
   mun4: '門',
   mun5: '滿',
   mun6: '悶',
-  mung1: null, // 檬（建議：檬）
-  mung2: null, // 懵 幪 蠓（建議：懵）
+  mung1: '檬', // 檬（建議：檬）
+  mung2: '懵', // 懵 幪 蠓（建議：懵）
   mung4: '朦',
   mung5: null, // 幪 懞 蠓 懜 䏵 䲛
   mung6: '夢',
@@ -1313,7 +1313,7 @@ export const ladderSyllables: Record<string, string | null> = {
   naam1: null, // 柟
   naam3: null, // 𨂾
   naam4: '南',
-  naam5: null, // 淰 湳 腩 萳 蝻 㵜 䈒 䊖（建議：腩）
+  naam5: '腩', // 淰 湳 腩 萳 蝻 㵜 䈒 䊖（建議：腩）
   naam6: null, // 婻
   naan3: null, // 𢺋 𧕴
   naan4: '難',
@@ -1331,11 +1331,11 @@ export const ladderSyllables: Record<string, string | null> = {
   nak1: null, // 𪙛
   nak6: null, // 疒 䅞 䎪 䭆
   nam1: null, // 𥻚
-  nam2: null, // 惗 諗（建議：諗）
+  nam2: '諗', // 惗 諗（建議：諗）
   nam4: null, // 䋻 焾 煁 腍
   nam5: null, // 稔 拰 腍 䄒
   nam6: null, // 婻 𡀝 𦛚 𥈶
-  nan2: null, // 撚 涊
+  nan2: '撚', // 撚 涊
   nan4: null, // 囜
   nang3: null, // 褦 𠹌
   nang4: '能',
@@ -1343,14 +1343,14 @@ export const ladderSyllables: Record<string, string | null> = {
   nap6: null, // 𣲷 𥹉 㵫
   nat1: null, // 嫐
   nat6: null, // 肭 呐
-  nau1: null, // 嬲（建議：嬲）
+  nau1: '嬲', // 嬲（建議：嬲）
   nau2: '扭',
   nau4: null, // 峱 㖻 㝹 䨲
   nau5: null, // 杻 炄 狃 禸 粈 莥 啂 㜌 㳶 㺲 …（共 11 個）
   nau6: null, // 䋴 檽 獳 糅 羺 耨 腬 鎒 𧂭 槈 …（共 13 個）
   ne1: '呢',
   nei1: '呢', // 呢 reads ne1 first. Others: 𨉖
-  nei4: null, // 妮 尼 彌 瀰 㞾 伲 屔 怩 祢 秜 …（共 23 個）（建議：妮）
+  nei4: '彌', // 妮 尼 彌 瀰 㞾 伲 屔 怩 祢 秜 …（共 23 個）（建議：妮）
   nei5: '你',
   nei6: '膩',
   neng2: null, // 𠽒
@@ -1359,7 +1359,7 @@ export const ladderSyllables: Record<string, string | null> = {
   neoi5: '女',
   neoi6: null, // 錗 㨅 㵖 呐
   neot6: null, // 抐 肭 豽 貀 袦 㕯 䖓 䟜 呐
-  ng4: null, // 吳 吾 梧 蜈 娪 峿 洖 浯 珸 禑 …（共 30 個）（建議：吳）
+  ng4: '吳', // 吳 吾 梧 蜈 娪 峿 洖 浯 珸 禑 …（共 30 個）（建議：吳）
   ng5: '午',
   ng6: '誤',
   ngaa1: '雅',
@@ -1368,21 +1368,21 @@ export const ladderSyllables: Record<string, string | null> = {
   ngaa6: null, // 訝 掗 犽 砑 迓 齖 𦜖 𧧝 閕（建議：訝）
   ngaai1: null, // 𠊎
   ngaai4: '捱',
-  ngaai6: null, // 刈 艾 乂 娾 譺 餀 騃 鴱 芆 苅 …（共 19 個）（建議：艾）
+  ngaai6: '艾', // 刈 艾 乂 娾 譺 餀 騃 鴱 芆 苅 …（共 19 個）（建議：艾）
   ngaak1: '呃',
   ngaak6: '額',
   ngaam1: '啱',
   ngaam4: '岩',
   ngaan4: '顏',
   ngaan5: '眼',
-  ngaan6: null, // 贋 雁 贗 鴈 𪆒 偐 軅 鳫（建議：雁）
+  ngaan6: '雁', // 贋 雁 贗 鴈 𪆒 偐 軅 鳫（建議：雁）
   ngaang6: '硬',
   ngaap3: null, // 擪
   ngaat3: null, // 餲
   ngaat6: null, // 囓 扤 歺 聐 齕 齧 㩵 䦪
   ngaau1: null, // 𢯎 𢲷 𠴳 𥅟
   ngaau3: null, // 𠴳
-  ngaau4: null, // 淆 爻 肴 崤 殽 洨 爊 笅 筊 餚 …（共 14 個）（建議：淆）
+  ngaau4: '淆', // 淆 爻 肴 崤 殽 洨 爊 笅 筊 餚 …（共 14 個）（建議：淆）
   ngaau5: '咬',
   ngai1: null, // 𠱓 𠼮
   ngai4: '危',
@@ -1393,7 +1393,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ngam4: null, // 唅 啽 扲 撢 玵 雸 䜙
   ngam5: null, // 㜝
   ngam6: null, // 喑 䯥
-  ngan1: null, // 奀（建議：奀）
+  ngan1: '奀', // 奀（建議：奀）
   ngan2: null, // 䅰
   ngan3: null, // 䟴
   ngan4: '銀',
@@ -1401,7 +1401,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ngap1: '噏',
   ngap6: null, // 喦 岋 歞 砐 硆 礘 魥 㱞 䑥 䑪
   ngat1: null, // 扤
-  ngat6: null, // 兀 屹 疙 訖 迄 仡 卼 圪 屼 忔 …（共 31 個）（建議：兀）
+  ngat6: '兀', // 兀 屹 疙 訖 迄 仡 卼 圪 屼 忔 …（共 31 個）（建議：兀）
   ngau1: '鈎',
   ngau4: '牛',
   ngau5: '藕',
@@ -1422,7 +1422,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ngong6: null, // 戇 戅 枊
   ngot6: null, // 㖖 䯵
   ngou1: null, // 擙
-  ngou4: null, // 嗷 敖 熬 翱 翺 聱 遨 鏖 鼇 厫 …（共 35 個）（建議：嗷）
+  ngou4: '嗷', // 嗷 敖 熬 翱 翺 聱 遨 鏖 鼇 厫 …（共 35 個）（建議：嗷）
   ngou6: '傲',
   ni1: '呢', // 呢 reads ne1 first. Others: 𨉖
   ni4: null, // 抳
@@ -1436,20 +1436,20 @@ export const ladderSyllables: Record<string, string | null> = {
   nin1: null, // 脌 𢆡
   nin2: null, // 棯 簐 跈 㞋 㮟 䟢
   nin4: '年',
-  nin5: null, // 碾 涊 躎 𨃨（建議：碾）
+  nin5: '碾', // 碾 涊 躎 𨃨（建議：碾）
   nin6: null, // 姩 晛 榐 㬗 㲽
   ning1: null, // 拎 𢴕
   ning4: '寗',
   ning5: null, // 橣 矃 䔭
   ning6: '濘',
   nip1: null, // 鎳 𠱃（建議：鎳）
-  nip6: '捏',
+  nip6: '鎳',
   nit6: null, // 𣵀 圼 㖏 㘿 䂼
   niu1: null, // 㭂 嫋 𩯊
   niu4: null, // 嬲
   niu5: '鳥',
   niu6: '尿',
-  no4: null, // 挪 儺 挼 捼 撋 梛 橠 㔮 㛂 㰙（建議：挪）
+  no4: '挪', // 挪 儺 挼 捼 撋 梛 橠 㔮 㛂 㰙（建議：挪）
   no5: null, // 娜 橠 袲 𦶦 雫 㡅
   no6: '懦',
   noek6: null, // 蹃
@@ -1462,7 +1462,7 @@ export const ladderSyllables: Record<string, string | null> = {
   nong4: '囊',
   nong5: null, // 忀 擃 攮 曩 灢 躟 㶞
   nong6: null, // 齉 儾 㚂 𧟘
-  nou4: null, // 呶 奴 帑 駑 夒 孥 峱 猱 獶 砮 …（共 17 個）（建議：奴）
+  nou4: '奴', // 呶 奴 帑 駑 夒 孥 峱 猱 獶 砮 …（共 17 個）（建議：奴）
   nou5: '腦',
   nou6: '怒',
   nuk1: null, // 朒
@@ -1474,9 +1474,9 @@ export const ladderSyllables: Record<string, string | null> = {
   nyun5: '暖',
   nyun6: '嫩',
   o1: '屙',
-  o2: null, // 哦 婀 嚄 妸 猗（建議：哦）
-  o3: '啊', // 啊 reads aa3 first
-  o4: null, // 哦
+  o2: '哦', // 哦 婀 嚄 妸 猗（建議：哦）
+  o3: null, // 啊 reads aa3 first
+  o4: '哦', // 哦
   oet1: null, // 𠰲
   oi1: '哀',
   oi2: '曖',
@@ -1490,7 +1490,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ou1: null, // 爊 鏕 𨭤 㩠 䥝
   ou2: null, // 襖 媼 蝹 袄 郩 镺 䯠 䴈 䴠 𩼈 …（共 11 個）（建議：襖）
   ou3: '澳',
-  paa1: null, // 葩 趴 舥 蚆 跁 妑 皅 䔤 䯲（建議：趴）
+  paa1: '趴', // 葩 趴 舥 蚆 跁 妑 皅 䔤 䯲（建議：趴）
   paa2: '扒',
   paa3: '怕',
   paa4: '爬',
@@ -1530,7 +1530,7 @@ export const ladderSyllables: Record<string, string | null> = {
   pe1: null, // 啤 𠵿
   pe5: null, // 䠋
   pei1: '披',
-  pei2: null, // 仳 痞 鄙 吡 嚭 圮 庀 疕 秠 脴 …（共 16 個）（建議：鄙）
+  pei2: '鄙', // 仳 痞 鄙 吡 嚭 圮 庀 疕 秠 脴 …（共 16 個）（建議：鄙）
   pei3: '屁',
   pei4: '皮',
   pei5: '被', // 被 reads bei6 first. Others: 婢 圮 庳 鞁 䤏
@@ -1554,8 +1554,8 @@ export const ladderSyllables: Record<string, string | null> = {
   piu1: '飄',
   piu2: null, // 皫 醥 麃 㵱
   piu3: '票',
-  piu4: null, // 剽 嫖 瓢 淲 滮 瀌 薸 螵 闝 㯱 …（共 12 個）（建議：瓢）
-  piu5: null, // 剽 瞟 鰾 僄 慓 摽 殍 皫 縹 莩 …（共 13 個）（建議：瞟）
+  piu4: '嫖', // 剽 嫖 瓢 淲 滮 瀌 薸 螵 闝 㯱 …（共 12 個）（建議：瓢）
+  piu5: '剽', // 剽 瞟 鰾 僄 慓 摽 殍 皫 縹 莩 …（共 13 個）（建議：瞟）
   po1: '棵', // 棵 reads fo2 first. Others: 岥 樖
   po2: '叵',
   po3: '破',
@@ -1567,18 +1567,18 @@ export const ladderSyllables: Record<string, string | null> = {
   pong2: null, // 覫 䒍
   pong3: null, // 謗 嗙 挷 搒 耪 艕 炐 㕩（建議：謗）
   pong4: '旁',
-  pong5: null, // 蚌 玤 硥 耪 蛖 蜯 䂜 䎧 䖫 䰷（建議：蚌）
+  pong5: '蚌', // 蚌 玤 硥 耪 蛖 蜯 䂜 䎧 䖫 䰷（建議：蚌）
   pou1: '鋪',
   pou2: '譜',
   pou3: '舖',
   pou4: '菩',
   pou5: '抱',
-  pui1: null, // 坏 胚 㚰 坯 垺 柸 炋 衃 醅 㶨 …（共 12 個）（建議：坯）
+  pui1: '坯', // 坏 胚 㚰 坯 垺 柸 炋 衃 醅 㶨 …（共 12 個）（建議：坯）
   pui3: '配',
   pui4: '陪',
   pui5: '倍',
   puk1: '仆',
-  pun1: null, // 潘 㢖 㽃 䆺（建議：潘）
+  pun1: '潘', // 潘 㢖 㽃 䆺（建議：潘）
   pun2: null, // 翉 翸
   pun3: '判',
   pun4: '盆',
@@ -1587,7 +1587,7 @@ export const ladderSyllables: Record<string, string | null> = {
   pung1: null, // 埲 塳 㠮
   pung2: '捧', // 捧 reads bung2 first
   pung3: '碰',
-  pung4: null, // 篷 蓬 䮾 樥 熢 竼 芃 莑 鑝 韸 …（共 18 個）（建議：篷）
+  pung4: '篷', // 篷 蓬 䮾 樥 熢 竼 芃 莑 鑝 韸 …（共 18 個）（建議：篷）
   put3: '潑',
   saa1: '沙',
   saa2: '耍',
@@ -1623,7 +1623,7 @@ export const ladderSyllables: Record<string, string | null> = {
   sam1: '心',
   sam2: '沈',
   sam3: '滲',
-  sam4: null, // 岑 忱 侺 埁 愖 梣 涔 煁 笒 葚 …（共 18 個）（建議：岑）
+  sam4: '岑', // 岑 忱 侺 埁 愖 梣 涔 煁 笒 葚 …（共 18 個）（建議：岑）
   sam6: '甚',
   san1: '身',
   san2: null, // 㖘 𠱸
@@ -1653,7 +1653,7 @@ export const ladderSyllables: Record<string, string | null> = {
   sek3: '錫',
   sek6: '石',
   seng1: '聲',
-  seng2: null, // 醒（建議：醒）
+  seng2: '醒', // 醒（建議：醒）
   seng3: null, // 鉎 鍟
   seoi1: '衰',
   seoi2: '水',
@@ -1662,7 +1662,7 @@ export const ladderSyllables: Record<string, string | null> = {
   seoi5: '絮',
   seoi6: '瑞',
   seon1: '詢',
-  seon2: null, // 筍 㖘 囟 栒 榫 笋 簨 賰 鎨 𠱸 …（共 14 個）（建議：筍）
+  seon2: '筍', // 筍 㖘 囟 栒 榫 笋 簨 賰 鎨 𠱸 …（共 14 個）（建議：筍）
   seon3: '信',
   seon4: '純',
   seon5: null, // 揗 楯 碷
@@ -1683,7 +1683,7 @@ export const ladderSyllables: Record<string, string | null> = {
   sim3: null, // 掞 熌 笘 㣣
   sim4: '蟬',
   sin1: '仙',
-  sin2: null, // 癬 蘚 㧥 㭠 冼 姺 尟 尠 廯 毨 …（共 26 個）（建議：癬）
+  sin2: '冼', // 癬 蘚 㧥 㭠 冼 姺 尟 尠 廯 毨 …（共 26 個）（建議：癬）
   sin3: '線',
   sin4: null, // 亶 儃 澶 鋋
   sin5: '鱔',
@@ -1699,7 +1699,7 @@ export const ladderSyllables: Record<string, string | null> = {
   siu1: '燒',
   siu2: '小',
   siu3: '笑',
-  siu4: null, // 韶 柖 玿 芀 㲈 㸛（建議：韶）
+  siu4: '韶', // 韶 柖 玿 芀 㲈 㸛（建議：韶）
   siu6: '紹',
   so1: '梳',
   so2: '所',
@@ -1713,7 +1713,7 @@ export const ladderSyllables: Record<string, string | null> = {
   soeng4: '常',
   soeng5: '上',
   soeng6: '上',
-  soi1: null, // 腮 鰓 䚡 䰄 偲 愢 毢 毸 顋（建議：腮）
+  soi1: '腮', // 腮 鰓 䚡 䰄 偲 愢 毢 毸 顋（建議：腮）
   soi2: null, // 䈢
   sok1: null, // 㩋 𢱢 㪩 𢸳
   sok3: '塑',
@@ -1739,13 +1739,13 @@ export const ladderSyllables: Record<string, string | null> = {
   syun3: '算',
   syun4: '船',
   syun5: '吮',
-  syun6: null, // 篆 瑑 縼 腞 蔙 鏇 鐫 腨 蒃 㯀（建議：篆）
+  syun6: '篆', // 篆 瑑 縼 腞 蔙 鏇 鐫 腨 蒃 㯀（建議：篆）
   syut1: null, // 𠽌
   syut3: '雪',
   taa1: '他',
   taai1: null, // 呔 𧘹
   taai3: '太',
-  taai5: null, // 柁 舦 軚（建議：軚）
+  taai5: '軚', // 柁 舦 軚（建議：軚）
   taam1: '貪',
   taam2: null, // 僋 嗿 憳 撢 磹 菼 醓 黮
   taam3: '探',
@@ -1757,7 +1757,7 @@ export const ladderSyllables: Record<string, string | null> = {
   taan4: '彈',
   taap3: '塔',
   taap6: null, // 蹋
-  taat1: null, // 撻（建議：撻）
+  taat1: '撻', // 撻（建議：撻）
   taat3: null, // 獺 躂 韃 㒓 㿹 澾 羍 趿 迖 遢 …（共 15 個）（建議：躂）
   tai1: '梯',
   tai2: '睇',
@@ -1769,13 +1769,13 @@ export const ladderSyllables: Record<string, string | null> = {
   tam5: '氹',
   tan1: '吞',
   tan2: null, // 汆
-  tan3: null, // 褪 蹆 㖔 㧷（建議：褪）
+  tan3: '褪', // 褪 蹆 㖔 㧷（建議：褪）
   tan4: null, // 揗
   tang1: null, // 膯 鼟
   tang4: '藤',
   tap1: '佮',
   tau1: '偷',
-  tau2: null, // 㪗 唞 妵 敨 斢 紏 蘣 黈 飳 㳆 …（共 14 個）（建議：唞）
+  tau2: '唞', // 㪗 唞 妵 敨 斢 紏 蘣 黈 飳 㳆 …（共 14 個）（建議：唞）
   tau3: '透',
   tau4: '頭',
   tek3: '踢',
@@ -1785,21 +1785,21 @@ export const ladderSyllables: Record<string, string | null> = {
   teoi2: '腿',
   teoi3: '退',
   teoi4: '頹',
-  teon1: null, // 湍 䝎 啍 芚 貒 噋 猯 䵎（建議：湍）
+  teon1: '湍', // 湍 䝎 啍 芚 貒 噋 猯 䵎（建議：湍）
   teon2: null, // 墥 畽 疃 躖 䠪 䵯 𤱝
   teon3: null, // 彖 褖 湪
-  teon5: null, // 盾 楯 腯（建議：盾）
+  teon5: '盾', // 盾 楯 腯（建議：盾）
   teot1: null, // 涋 迌 䠈
   ti4: null, // 𢚖
   tik1: '剔',
   tim1: '添',
-  tim2: null, // 忝 舔 悿 掭 餂 㤁 䄼（建議：舔）
+  tim2: '舔', // 忝 舔 悿 掭 餂 㤁 䄼（建議：舔）
   tim3: null, // 掭 舑 㮇 㶺
   tim4: '甜',
-  tim5: null, // 忝 恬 扂 掭 簟 餂 驔 㶘（建議：恬）
+  tim5: '恬', // 忝 恬 扂 掭 簟 餂 驔 㶘（建議：恬）
   tim6: null, // 掭
   tin1: '天',
-  tin2: null, // 腆 靦 㙉 倎 娗 悿 晪 淟 琠 覥 …（共 16 個）（建議：腆）
+  tin2: '腆', // 腆 靦 㙉 倎 娗 悿 晪 淟 琠 覥 …（共 16 個）（建議：腆）
   tin3: null, // 琠 瑱 睼
   tin4: '田',
   tin5: null, // 殄 睓 㥏
@@ -1814,10 +1814,10 @@ export const ladderSyllables: Record<string, string | null> = {
   tiu2: null, // 宨 扚 朓 脁 趒 晀 䄪
   tiu3: '跳',
   tiu4: '條',
-  tiu5: null, // 窕 嬥 朓 窱 絩 誂 㒛 㸠（建議：窕）
+  tiu5: '窕', // 窕 嬥 朓 窱 絩 誂 㒛 㸠（建議：窕）
   to1: '拖',
   to2: null, // 撱 鵎 鰖 㟎
-  to3: null, // 唾 毤 毻 娺（建議：唾）
+  to3: '唾', // 唾 毤 毻 娺（建議：唾）
   to4: '陀',
   to5: '妥',
   toi1: '胎',
@@ -1834,7 +1834,7 @@ export const ladderSyllables: Record<string, string | null> = {
   tou3: '兔',
   tou4: '徒',
   tou5: '肚',
-  tuk1: null, // 禿 涋 痜 鵚 鋵 䛢（建議：禿）
+  tuk1: '禿', // 禿 涋 痜 鵚 鋵 䛢（建議：禿）
   tung1: '通',
   tung2: '筒',
   tung3: '痛',
@@ -1847,7 +1847,7 @@ export const ladderSyllables: Record<string, string | null> = {
   uk1: '屋',
   ung1: null, // 壅
   ung2: null, // 㧬 𡃵 𢫨
-  ung3: null, // 甕 䐥 瓮 罋 蕹 齆 䔨（建議：甕）
+  ung3: '甕', // 甕 䐥 瓮 罋 蕹 齆 䔨（建議：甕）
   waa1: '娃',
   waa2: '畫',
   waa4: '華',
@@ -1883,7 +1883,7 @@ export const ladderSyllables: Record<string, string | null> = {
   wan5: '允',
   wan6: '運',
   wang2: null, // 奣 㘢 㴄 㹙 㹚
-  wang4: null, // 宏 弘 泓 吰 宖 彋 汯 浤 竑 竤 …（共 36 個）（建議：宏）
+  wang4: '宏', // 宏 弘 泓 吰 宖 彋 汯 浤 竑 竤 …（共 36 個）（建議：宏）
   wang6: null, // 澋 撔
   wat1: '屈',
   wat6: '核',
@@ -1944,13 +1944,13 @@ export const ladderSyllables: Record<string, string | null> = {
   zaam3: null, // 湛 蘸 偡 嶃 覱 㴴 㺘（建議：湛）
   zaam6: '站',
   zaan1: null, // 㣶
-  zaan2: null, // 棧 盞 㜺 儹 昝 琖 趲 醆 驏 𥵃 …（共 15 個）（建議：棧）
+  zaan2: '棧', // 棧 盞 㜺 儹 昝 琖 趲 醆 驏 𥵃 …（共 15 個）（建議：棧）
   zaan3: '讚',
   zaan6: '賺',
   zaang1: '爭',
   zaang3: null, // 諍 䦛
   zaang6: null, // 䂻 𢹑
-  zaap3: null, // 匝 眨 砸 偛 剳 劄 咂 唼 啑 噆 …（共 25 個）（建議：匝）
+  zaap3: '匝', // 匝 眨 砸 偛 剳 劄 咂 唼 啑 噆 …（共 25 個）（建議：匝）
   zaap6: '集',
   zaat2: null, // 甴（建議：甴）
   zaat3: '紮',
@@ -1967,7 +1967,7 @@ export const ladderSyllables: Record<string, string | null> = {
   zam1: '針',
   zam2: '怎',
   zam3: '浸',
-  zam6: null, // 朕 鴆 栚 眹 酖 𠹻 㯢 㴨 㼉 䧵 …（共 12 個）（建議：朕）
+  zam6: '朕', // 朕 鴆 栚 眹 酖 𠹻 㯢 㴨 㼉 䧵 …（共 12 個）（建議：朕）
   zan1: '真',
   zan2: null, // 抮 槙 畛 眕 眹 稹 紾 縝 縥 胗 …（共 16 個）
   zan3: '振',
@@ -2003,7 +2003,7 @@ export const ladderSyllables: Record<string, string | null> = {
   zeon2: '準',
   zeon3: '進',
   zeon6: '盡',
-  zeot1: null, // 卒 怵 黜 倅 崒 憷 捽 揤 泏 焌 …（共 25 個）（建議：卒）
+  zeot1: '卒', // 卒 怵 黜 倅 崒 憷 捽 揤 泏 焌 …（共 25 個）（建議：卒）
   zep6: null, // 㗱
   zi1: '知',
   zi2: '指',
@@ -2014,7 +2014,7 @@ export const ladderSyllables: Record<string, string | null> = {
   zik6: '直',
   zim1: '尖',
   zim2: null, // 颭 䟋
-  zim3: null, // 佔 僭 僣 臢（建議：佔）
+  zim3: '佔', // 佔 僭 僣 臢（建議：佔）
   zim6: '漸',
   zin1: '煎',
   zin2: '剪',
@@ -2035,7 +2035,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ziu3: '照',
   ziu6: '召', // 召 reads ziu1 first. Others: 趙 噍 垗 摷 狣 皭 譙 鮡 …（共 13 個）
   zo2: '咗',
-  zo3: null, // 佐 詛 袏 謯 㟇 䐍 䐢（建議：佐）
+  zo3: '佐', // 佐 詛 袏 謯 㟇 䐍 䐢（建議：佐）
   zo6: '助',
   zoe1: null, // 朘 脧
   zoek3: '嚼',
