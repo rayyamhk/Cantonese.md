@@ -3,9 +3,12 @@ import type { AcceptedReadings } from './acceptedReadings';
 import {
   createLadderMap,
   findChange,
+  followPath,
+  getBranches,
   getResult,
   getRoute,
   giveUp,
+  goBackTo,
   judgeStep,
   type Ladder,
   type LadderSyllables,
@@ -46,6 +49,7 @@ const ladderAt = (syllable: string): Ladder => ({
   target: { character: '狗', syllable: 'gau2' },
   par: 3,
   steps: [],
+  paths: [],
   hint: null,
   hasUsedHint: false,
   state: 'climbing',
@@ -236,6 +240,7 @@ const startLadder = (): Ladder => ({
   target: { character: '狗', syllable: 'gau2' },
   par: 3,
   steps: [],
+  paths: [],
   hint: null,
   hasUsedHint: false,
   state: 'climbing',
@@ -299,7 +304,11 @@ describe('the ladder', () => {
     const undone = undoStep(climbed);
 
     expect(undone.steps.map(({ syllable }) => syllable)).toEqual(['gaau1']);
-    expect(undoStep(undoStep(undone))).toEqual(startLadder());
+    // Back at the start, with what was taken back kept as a path
+    expect(undoStep(undoStep(undone))).toEqual({
+      ...startLadder(),
+      paths: [climbed.steps],
+    });
   });
 
   it('should not take a step that is not one part from the last', () => {
@@ -335,6 +344,102 @@ describe('the ladder', () => {
     expect(stepped).toMatchObject({ hint: null, hasUsedHint: true });
     expect(showHint(stepped, map).hint).toBe('tone');
     expect(undoStep(showHint(stepped, map)).hint).toBeNull();
+  });
+});
+
+// From 貓 maau1, the paths below go by 交 gaau1 and 貓 maau1, or by 㐀 maau2
+// and 㐁 maau3. None of them is one part from 狗 gau2, so none ends a ladder.
+const characters = (steps: Step[]) => steps.map(({ character }) => character);
+
+describe('the paths tried', () => {
+  it('should go back to any rung, keeping the steps after it as a path', () => {
+    const climbed = ['交', '貓'].reduce(takeTyped, startLadder());
+
+    const back = goBackTo(showHint(climbed, map), 0);
+
+    expect(back.steps).toEqual([]);
+    expect(back.paths).toEqual([climbed.steps]);
+    expect(back.hint).toBeNull();
+    expect(characters(goBackTo(climbed, 1).steps)).toEqual(['交']);
+  });
+
+  it('should not go back to where it is, or past the start', () => {
+    const climbed = takeTyped(startLadder(), '交');
+
+    expect(goBackTo(climbed, 1)).toBe(climbed);
+    expect(goBackTo(climbed, 2)).toBe(climbed);
+    expect(goBackTo(climbed, -1)).toBe(climbed);
+  });
+
+  it('should show where each path tried leaves the steps', () => {
+    const first = ['交', '貓'].reduce(takeTyped, startLadder());
+    const second = ['㐀', '㐁'].reduce(takeTyped, goBackTo(first, 0));
+
+    // At the start, the first path leaves by 交
+    expect(getBranches(second, 0)).toEqual([first.steps]);
+    // Nowhere else
+    expect(getBranches(second, 1)).toEqual([]);
+    expect(getBranches(second, 2)).toEqual([]);
+  });
+
+  it('should show the paths that go on from the last rung', () => {
+    const climbed = ['交', '貓'].reduce(takeTyped, startLadder());
+
+    const back = goBackTo(climbed, 1);
+
+    expect(getBranches(back, 1)).toEqual([climbed.steps]);
+    expect(getBranches(back, 0)).toEqual([]);
+  });
+
+  it('should follow a path tried, keeping the one it leaves', () => {
+    const first = ['交', '貓'].reduce(takeTyped, startLadder());
+    const second = takeTyped(goBackTo(first, 0), '㐀');
+
+    const followed = followPath(showHint(second, map), first.steps);
+
+    expect(followed.steps).toEqual(first.steps);
+    expect(followed.hint).toBeNull();
+    // And back by the other
+    expect(getBranches(followed, 0)).toEqual([second.steps]);
+    expect(followPath(followed, second.steps).steps).toEqual(second.steps);
+  });
+
+  it('should follow only a path it has tried', () => {
+    const climbed = takeTyped(startLadder(), '交');
+
+    expect(followPath(climbed, [...climbed.steps, ...climbed.steps])).toBe(
+      climbed,
+    );
+  });
+
+  it('should lead a branch to the path that went furthest along it', () => {
+    // 交 貓, back to 交, then 交 貓 交, which holds the first
+    const first = ['交', '貓'].reduce(takeTyped, startLadder());
+    const second = ['貓', '交'].reduce(takeTyped, goBackTo(first, 1));
+    const third = takeTyped(goBackTo(second, 0), '㐀');
+
+    expect(getBranches(third, 0)).toEqual([second.steps]);
+  });
+
+  it('should keep no path that a longer one already holds', () => {
+    const climbed = ['交', '貓'].reduce(takeTyped, startLadder());
+
+    // Back to 交, then on by 貓 again, then back to the start
+    const again = takeTyped(goBackTo(climbed, 1), '貓');
+    expect(goBackTo(again, 0).paths).toEqual([climbed.steps]);
+    const shorter = goBackTo(goBackTo(climbed, 1), 0);
+    expect(shorter.paths).toEqual([climbed.steps]);
+  });
+
+  it('should change no paths once done or given up', () => {
+    const climbed = takeTyped(startLadder(), '交');
+    const done = takeTyped(climbed, '搞');
+    const givenUp = giveUp(climbed);
+
+    for (const over of [done, givenUp]) {
+      expect(goBackTo(over, 0)).toBe(over);
+      expect(followPath(over, [])).toBe(over);
+    }
   });
 });
 
@@ -551,6 +656,7 @@ describe('pickLadder', () => {
         expect(ladder).toMatchObject({
           par: difficulty,
           steps: [],
+          paths: [],
           hint: null,
           hasUsedHint: false,
           state: 'climbing',

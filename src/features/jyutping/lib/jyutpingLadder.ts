@@ -137,7 +137,11 @@ export type Ladder = {
   target: Rung;
   par: number; // The fewest steps it can be done in
   steps: Step[];
-  hint: Part | null; // What 提示 named, until the next step or 撤回
+  // The paths left by going back, each from the start, the newest first. None
+  // is the beginning of another, so together they make a tree of what was
+  // tried. Kept only for this ladder.
+  paths: Step[][];
+  hint: Part | null; // What 提示 named, until the next step or going back
   hasUsedHint: boolean;
   state: 'climbing' | 'done' | 'givenUp';
 };
@@ -211,11 +215,70 @@ export const takeStep = (ladder: Ladder, step: Step): Ladder => {
   };
 };
 
-// 撤回: removes the last step, which costs nothing
-export const undoStep = (ladder: Ladder): Ladder =>
-  ladder.state === 'climbing' && ladder.steps.length > 0
-    ? { ...ladder, steps: ladder.steps.slice(0, -1), hint: null }
+const isSameRung = (a: Rung, b: Rung) =>
+  a.character === b.character && a.syllable === b.syllable;
+
+// Whether the path begins with the steps, or is them
+const beginsWith = (path: Step[], steps: Step[]) =>
+  steps.length <= path.length &&
+  steps.every((step, index) => isSameRung(step, path[index]!));
+
+// Keeps the steps being left as a path, unless a path already holds them
+const keepPath = (paths: Step[][], left: Step[]) =>
+  left.length === 0 || paths.some((path) => beginsWith(path, left))
+    ? paths
+    : [left, ...paths.filter((path) => !beginsWith(left, path))];
+
+// Goes back to the rung after the given number of steps, 0 for the start,
+// which costs nothing. The steps after it are kept as a path.
+export const goBackTo = (ladder: Ladder, length: number): Ladder =>
+  ladder.state === 'climbing' && length >= 0 && length < ladder.steps.length
+    ? {
+        ...ladder,
+        steps: ladder.steps.slice(0, length),
+        paths: keepPath(ladder.paths, ladder.steps),
+        hint: null,
+      }
     : ladder;
+
+// 撤回: goes back one step
+export const undoStep = (ladder: Ladder): Ladder =>
+  goBackTo(ladder, ladder.steps.length - 1);
+
+// Takes up a path tried before, to its end, keeping the one it leaves
+export const followPath = (ladder: Ladder, path: Step[]): Ladder =>
+  ladder.state === 'climbing' &&
+  ladder.paths.some(
+    (kept) => kept.length === path.length && beginsWith(kept, path),
+  )
+    ? {
+        ...ladder,
+        steps: path,
+        paths: keepPath(ladder.paths, ladder.steps),
+        hint: null,
+      }
+    : ladder;
+
+// The paths tried that leave the steps at the rung after the given number of
+// them, 0 for the start: one for each step they go on by, the newest. At the
+// last rung, they are the paths that went on from it.
+export const getBranches = (ladder: Ladder, length: number): Step[][] => {
+  const here = ladder.steps.slice(0, length);
+  const onward = ladder.steps[length];
+  const branches: Step[][] = [];
+  for (const path of ladder.paths) {
+    const next = path[length];
+    if (
+      next &&
+      beginsWith(path, here) &&
+      !(onward && isSameRung(next, onward)) &&
+      !branches.some((branch) => isSameRung(branch[length]!, next))
+    ) {
+      branches.push(path);
+    }
+  }
+  return branches;
+};
 
 // 睇答案: ends the ladder, not done
 export const giveUp = (ladder: Ladder): Ladder =>
@@ -400,6 +463,7 @@ const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
   target,
   par,
   steps: [],
+  paths: [],
   hint: null,
   hasUsedHint: false,
   state: 'climbing',

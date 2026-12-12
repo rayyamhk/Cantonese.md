@@ -179,6 +179,33 @@ test.describe('jyutping ladder', () => {
     await expect(getField(page)).toBeFocused();
   });
 
+  test('should go back to a rung and take up a path tried, fitting a phone', async ({
+    page,
+    problems,
+  }) => {
+    await serveLadder(page);
+    await open(page, addresses.jyutpingLadder.path);
+    await add(page, '交');
+    await add(page, '貓');
+
+    await page.getByRole('button', { name: '返去貓 maau1' }).click();
+    await expect(getRows(page)).toHaveCount(3);
+    await expect(getField(page)).toBeFocused();
+    const branch = page.getByRole('button', { name: '行過：交 gaau1・2 步' });
+    await expect(branch).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    await branch.click();
+    await expect(getRows(page)).toHaveCount(5);
+    await page.getByRole('button', { name: '返去交 gaau1' }).click();
+    await expect(getRows(page).nth(1)).toHaveText(
+      /交\s*gaau1\s*聲母 m → g\s*行過：貓 maau1/,
+    );
+    expect(await getOverflows(page)).toEqual([]);
+
+    expect(problems).toEqual([]);
+  });
+
   // The keyframes an element runs, or none
   const getAnimationName = (locator: Locator) =>
     locator.evaluate((element) => getComputedStyle(element).animationName);

@@ -112,6 +112,10 @@ _Avoid_: Component, element
 A character typed into a ladder, with its accepted reading that is one part away from the syllable above it. Once a step is one part from the target, the game adds the target as the last step, which counts too.
 _Avoid_: Move, guess
 
+**Path tried**:
+Steps a reader climbed and then went back from, by 撤回 or by tapping a rung above. Kept only for the ladder, so that the reader can take any of them up again; together they make a tree.
+_Avoid_: History, branch, checkpoint
+
 **Par**:
 The fewest steps a ladder can be done in (最少步數).
 _Avoid_: Minimum, optimum

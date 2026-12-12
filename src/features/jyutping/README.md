@@ -55,7 +55,7 @@ Both distances must match. A target whose common route is 4 steps, but which a r
 
 ## Climbing
 
-`Ladder` is plain data, and each move returns a new one: `takeStep`, `undoStep`, `showHint`, `giveUp`. Its `state` is `climbing`, then `done` or `givenUp`.
+`Ladder` is plain data, and each move returns a new one: `takeStep`, `undoStep`, `goBackTo`, `followPath`, `showHint`, `giveUp`. Its `state` is `climbing`, then `done` or `givenUp`.
 
 ### Judging a typed character
 
@@ -87,9 +87,19 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 ### Moves
 
 - **Step** (`takeStep`): adds the step. If the step is one part from the target, the game adds the target too and the ladder is `done`. The target is already on the board, so that last step asks nothing of the reader, but it still counts as a step.
-- **撤回** (`undoStep`): removes the last step. It costs nothing.
+- **撤回** (`undoStep`): goes back one step. It costs nothing.
+- **Going back** (`goBackTo`): tapping any rung above the last goes back to it, which costs nothing either. 撤回 is going back one rung.
+- **Taking up a path** (`followPath`): goes to the end of a path tried before.
 - **提示** (`showHint`): names the part to change next on a shortest route to the target. It looks for a route through common syllables first. If the reader is on a rare syllable with no way back to common ones, it uses a route through any syllable. The hint names a part, never a character, so it shows nothing rare. Using it sets `hasUsedHint`.
 - **睇答案** (`giveUp`): ends the ladder as `givenUp`.
+
+### The paths tried
+
+Going back never throws steps away. The steps left are kept in `paths`, newest first, each from the start, so together they make a tree of what the reader tried. A path that is the beginning of another is not kept, as the longer one holds it.
+
+`getBranches(ladder, length)` gives the paths that leave the current steps at the rung after `length` of them (0 for the start), one for each next step. The board shows them as chips under that rung: 另一條 above the last rung, 行過 at it. A chip shows the next step and how many steps the path goes on for, and leads to the path's end.
+
+The paths last only for the ladder: the next ladder starts with none, and once a ladder is over nothing goes back. The result counts only the steps that reached the target.
 
 `findPath` finds the routes. It runs the breadth-first search backwards from the target, then walks from the reader's syllable to whichever neighbour is one step closer.
 
@@ -141,6 +151,8 @@ In `pnpm dev` only, a line under the board shows a shortest route from the last 
 | Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx`  |
 | One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`     |
 | The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`     |
+| A rung, which goes back to it while climbing                             | `components/JyutpingLadder/RungRow.tsx`         |
+| The chips for the paths tried, under a rung                              | `components/JyutpingLadder/LadderBranches.tsx`  |
 | The route line, in development only                                      | `components/JyutpingLadder/LadderRouteLine.tsx` |
 | Fetching rime-cantonese's list and writing the readings                  | `src/scripts/update-readings.ts`                |
 

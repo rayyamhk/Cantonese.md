@@ -102,6 +102,11 @@ export const announceChoice = (steps: Step[]) => {
 
 export const announceUndo = (step: Step) => `撤回咗${describeRung(step)}。`;
 
+export const announceGoBack = (rung: Rung) => `返咗去${describeRung(rung)}。`;
+
+export const announceBranch = (last: Rung) =>
+  `轉咗去另一條路，行到${describeRung(last)}。`;
+
 // The time counts only once the ladder is done
 export const announceEnd = (
   ladder: Ladder,

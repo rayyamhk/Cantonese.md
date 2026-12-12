@@ -8,9 +8,11 @@ import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type Difficulty,
+  followPath,
   getResult,
   getRoute,
   giveUp,
+  goBackTo,
   type Judgement,
   judgeStep,
   type Ladder,
@@ -22,8 +24,10 @@ import {
   undoStep,
 } from '@/features/jyutping/lib/jyutpingLadder';
 import {
+  announceBranch,
   announceChoice,
   announceEnd,
+  announceGoBack,
   announceLadder,
   announceStep,
   announceUndo,
@@ -33,6 +37,7 @@ import {
 } from '@/features/jyutping/lib/ladderMessages';
 import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
+import { LadderBranches } from './LadderBranches';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
 import { LadderRouteLine } from './LadderRouteLine';
@@ -157,6 +162,37 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
     }
   };
 
+  // To a rung above the last, which keeps the steps after it as a path
+  const goBack = (length: number) => {
+    const after = goBackTo(ladder, length);
+    setLadder(after);
+    setJudgement(null);
+    setAnnouncement(announceGoBack(after.steps.at(-1) ?? start));
+    requestFocus('field');
+  };
+
+  // To the end of a path tried, which keeps the one it leaves
+  const follow = (path: Step[]) => {
+    const after = followPath(ladder, path);
+    setLadder(after);
+    setJudgement(null);
+    setAnnouncement(announceBranch(after.steps.at(-1) ?? start));
+    requestFocus('field');
+  };
+
+  // While climbing, a rung above the last goes back to it, and each shows the
+  // paths tried from it
+  const isClimbing = state === 'climbing';
+  const rungProps = (length: number) =>
+    isClimbing
+      ? {
+          onGoBack: length < steps.length ? () => goBack(length) : undefined,
+          children: (
+            <LadderBranches ladder={ladder} length={length} onFollow={follow} />
+          ),
+        }
+      : {};
+
   const hintAt = () => {
     const after = showHint(ladder, map);
     setLadder(after);
@@ -205,13 +241,14 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
           <LadderClock key={clock.startedAt} startedAt={clock.startedAt} />
         )}
         <ol aria-label="字梯" className="relative flex flex-col gap-2">
-          <RungRow {...start} detail="起點" />
+          <RungRow {...start} detail="起點" {...rungProps(0)} />
           {steps.map((step, index) => (
             <RungRow
               // A new step slides in, even where one was taken back
               key={`${index}:${step.syllable}`}
               {...step}
               detail={describeChange(step.change)}
+              {...rungProps(index + 1)}
               className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
             />
           ))}
