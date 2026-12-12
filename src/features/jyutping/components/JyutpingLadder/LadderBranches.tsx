@@ -24,7 +24,6 @@ export const LadderBranches = ({
   if (branches.length === 0) {
     return null;
   }
-  const label = length === ladder.steps.length ? '行過' : '另一條';
   return (
     <div className="flex flex-wrap gap-1.5 ps-17 pe-4 pb-2.5">
       {branches.map((path) => {
@@ -38,7 +37,7 @@ export const LadderBranches = ({
             onClick={() => onFollow(path)}
           >
             <IconGitBranch data-icon="inline-start" aria-hidden />
-            {label}：{character} {syllable}
+            {character} {syllable}
             {count > 1 && `・${count} 步`}
           </Button>
         );
