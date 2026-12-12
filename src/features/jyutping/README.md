@@ -120,14 +120,14 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 
 `judgeStep(ladder, readings, typed)` checks a character against the last syllable on the ladder, in this order:
 
-| Result            | When                                                 | What the reader sees                                      |
-| :---------------- | :--------------------------------------------------- | :-------------------------------------------------------- |
-| `notOneCharacter` | Not exactly one Chinese character                    | 打一個中文字                                              |
-| `noReadings`      | The character has no accepted readings               | 搵唔到呢個字嘅讀音                                        |
-| `step`            | Exactly one reading is one part away                 | The step is added                                         |
-| `choice`          | Two or more readings are one part away               | The reader picks one                                      |
-| `lazy`            | Only a 懶音 form of a reading would be one part away | Such as 「你讀 nei5，唔係 lei5。好多人將 n 讀成 l。」     |
-| `tooFar`          | No reading is one part away                          | Its readings, and that each differs in more than one part |
+| Result            | When                                                 | What the reader sees                                                                                                    |
+| :---------------- | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `notOneCharacter` | Not exactly one Chinese character                    | 打一個中文字                                                                                                            |
+| `noReadings`      | The character has no accepted readings               | 搵唔到呢個字嘅讀音                                                                                                      |
+| `step`            | Exactly one reading is one part away                 | The step is added                                                                                                       |
+| `choice`          | Two or more readings are one part away               | The reader picks one                                                                                                    |
+| `lazy`            | Only a 懶音 form of a reading would be one part away | Such as 「你讀 nei5，唔係 lei5。好多人將 n 讀成 l。」                                                                   |
+| `tooFar`          | No reading is one part away                          | Its readings, and that each differs in more than one part. With the sound of the last syllable, that it changes nothing |
 
 The input is trimmed and NFC-normalised first, so a compatibility ideograph counts as its unified character.
 

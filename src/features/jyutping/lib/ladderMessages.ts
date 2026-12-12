@@ -57,6 +57,10 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
     case 'lazy':
       return `${refusal.character}讀 ${refusal.reading}，唔係 ${refusal.form}。${describeLazySound(refusal.sound)}`;
     case 'tooFar':
+      // One with the sound of the last changes nothing, rather than too much
+      if (refusal.readings.includes(last)) {
+        return `${refusal.character}都係讀 ${last}，同上一步一樣。要改聲母、韻母或者聲調其中一樣。`;
+      }
       return `${refusal.character}讀 ${refusal.readings.join('、')}，同 ${last} 唔係只差一樣。`;
   }
 };

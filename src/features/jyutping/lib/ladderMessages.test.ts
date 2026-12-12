@@ -94,6 +94,19 @@ describe('explainRefusal', () => {
     },
   );
 
+  // It is refused for changing nothing, not for changing too much
+  it.each([
+    ['抵', ['dai2'], 'dai2', '抵都係讀 dai2'],
+    ['行', ['hang4', 'hong4'], 'hang4', '行都係讀 hang4'],
+  ])(
+    'should say that %s, read %j, sounds the same as %s',
+    (character, readings, last, reading) => {
+      expect(
+        explainRefusal({ result: 'tooFar', character, readings }, last),
+      ).toBe(`${reading}，同上一步一樣。要改聲母、韻母或者聲調其中一樣。`);
+    },
+  );
+
   it.each([
     [
       { from: 'n', to: 'l' },
