@@ -3,7 +3,6 @@ import { getFinished, saveFinished } from './finishedLadder';
 import {
   createLadder,
   createLadderMap,
-  findChange,
   giveUp,
   type Ladder,
   takeStep,
@@ -22,11 +21,7 @@ const ladder = createLadder(
 )!;
 
 const climb = (from: Ladder, character: string, syllable: string) =>
-  takeStep(from, {
-    character,
-    syllable,
-    change: findChange((from.steps.at(-1) ?? from.start).syllable, syllable)!,
-  });
+  takeStep(from, { character, syllable });
 const oneStep = climb(ladder, '交', 'gaau1');
 const done = climb(oneStep, '搞', 'gaau2');
 

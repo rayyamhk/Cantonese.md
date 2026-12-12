@@ -195,24 +195,23 @@ export const judgeStep = (
 
 // Adds a step. One part from the target, it adds the target too, which counts
 // as a step, and the ladder is done: the target is already on the board, so
-// that step would ask nothing of the reader. A step that is not one part from
+// that step would ask nothing of the reader. A rung that is not one part from
 // the last is not taken.
-export const takeStep = (ladder: Ladder, step: Step): Ladder => {
-  if (
-    ladder.state !== 'climbing' ||
-    !findChange(getLastRung(ladder).syllable, step.syllable)
-  ) {
+export const takeStep = (ladder: Ladder, rung: Rung): Ladder => {
+  const change = findChange(getLastRung(ladder).syllable, rung.syllable);
+  if (ladder.state !== 'climbing' || !change) {
     return ladder;
   }
   const { target } = ladder;
-  const change = findChange(step.syllable, target.syllable);
+  const step: Step = { ...rung, change };
+  const lastChange = findChange(step.syllable, target.syllable);
   return {
     ...ladder,
-    steps: change
-      ? [...ladder.steps, step, { ...target, change }]
+    steps: lastChange
+      ? [...ladder.steps, step, { ...target, change: lastChange }]
       : [...ladder.steps, step],
     hint: null,
-    state: change ? 'done' : 'climbing',
+    state: lastChange ? 'done' : 'climbing',
   };
 };
 

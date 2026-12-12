@@ -4,13 +4,7 @@
 // version of the game kept, counts as no ladder: the day's starts over, and
 // nothing has to be carried over.
 
-import {
-  findChange,
-  getLastRung,
-  giveUp,
-  type Ladder,
-  takeStep,
-} from './jyutpingLadder';
+import { giveUp, type Ladder, takeStep } from './jyutpingLadder';
 import { formatRung, parseRung } from './ladderSchedule';
 
 const key = 'jyutping-ladder:finished';
@@ -65,14 +59,11 @@ export const getFinished = (day: string, ladder: Ladder) => {
   }
   const { steps, time, hints } = finished;
 
-  let climbed: Ladder = { ...ladder, hintCount: hints };
-  for (const step of steps.map(parseRung)) {
-    const change = findChange(getLastRung(climbed).syllable, step.syllable);
-    // The target, which is last, joins by itself with the step before it
-    if (change && climbed.state === 'climbing') {
-      climbed = takeStep(climbed, { ...step, change });
-    }
-  }
+  // The target, which is last once done, joins by itself with the step before
+  // it, so taking it changes nothing
+  const climbed = steps
+    .map(parseRung)
+    .reduce(takeStep, { ...ladder, hintCount: hints });
   // Fewer fit where the day's ladder has been replaced since
   return climbed.steps.length === steps.length
     ? { ladder: giveUp(climbed), time }

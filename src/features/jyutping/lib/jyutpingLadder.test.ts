@@ -263,6 +263,21 @@ describe('the ladder', () => {
     expect(climbed.steps.map(({ character }) => character)).toEqual(['交']);
   });
 
+  it('should work out what a step changes', () => {
+    const climbed = takeStep(startLadder(), {
+      character: '交',
+      syllable: 'gaau1',
+    });
+
+    expect(climbed.steps).toEqual([
+      {
+        character: '交',
+        syllable: 'gaau1',
+        change: { part: 'initial', from: 'm', to: 'g' },
+      },
+    ]);
+  });
+
   it('should add the target as the last step once a step is one part from it', () => {
     const done = ['交', '搞'].reduce(takeTyped, startLadder());
 
@@ -314,13 +329,10 @@ describe('the ladder', () => {
 
   it('should not take a step that is not one part from the last', () => {
     const ladder = startLadder();
-    const step: Step = {
-      character: '搞',
-      syllable: 'gaau2',
-      change: { part: 'tone', from: '1', to: '2' },
-    };
 
-    expect(takeStep(ladder, step)).toBe(ladder);
+    expect(takeStep(ladder, { character: '搞', syllable: 'gaau2' })).toBe(
+      ladder,
+    );
   });
 
   it('should change no more once done or given up', () => {
