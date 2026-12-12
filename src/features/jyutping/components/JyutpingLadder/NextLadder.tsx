@@ -27,7 +27,7 @@ export const NextLadder = ({ day, title, onNewDay }: NextLadderProps) => {
             </Typography>
           )}
           <Typography className="tabular-nums">
-            {`下一條：${describeCountdown(getDayEnd(day) - now)}`}
+            {describeCountdown(getDayEnd(day) - now)}
           </Typography>
         </>
       )}

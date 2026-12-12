@@ -187,7 +187,7 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 Below that are the way to the next ladder and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
-`NextLadder` counts down to midnight in Hong Kong, such as 下一條：07:59:59. Once the new day begins, it says 今日嘅Ladder出咗喇！ and shows 展開新一日, which starts the new ladder.
+`NextLadder` counts down to midnight in Hong Kong, such as 下一條題目會喺07:59:59後出現. Once the new day begins, it says 今日嘅Ladder出咗喇！ and shows 展開新一日, which starts the new ladder.
 
 The page never swaps a ladder by itself. A reader still climbing at midnight keeps theirs, and gets 展開新一日 once it ends.
 

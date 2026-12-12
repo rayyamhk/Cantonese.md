@@ -74,17 +74,18 @@ export const describeTime = (time: number) => {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 };
 
-// How long until the next ladder, such as 07:59:59. A second under way counts
-// as whole, so that it never reads 00:00:00.
+// How long until the next ladder. A second under way counts as whole, so that
+// it never reads 00:00:00.
 export const describeCountdown = (time: number) => {
   const seconds = Math.ceil(time / 1000);
-  return [
+  const left = [
     Math.floor(seconds / 3600),
     Math.floor(seconds / 60) % 60,
     seconds % 60,
   ]
     .map((part) => String(part).padStart(2, '0'))
     .join(':');
+  return `下一條題目會喺${left}後出現`;
 };
 
 // Such as 第 345 題・2026年12月11日・難度 4 步

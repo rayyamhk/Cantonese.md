@@ -147,10 +147,10 @@ describe('describeTime', () => {
 
 describe('describeCountdown', () => {
   it.each([
-    [24 * 3600 * 1000, '24:00:00'],
-    [3_723_000, '01:02:03'],
+    [24 * 3600 * 1000, '下一條題目會喺24:00:00後出現'],
+    [3_723_000, '下一條題目會喺01:02:03後出現'],
     // A second under way counts
-    [999, '00:00:01'],
+    [999, '下一條題目會喺00:00:01後出現'],
   ])('should count down %i ms as %s', (time, shown) => {
     expect(describeCountdown(time)).toBe(shown);
   });

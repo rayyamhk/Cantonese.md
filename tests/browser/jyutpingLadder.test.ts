@@ -118,7 +118,7 @@ test.describe('jyutping ladder', () => {
       page.getByRole('link', { name: /讀音有錯？話我哋知/ }),
     ).toHaveAttribute('href', /template=jyutping_error.md/);
     expect(await getOverflows(page)).toEqual([]);
-    await expect(page.getByText('下一條：14:00:00')).toBeVisible();
+    await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
 
     await passMidnight(page);
     await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
@@ -370,7 +370,7 @@ test.describe('jyutping ladder', () => {
     // Over for the day, on the next visit too
     await page.reload();
     await expect(page.getByText('今日嘅Ladder玩完喇')).toBeVisible();
-    await expect(page.getByText('下一條：14:00:00')).toBeVisible();
+    await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
     await expect(getField(page)).toHaveCount(0);
     expect(await getOverflows(page)).toEqual([]);
 
