@@ -1,36 +1,15 @@
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
+import { useLadderClimb } from '@/features/jyutping/hooks/useLadderClimb';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import {
-  followPath,
-  getLastRung,
-  getResult,
-  getRoute,
-  giveUp,
-  goBackTo,
-  type Judgement,
-  judgeStep,
-  type Ladder,
-  showHint,
-  type Step,
-  takeStep,
-  undoStep,
-} from '@/features/jyutping/lib/jyutpingLadder';
+import { getRoute } from '@/features/jyutping/lib/jyutpingLadder';
 import type { LadderMap } from '@/features/jyutping/lib/ladderMap';
 import {
-  announceBranch,
-  announceChoice,
-  announceEnd,
-  announceGoBack,
-  announceStep,
-  announceUndo,
   describeChange,
   describeHint,
-  explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
 import type {
   DailyClimb,
@@ -42,14 +21,6 @@ import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
 import { LadderRouteLine } from './LadderRouteLine';
 import { RungRow } from './RungRow';
-
-// Where the focus goes after a move: back to the box, to the first reading to
-// pick, or to how the ladder ended. Enter adds a step in the box and presses a
-// button, so a ladder plays with the keyboard alone.
-type FocusTarget = 'field' | 'choice' | 'end';
-
-// When the ladder on the board showed, and how long it took once it ended
-type Clock = { startedAt: number; time?: number };
 
 type LadderBoardProps = {
   map: LadderMap;
@@ -71,103 +42,45 @@ export const LadderBoard = ({
   onOver,
   next,
 }: LadderBoardProps) => {
-  const [ladder, setLadder] = useState(firstClimb.ladder);
-  const [clock, setClock] = useState<Clock>(() => ({
-    startedAt: Date.now(),
-    time: firstClimb.time,
-  }));
-  const { day } = firstClimb;
-  const wasOver = firstClimb.ladder.state !== 'climbing';
-  const [typed, setTyped] = useState('');
-  // Why the last character was not a step, or the readings to pick from
-  const [judgement, setJudgement] = useState<Exclude<
-    Judgement,
-    { result: 'step' }
-  > | null>(null);
   const messageId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const choiceRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLParagraphElement>(null);
-  const requestFocus = useFocusRequest<FocusTarget>(
-    isFocused ? (wasOver ? 'end' : 'field') : null,
-    (target) => {
+  const {
+    climb,
+    result,
+    startedAt,
+    wasOver,
+    typed,
+    refusal,
+    choice,
+    type,
+    add,
+    take,
+    undo,
+    goBack,
+    follow,
+    askHint,
+    giveUp,
+  } = useLadderClimb({
+    map,
+    readings,
+    firstClimb,
+    isFocused,
+    onFocus: (target) => {
       const targets = { field: fieldRef, choice: choiceRef, end: endRef };
       targets[target].current?.focus();
     },
-  );
+    onAnnounce,
+    onOver,
+  });
 
+  const { ladder, time } = climb;
   const { start, target, par, steps, hint, state } = ladder;
-  const result = getResult(ladder, map); // Once it is over
-
-  // Ends a ladder, done or given up: stops the clock, and says how it ended
-  const end = (after: Ladder) => {
-    const time = Date.now() - clock.startedAt;
-    setClock({ ...clock, time });
-    onOver({ day, ladder: after, time });
-    const result = getResult(after, map);
-    return result ? announceEnd(after, result, time) : '';
-  };
-
-  const take = (step: Step) => {
-    const after = takeStep(ladder, step);
-    const isDone = after.state === 'done';
-    setLadder(after);
-    setTyped('');
-    setJudgement(null);
-    // The reader's step, and the target if the game added it
-    const added = after.steps.slice(ladder.steps.length);
-    onAnnounce(added.map(announceStep).join('') + (isDone ? end(after) : ''));
-    requestFocus(isDone ? 'end' : 'field');
-  };
-
-  const add = () => {
-    const judged = judgeStep(ladder, readings, typed);
-    if (judged.result === 'step') {
-      take(judged.step);
-      return;
-    }
-    setJudgement(judged);
-    if (judged.result === 'choice') {
-      onAnnounce(announceChoice(judged.steps));
-      requestFocus('choice');
-    } else {
-      onAnnounce(explainRefusal(judged, getLastRung(ladder).syllable));
-      requestFocus('field');
-    }
-  };
-
-  const undo = () => {
-    setLadder(undoStep(ladder));
-    setJudgement(null);
-    const taken = steps.at(-1);
-    onAnnounce(taken ? announceUndo(taken) : '');
-    // 撤回 keeps the focus until there is nothing left to take back
-    if (steps.length === 1) {
-      requestFocus('field');
-    }
-  };
-
-  // To a rung above the last, which keeps the steps after it as a path
-  const goBack = (length: number) => {
-    const after = goBackTo(ladder, length);
-    setLadder(after);
-    setJudgement(null);
-    onAnnounce(announceGoBack(getLastRung(after)));
-    requestFocus('field');
-  };
-
-  // To the end of a path tried, which keeps the one it leaves
-  const follow = (path: Step[]) => {
-    const after = followPath(ladder, path);
-    setLadder(after);
-    setJudgement(null);
-    onAnnounce(announceBranch(getLastRung(after)));
-    requestFocus('field');
-  };
+  const isClimbing = state === 'climbing';
 
   // While climbing, a rung above the last goes back to it, and each shows the
   // paths tried from it
-  const isClimbing = state === 'climbing';
   const rungProps = (length: number) =>
     isClimbing
       ? {
@@ -178,26 +91,6 @@ export const LadderBoard = ({
         }
       : {};
 
-  const hintAt = () => {
-    const after = showHint(ladder, map);
-    setLadder(after);
-    onAnnounce(after.hint ? describeHint(after.hint) : '');
-  };
-
-  const answer = () => {
-    const after = giveUp(ladder);
-    setLadder(after);
-    setTyped('');
-    setJudgement(null);
-    onAnnounce(end(after));
-    requestFocus('end');
-  };
-
-  const refusal =
-    judgement && judgement.result !== 'choice'
-      ? explainRefusal(judgement, getLastRung(ladder).syllable)
-      : null;
-
   return (
     <div className="flex flex-col gap-4">
       {/* Positioned for the confetti, and its parts too, to show above it */}
@@ -205,7 +98,7 @@ export const LadderBoard = ({
         {/* Only as the reader gets there, not on a later visit. First, so
             that the positioned parts after it show above it. */}
         {state === 'done' && !wasOver && <Confetti />}
-        {state === 'climbing' && <LadderClock startedAt={clock.startedAt} />}
+        {isClimbing && <LadderClock startedAt={startedAt} />}
         <ol aria-label="字梯" className="relative flex flex-col gap-2">
           <RungRow {...start} detail="起點" {...rungProps(0)} />
           {steps.map((step, index) => (
@@ -218,7 +111,7 @@ export const LadderBoard = ({
               className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
             />
           ))}
-          {state === 'climbing' && (
+          {isClimbing && (
             <li
               aria-hidden
               className="border-border text-muted-foreground rounded-2xl border border-dashed px-4 py-3 text-center text-sm"
@@ -232,7 +125,7 @@ export const LadderBoard = ({
           )}
         </ol>
 
-        {state === 'climbing' ? (
+        {isClimbing ? (
           <div className="relative flex flex-col gap-3">
             <form
               className="flex gap-2"
@@ -244,11 +137,7 @@ export const LadderBoard = ({
               <CharacterField
                 ref={fieldRef}
                 value={typed}
-                onChange={(event) => {
-                  setTyped(event.target.value);
-                  setJudgement(null);
-                  onAnnounce('');
-                }}
+                onChange={(event) => type(event.target.value)}
                 aria-invalid={refusal ? true : undefined}
                 // Shakes again for a refusal once the reader has typed again
                 className={refusal ? 'motion-safe:animate-shake' : undefined}
@@ -265,7 +154,7 @@ export const LadderBoard = ({
             >
               {refusal}
             </Typography>
-            {judgement?.result === 'choice' && (
+            {choice && (
               <div
                 role="group"
                 aria-labelledby={`${messageId}-choice`}
@@ -275,7 +164,7 @@ export const LadderBoard = ({
                   你諗緊邊個音？
                 </Typography>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {judgement.steps.map((step, index) => (
+                  {choice.map((step, index) => (
                     <Button
                       key={step.syllable}
                       ref={index === 0 ? choiceRef : undefined}
@@ -301,18 +190,19 @@ export const LadderBoard = ({
               >
                 撤回
               </Button>
-              <Button variant="ghost" onClick={hintAt}>
+              <Button variant="ghost" onClick={askHint}>
                 提示
               </Button>
-              <Button variant="ghost" onClick={answer}>
+              <Button variant="ghost" onClick={giveUp}>
                 睇答案
               </Button>
             </div>
           </div>
         ) : (
-          result && (
+          result &&
+          time !== undefined && (
             <LadderEnd
-              climb={{ day, ladder, time: clock.time ?? 0 }}
+              climb={{ ...climb, time }}
               result={result}
               titleRef={endRef}
               onAnnounce={onAnnounce}
@@ -322,7 +212,7 @@ export const LadderBoard = ({
         )}
       </Card>
       {/* Only in pnpm dev: the build leaves it out */}
-      {process.env.NODE_ENV === 'development' && state === 'climbing' && (
+      {process.env.NODE_ENV === 'development' && isClimbing && (
         <LadderRouteLine route={getRoute(ladder, map)} />
       )}
     </div>

@@ -179,7 +179,7 @@ The paths last only for the ladder: the next day's starts with none, and once a 
 
 ## The timer
 
-The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. The time is saved only with the finished ladder, to show again that day (see [What is kept](#what-is-kept)).
+The time is not part of the rules, so `Ladder` holds none: `useLadderClimb` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. The time is saved only with the finished ladder, to show again that day (see [What is kept](#what-is-kept)).
 
 - While climbing, `LadderClock` shows the time so far, such as 1:23, and moves on each second. It has `role="timer"`, so a screen reader reads it when asked, not each second.
 - Once done, the end shows 所需時間：1:23, and the announcement says it in words, such as 所需時間 1 分 23 秒.
@@ -279,7 +279,8 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | 分享成績                                                           | `components/JyutpingLadder/LadderShareButton.tsx`                    |
 | Loading the data and building the map                              | `components/JyutpingLadder/JyutpingLadder.tsx`                       |
 | The day's ladder, under way or finished, and the new day's         | `components/JyutpingLadder/DailyLadder.tsx`                          |
-| One ladder: the moves, the focus, the announcements, the timer     | `components/JyutpingLadder/LadderBoard.tsx`                          |
+| What each move does: the focus, the announcements, the timer       | `hooks/useLadderClimb.ts`                                            |
+| One ladder as the page shows it                                    | `components/JyutpingLadder/LadderBoard.tsx`                          |
 | The time so far, while climbing                                    | `components/JyutpingLadder/LadderClock.tsx`                          |
 | The countdown, and 展開新一日                                      | `components/JyutpingLadder/NextLadder.tsx`                           |
 | A rung, which goes back to it while climbing                       | `components/JyutpingLadder/RungRow.tsx`                              |
