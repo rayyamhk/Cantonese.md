@@ -1,0 +1,187 @@
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { buttonVariants } from '@/components/ui/Button';
+import {
+  findChange,
+  type Part,
+  type Rung,
+  type Step,
+} from '@/features/jyutping/lib/jyutpingLadder';
+import { describeChange } from '@/features/jyutping/lib/ladderMessages';
+import { cn } from '@/lib/utils';
+import { SyllableParts } from './SyllableParts';
+
+// The ladder of the demo, the example the README uses too
+const start: Rung = { character: '貓', syllable: 'maau1' };
+const target: Rung = { character: '狗', syllable: 'gau2' };
+
+const climb = (rungs: Rung[]): Step[] =>
+  rungs.map((rung, index) => ({
+    ...rung,
+    change: findChange((rungs[index - 1] ?? start).syllable, rung.syllable)!,
+  }));
+
+// 交 and 搞 are typed; 搞 is one part from 狗, so the game adds 狗
+const steps = climb([
+  { character: '交', syllable: 'gaau1' },
+  { character: '搞', syllable: 'gaau2' },
+  target,
+]);
+const typedSteps = steps.length - 1;
+
+type Frame = {
+  typed: string; // In the box
+  isPressed: boolean; // 加入
+  climbed: number; // The steps on the ladder, the target's included once done
+  time: number; // How long it shows, in milliseconds
+};
+
+const typing = (typed: string, climbed: number): Frame[] => [
+  { typed, isPressed: false, climbed, time: 700 },
+  { typed, isPressed: true, climbed, time: 250 },
+];
+
+// A character at a time: the box waits, the character comes, 加入 is pressed
+// and the step joins the ladder. Once done, it waits, then plays again.
+const frames: Frame[] = [
+  { typed: '', isPressed: false, climbed: 0, time: 1000 },
+  ...typing('交', 0),
+  { typed: '', isPressed: false, climbed: 1, time: 1600 },
+  ...typing('搞', 1),
+  { typed: '', isPressed: false, climbed: 2, time: 900 },
+  { typed: '', isPressed: false, climbed: 3, time: 3500 },
+];
+
+const reduceMotion = '(prefers-reduced-motion: reduce)';
+
+const subscribeToMotion = (onChange: () => void) => {
+  if (typeof matchMedia !== 'function') {
+    return () => {};
+  }
+  const query = matchMedia(reduceMotion);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+const isMotionReduced = () =>
+  typeof matchMedia === 'function' && matchMedia(reduceMotion).matches;
+
+// A whole ladder played on a small board, from start to target, marking the
+// part each step changes. It only shows: screen readers hear it in words.
+// With reduce motion it shows the ladder done, and keeps still.
+export const LadderDemo = () => {
+  const captionId = useId();
+  const isReduced = useSyncExternalStore(
+    subscribeToMotion,
+    isMotionReduced,
+    () => false,
+  );
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (isReduced) {
+      return;
+    }
+    const timer = setTimeout(
+      () => setIndex((index + 1) % frames.length),
+      frames[index]!.time,
+    );
+    return () => clearTimeout(timer);
+  }, [index, isReduced]);
+
+  const { typed, isPressed, climbed } = isReduced
+    ? frames.at(-1)!
+    : frames[index]!;
+  const isDone = climbed > typedSteps;
+
+  return (
+    <figure aria-labelledby={captionId} className="flex flex-col gap-2">
+      <figcaption id={captionId} className="text-sm font-medium">
+        示範
+      </figcaption>
+      <p className="sr-only">
+        由貓 maau1 行到狗 gau2：打交 gaau1，改聲母；再打搞
+        gaau2，改聲調。搞同狗只差韻母，遊戲自動加埋狗，完成。
+      </p>
+      <div
+        aria-hidden
+        className="bg-muted/30 flex flex-col gap-3 rounded-3xl p-3"
+      >
+        <ol className="flex min-h-63 flex-col gap-1.5">
+          <DemoRung {...start} detail="起點" />
+          {steps.slice(0, climbed).map((step) => (
+            <DemoRung
+              key={step.syllable}
+              {...step}
+              marked={step.change.part}
+              detail={describeChange(step.change)}
+              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+            />
+          ))}
+          {!isDone && (
+            <>
+              <li className="border-border text-muted-foreground rounded-2xl border border-dashed px-3 py-2 text-center text-xs">
+                下一步
+              </li>
+              <DemoRung {...target} detail="終點・最少 3 步" />
+            </>
+          )}
+        </ol>
+        <div className="flex h-9 items-center gap-2">
+          {isDone ? (
+            <p className="motion-safe:animate-in motion-safe:fade-in w-full text-center text-sm font-medium">
+              搞同狗只差一樣，自動完成！
+            </p>
+          ) : (
+            <>
+              <span className="border-input bg-background flex h-9 flex-1 items-center justify-center rounded-4xl border text-base">
+                {typed && (
+                  <span key={typed} className="motion-safe:animate-pop">
+                    {typed}
+                  </span>
+                )}
+                <span className="bg-foreground ms-px h-5 w-px motion-safe:animate-pulse" />
+              </span>
+              <span
+                className={cn(
+                  buttonVariants(),
+                  'h-9 transition-transform',
+                  isPressed && 'scale-90 opacity-80',
+                )}
+              >
+                加入
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </figure>
+  );
+};
+
+type DemoRungProps = Rung & {
+  detail: string;
+  marked?: Part;
+  className?: string;
+};
+
+// A rung, as the board shows it, but smaller
+const DemoRung = ({
+  character,
+  syllable,
+  detail,
+  marked,
+  className,
+}: DemoRungProps) => (
+  <li
+    className={cn(
+      'bg-muted/60 grid grid-cols-[2rem_1fr] items-center gap-3 rounded-2xl px-3 py-1.5 text-left',
+      className,
+    )}
+  >
+    <span className="text-2xl leading-none">{character}</span>
+    <span className="flex flex-col">
+      <SyllableParts syllable={syllable} marked={marked ? [marked] : []} />
+      <span className="text-muted-foreground text-xs">{detail}</span>
+    </span>
+  </li>
+);

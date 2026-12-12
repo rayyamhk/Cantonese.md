@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { addresses } from '@/lib/addresses';
 import { expect, test, waitForReact } from './fixtures';
+import { skipLadderInstructions } from './helpers';
 
 const entryFiles = fs
   .readdirSync('src/contents/idioms')
@@ -42,6 +43,7 @@ const check = expect.configure({ soft: true });
 
 pages.forEach(({ name, path, heading, status = 200 }) => {
   test(`${name} should open without problems`, async ({ page, problems }) => {
+    await skipLadderInstructions(page);
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     check(response?.status()).toBe(status);
 

@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { countMovements, open } from './helpers';
+import { countMovements, open, skipLadderInstructions } from './helpers';
 
 test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
@@ -16,6 +16,7 @@ test.describe('jyutping ladder', () => {
     await page.addInitScript(() => {
       Math.random = () => 0.7;
     });
+    await skipLadderInstructions(page);
     await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
     await page.route('**/api/accepted-readings.json', (route) =>
       route.fulfill({
@@ -206,6 +207,49 @@ test.describe('jyutping ladder', () => {
     expect(problems).toEqual([]);
   });
 
+  test('should show 點樣玩 on a first visit only, fitting a phone', async ({
+    page,
+    problems,
+  }) => {
+    await open(page, addresses.jyutpingLadder.path);
+    const dialog = page.getByRole('dialog', { name: '點樣玩' });
+    await expect(dialog).toBeVisible();
+
+    // The demo plays: 交 joins the ladder, with its initial marked
+    const demo = dialog.getByRole('figure', { name: '示範' });
+    await expect(demo.locator('li mark').first()).toHaveText('g', {
+      timeout: 4000,
+    });
+
+    // Within the screen, its own parts scrolling where it is taller
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+    expect(
+      await dialog.evaluate((element) =>
+        [...element.querySelectorAll('*')]
+          .filter((part) => !part.matches('.sr-only'))
+          .filter((part) => part.scrollWidth > part.clientWidth + 1)
+          .map((part) => part.outerHTML.slice(0, 200)),
+      ),
+    ).toEqual([]);
+    await dialog
+      .getByRole('button', { name: '開始玩' })
+      .scrollIntoViewIfNeeded();
+    await dialog.getByRole('button', { name: '開始玩' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.reload();
+    await expect(getField(page)).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: '點樣玩' }).click();
+    await expect(dialog).toBeVisible();
+
+    expect(problems).toEqual([]);
+  });
+
   // The keyframes an element runs, or none
   const getAnimationName = (locator: Locator) =>
     locator.evaluate((element) => getComputedStyle(element).animationName);
@@ -312,6 +356,7 @@ test.describe('jyutping ladder', () => {
   test('should say so when the readings fail to load, and load them on 再試', async ({
     page,
   }) => {
+    await skipLadderInstructions(page);
     let isDown = true;
     await page.route('**/api/accepted-readings.json', (route) =>
       isDown ? route.fulfill({ status: 500 }) : route.fallback(),

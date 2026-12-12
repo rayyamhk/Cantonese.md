@@ -112,6 +112,10 @@ _Avoid_: Component, element
 A character typed into a ladder, with its accepted reading that is one part away from the syllable above it. Once a step is one part from the target, the game adds the target as the last step, which counts too.
 _Avoid_: Move, guess
 
+**Ladder instructions**:
+What the 點樣玩 dialog of the Jyutping ladder shows: what counts as a step, and a whole ladder played a character at a time. It opens by itself on a reader's first visit, and the 點樣玩 button opens it again.
+_Avoid_: Tutorial, onboarding, guide
+
 **Path tried**:
 Steps a reader climbed and then went back from, by 撤回 or by tapping a rung above. Kept only for the ladder, so that the reader can take any of them up again; together they make a tree.
 _Avoid_: History, branch, checkpoint
