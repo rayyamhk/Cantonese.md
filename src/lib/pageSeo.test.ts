@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { addresses } from './addresses';
+import { addresses, bannerImageUrl } from './addresses';
 import { pageSeo, type SeoMeta } from './pageSeo';
 
 // Read like a crawler reads JSON-LD, without knowing the shape of each node
@@ -25,6 +25,20 @@ describe('pageSeo', () => {
       description: '暸解 Cantonese.md 嘅理念。',
       ogType: 'website',
     });
+  });
+
+  it('should show the banner of the site, unless the page has a picture', () => {
+    expect(aboutUs.imageUrl).toBe(bannerImageUrl);
+
+    const imageUrl = 'https://cantonese.md/assets/own.png';
+    expect(
+      pageSeo({
+        address: addresses.aboutUs,
+        title: '關於我哋',
+        description: '',
+        imageUrl,
+      }),
+    ).toMatchObject({ imageUrl });
   });
 
   it('should describe the page in JSON-LD', () => {

@@ -5,6 +5,7 @@
 
 import {
   addresses,
+  bannerImageUrl,
   githubAddresses,
   logoImageUrl,
   type Address,
@@ -21,6 +22,7 @@ export type SeoMeta = {
   title: string; // Ends with the name of the site
   description: string;
   canonicalUrl: string;
+  imageUrl: string; // For link previews
   jsonLd: {
     '@context': 'https://schema.org';
     '@graph': Record<string, unknown>[];
@@ -49,6 +51,9 @@ type PageSeoOptions = {
   address: Address;
   title: string; // Without the name of the site
   description: string;
+  // For link previews, as a PNG of 1200 × 630. The banner of the site where
+  // the page has none of its own.
+  imageUrl?: string;
   // The pages from below the home page down to this one, which is last
   breadcrumb?: Crumb[];
   // What the page is about
@@ -98,6 +103,7 @@ export const pageSeo = ({
   address,
   title: pageTitle,
   description,
+  imageUrl = bannerImageUrl,
   breadcrumb,
   mainEntity,
   article,
@@ -135,9 +141,17 @@ export const pageSeo = ({
         title,
         description,
         canonicalUrl,
+        imageUrl,
         jsonLd,
         ogType: 'article',
         ...article,
       }
-    : { title, description, canonicalUrl, jsonLd, ogType: 'website' };
+    : {
+        title,
+        description,
+        canonicalUrl,
+        imageUrl,
+        jsonLd,
+        ogType: 'website',
+      };
 };

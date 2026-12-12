@@ -213,6 +213,8 @@ Everyone has the same ladder that day, so the text never shows a character the r
 
 On a phone or a tablet the button opens the device's own menu for sharing, which lists the reader's apps. On a computer, or where that menu fails, it copies the text and says 已複製.
 
+The site is static files, so a link cannot show a result of its own. Every link to the page previews with one picture, `public/assets/jyutping_ladder_banner.png`, which `JyutpingLadderPageSeo.ts` names. It shows an example ladder, so it never goes out of date.
+
 ### What is kept
 
 `lib/finishedLadder.ts` saves the last ladder finished, done or given up, as `jyutping-ladder:finished` in `localStorage`:

@@ -87,6 +87,9 @@ export const githubAddresses = {
   profilePicture: (login: string) => `https://github.com/${login}.png?size=32`,
 };
 
+// The pictures that link previews show, each a PNG of 1200 × 630
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
+
+export const ladderBannerImageUrl = `${ORIGIN}/assets/jyutping_ladder_banner.png`;
 
 export const logoImageUrl = `${ORIGIN}/assets/brand.webp`;
