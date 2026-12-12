@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
 import type { AcceptedReadings } from './acceptedReadings';
 import {
   createLadder,
@@ -170,27 +171,6 @@ describe('judgeStep', () => {
   });
 });
 
-// A small map: 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2, and a route as short
-// through maau2, which only 㐀 reads, so the table leaves it rare. From 㐁
-// maau3, rare too, the shortest route is through it.
-const mapReadings: AcceptedReadings = {
-  貓: ['maau1'],
-  交: ['gaau1'],
-  搞: ['gaau2'],
-  狗: ['gau2'],
-  㐀: ['maau2'],
-  㐁: ['maau3'],
-  天: ['tin1'],
-};
-const mapSyllables: LadderSyllables = {
-  maau1: '貓',
-  gaau1: '交',
-  gaau2: '搞',
-  gau2: '狗',
-  tin1: '天',
-  maau2: null,
-  maau3: null,
-};
 const map = createLadderMap(mapReadings, mapSyllables);
 
 const startLadder = (): Ladder => ({
