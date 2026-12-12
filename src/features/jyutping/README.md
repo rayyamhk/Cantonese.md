@@ -105,7 +105,7 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 
 ## The timer
 
-The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. Nothing is kept: the time is shown, never saved, and the ladder records don't count it.
+The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. Nothing is kept: the time is shown, never saved.
 
 - While climbing, `LadderClock` shows the time so far, such as 1:23, and moves on each second. It has `role="timer"`, so a screen reader reads it when asked, not each second.
 - Once done, the end shows 時間 1:23, and the announcement says it in words, such as 時間 1 分 23 秒.
@@ -117,7 +117,7 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 `LadderEnd` shows the result, a link that opens a GitHub issue listing every character the ladder showed (for a reader to report a wrong reading), and 下一條.
 
-**Ladder records** (`lib/ladderRecords.ts`) count ladders done on this visit, and those done in par steps without 提示. A ladder ended with 睇答案 counts for neither. The chosen difficulty applies from the next ladder. `LadderBoard` keeps both in its state, and nothing goes in `localStorage`, so a new visit starts again at 3 steps with no records.
+The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and nothing goes in `localStorage`, so a new visit starts again at 3 steps.
 
 ## Where each piece lives
 
@@ -127,7 +127,6 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 | Which readings of a character count                                      | `lib/acceptedReadings.ts`                      |
 | The shown character of each syllable                                     | `lib/ladderSyllables.ts`                       |
 | Every word the game says, on the page and to screen readers              | `lib/ladderMessages.ts`                        |
-| What the ladder records count                                            | `lib/ladderRecords.ts`                         |
 | Loading the readings and building the map                                | `components/JyutpingLadder/JyutpingLadder.tsx` |
 | One ladder at a time: the moves, the focus, the announcements, the timer | `components/JyutpingLadder/LadderBoard.tsx`    |
 | The time so far, while climbing                                          | `components/JyutpingLadder/LadderClock.tsx`    |

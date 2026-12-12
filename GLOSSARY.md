@@ -93,7 +93,7 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder counts ladder records instead, for one visit only.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
 _Avoid_: High score
 
 **Jyutping ladder**:
@@ -117,12 +117,8 @@ The fewest steps a ladder can be done in (最少步數).
 _Avoid_: Minimum, optimum
 
 **Ladder time**:
-How long a ladder has taken (時間), from when it shows until it ends. Shown while climbing and once done, never kept, and not counted by the ladder records.
+How long a ladder has taken (時間), from when it shows until it ends. Shown while climbing and once done, and never kept.
 _Avoid_: Score, record time
-
-**Ladder records**:
-How many ladders the reader has done on this visit, and how many of those in par steps without 提示. Nothing is kept once they leave. A ladder ended with 睇答案 counts for neither.
-_Avoid_: Best score, stats
 
 **Accepted reading**:
 A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, or one of the site's additions. Unlike a reading, it belongs to a character, not a phrase.

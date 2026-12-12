@@ -79,7 +79,6 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 粵拼Ladder, its routes and 懶音 hints                  | `jyutping/lib/jyutpingLadder.ts`                             |
 | Which readings of a character 粵拼Ladder accepts                    | `jyutping/lib/acceptedReadings.ts`                           |
 | The syllables of 粵拼Ladder, and the character it shows for each    | `jyutping/lib/ladderSyllables.ts`                            |
-| Which ladders of 粵拼Ladder its records count                       | `jyutping/lib/ladderRecords.ts`                              |
 | What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
 | Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
 

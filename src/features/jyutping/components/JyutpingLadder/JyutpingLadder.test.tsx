@@ -427,31 +427,19 @@ describe('JyutpingLadder', () => {
     expect(screen.queryByText(/^下一條開始/)).not.toBeInTheDocument();
   });
 
-  const getRecords = () => screen.queryByText(/^完成/);
   const finish = async () => {
     for (const character of ['交', '搞']) {
       await add(character);
     }
   };
 
-  it('should not show the records before a ladder is done', async () => {
+  it('should count no ladders done, in par steps or not', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    expect(getRecords()).not.toBeInTheDocument();
-  });
-
-  it('should count afresh on the next visit', async () => {
-    const { unmount } = render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
     await finish();
-    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
-    unmount();
 
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    expect(getRecords()).not.toBeInTheDocument();
+    expect(screen.queryByText(/完成/)).not.toBeInTheDocument();
   });
 
   it("should keep nothing in the browser's storage", async () => {
@@ -462,36 +450,6 @@ describe('JyutpingLadder', () => {
     await finish();
 
     expect(localStorage).toHaveLength(0);
-  });
-
-  it('should count a ladder done in par steps without 提示', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    await finish();
-
-    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
-  });
-
-  it('should count a ladder done with 提示 only as done', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-
-    await user.click(screen.getByRole('button', { name: '提示' }));
-    await finish();
-
-    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 0 條');
-  });
-
-  it('should not count a ladder given up with 睇答案', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    await finish();
-    await user.click(screen.getByRole('button', { name: '下一條' }));
-
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
-
-    expect(getRecords()).toHaveTextContent('完成 1 條・最少步數 1 條');
   });
 
   // What a screen reader hears last

@@ -30,12 +30,10 @@ import {
   describeHint,
   explainRefusal,
 } from '@/features/jyutping/lib/ladderMessages';
-import { countLadder, NO_RECORDS } from '@/features/jyutping/lib/ladderRecords';
 import { CharacterField } from './CharacterField';
 import { DifficultyPicker } from './DifficultyPicker';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
-import { LadderRecordsLine } from './LadderRecordsLine';
 import { RungRow } from './RungRow';
 
 // Where the focus goes after a move: back to the box, to the first reading to
@@ -57,9 +55,8 @@ type LadderBoardProps = {
 // only in the browser, once the readings have loaded, so that each visit gets
 // its own ladder and the page's HTML holds none.
 export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
-  // Kept only while the reader stays, as are the records
+  // Kept only while the reader stays
   const [difficulty, setDifficulty] = useState<Difficulty>(3);
-  const [records, setRecords] = useState(NO_RECORDS);
   const [ladder, setLadder] = useState(() =>
     pickLadder(map, difficulty, Math.random),
   );
@@ -119,11 +116,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
 
   const take = (step: Step) => {
     const after = takeStep(ladder, step);
-    const isDone = after.state === 'done' && ladder.state !== 'done';
-    // Counted once, by the step that finishes the ladder
-    if (isDone) {
-      setRecords(countLadder(records, after));
-    }
+    const isDone = after.state === 'done';
     setLadder(after);
     setTyped('');
     setJudgement(null);
@@ -324,7 +317,6 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
         )}
         <Status>{announcement}</Status>
       </Card>
-      <LadderRecordsLine {...records} />
     </div>
   );
 };
