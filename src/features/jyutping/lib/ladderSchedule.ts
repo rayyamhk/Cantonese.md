@@ -39,6 +39,9 @@ const getYear = (day: string) => Number(day.slice(0, 4));
 export const getDayNumber = (day: string) =>
   countDays(`${day.slice(0, 4)}-01-01`, day) + 1;
 
+export const formatRung = ({ character, syllable }: Rung) =>
+  `${character} ${syllable}`;
+
 export const parseRung = (text: string): Rung => {
   const [character = '', syllable = ''] = text.split(' ');
   return { character, syllable };

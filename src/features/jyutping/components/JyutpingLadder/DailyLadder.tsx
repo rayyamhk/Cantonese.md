@@ -4,8 +4,8 @@ import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
-  getFinishedDay,
-  markFinished,
+  getFinished,
+  saveFinished,
 } from '@/features/jyutping/lib/finishedLadder';
 import {
   createLadder,
@@ -48,14 +48,11 @@ type DailyLadderProps = {
 export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
   const openDay = (day: string) => {
     const ends = getScheduledEnds(schedule, day);
-    return {
-      day,
-      ladder: ends && createLadder(map, ...ends),
-      // One finished on an earlier visit does not show again
-      isOver: getFinishedDay() === day,
-    };
+    const ladder = ends && createLadder(map, ...ends);
+    // One finished on an earlier visit shows as it ended
+    return { day, ladder, ...(ladder && getFinished(day, ladder)) };
   };
-  const [{ day, ladder, isOver }, setOpened] = useState(() =>
+  const [{ day, ladder, time }, setOpened] = useState(() =>
     openDay(getFirstDay()),
   );
   // Not as the page opens: only a move the reader made takes the focus
@@ -69,7 +66,9 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
     const opened = openDay(getDay(Date.now()));
     setOpened(opened);
     setHasAsked(true);
-    setAnnouncement(opened.ladder ? announceLadder(opened.ladder) : '');
+    setAnnouncement(
+      opened.ladder?.state === 'climbing' ? announceLadder(opened.ladder) : '',
+    );
   };
 
   if (!ladder) {
@@ -85,26 +84,17 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
       <Typography variant="lead" className="text-center">
         {describeDay(day, ladder.par)}
       </Typography>
-      {isOver ? (
-        <Card className="mx-auto w-full max-w-md items-center px-6 text-center">
-          <NextLadder
-            day={day}
-            title="今日嘅Ladder玩完喇"
-            onNewDay={startNewDay}
-          />
-        </Card>
-      ) : (
-        <LadderBoard
-          key={day}
-          map={map}
-          readings={readings}
-          firstLadder={ladder}
-          isFocused={hasAsked}
-          onAnnounce={setAnnouncement}
-          onOver={() => markFinished(day)}
-          next={<NextLadder day={day} onNewDay={startNewDay} />}
-        />
-      )}
+      <LadderBoard
+        key={day}
+        map={map}
+        readings={readings}
+        firstLadder={ladder}
+        firstTime={time}
+        isFocused={hasAsked}
+        onAnnounce={setAnnouncement}
+        onOver={(after, taken) => saveFinished(day, after, taken)}
+        next={<NextLadder day={day} onNewDay={startNewDay} />}
+      />
       <Status>{announcement}</Status>
     </div>
   );

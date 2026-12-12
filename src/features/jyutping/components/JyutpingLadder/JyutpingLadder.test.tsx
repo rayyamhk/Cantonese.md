@@ -859,6 +859,10 @@ describe('JyutpingLadder', () => {
     expect(getField()).toHaveFocus();
   });
 
+  // What the browser keeps of the ladder finished last
+  const getKept = () =>
+    JSON.parse(localStorage.getItem('jyutping-ladder:finished')!) as unknown;
+
   it('should keep the ladder under way past midnight, and offer the new one at its end', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
@@ -876,19 +880,23 @@ describe('JyutpingLadder', () => {
     expect(getCountdown()).not.toBeInTheDocument();
     expect(getNextDay()).toBeInTheDocument();
     // So that the new day's is still to play after a reload
-    expect(localStorage.getItem('jyutping-ladder:finished')).toBe('2026-12-11');
+    expect(getKept()).toMatchObject({ day: '2026-12-11' });
   });
 
-  it("should keep only the finished day in the browser's storage", async () => {
+  it("should keep only the day's finished ladder in the browser's storage", async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await add('交');
     expect(localStorage).toHaveLength(0);
 
+    wait(83_000);
     await add('搞');
 
-    expect({ ...localStorage }).toEqual({
-      'jyutping-ladder:finished': '2026-12-11',
+    expect(localStorage).toHaveLength(1);
+    expect(getKept()).toEqual({
+      day: '2026-12-11',
+      steps: ['交 gaau1', '搞 gaau2', '狗 gau2'],
+      time: 83_000,
     });
   });
 
@@ -912,26 +920,37 @@ describe('JyutpingLadder', () => {
   });
 
   it.each([
-    ['done', finish],
-    ['given up', () => user.click(screen.getByText('睇答案'))],
+    // In more steps than par, so with the time and a shortest route
+    ['done', ['交', '貓', '交', '搞']],
+    ['given up', ['交', '睇答案']],
   ])(
-    "should say that today's is over on a visit after it is %s, and count down",
-    async (_, end) => {
+    'should show the same end on a visit after it is %s, and count down',
+    async (_, moves) => {
       const { unmount } = render(<JyutpingLadder />);
       await screen.findByRole('textbox');
-      await end();
+      wait(83_000);
+      for (const move of moves) {
+        await (move === '睇答案'
+          ? user.click(screen.getByRole('button', { name: move }))
+          : add(move));
+      }
+      const getPage = () =>
+        screen.getByRole('list', { name: '字梯' }).parentElement!.textContent;
+      const end = getPage();
+      expect(end).toContain('最短路線');
 
       visitAgain(unmount);
+      await screen.findByRole('list', { name: '字梯' });
 
-      expect(await screen.findByText('今日嘅Ladder玩完喇')).toBeInTheDocument();
+      expect(getPage()).toBe(end);
+      expect(getCountdown()).toBeInTheDocument();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-      expect(screen.queryByRole('list', { name: '字梯' })).toBeNull();
-      expect(screen.getByText(/^第 345 題/)).toBeInTheDocument();
-      expect(getCountdown()).toHaveTextContent('下一條題目會喺14:00:00後出現');
+      // As the page opens: nothing is said, thrown or focused
+      expect(getAnnouncement()).toBeEmptyDOMElement();
+      expect(hasConfetti()).toBe(false);
+      expect(document.body).toHaveFocus();
 
-      moveTo(midnight);
-      expect(screen.queryByText('今日嘅Ladder玩完喇')).not.toBeInTheDocument();
-      await user.click(getNextDay()!);
+      await startNextDay();
 
       expect(getRows()[0]).toBe('狗gau2起點');
       expect(getField()).toHaveFocus();

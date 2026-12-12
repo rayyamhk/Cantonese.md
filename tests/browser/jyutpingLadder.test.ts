@@ -369,7 +369,12 @@ test.describe('jyutping ladder', () => {
 
     // Over for the day, on the next visit too
     await page.reload();
-    await expect(page.getByText('今日嘅Ladder玩完喇')).toBeVisible();
+    await expect(page.getByText('答案', { exact: true })).toBeVisible();
+    await expect(getRows(page)).toHaveText([
+      /貓\s*maau1\s*起點/,
+      /交\s*gaau1\s*聲母 m → g/,
+      /狗\s*gau2\s*終點・最少 3 步/,
+    ]);
     await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
     await expect(getField(page)).toHaveCount(0);
     expect(await getOverflows(page)).toEqual([]);

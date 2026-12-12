@@ -1,21 +1,72 @@
-// The day of the last ladder the reader finished, done or given up, such as
-// 2026-12-11. It is all that 粵拼Ladder keeps of a ladder, in their browser
-// only, so there is little to carry over when the game changes.
+// The last ladder the reader finished, done or given up, kept in their browser
+// only, so that a later visit on its day shows it as it ended. It counts for
+// that day alone. Anything here that cannot be read, such as what an older
+// version of the game kept, counts as no ladder: the day's starts over, and
+// nothing has to be carried over.
+
+import { findChange, giveUp, type Ladder, takeStep } from './jyutpingLadder';
+import { formatRung, parseRung } from './ladderSchedule';
 
 const key = 'jyutping-ladder:finished';
 
-export const getFinishedDay = () => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null; // Blocked storage: the day's ladder starts over
-  }
+type Finished = {
+  day: string; // The ladder's own, such as 2026-12-11
+  steps: string[]; // Each such as 交 gaau1, with the target last once done
+  time: number; // How long it took, in milliseconds
 };
 
-export const markFinished = (day: string) => {
+const isFinished = (kept: unknown): kept is Finished => {
+  const { day, steps, time } = (kept ?? {}) as Partial<Finished>;
+  return (
+    typeof day === 'string' &&
+    Array.isArray(steps) &&
+    steps.every((step) => typeof step === 'string') &&
+    typeof time === 'number'
+  );
+};
+
+export const saveFinished = (day: string, ladder: Ladder, time: number) => {
+  const finished: Finished = {
+    day,
+    steps: ladder.steps.map(formatRung),
+    time,
+  };
   try {
-    localStorage.setItem(key, day);
+    localStorage.setItem(key, JSON.stringify(finished));
   } catch {
     // Blocked storage, which keeps nothing
   }
+};
+
+const readFinished = () => {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    return isFinished(kept) ? kept : undefined;
+  } catch {
+    return undefined; // Blocked storage, or not JSON
+  }
+};
+
+// The day's ladder as the reader finished it, from the ladder without steps,
+// and how long it took, or nothing where they have not finished it
+export const getFinished = (day: string, ladder: Ladder) => {
+  const finished = readFinished();
+  if (finished?.day !== day) {
+    return undefined;
+  }
+  const { steps, time } = finished;
+
+  let climbed = ladder;
+  for (const step of steps.map(parseRung)) {
+    const last = climbed.steps.at(-1) ?? climbed.start;
+    const change = findChange(last.syllable, step.syllable);
+    // The target, which is last, joins by itself with the step before it
+    if (change && climbed.state === 'climbing') {
+      climbed = takeStep(climbed, { ...step, change });
+    }
+  }
+  // Fewer fit where the day's ladder has been replaced since
+  return climbed.steps.length === steps.length
+    ? { ladder: giveUp(climbed), time }
+    : undefined;
 };

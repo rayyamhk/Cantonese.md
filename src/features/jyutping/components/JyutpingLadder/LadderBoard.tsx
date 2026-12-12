@@ -46,15 +46,14 @@ type FocusTarget = 'field' | 'choice' | 'end';
 // When the ladder on the board showed, and how long it took once it ended
 type Clock = { startedAt: number; time?: number };
 
-const startClock = (): Clock => ({ startedAt: Date.now() });
-
 type LadderBoardProps = {
   map: LadderMap;
   readings: AcceptedReadings;
-  firstLadder: Ladder; // As it starts, without steps
-  isFocused: boolean; // Whether the box takes the focus as the board shows
+  firstLadder: Ladder; // Without steps or, from an earlier visit, over
+  firstTime?: number; // How long it took, where it is over
+  isFocused: boolean; // Whether the board takes the focus as it shows
   onAnnounce: (announcement: string) => void; // For a screen reader to say
-  onOver: () => void; // Once done or given up
+  onOver: (ladder: Ladder, time: number) => void; // Once done or given up
   next: ReactNode; // Shown at the end
 };
 
@@ -63,13 +62,18 @@ export const LadderBoard = ({
   map,
   readings,
   firstLadder,
+  firstTime,
   isFocused,
   onAnnounce,
   onOver,
   next,
 }: LadderBoardProps) => {
   const [ladder, setLadder] = useState(firstLadder);
-  const [clock, setClock] = useState(startClock);
+  const [clock, setClock] = useState<Clock>(() => ({
+    startedAt: Date.now(),
+    time: firstTime,
+  }));
+  const wasOver = firstLadder.state !== 'climbing';
   const [typed, setTyped] = useState('');
   // Why the last character was not a step, or the readings to pick from
   const [judgement, setJudgement] = useState<Exclude<
@@ -81,7 +85,7 @@ export const LadderBoard = ({
   const choiceRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLParagraphElement>(null);
   const requestFocus = useFocusRequest<FocusTarget>(
-    isFocused ? 'field' : null,
+    isFocused ? (wasOver ? 'end' : 'field') : null,
     (target) => {
       const targets = { field: fieldRef, choice: choiceRef, end: endRef };
       targets[target].current?.focus();
@@ -96,7 +100,7 @@ export const LadderBoard = ({
   const end = (after: Ladder) => {
     const time = Date.now() - clock.startedAt;
     setClock({ ...clock, time });
-    onOver();
+    onOver(after, time);
     const result = getResult(after, map);
     return result ? announceEnd(after, result, time) : '';
   };
@@ -195,8 +199,9 @@ export const LadderBoard = ({
     <div className="flex flex-col gap-4">
       {/* Positioned for the confetti, and its parts too, to show above it */}
       <Card className="relative mx-auto w-full max-w-md gap-5 px-4 md:px-6">
-        {/* First, so that the positioned parts after it show above it */}
-        {state === 'done' && <Confetti />}
+        {/* Only as the reader gets there, not on a later visit. First, so
+            that the positioned parts after it show above it. */}
+        {state === 'done' && !wasOver && <Confetti />}
         {state === 'climbing' && <LadderClock startedAt={clock.startedAt} />}
         <ol aria-label="字梯" className="relative flex flex-col gap-2">
           <RungRow {...start} detail="起點" {...rungProps(0)} />

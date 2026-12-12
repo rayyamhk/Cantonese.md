@@ -24,6 +24,7 @@ import {
 import {
   addDays,
   countDays,
+  formatRung,
   getDay,
   isDay,
   type LadderSchedule,
@@ -42,9 +43,6 @@ const FEW_DAYS = 60;
 const WEEK: Difficulty[] = [5, 3, 3, 4, 4, 4, 4];
 
 export const getDifficulty = (day: string) => WEEK[new Date(day).getUTCDay()]!;
-
-const formatRung = ({ character, syllable }: Rung) =>
-  `${character} ${syllable}`;
 
 // The same for a pair and its reverse, whatever characters show it
 const getPair = (start: Rung, target: Rung) =>

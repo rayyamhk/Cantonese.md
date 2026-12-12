@@ -50,7 +50,7 @@ The syllable is there because some characters stand for two. The **par** is not 
 
 ### The day
 
-A day begins at 00:00 in Hong Kong, by the reader's own clock, wherever they are. `lib/ladderSchedule.ts` holds the date rules. The number above the board, as in 第 345 題, counts from 1 January, so it starts again each year.
+A day begins at 00:00 in Hong Kong, by the reader's own clock, wherever they are. `lib/ladderSchedule.ts` holds the date rules. Above the board are the day's number, its date and its difficulty. The number, as in 第 345 題, counts from 1 January, so it starts again each year.
 
 Past the last day in the file, a day takes the ladder of the same date in the latest earlier year that has it: 3 February 2029 takes that of 2028, or of 2027 where the file has no 2028. A 29 February that no earlier year has takes the first ladder in the file, because 28 February or 1 March would show twice in a row. So the game never stops for want of a new year. It only repeats itself.
 
@@ -170,7 +170,7 @@ The paths last only for the ladder: the next day's starts with none, and once a 
 
 ## The timer
 
-The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. Nothing is kept: the time is shown, never saved.
+The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. The time is saved only with the finished ladder, to show again that day (see [What is kept](#what-is-kept)).
 
 - While climbing, `LadderClock` shows the time so far, such as 1:23, and moves on each second. It has `role="timer"`, so a screen reader reads it when asked, not each second.
 - Once done, the end shows 所需時間：1:23, and the announcement says it in words, such as 所需時間 1 分 23 秒.
@@ -193,13 +193,25 @@ The page never swaps a ladder by itself. A reader still climbing at midnight kee
 
 ### What is kept
 
-`lib/finishedLadder.ts` saves the day of the last ladder finished, done or given up, as `jyutping-ladder:finished` in `localStorage`, such as `2026-12-11`. It is the ladder's own day, so finishing yesterday's after midnight leaves today's to play. Nothing else of a ladder is saved, so there is little to carry over when the game changes.
+`lib/finishedLadder.ts` saves the last ladder finished, done or given up, as `jyutping-ladder:finished` in `localStorage`:
+
+```json
+{
+  "day": "2026-12-11",
+  "steps": ["交 gaau1", "搞 gaau2", "狗 gau2"],
+  "time": 83000
+}
+```
+
+The day is the ladder's own, so finishing yesterday's after midnight leaves today's to play. The steps are climbed again by the rules when the page opens, so whether the ladder was done, its result and its route are worked out, not saved.
+
+Nothing here ever needs migrating. It counts only on its own day, and the next finished ladder replaces it. If it cannot be read, or its steps no longer fit the day's ladder, the day's ladder starts over. So when the shape changes, change it and leave old copies to fail.
 
 - **A reload before the end** starts the day's ladder over: no steps, no paths, no hint, and the clock at 0:00.
-- **A reload after the end** shows 今日嘅Ladder玩完喇 and the countdown, without the steps or the time.
+- **A reload after the end** shows the same screen: the ladder, how it ended, the time once done, and the countdown. The confetti is not thrown again, and the paths tried are gone.
 - **With storage blocked**, the game works, but a reload always starts over.
 
-The game counts no ladders done, and keeps no best score or streak. Besides the day finished, the page keeps only whether the reader has seen 玩法.
+The game counts no ladders done, and keeps no best score or streak. Besides the last ladder finished, the page keeps only whether the reader has seen 玩法.
 
 ## 玩法
 
@@ -229,9 +241,9 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | The shown character of each syllable                               | `lib/ladderSyllables.ts`                                             |
 | Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                                              |
 | Which ladder a day has, and when a day begins and ends             | `lib/ladderSchedule.ts`                                              |
-| The day of the last ladder finished                                | `lib/finishedLadder.ts`                                              |
+| The last ladder finished, kept for its day                         | `lib/finishedLadder.ts`                                              |
 | Loading the data and building the map                              | `components/JyutpingLadder/JyutpingLadder.tsx`                       |
-| The day's ladder, or that it is over, and the new day's            | `components/JyutpingLadder/DailyLadder.tsx`                          |
+| The day's ladder, under way or finished, and the new day's         | `components/JyutpingLadder/DailyLadder.tsx`                          |
 | One ladder: the moves, the focus, the announcements, the timer     | `components/JyutpingLadder/LadderBoard.tsx`                          |
 | The time so far, while climbing                                    | `components/JyutpingLadder/LadderClock.tsx`                          |
 | The countdown, and 展開新一日                                      | `components/JyutpingLadder/NextLadder.tsx`                           |

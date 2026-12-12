@@ -133,7 +133,7 @@ The fewest steps a ladder can be done in (最少步數), shown above the board a
 _Avoid_: Minimum, optimum
 
 **Ladder time**:
-How long a ladder has taken (時間), from when it shows until it ends. Shown while climbing and once done, and never kept.
+How long a ladder has taken (時間), from when it shows until it ends. Shown while climbing and once done, and kept only with the day's finished ladder, so that it shows again on a later visit that day.
 _Avoid_: Score, record time
 
 **Accepted reading**:
