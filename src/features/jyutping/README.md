@@ -149,7 +149,7 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 - **撤回** (`undoStep`): goes back one step. It costs nothing.
 - **Going back** (`goBackTo`): tapping any rung above the last goes back to it, which costs nothing either. 撤回 is going back one rung.
 - **Taking up a path** (`followPath`): goes to the end of a path tried before.
-- **提示** (`showHint`): names the part to change next on a shortest route to the target. It looks for a route through common syllables first. If the reader is on a rare syllable with no way back to common ones, it uses a route through any syllable. The hint names a part, never a character, so it shows nothing rare. Using it sets `hasUsedHint`.
+- **提示** (`showHint`): names the part to change next on a shortest route to the target. It looks for a route through common syllables first. If the reader is on a rare syllable with no way back to common ones, it uses a route through any syllable. The hint names a part, never a character, so it shows nothing rare. `hintCount` counts the hints. One asked for again before the reader moves says the same, so it counts once. Going back takes none off.
 - **睇答案** (`giveUp`): ends the ladder as `givenUp`.
 
 ### The paths tried
@@ -186,8 +186,8 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 
 `LadderEnd` shows how the ladder ended:
 
-- **Done:** 成功完成, the steps against par, and 所需時間. The confetti is thrown for every ladder done, in par steps or not. 最短路線 shows only when the reader took more steps than par.
-- **Given up:** 答案, and the route as the answer. No confetti and no time.
+- **Done:** 成功完成, the steps against par, 所需時間 and the hints, as 使用提示：2. The confetti is thrown for every ladder done, in par steps or not. 最短路線 shows only when the reader took more steps than par.
+- **Given up:** 答案, the hints, and the route as the answer. No confetti and no time.
 
 Below that are the way to the next ladder and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
@@ -203,7 +203,8 @@ The page never swaps a ladder by itself. A reader still climbing at midnight kee
 {
   "day": "2026-12-11",
   "steps": ["交 gaau1", "搞 gaau2", "狗 gau2"],
-  "time": 83000
+  "time": 83000,
+  "hints": 1
 }
 ```
 
@@ -212,7 +213,7 @@ The day is the ladder's own, so finishing yesterday's after midnight leaves toda
 Nothing here ever needs migrating. It counts only on its own day, and the next finished ladder replaces it. If it cannot be read, or its steps no longer fit the day's ladder, the day's ladder starts over. So when the shape changes, change it and leave old copies to fail.
 
 - **A reload before the end** starts the day's ladder over: no steps, no paths, no hint, and the clock at 0:00.
-- **A reload after the end** shows the same screen: the ladder, how it ended, the time once done, and the countdown. The confetti is not thrown again, and the paths tried are gone.
+- **A reload after the end** shows the same screen: the ladder, how it ended, the hints, the time once done, and the countdown. The confetti is not thrown again, and the paths tried are gone.
 - **With storage blocked**, the game works, but a reload always starts over.
 
 The game counts no ladders done, and keeps no best score or streak. Besides the last ladder finished, the page keeps only whether the reader has seen 玩法.

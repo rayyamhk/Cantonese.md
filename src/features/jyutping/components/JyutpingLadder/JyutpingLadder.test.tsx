@@ -897,6 +897,7 @@ describe('JyutpingLadder', () => {
       day: '2026-12-11',
       steps: ['交 gaau1', '搞 gaau2', '狗 gau2'],
       time: 83_000,
+      hints: 0,
     });
   });
 
@@ -921,8 +922,8 @@ describe('JyutpingLadder', () => {
 
   it.each([
     // In more steps than par, so with the time and a shortest route
-    ['done', ['交', '貓', '交', '搞']],
-    ['given up', ['交', '睇答案']],
+    ['done', ['提示', '交', '貓', '交', '搞']],
+    ['given up', ['提示', '交', '睇答案']],
   ])(
     'should show the same end on a visit after it is %s, and count down',
     async (_, moves) => {
@@ -930,7 +931,7 @@ describe('JyutpingLadder', () => {
       await screen.findByRole('textbox');
       wait(83_000);
       for (const move of moves) {
-        await (move === '睇答案'
+        await (['提示', '睇答案'].includes(move)
           ? user.click(screen.getByRole('button', { name: move }))
           : add(move));
       }
@@ -938,6 +939,7 @@ describe('JyutpingLadder', () => {
         screen.getByRole('list', { name: '字梯' }).parentElement!.textContent;
       const end = getPage();
       expect(end).toContain('最短路線');
+      expect(end).toContain('使用提示：1');
 
       visitAgain(unmount);
       await screen.findByRole('list', { name: '字梯' });

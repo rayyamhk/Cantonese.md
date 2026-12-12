@@ -142,7 +142,7 @@ export type Ladder = {
   // tried. Kept only for this ladder.
   paths: Step[][];
   hint: Part | null; // What 提示 named, until the next step or going back
-  hasUsedHint: boolean;
+  hintCount: number; // How many times 提示 told the reader something new
   state: 'climbing' | 'done' | 'givenUp';
 };
 
@@ -404,7 +404,8 @@ export const getRoute = (ladder: Ladder, map: LadderMap): Rung[] =>
 
 // 提示: names the part to change next on a shortest route through common
 // syllables. Where none leads back to them, it names the part on a shortest
-// route through any: it shows no character, so no rare one.
+// route through any: it shows no character, so no rare one. Asked again before
+// the reader moves, it says the same, so that counts once.
 export const showHint = (ladder: Ladder, map: LadderMap): Ladder => {
   if (ladder.state !== 'climbing') {
     return ladder;
@@ -415,11 +416,10 @@ export const showHint = (ladder: Ladder, map: LadderMap): Ladder => {
     ...findPath(map, last, syllable, isCommon(map)),
     ...findPath(map, last, syllable),
   ];
-  return {
-    ...ladder,
-    hint: next === undefined ? null : (findChange(last, next)?.part ?? null),
-    hasUsedHint: true,
-  };
+  const part = next && findChange(last, next)?.part;
+  return part && ladder.hint === null
+    ? { ...ladder, hint: part, hintCount: ladder.hintCount + 1 }
+    : ladder;
 };
 
 export type LadderResult = {
@@ -465,7 +465,7 @@ const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
   steps: [],
   paths: [],
   hint: null,
-  hasUsedHint: false,
+  hintCount: 0,
   state: 'climbing',
 });
 

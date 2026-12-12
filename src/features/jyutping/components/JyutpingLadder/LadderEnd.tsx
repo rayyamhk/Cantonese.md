@@ -7,6 +7,7 @@ import type {
   LadderResult,
 } from '@/features/jyutping/lib/jyutpingLadder';
 import {
+  describeHintCount,
   describeResult,
   describeTime,
   getLadderReportUrl,
@@ -55,6 +56,9 @@ export const LadderEnd = ({
             </Typography>
           </>
         )}
+        <Typography variant="muted">
+          {describeHintCount(ladder.hintCount)}
+        </Typography>
       </div>
       {isRouteShown && (
         <div className="flex flex-col items-center gap-1">

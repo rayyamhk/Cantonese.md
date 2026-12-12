@@ -38,6 +38,7 @@ afterEach(() => {
 describe('the ladder finished last', () => {
   it.each([
     ['done', done],
+    ['done with hints', { ...done, hintCount: 2 }],
     ['given up', giveUp(oneStep)],
     ['given up without a step', giveUp(ladder)],
   ])('should come back as it ended once %s', (_, over) => {
@@ -65,16 +66,17 @@ describe('the ladder finished last', () => {
   it.each([
     ['not JSON', '2026-12-11'],
     ['nothing', 'null'],
-    ['without steps', '{"day":"2026-12-11","time":1}'],
-    ['without a time', '{"day":"2026-12-11","steps":[]}'],
+    ['without steps', '{"day":"2026-12-11","time":1,"hints":0}'],
+    ['without a time', '{"day":"2026-12-11","steps":[],"hints":0}'],
+    ['without the hints', '{"day":"2026-12-11","steps":[],"time":1}'],
     [
       'with steps that are not text',
-      '{"day":"2026-12-11","steps":[1],"time":1}',
+      '{"day":"2026-12-11","steps":[1],"time":1,"hints":0}',
     ],
     // As after the day's ladder was replaced
     [
       'with steps that do not fit the ladder',
-      '{"day":"2026-12-11","steps":["天 tin1"],"time":1}',
+      '{"day":"2026-12-11","steps":["天 tin1"],"time":1,"hints":0}',
     ],
   ])('should be none where what is kept is %s', (_, kept) => {
     localStorage.setItem(key, kept);

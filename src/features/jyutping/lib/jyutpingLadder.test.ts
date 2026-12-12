@@ -52,7 +52,7 @@ const ladderAt = (syllable: string): Ladder => ({
   steps: [],
   paths: [],
   hint: null,
-  hasUsedHint: false,
+  hintCount: 0,
   state: 'climbing',
 });
 
@@ -243,7 +243,7 @@ const startLadder = (): Ladder => ({
   steps: [],
   paths: [],
   hint: null,
-  hasUsedHint: false,
+  hintCount: 0,
   state: 'climbing',
 });
 
@@ -338,13 +338,27 @@ describe('the ladder', () => {
 
   it('should name the part to change next on a shortest route', () => {
     const hinted = showHint(startLadder(), map);
-    expect(hinted).toMatchObject({ hint: 'initial', hasUsedHint: true });
+    expect(hinted).toMatchObject({ hint: 'initial', hintCount: 1 });
 
     // Each step clears the hint, but not that one was used
     const stepped = takeTyped(hinted, '交');
-    expect(stepped).toMatchObject({ hint: null, hasUsedHint: true });
+    expect(stepped).toMatchObject({ hint: null, hintCount: 1 });
     expect(showHint(stepped, map).hint).toBe('tone');
     expect(undoStep(showHint(stepped, map)).hint).toBeNull();
+  });
+
+  it('should count a hint once until the reader moves, and keep it after', () => {
+    const hinted = showHint(startLadder(), map);
+    expect(showHint(hinted, map).hintCount).toBe(1);
+
+    const twice = showHint(takeTyped(hinted, '交'), map);
+    expect(twice.hintCount).toBe(2);
+    expect(undoStep(twice).hintCount).toBe(2);
+    expect(giveUp(twice).hintCount).toBe(2);
+    expect(takeTyped(twice, '搞')).toMatchObject({
+      state: 'done',
+      hintCount: 2,
+    });
   });
 });
 
@@ -659,7 +673,7 @@ describe('pickLadder', () => {
           steps: [],
           paths: [],
           hint: null,
-          hasUsedHint: false,
+          hintCount: 0,
           state: 'climbing',
         });
         const { start, target } = ladder!;
@@ -788,7 +802,7 @@ describe('createLadder', () => {
       steps: [],
       paths: [],
       hint: null,
-      hasUsedHint: false,
+      hintCount: 0,
       state: 'climbing',
     });
   });

@@ -11,6 +11,7 @@ import {
   describeResult,
   describeCountdown,
   describeDay,
+  describeHintCount,
   describeTime,
   explainRefusal,
   getLadderReportUrl,
@@ -40,7 +41,7 @@ const ladder: Ladder = {
   steps: [],
   paths: [],
   hint: null,
-  hasUsedHint: false,
+  hintCount: 0,
   state: 'climbing',
 };
 
@@ -51,6 +52,15 @@ describe('describeHint', () => {
     ['tone', '試下改聲調'],
   ] as const)('should name the %s', (part, hint) => {
     expect(describeHint(part)).toBe(hint);
+  });
+});
+
+describe('describeHintCount', () => {
+  it.each([
+    [0, '使用提示：0'],
+    [2, '使用提示：2'],
+  ])('should describe %i', (count, shown) => {
+    expect(describeHintCount(count)).toBe(shown);
   });
 });
 
@@ -191,7 +201,7 @@ describe('getLadderReportUrl', () => {
       ],
       paths: [],
       hint: null,
-      hasUsedHint: false,
+      hintCount: 0,
       state: 'givenUp',
     };
     const route = [

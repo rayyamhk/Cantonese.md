@@ -24,6 +24,9 @@ export const partNames: Record<Part, string> = {
 // 提示: the part to change next
 export const describeHint = (part: Part) => `試下改${partNames[part]}`;
 
+// How many hints a ladder took, such as 使用提示：0
+export const describeHintCount = (count: number) => `使用提示：${count}`;
+
 // No initial, as in 愛 oi3, is written out, so that the arrow has two ends
 const shown = (sound: string) => sound || '冇';
 

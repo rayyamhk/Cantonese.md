@@ -120,6 +120,7 @@ test.describe('jyutping ladder', () => {
     expect(await getOverflows(page)).toEqual([]);
     await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
 
+    await expect(page.getByText('使用提示：0')).toBeVisible();
     await passMidnight(page);
     await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
     await page.getByRole('button', { name: '展開新一日' }).click();

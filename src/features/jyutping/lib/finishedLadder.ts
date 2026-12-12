@@ -13,15 +13,17 @@ type Finished = {
   day: string; // The ladder's own, such as 2026-12-11
   steps: string[]; // Each such as 交 gaau1, with the target last once done
   time: number; // How long it took, in milliseconds
+  hints: number; // How many were used
 };
 
 const isFinished = (kept: unknown): kept is Finished => {
-  const { day, steps, time } = (kept ?? {}) as Partial<Finished>;
+  const { day, steps, time, hints } = (kept ?? {}) as Partial<Finished>;
   return (
     typeof day === 'string' &&
     Array.isArray(steps) &&
     steps.every((step) => typeof step === 'string') &&
-    typeof time === 'number'
+    typeof time === 'number' &&
+    typeof hints === 'number'
   );
 };
 
@@ -30,6 +32,7 @@ export const saveFinished = (day: string, ladder: Ladder, time: number) => {
     day,
     steps: ladder.steps.map(formatRung),
     time,
+    hints: ladder.hintCount,
   };
   try {
     localStorage.setItem(key, JSON.stringify(finished));
@@ -54,9 +57,9 @@ export const getFinished = (day: string, ladder: Ladder) => {
   if (finished?.day !== day) {
     return undefined;
   }
-  const { steps, time } = finished;
+  const { steps, time, hints } = finished;
 
-  let climbed = ladder;
+  let climbed: Ladder = { ...ladder, hintCount: hints };
   for (const step of steps.map(parseRung)) {
     const last = climbed.steps.at(-1) ?? climbed.start;
     const change = findChange(last.syllable, step.syllable);
