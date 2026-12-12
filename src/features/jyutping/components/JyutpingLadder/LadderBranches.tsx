@@ -13,8 +13,7 @@ type LadderBranchesProps = {
 };
 
 // Under a rung, the paths tried that leave the ladder there, each by its next
-// step and how far it went. At the last rung they are the ways already gone
-// on (行過); above it, other ways (另一條).
+// step and how far it went
 export const LadderBranches = ({
   ladder,
   length,

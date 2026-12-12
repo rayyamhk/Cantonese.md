@@ -152,7 +152,7 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 
 Going back never throws steps away. The steps left are kept in `paths`, newest first, each from the start, so together they make a tree of what the reader tried. A path that is the beginning of another is not kept, as the longer one holds it.
 
-`getBranches(ladder, length)` gives the paths that leave the current steps at the rung after `length` of them (0 for the start), one for each next step. The board shows them as chips under that rung: 另一條 above the last rung, 行過 at it. A chip shows the next step and how many steps the path goes on for, and leads to the path's end.
+`getBranches(ladder, length)` gives the paths that leave the current steps at the rung after `length` of them (0 for the start), one for each next step. The board shows them as chips under that rung. A chip shows the next step and, past one, how many steps the path goes on for, as in 交 gaau1・2 步, and leads to the path's end.
 
 The paths last only for the ladder: the next day's starts with none, and once a ladder is over nothing goes back. The result counts only the steps that reached the target.
 
