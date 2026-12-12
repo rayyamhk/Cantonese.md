@@ -268,7 +268,8 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | :----------------------------------------------------------------- | :------------------------------------------------------------------- |
 | The parts of a syllable, and which one changed                     | `lib/syllableParts.ts`                                               |
 | The syllables one part apart, and the shortest routes between them | `lib/ladderMap.ts`                                                   |
-| The rules: judging, 懶音, the moves, hints, results and picking    | `lib/jyutpingLadder.ts`                                              |
+| The rules: judging, 懶音, the moves, hints and results             | `lib/jyutpingLadder.ts`                                              |
+| Picking a ladder for the schedule                                  | `lib/ladderPicking.ts`                                               |
 | Which readings of a character count                                | `lib/acceptedReadings.ts`                                            |
 | The shown character of each syllable                               | `lib/ladderSyllables.ts`                                             |
 | Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                                              |
@@ -289,7 +290,7 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | Fetching rime-cantonese's list and writing the readings            | `src/scripts/update-readings.ts`                                     |
 | Refreshing the schedule, and what is wrong with a day              | `src/scripts/update-ladders.ts`                                      |
 
-`jyutpingLadder.ts` holds only data and rules. The text a reader sees is in `ladderMessages.ts`, and what they share in `ladderShare.ts`.
+`syllableParts.ts`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts` hold only data and rules, and each uses only those before it. The text a reader sees is in `ladderMessages.ts`, and what they share in `ladderShare.ts`.
 
 ## Changing it
 
