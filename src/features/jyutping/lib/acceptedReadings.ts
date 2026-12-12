@@ -1,4 +1,4 @@
-// The readings of each character that 粵拼字梯 accepts, made from the
+// The readings of each character that 粵拼Ladder accepts, made from the
 // character list of rime-cantonese by `pnpm update:readings`, which writes
 // them to public/api/accepted-readings.json. The list labels every reading by
 // how common it is, and leaves out 懶音 forms such as lei5 for 你, so the

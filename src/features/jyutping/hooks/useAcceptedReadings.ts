@@ -1,4 +1,4 @@
-// Loads the readings that 粵拼字梯 accepts, which the build writes from
+// Loads the readings that 粵拼Ladder accepts, which the build writes from
 // rime-cantonese's character list, and says whether they are loading, failed
 // or ready. Only the ladder needs them, so only its page loads them.
 

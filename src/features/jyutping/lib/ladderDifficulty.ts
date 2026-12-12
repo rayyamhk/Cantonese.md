@@ -1,4 +1,4 @@
-// How many steps the reader wants a ladder of 粵拼字梯 to take, kept in their
+// How many steps the reader wants a ladder of 粵拼Ladder to take, kept in their
 // browser only. Storage may be blocked or hold anything, and then it is 3.
 
 import { type Difficulty, DIFFICULTIES } from './jyutpingLadder';

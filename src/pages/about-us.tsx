@@ -94,7 +94,7 @@ export default function AboutUsPage() {
           CC0 釋出嘅資料。
         </Typography>
         <Typography variant="body" className="text-muted-foreground">
-          粵拼字梯接受嘅讀音，來自 CanCLID 嘅{' '}
+          粵拼Ladder接受嘅讀音，來自 CanCLID 嘅{' '}
           <Link
             href="https://github.com/CanCLID/rime-cantonese-upstream"
             className="underline underline-offset-4"

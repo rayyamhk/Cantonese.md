@@ -9,7 +9,7 @@ import {
 } from '@/features/jyutping/lib/acceptedReadings';
 
 // The readings that `pnpm update:readings` checked in
-describe('the readings that 粵拼字梯 accepts', () => {
+describe('the readings that 粵拼Ladder accepts', () => {
   const readings = JSON.parse(
     fs.readFileSync(
       path.join(process.cwd(), 'public/api/accepted-readings.json'),

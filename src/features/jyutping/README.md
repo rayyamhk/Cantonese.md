@@ -1,6 +1,6 @@
-# How 粵拼字梯 works
+# How 粵拼Ladder works
 
-粵拼字梯 (the Jyutping ladder, at `/jyutping/ladder`) gives the reader a start and a target, each a character with its syllable. The reader climbs from one to the other by typing characters. Each character must read one part away from the syllable above it, where a part is the initial (聲母), the final (韻母) or the tone (聲調).
+粵拼Ladder (the Jyutping ladder, at `/jyutping/ladder`) gives the reader a start and a target, each a character with its syllable. The reader climbs from one to the other by typing characters. Each character must read one part away from the syllable above it, where a part is the initial (聲母), the final (韻母) or the tone (聲調).
 
 ```text
 貓 maau1   start

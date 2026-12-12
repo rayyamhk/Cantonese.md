@@ -32,7 +32,7 @@ const pages = [
   {
     name: 'Jyutping ladder page',
     path: jyutpingLadder.path,
-    heading: '粵拼字梯',
+    heading: '粵拼Ladder',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
 ];

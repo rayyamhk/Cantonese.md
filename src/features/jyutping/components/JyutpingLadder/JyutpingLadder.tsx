@@ -8,7 +8,7 @@ import { createLadderMap } from '@/features/jyutping/lib/jyutpingLadder';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { LadderBoard } from './LadderBoard';
 
-// 粵拼字梯. The readings arrive in the browser, so the page's HTML only holds a
+// 粵拼Ladder. The readings arrive in the browser, so the page's HTML only holds a
 // placeholder.
 export const JyutpingLadder = () => {
   const { state, retry } = useAcceptedReadings();

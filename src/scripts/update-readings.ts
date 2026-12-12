@@ -1,4 +1,4 @@
-// Updates the readings that 粵拼字梯 accepts, checked in at
+// Updates the readings that 粵拼Ladder accepts, checked in at
 // public/api/accepted-readings.json, from the character list of
 // rime-cantonese at one commit, and the site's own additions. A person runs
 // it by hand, with `pnpm update:readings <commit>`, and reviews the change as

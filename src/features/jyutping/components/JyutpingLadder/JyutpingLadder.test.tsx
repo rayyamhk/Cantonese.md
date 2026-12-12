@@ -267,7 +267,7 @@ describe('JyutpingLadder', () => {
     const url = new URL(link.getAttribute('href')!);
 
     expect(url.searchParams.get('template')).toBe('jyutping_error.md');
-    expect(url.searchParams.get('body')).toContain('出處：粵拼字梯。');
+    expect(url.searchParams.get('body')).toContain('出處：粵拼Ladder。');
     expect(url.searchParams.get('body')).toContain('㐂 gaau2');
   });
 

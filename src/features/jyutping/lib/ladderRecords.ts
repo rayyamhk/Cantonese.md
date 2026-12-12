@@ -1,4 +1,4 @@
-// How many ladders of 粵拼字梯 the reader has done, and how many of those in
+// How many ladders of 粵拼Ladder the reader has done, and how many of those in
 // par steps without 提示, kept in their browser only. Storage may be blocked
 // or hold anything, and then there are none.
 

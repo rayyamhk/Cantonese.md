@@ -97,7 +97,7 @@ The highest score of any round of a game finished in the reader's browser, kept 
 _Avoid_: High score
 
 **Jyutping ladder**:
-The game at its own page, 粵拼字梯 at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It has no rounds.
+The game at its own page, 粵拼Ladder at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It has no rounds.
 _Avoid_: Word ladder, sound ladder
 
 **Ladder**:

@@ -158,7 +158,7 @@ describe('getLadderReportUrl', () => {
       body: [
         '顯示嘅粵拼：貓 maau1、交 gaau1、狗 gau2、搞 gaau2，',
         '正確嘅粵拼：，',
-        '出處：粵拼字梯。',
+        '出處：粵拼Ladder。',
       ].join('\n'),
     });
   });

@@ -1,4 +1,4 @@
-// The rules of 粵拼字梯, a Jyutping ladder: from a start to a target, each step
+// The rules of 粵拼Ladder, a Jyutping ladder: from a start to a target, each step
 // is a character that reads one part away from the syllable above it, where a
 // part is the initial, the final or the tone. A ladder is plain data that each
 // move turns into the next. The readings and the table of syllables come in as

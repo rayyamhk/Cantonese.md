@@ -1,4 +1,4 @@
-// What 粵拼字梯 says, on the page and to screen readers: what a step changed,
+// What 粵拼Ladder says, on the page and to screen readers: what a step changed,
 // why one is refused, and how a ladder ended. The rules in jyutpingLadder.ts
 // give only the data.
 
@@ -110,7 +110,7 @@ export const getLadderReportUrl = (ladder: Ladder, route: Rung[]) => {
     body: [
       `顯示嘅粵拼：${shownRungs.join('、')}，`,
       '正確嘅粵拼：，',
-      '出處：粵拼字梯。',
+      '出處：粵拼Ladder。',
     ].join('\n'),
   });
 };

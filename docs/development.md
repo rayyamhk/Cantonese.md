@@ -53,7 +53,7 @@
 | `pnpm gen:api`                  | Generate API files to `public/api/`; fail if any entry has problems                             |
 | `pnpm gen:api --skip-invalid`   | Same, but report problems and leave those entries out                                           |
 | `pnpm gen:staticFiles`          | Generate static files to `public/`, include sitemap.xml, \_headers and \_redirects              |
-| `pnpm update:readings <commit>` | Write the readings 粵拼字梯 accepts from rime-cantonese's character list at that commit         |
+| `pnpm update:readings <commit>` | Write the readings 粵拼Ladder accepts from rime-cantonese's character list at that commit       |
 
 ### Browser Tests
 

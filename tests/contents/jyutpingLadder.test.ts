@@ -11,8 +11,8 @@ import {
 } from '@/features/jyutping/lib/jyutpingLadder';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 
-// The table of 粵拼字梯 against the checked-in readings, as the page uses it
-describe('the syllables of 粵拼字梯', () => {
+// The table of 粵拼Ladder against the checked-in readings, as the page uses it
+describe('the syllables of 粵拼Ladder', () => {
   const readings = JSON.parse(
     fs.readFileSync(
       path.join(process.cwd(), 'public/api/accepted-readings.json'),

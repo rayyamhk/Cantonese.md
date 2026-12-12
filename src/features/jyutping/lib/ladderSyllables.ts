@@ -1,4 +1,4 @@
-// The syllables of 粵拼字梯: every syllable that some character's accepted
+// The syllables of 粵拼Ladder: every syllable that some character's accepted
 // readings reach, each with the one character the game shows for it. A
 // syllable with null is rare: a reader may step onto it, but no ladder or
 // route goes through it.
