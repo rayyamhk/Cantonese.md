@@ -40,7 +40,9 @@ describe('main', () => {
       createList('你,nei5,預設,,,', '你,lei5,罕見,,,', '行,haang4,預設,,,'),
     );
 
-    expect(await main({ args: [COMMIT], outputPath, additions: [] })).toBe(0);
+    expect(
+      await main({ args: [COMMIT], outputPath, additions: [], table: {} }),
+    ).toBe(0);
 
     expect(fetch).toHaveBeenCalledWith(LIST_URL);
     expect(fs.readFileSync(outputPath, 'utf8')).toBe(
@@ -58,11 +60,48 @@ describe('main', () => {
       args: [COMMIT],
       outputPath,
       additions: [{ character: '聽', reading: 'ting1', example: '聽日' }],
+      table: {},
     });
 
     expect(JSON.parse(fs.readFileSync(outputPath, 'utf8'))).toEqual({
       聽: ['teng1', 'ting1'],
     });
+  });
+
+  it('should merge the readings of the table of syllables, and list them to review', async () => {
+    serveList(createList('樓,lau2,常用,變調,,', '樓,lau4,預設,本調,,'));
+
+    await main({
+      args: [COMMIT],
+      outputPath,
+      additions: [],
+      table: { lau2: '樓', lau4: '樓' },
+    });
+
+    expect(JSON.parse(fs.readFileSync(outputPath, 'utf8'))).toEqual({
+      樓: ['lau4', 'lau2'],
+    });
+    expect(console.log).toHaveBeenCalledWith(
+      'Merged from ladderSyllables.ts, as the list does not accept them. Check each for typos:\n  樓 lau2 (變調)',
+    );
+  });
+
+  it('should report a row of the table it cannot read, and write nothing', async () => {
+    serveList(createList('你,nei5,預設,,,'));
+
+    expect(
+      await main({
+        args: [COMMIT],
+        outputPath,
+        additions: [],
+        table: { nei: '你' },
+      }),
+    ).toBe(1);
+
+    expect(fs.existsSync(outputPath)).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(
+      '❌ The table of syllables has a row that is not one character and its syllable: nei 你',
+    );
   });
 
   it.each([[[]], [['main']], [['4cb67a4']]])(

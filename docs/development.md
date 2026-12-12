@@ -54,7 +54,7 @@
 | `pnpm gen:api --skip-invalid`   | Same, but report problems and leave those entries out                                           |
 | `pnpm gen:staticFiles`          | Generate static files to `public/`, include sitemap.xml, \_headers and \_redirects              |
 | `pnpm update:ladders`           | Replace 粵拼Ladder's schedule with a year from today, keeping today's ladder                    |
-| `pnpm update:readings <commit>` | Write the readings 粵拼Ladder accepts from rime-cantonese's character list at that commit       |
+| `pnpm update:readings <commit>` | Write 粵拼Ladder's readings from rime-cantonese's list at that commit and the syllable table    |
 
 ### Browser Tests
 

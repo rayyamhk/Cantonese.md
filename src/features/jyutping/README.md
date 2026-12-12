@@ -21,7 +21,12 @@ The game needs three things, and all are checked in. No build makes any of them.
 | The **accepted readings** | `public/api/accepted-readings.json` | Each character mapped to the readings the game counts: 26,974 characters |
 | The table of syllables    | `lib/ladderSyllables.ts`            | Each syllable mapped to its **shown character**, or `null`               |
 
-**Accepted readings.** They come from rime-cantonese's character list (`char.csv`). Only readings marked 預設 or 常用 count, and not 變調 ones, plus the additions in `readingAdditions` (聽 ting1, 拎 ning1). `lib/acceptedReadings.ts` holds that rule. `pnpm update:readings <commit>` fetches the list at one commit, applies the rule and writes the JSON. A person runs it and reviews the diff, then names the commit in the README.
+**Accepted readings.** They come from rime-cantonese's character list (`char.csv`). Only readings marked 預設 or 常用 count, and not 變調 ones, plus two kinds the site adds:
+
+- the additions in `readingAdditions` (聽 ting1, 拎 ning1)
+- each shown character in `ladderSyllables.ts` with its syllable, where the list doesn't accept it, such as 啊 aa4
+
+`lib/acceptedReadings.ts` holds these rules. `pnpm update:readings <commit>` fetches the list at one commit, applies them and writes the JSON. It prints each reading that came only from the table, and what the list says of it. A typo in the table would become a reading, so a person checks what it prints and reviews the diff, then names the commit in the README.
 
 **The table of syllables.** It has a row for every syllable that some accepted reading reaches. A row with a character makes a **common syllable**: ladders start, end and route through it, and the game shows that character for it. A row with `null` makes a **rare syllable**: the reader may step onto it, but the game never shows it. The comments in the table are a guide for whoever edits it. On a rare row they list the characters that read the syllable, and 建議 marks one that could show it.
 
@@ -290,10 +295,11 @@ Run `pnpm test:contents` after any of these. If it names a day of the schedule, 
 
 - **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders to schedule.
 - **To show a different character for a syllable**, change its row.
+- **To show a character for a reading the list doesn't accept**, put it in the syllable's row, then run `pnpm update:readings` with the commit the README names. Until then `pnpm test:contents` fails. Taking the character out of the row, then running the script again, takes the reading away too.
 - **To hide a syllable again**, turn its character back to `null`. This can break scheduled ladders.
 - **To get a new year of ladders**, run `pnpm update:ladders`.
 - **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README. This can break scheduled ladders.
-- **To accept a reading the list marks 罕見**, add it to `readingAdditions` with an example word, then rerun the script.
+- **To accept a reading the list marks 罕見**, without showing that character, add it to `readingAdditions` with an example word, then rerun the script.
 
 `tests/contents/jyutpingLadder.test.ts` checks the table against the readings:
 

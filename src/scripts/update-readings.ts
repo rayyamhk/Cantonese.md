@@ -1,8 +1,9 @@
 // Updates the readings that 粵拼Ladder accepts, checked in at
 // public/api/accepted-readings.json, from the character list of
-// rime-cantonese at one commit, and the site's own additions. A person runs
-// it by hand, with `pnpm update:readings <commit>`, and reviews the change as
-// a commit of its own. Nothing else, such as the build or CI, runs it.
+// rime-cantonese at one commit, the site's own additions, and the characters
+// that the table of syllables shows. A person runs it by hand, with
+// `pnpm update:readings <commit>`, and reviews the change. Nothing else, such
+// as the build or CI, runs it.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,15 +11,19 @@ import { pathToFileURL } from 'node:url';
 import {
   type AcceptedReadings,
   acceptedReadings,
+  type MergedReading,
+  mergeShownReadings,
   type ReadingAddition,
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
+import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
   outputPath?: string;
   additions?: ReadingAddition[]; // The site's readings that the list marks 罕見
+  table?: Record<string, string | null>; // Each syllable's shown character
 };
 
 const EXAMPLE_COMMIT = '4cb67a486312e5f0f13cc842433617104d75de87';
@@ -53,6 +58,7 @@ export const main = async ({
   args = process.argv.slice(2),
   outputPath = path.join('public', dataAddresses.acceptedReadings),
   additions = readingAdditions,
+  table = ladderSyllables,
 }: Options = {}) => {
   const [commit = ''] = args;
   // A full commit, so that README.md can link to the list it came from
@@ -72,11 +78,20 @@ export const main = async ({
     return 1;
   }
 
-  let readings: AcceptedReadings;
+  let listed: AcceptedReadings;
   try {
-    readings = acceptedReadings(downloaded.list, additions);
+    listed = acceptedReadings(downloaded.list, additions);
   } catch (error) {
     console.error(`❌ ${url}\n   ${(error as Error).message}`);
+    return 1;
+  }
+
+  let readings: AcceptedReadings;
+  let merged: MergedReading[];
+  try {
+    ({ readings, merged } = mergeShownReadings(downloaded.list, listed, table));
+  } catch (error) {
+    console.error(`❌ ${(error as Error).message}`);
     return 1;
   }
 
@@ -84,6 +99,16 @@ export const main = async ({
   console.log(
     `✅ Wrote the readings of ${Object.keys(readings).length} characters to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
   );
+  if (merged.length > 0) {
+    console.log(
+      `Merged from ladderSyllables.ts, as the list does not accept them. Check each for typos:\n${merged
+        .map(
+          ({ character, reading, reason }) =>
+            `  ${character} ${reading} (${reason})`,
+        )
+        .join('\n')}`,
+    );
+  }
   return 0;
 };
 

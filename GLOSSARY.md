@@ -137,7 +137,7 @@ How long a ladder has taken (時間), from when it shows until it ends. Shown wh
 _Avoid_: Score, record time
 
 **Accepted reading**:
-A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, or one of the site's additions. Unlike a reading, it belongs to a character, not a phrase.
+A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
 
 **Shown character**:

@@ -3,7 +3,8 @@
 // them to public/api/accepted-readings.json. The list labels every reading by
 // how common it is, and leaves out 懶音 forms such as lei5 for 你, so the
 // ladder takes only what it marks 預設 or 常用, as one syllable and not a
-// changed tone, plus the site's own additions.
+// changed tone, plus the site's own additions and the characters that the
+// table of syllables shows.
 
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;
@@ -119,4 +120,53 @@ export const acceptedReadings = (
   }
 
   return readings;
+};
+
+// A reading that only the table of syllables gives, and why the list does not
+export type MergedReading = {
+  character: string;
+  reading: string;
+  reason: string; // Such as 罕見, 變調 or "not in the list"
+};
+
+// Adds each character that the table of syllables shows, read as the syllable
+// it stands for, where the list does not accept that reading. The table wins
+// over the list, so a typo in it makes a reading: whoever runs this reviews
+// what it merged.
+export const mergeShownReadings = (
+  list: string,
+  readings: AcceptedReadings,
+  table: Record<string, string | null>,
+): { readings: AcceptedReadings; merged: MergedReading[] } => {
+  const rows = parseRows(list);
+  const all = { ...readings };
+  const merged: MergedReading[] = [];
+
+  for (const [reading, character] of Object.entries(table)) {
+    if (character === null) {
+      continue;
+    }
+    if (!SYLLABLE.test(reading) || [...character].length !== 1) {
+      throw new Error(
+        `The table of syllables has a row that is not one character and its syllable: ${reading} ${character}`,
+      );
+    }
+    const own = all[character] ?? [];
+    if (own.includes(reading)) {
+      continue;
+    }
+
+    const row = rows.find(
+      (row) => row.character === character && row.reading === reading,
+    );
+    const labels = row
+      ? [row.rank, row.toneVariation].filter((label) =>
+          ['罕見', '棄用', '變調'].includes(label),
+        )
+      : ['not in the list'];
+    all[character] = [...own, reading];
+    merged.push({ character, reading, reason: labels.join('、') });
+  }
+
+  return { readings: all, merged };
 };

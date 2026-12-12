@@ -5,7 +5,8 @@
 //
 // No script builds it. A person edits it, and a contents test checks it
 // against the readings. To show a rare syllable, put a character in place of
-// null.
+// null. If the test says the character does not read the syllable, run
+// `pnpm update:readings`, which adds that reading.
 //
 // The comments are a guide for those edits, from when the table was first
 // made. A rare syllable's comment lists the characters that read it, the
