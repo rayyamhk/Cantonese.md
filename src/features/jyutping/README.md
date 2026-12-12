@@ -54,17 +54,25 @@ A day begins at 00:00 in Hong Kong, by the reader's own clock, wherever they are
 
 Past the last day in the file, a day takes the ladder of the same date in the latest earlier year that has it: 3 February 2029 takes that of 2028, or of 2027 where the file has no 2028. A 29 February that no earlier year has takes the first ladder in the file, because 28 February or 1 March would show twice in a row. So the game never stops for want of a new year. It only repeats itself.
 
-### Adding a year
+### Refreshing the schedule
 
-Run `pnpm update:ladders`, review the diff and commit it. `pnpm check` prints a warning once fewer than 60 days are left, but does not fail.
+`pnpm update:ladders` replaces the whole schedule with one year from today. Only today's ladder stays, as readers may be climbing it. Run it:
 
-The script fills any day missing between the first and the last. Only if none is missing does it add one year after the last. It never changes a day that has a ladder. If it cannot follow the rules below, it stops and writes nothing.
+- **before the days run out.** `pnpm check` prints a warning once fewer than 60 are left, but does not fail.
+- **after changing the table, the readings or the rules below**, to bring the change into the ladders to come.
+- **when a ladder stops working.** See [What can break a scheduled ladder](#what-can-break-a-scheduled-ladder).
 
-- No pair comes twice in the whole file, in either direction.
+Then review the diff, commit it and **deploy it the same day**. The site shows the old schedule until then. So if it goes out on a later day, that day's ladder changes partway through: readers get different ladders, and one who finished the old ladder starts over. If it cannot go out the same day, run the script again on the day it does.
+
+The script follows these rules. If it cannot, it stops and writes nothing.
+
+- No pair comes twice, in either direction.
 - A character that starts or ends a ladder does not do so again within 30 days.
-- The weekday sets the steps: 3 on Monday and Tuesday, 4 from Wednesday to Saturday, 5 on Sunday.
+- The weekday sets the steps: 3 on Monday and Tuesday, 4 from Wednesday to Saturday, 5 on Sunday. `WEEK` in the script holds this.
 
-Pairs 5 steps apart are rare. There were 116 when the schedule began, against 112,672 of 4 steps and 460,820 of 3. One a week lasts about a year and a half. After that, a Sunday gets a ladder of 4 steps, and the script lists the days where that happened.
+The days gone by leave the file, but the first two rules count them as used. So a pair may come back only after a second refresh.
+
+Pairs 5 steps apart are rare. There were 116 when the schedule began, against 112,672 of 4 steps and 460,820 of 3. That is enough for one year of Sundays. In a year straight after another, some Sundays find none left, 3 to 16 of them when tried. They get a ladder of 4 steps, and the script lists them. Showing more rare syllables helps: the most there could be is 760, with a character for every one.
 
 ### Picking a ladder
 
@@ -92,7 +100,7 @@ The schedule is made once, but the page plays it with the table and the readings
 | Turning a character back to `null`                          | **Can break a ladder.** If the target or every shortest route needs that syllable, no answer is as short as possible, or there is none.        |
 | `pnpm update:readings`, or a change to `readingAdditions`   | **Can break a ladder.** A new reading can open a shortcut. A reading taken away can leave a start or target that no longer reads its syllable. |
 
-`pnpm test:contents`, which is part of `pnpm check`, tests every day in the file against the table and the readings. Days gone by count too, since later years can repeat them. It names each broken day and says why:
+`pnpm test:contents`, which is part of `pnpm check`, tests every day in the file against the table and the readings. Days gone by count too, since a later year can repeat them. It names each broken day and says why:
 
 ```text
 2027-03-16: no shortest route from wai6 to gaau1 goes through common syllables only
@@ -100,13 +108,9 @@ The schedule is made once, but the page plays it with the table and the readings
 
 It fails for a start or target that no longer reads its syllable, for an answer that is not the shortest possible, and for a ladder of fewer than 3 or more than 5 steps. A ladder that only changes length within 3 to 5 steps still passes, and the page shows its new difficulty.
 
-**To fix it:**
+**To fix it,** run `pnpm update:ladders` and commit the new schedule together with the change that broke the old one. If today's own ladder is broken, today gets another, and the script says so. If the change was not worth it, undo it instead, and the schedule is fine again.
 
-1. Delete the line of each day the test names from `public/api/ladder-schedule.json`. Mind the comma if it is the last line.
-2. Run `pnpm update:ladders`. It fills only those days and leaves the rest as they are. Deleting the last line leaves no gap to fill, so the script adds a year from that day instead, which is fine too.
-3. Run `pnpm test:contents` again, then commit the schedule together with the change that broke it.
-
-If the change was not worth it, undo it instead, and the schedule is fine again. If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲再試下。 for that day, and the next day's works as usual.
+If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲再試下。 for that day, and the next day's works as usual.
 
 ## Climbing
 
@@ -253,7 +257,7 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | 玩法: what counts as a step, and the demo                          | `components/JyutpingLadder/LadderInstructions.tsx`, `LadderDemo.tsx` |
 | Whether the reader has seen 玩法                                   | `lib/ladderInstructions.ts`                                          |
 | Fetching rime-cantonese's list and writing the readings            | `src/scripts/update-readings.ts`                                     |
-| Adding days to the schedule, and what is wrong with one            | `src/scripts/update-ladders.ts`                                      |
+| Refreshing the schedule, and what is wrong with a day              | `src/scripts/update-ladders.ts`                                      |
 
 `jyutpingLadder.ts` holds only data and rules. All text a reader sees is in `ladderMessages.ts`.
 
@@ -264,7 +268,7 @@ Run `pnpm test:contents` after any of these. If it names a day of the schedule, 
 - **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders to schedule.
 - **To show a different character for a syllable**, change its row.
 - **To hide a syllable again**, turn its character back to `null`. This can break scheduled ladders.
-- **To add a year of ladders**, run `pnpm update:ladders`.
+- **To get a new year of ladders**, run `pnpm update:ladders`.
 - **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README. This can break scheduled ladders.
 - **To accept a reading the list marks 罕見**, add it to `readingAdditions` with an example word, then rerun the script.
 

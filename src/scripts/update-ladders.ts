@@ -1,11 +1,12 @@
-// Adds a year to the days of 粵拼Ladder, checked in at
+// Gives 粵拼Ladder a new year of days from today on, checked in at
 // public/api/ladder-schedule.json. A person runs it by hand, with
 // `pnpm update:ladders`, and reviews the change as a commit of its own.
 // Nothing else, such as the build or CI, runs it.
 //
-// It never changes a day that has a ladder. Where days are missing between the
-// first and the last, such as ones a person deleted because their ladders
-// stopped working, it fills those and adds nothing after them.
+// It replaces the whole schedule but for today's ladder, which readers may be
+// climbing. So the same command adds days before the old ones run out, brings
+// in a change to the readings, the table of syllables or the rules here, and
+// replaces ladders that stopped working.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ import {
   countDays,
   formatRung,
   getDay,
+  getScheduledEnds,
   isDay,
   type LadderSchedule,
   parseRung,
@@ -39,7 +41,7 @@ const FEW_DAYS = 60;
 
 // Sunday first, as Date counts them: ladders get longer through the week. Few
 // pairs are 5 steps apart, 116 when the schedule began, so only Sunday asks
-// for one, and they last about a year and a half.
+// for one.
 const WEEK: Difficulty[] = [5, 3, 3, 4, 4, 4, 4];
 
 export const getDifficulty = (day: string) => WEEK[new Date(day).getUTCDay()]!;
@@ -95,37 +97,6 @@ const listDays = (first: string, last: string) =>
     addDays(first, index),
   );
 
-// The schedule with its missing days filled or, where none is missing, with
-// one more year. An empty one gets a year from today.
-export const extendSchedule = (
-  schedule: LadderSchedule,
-  map: LadderMap,
-  random: () => number,
-  today: string,
-): LadderSchedule => {
-  const days = Object.keys(schedule).sort();
-  const last = days.at(-1) ?? addDays(today, -1);
-  const missing = listDays(days[0] ?? today, last).filter(
-    (day) => !Object.hasOwn(schedule, day),
-  );
-  const added =
-    missing.length > 0 ? missing : listDays(addDays(last, 1), addYear(last));
-
-  const extended = { ...schedule };
-  for (const day of added) {
-    const ends = pickEnds(extended, day, map, random);
-    if (!ends) {
-      throw new Error(
-        `No ladder left for ${day} that repeats no pair, and no character within ${REST_DAYS} days`,
-      );
-    }
-    extended[day] = ends;
-  }
-  return Object.fromEntries(
-    Object.entries(extended).sort(([a], [b]) => (a < b ? -1 : 1)),
-  );
-};
-
 // What is wrong with each day's ladder, if anything, by today's readings and
 // table of syllables. Days gone by count too, as a day past the end takes
 // theirs.
@@ -166,6 +137,53 @@ export const findScheduleProblems = (
     return [];
   });
 
+// The ends of the ladder that the page gives today, if it still works
+const getTodaysEnds = (
+  schedule: LadderSchedule,
+  readings: AcceptedReadings,
+  map: LadderMap,
+  today: string,
+): LadderSchedule[string] | undefined => {
+  const rungs = getScheduledEnds(schedule, today);
+  if (!rungs) {
+    return undefined;
+  }
+  const ends: LadderSchedule[string] = [
+    formatRung(rungs[0]),
+    formatRung(rungs[1]),
+  ];
+  return findScheduleProblems({ [today]: ends }, readings, map).length === 0
+    ? ends
+    : undefined;
+};
+
+// A schedule for one year from today, which keeps only today's ladder. The days
+// gone by are left out, but their pairs and characters still count as used.
+export const refreshSchedule = (
+  schedule: LadderSchedule,
+  readings: AcceptedReadings,
+  map: LadderMap,
+  random: () => number,
+  today: string,
+): LadderSchedule => {
+  const used = Object.fromEntries(
+    Object.entries(schedule).filter(([day]) => day < today),
+  );
+  const refreshed: LadderSchedule = {};
+  for (const day of listDays(today, addYear(addDays(today, -1)))) {
+    const ends =
+      (day === today && getTodaysEnds(schedule, readings, map, today)) ||
+      pickEnds({ ...used, ...refreshed }, day, map, random);
+    if (!ends) {
+      throw new Error(
+        `No ladder left for ${day} that repeats no pair, and no character within ${REST_DAYS} days`,
+      );
+    }
+    refreshed[day] = ends;
+  }
+  return refreshed;
+};
+
 // A warning once few days are left, today not counted. `pnpm check` prints it
 // rather than failing, as the page goes on without a new year.
 export const getRunningLow = (schedule: LadderSchedule, today: string) => {
@@ -178,10 +196,10 @@ export const getRunningLow = (schedule: LadderSchedule, today: string) => {
     daysLeft < 0
       ? `ran out of ladders on ${last}, and repeats those of earlier years`
       : `has ladders for ${daysLeft} more ${daysLeft === 1 ? 'day' : 'days'}, until ${last}`;
-  return `⚠️ 粵拼Ladder ${state}. Run \`pnpm update:ladders\` to add a year.`;
+  return `⚠️ 粵拼Ladder ${state}. Run \`pnpm update:ladders\` to schedule a year from today.`;
 };
 
-// One day to a line, so that a person can delete one and review a year
+// One day to a line, so that a person can review a year
 const format = (schedule: LadderSchedule) =>
   `{\n${Object.entries(schedule)
     .map(
@@ -194,7 +212,7 @@ type Options = {
   readingsPath?: string;
   outputPath?: string;
   table?: LadderSyllables;
-  today?: string; // Where a new schedule begins
+  today?: string; // Where the schedule begins
   random?: () => number;
 };
 
@@ -213,29 +231,26 @@ export const main = ({
     : {};
   const map = createLadderMap(readings, table);
 
-  const problems = findScheduleProblems(schedule, readings, map);
-  if (problems.length > 0) {
-    console.error(
-      `❌ Delete the lines of these days from ${outputPath}, then run this again to fill them:\n${problems.map((problem) => `   ${problem}`).join('\n')}`,
-    );
-    return 1;
-  }
-
-  let extended: LadderSchedule;
+  let refreshed: LadderSchedule;
   try {
-    extended = extendSchedule(schedule, map, random, today);
+    refreshed = refreshSchedule(schedule, readings, map, random, today);
   } catch (error) {
     console.error(`❌ ${(error as Error).message}. Wrote nothing.`);
     return 1;
   }
+  fs.writeFileSync(outputPath, format(refreshed), 'utf8');
 
-  fs.writeFileSync(outputPath, format(extended), 'utf8');
-  const days = Object.keys(extended);
-  const count = days.length - Object.keys(schedule).length;
+  const todaysEnds = getTodaysEnds(schedule, readings, map, today);
+  if (Object.keys(schedule).length > 0 && !todaysEnds) {
+    console.log(
+      "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
+    );
+  }
+  const days = Object.keys(refreshed);
   const shorter = days.filter((day) => {
-    const [start, target] = extended[day]!.map(parseRung);
+    const [start, target] = refreshed[day]!.map(parseRung);
     return (
-      !Object.hasOwn(schedule, day) &&
+      !(day === today && todaysEnds) &&
       findPar(map, start!.syllable, target!.syllable)! < getDifficulty(day)
     );
   });
@@ -245,7 +260,7 @@ export const main = ({
     );
   }
   console.log(
-    `✅ Added ${count} ${count === 1 ? 'day' : 'days'} to ${outputPath}, which now runs until ${days.at(-1)}. Review the change, then commit it.`,
+    `✅ Refreshed ${outputPath}, from today, ${today}, until ${days.at(-1)}. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
   );
   return 0;
 };

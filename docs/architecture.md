@@ -55,7 +55,7 @@ Idioms are the only content type, and there is no code that is generic over cont
 
 The readings that 粵拼Ladder accepts are checked in at `public/api/accepted-readings.json`, made from rime-cantonese's character list at one commit and the site's own additions. No build makes them: a person runs `pnpm update:readings <commit>` and reviews the change. The list is under CC BY 4.0, not CC0, so the readings stay apart from the entries, and their credit is in the README and on 關於我哋. The character 粵拼Ladder shows for each syllable needs no build: a person keeps the table in `jyutping/lib/ladderSyllables.ts`, and a contents test checks it against the readings.
 
-The ladder of each day is checked in at `public/api/ladder-schedule.json`. A person runs `pnpm update:ladders` to add a year. A change to the readings or the table can break a scheduled ladder: a contents test names the days, and [How 粵拼Ladder works](../src/features/jyutping/README.md#what-can-break-a-scheduled-ladder) says how to fix them.
+The ladder of each day is checked in at `public/api/ladder-schedule.json`. A person runs `pnpm update:ladders` to replace it with a year from that day. A change to the readings or the table can break a scheduled ladder: a contents test names the days, and [How 粵拼Ladder works](../src/features/jyutping/README.md#what-can-break-a-scheduled-ladder) says how to fix them.
 
 **In the browser**, `useIdiomSummaries` loads the public JSON. The suggestions, the list, the search and both games work from it. Only 粵拼Ladder loads the readings and the schedule, with `useAcceptedReadings` and `useLadderSchedule`, and shows the ladder of the day in Hong Kong.
 

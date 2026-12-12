@@ -3,21 +3,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { createLadderMap } from '@/features/jyutping/lib/jyutpingLadder';
-import {
-  addDays,
-  type LadderSchedule,
-} from '@/features/jyutping/lib/ladderSchedule';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
+import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
 import {
-  extendSchedule,
   findScheduleProblems,
   getDifficulty,
   getRunningLow,
   main,
   pickEnds,
+  refreshSchedule,
 } from './update-ladders';
 
 // A row of syllables, each one part from the next and two from any other:
@@ -92,56 +87,97 @@ describe('pickEnds', () => {
   );
 });
 
-describe('extendSchedule', () => {
-  it('should fill only the missing days while there are any', () => {
-    const schedule: LadderSchedule = {
-      '2026-12-19': ['交 gaau1', '走 zau2'],
-      '2026-12-21': ['搞 gaau2', '九 gau2'],
-    };
+// Enough syllables for a year: every initial with every final and every tone.
+// So two syllables are never more than 3 steps apart.
+const gridSyllables = Object.fromEntries(
+  ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k']
+    .flatMap((initial) =>
+      ['aa', 'i', 'o', 'u', 'e'].map((final) => initial + final),
+    )
+    .flatMap((letters) =>
+      ['1', '2', '3', '4', '5', '6'].map((tone) => letters + tone),
+    )
+    .map((syllable, index) => [syllable, String.fromCodePoint(0x4e00 + index)]),
+);
+const gridReadings = Object.fromEntries(
+  Object.entries(gridSyllables).map(([syllable, character]) => [
+    character,
+    [syllable],
+  ]),
+);
+const gridMap = createLadderMap(gridReadings, gridSyllables);
+const show = (syllable: string) => `${gridSyllables[syllable]} ${syllable}`;
 
-    const filled = extendSchedule(schedule, map, () => 0, '2026-12-21');
+describe('refreshSchedule', () => {
+  const refresh = (schedule: LadderSchedule, today: string) =>
+    refreshSchedule(schedule, gridReadings, gridMap, Math.random, today);
+  const todays: [string, string] = [show('baa1'), show('pi2')];
+  const getPairs = (schedule: LadderSchedule) =>
+    Object.values(schedule).map((ends) => ends.toSorted().join());
 
-    expect(Object.entries(filled)).toEqual([
-      ['2026-12-19', ['交 gaau1', '走 zau2']],
-      ['2026-12-20', ['貓 maau1', '就 zau6']],
-      ['2026-12-21', ['搞 gaau2', '九 gau2']],
-    ]);
+  it.each([
+    ['without a 29 February', '2026-12-11', '2027-12-10', 365],
+    ['with one', '2027-12-11', '2028-12-10', 366],
+    ['from one', '2028-02-29', '2029-02-28', 366],
+  ])('should give a year from today, %s', (_, today, last, count) => {
+    const days = Object.keys(refresh({}, today));
+
+    expect(days).toHaveLength(count);
+    expect(days[0]).toBe(today);
+    expect(days.at(-1)).toBe(last);
+    expect(days).toEqual(days.toSorted());
+  });
+
+  it("should keep today's ladder, and no other day", () => {
+    const later: [string, string] = [show('maa1'), show('fi2')];
+
+    const refreshed = refresh(
+      { '2026-12-10': later, '2026-12-11': todays, '2026-12-12': later },
+      '2026-12-11',
+    );
+
+    expect(refreshed).toMatchObject({ '2026-12-11': todays });
+    expect(refreshed).not.toHaveProperty('2026-12-10');
+    // Shown on the 10th, so its characters rest until 10 January
+    const resting = Object.entries(refreshed)
+      .filter(([day]) => day < '2027-01-10')
+      .flatMap(([, ends]) => ends);
+    expect(resting).not.toContain(later[0]);
+    expect(resting).not.toContain(later[1]);
+  });
+
+  // What the page shows today then
+  it("should keep the earlier year's ladder that today repeats past the end", () => {
+    expect(refresh({ '2025-12-11': todays }, '2026-12-11')).toMatchObject({
+      '2026-12-11': todays,
+    });
+  });
+
+  it('should give today another ladder where its own no longer works', () => {
+    const refreshed = refresh(
+      { '2026-12-11': [show('baa1'), '丼 zing2'] },
+      '2026-12-11',
+    );
+
+    expect(findScheduleProblems(refreshed, gridReadings, gridMap)).toEqual([]);
+  });
+
+  it('should repeat no pair, of the days gone by either', () => {
+    const before = refresh({}, '2026-12-11');
+    const after = refresh(before, '2027-12-01');
+    const gone = Object.fromEntries(
+      Object.entries(before).filter(([day]) => day < '2027-12-01'),
+    );
+
+    const pairs = getPairs({ ...gone, ...after });
+    expect(new Set(pairs).size).toBe(pairs.length);
   });
 
   it('should say which day it has no ladder for', () => {
-    // 交 and 搞, which are left, are one step apart
-    const schedule: LadderSchedule = {
-      '2026-12-19': ['貓 maau1', '九 gau2'],
-      '2026-12-21': ['走 zau2', '就 zau6'],
-    };
-
-    expect(() => extendSchedule(schedule, map, () => 0, '2026-12-21')).toThrow(
-      'No ladder left for 2026-12-20',
-    );
+    expect(() =>
+      refreshSchedule({}, readings, map, () => 0, '2026-12-20'),
+    ).toThrow('No ladder left for 2026-12-22');
   });
-
-  it('should start today with one year, then add one after the last day', () => {
-    const realReadings = JSON.parse(
-      fs.readFileSync('public/api/accepted-readings.json', 'utf8'),
-    ) as AcceptedReadings;
-    const realMap = createLadderMap(realReadings, ladderSyllables);
-
-    const first = extendSchedule({}, realMap, Math.random, '2026-12-11');
-    const firstDays = Object.keys(first);
-    expect(firstDays).toHaveLength(365);
-    expect(firstDays[0]).toBe('2026-12-11');
-    expect(firstDays.at(-1)).toBe('2027-12-10');
-
-    // Whatever today is. It has a 29 February in it.
-    const second = extendSchedule(first, realMap, Math.random, '2030-01-01');
-    const days = Object.keys(second);
-    expect(days).toHaveLength(365 + 366);
-    expect(days).toContain('2028-02-29');
-    expect(days.at(-1)).toBe('2028-12-10');
-    expect(days).toEqual(days.toSorted());
-    // The first year is as it was
-    expect(second).toMatchObject(first);
-  }, 60_000);
 });
 
 describe('findScheduleProblems', () => {
@@ -227,11 +263,11 @@ describe('getRunningLow', () => {
     ['2027-10-11', undefined],
     [
       '2027-10-12',
-      '⚠️ 粵拼Ladder has ladders for 59 more days, until 2027-12-10. Run `pnpm update:ladders` to add a year.',
+      '⚠️ 粵拼Ladder has ladders for 59 more days, until 2027-12-10. Run `pnpm update:ladders` to schedule a year from today.',
     ],
     [
       '2027-12-11',
-      '⚠️ 粵拼Ladder ran out of ladders on 2027-12-10, and repeats those of earlier years. Run `pnpm update:ladders` to add a year.',
+      '⚠️ 粵拼Ladder ran out of ladders on 2027-12-10, and repeats those of earlier years. Run `pnpm update:ladders` to schedule a year from today.',
     ],
   ])('should warn with fewer than 60 days left, on %s', (today, warning) => {
     expect(getRunningLow(schedule, today)).toBe(warning);
@@ -242,13 +278,12 @@ describe('main', () => {
   let directory: string;
   const write = (name: string, data: unknown) =>
     fs.writeFileSync(path.join(directory, name), JSON.stringify(data));
-  const run = () =>
+  const run = (table: Record<string, string> = gridSyllables) =>
     main({
       readingsPath: path.join(directory, 'readings.json'),
       outputPath: path.join(directory, 'schedule.json'),
-      table: syllables,
-      today: '2026-12-11',
-      random: () => 0,
+      table,
+      today: '2026-12-11', // A Friday
     });
   const read = () =>
     fs.readFileSync(path.join(directory, 'schedule.json'), 'utf8');
@@ -257,78 +292,69 @@ describe('main', () => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     directory = createTemporaryDirectory();
-    write('readings.json', readings);
+    write('readings.json', gridReadings);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('should write one day to a line, and say what it added', () => {
-    // The Sunday between is missing
+  it('should write one day to a line, and say until when it runs', () => {
     write('schedule.json', {
-      '2026-12-19': ['交 gaau1', '走 zau2'],
-      '2026-12-21': ['走 zau2', '交 gaau1'],
+      '2026-12-11': [show('baa1'), show('pi2')],
+      '2026-12-12': [show('maa1'), show('fi2')],
     });
 
     expect(run()).toBe(0);
 
-    expect(read()).toBe(
-      [
-        '{',
-        '  "2026-12-19": ["交 gaau1", "走 zau2"],',
-        '  "2026-12-20": ["貓 maau1", "就 zau6"],',
-        '  "2026-12-21": ["走 zau2", "交 gaau1"]',
-        '}',
-        '',
-      ].join('\n'),
+    const lines = read().split('\n');
+    expect(lines).toHaveLength(365 + 3);
+    expect(lines.slice(0, 2)).toEqual([
+      '{',
+      `  "2026-12-11": ["${show('baa1')}", "${show('pi2')}"],`,
+    ]);
+    expect(lines.at(-3)).toMatch(
+      /^ {2}"2027-12-10": \["\S+ \w+", "\S+ \w+"\]$/,
     );
-    expect(console.log).toHaveBeenCalledWith(
-      `✅ Added 1 day to ${path.join(directory, 'schedule.json')}, which now runs until 2026-12-21. Review the change, then commit it.`,
+    expect(lines.slice(-2)).toEqual(['}', '']);
+    expect(console.log).toHaveBeenLastCalledWith(
+      `✅ Refreshed ${path.join(directory, 'schedule.json')}, from today, 2026-12-11, until 2027-12-10. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
     );
   });
 
   it('should name the days that got a shorter ladder than their weekday asks for', () => {
-    // Sunday 20 December is missing, and the one ladder of 5 steps is used
-    const schedule: LadderSchedule = {
-      '2026-11-15': ['貓 maau1', '就 zau6'],
-      '2026-12-21': ['交 gaau1', '走 zau2'],
-    };
-    for (let day = '2026-11-16'; day < '2026-12-20'; day = addDays(day, 1)) {
-      schedule[day] = ['交 gaau1', '走 zau2'];
-    }
-    write('schedule.json', schedule);
+    // Today's is 3 steps on a Friday too, but is kept
+    write('schedule.json', { '2026-12-11': [show('baa1'), show('pi2')] });
 
     expect(run()).toBe(0);
 
     expect(console.log).toHaveBeenCalledWith(
-      '⚠️ No ladder as long as their weekday asks for was left for these days, which got a shorter one: 2026-12-20',
+      expect.stringMatching(
+        /^⚠️ No ladder as long .* shorter one: 2026-12-12, 2026-12-13, 2026-12-16, /,
+      ),
+    );
+  });
+
+  it("should say so where today's ladder no longer works", () => {
+    write('schedule.json', { '2026-12-11': [show('baa1'), '丼 zing2'] });
+
+    expect(run()).toBe(0);
+
+    expect(console.log).toHaveBeenCalledWith(
+      "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
     );
   });
 
   it('should report a year it cannot fill, and leave the file as it was', () => {
-    write('schedule.json', { '2026-12-18': ['貓 maau1', '走 zau2'] });
+    write('readings.json', readings);
+    write('schedule.json', { '2026-12-11': ['貓 maau1', '走 zau2'] });
     const before = read();
 
-    expect(run()).toBe(1);
+    expect(run(syllables)).toBe(1);
 
     expect(read()).toBe(before);
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining('No ladder left for 2026-12-'),
-    );
-  });
-
-  it('should ask for broken days to be deleted first, and leave the file as it was', () => {
-    write('schedule.json', { '2026-12-18': ['貓 maau1', '搞 gaau2'] });
-    const before = read();
-
-    expect(run()).toBe(1);
-
-    expect(read()).toBe(before);
-    expect(console.error).toHaveBeenCalledWith(
-      expect.stringMatching(
-        /Delete the lines of these days.*\n.*2026-12-18: maau1 to gaau2 takes 2 steps/,
-      ),
     );
   });
 });

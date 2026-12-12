@@ -24,7 +24,7 @@ describe('the schedule of 粵拼Ladder', () => {
   const schedule = read('ladder-schedule.json') as LadderSchedule;
   const readings = read('accepted-readings.json') as AcceptedReadings;
 
-  // To fix a day this names, delete its line and run `pnpm update:ladders`.
+  // To fix the days this names, run `pnpm update:ladders`.
   // See "The daily schedule" in src/features/jyutping/README.md.
   it('should give every day a ladder that still works', () => {
     const map = createLadderMap(readings, ladderSyllables);

@@ -1,6 +1,6 @@
 // Which ladder 粵拼Ladder gives each day. The schedule is checked in at
-// public/api/ladder-schedule.json, where `pnpm update:ladders` adds a year at
-// a time, so every reader gets the same ladder on the same day. A day is
+// public/api/ladder-schedule.json, where `pnpm update:ladders` writes a year
+// from today, so every reader gets the same ladder on the same day. A day is
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
 import type { Rung } from './jyutpingLadder';
@@ -48,7 +48,7 @@ export const parseRung = (text: string): Rung => {
 };
 
 // The start and target of a day. Past the end of the schedule, where nobody
-// added a year in time, a day takes those of the same date in the latest
+// refreshed it in time, a day takes those of the same date in the latest
 // earlier year that has it. A 29 February that none has takes the first
 // ladder of all, as 28 February or 1 March would show twice in a row.
 export const getScheduledEnds = (
