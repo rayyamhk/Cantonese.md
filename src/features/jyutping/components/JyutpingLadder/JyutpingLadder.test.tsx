@@ -240,7 +240,7 @@ describe('JyutpingLadder', () => {
   // The branches to the paths tried, by their text
   const getBranches = () =>
     screen
-      .queryAllByRole('button', { name: /^(另一條|行過)：/ })
+      .queryAllByRole('button', { name: /^\p{Script=Han} [a-z]+[1-6]/u })
       .map((button) => button.textContent);
 
   it('should go back to any rung above the last, but not to the last or the target', async () => {
@@ -263,14 +263,14 @@ describe('JyutpingLadder', () => {
     await user.click(screen.getByRole('button', { name: '返去貓 maau1' }));
 
     expect(getRows()).toEqual([
-      '貓maau1起點行過：交 gaau1・2 步',
+      '貓maau1起點交 gaau1・2 步',
       '下一步',
       '狗gau2終點・最少 3 步',
     ]);
     expect(getAnnouncement()).toHaveTextContent('返咗去貓 maau1。');
     expect(getField()).toHaveFocus();
 
-    await user.click(screen.getByRole('button', { name: /^行過：交 gaau1/ }));
+    await user.click(screen.getByRole('button', { name: '交 gaau1・2 步' }));
 
     expect(getRows()).toEqual([
       '貓maau1起點',
@@ -292,12 +292,12 @@ describe('JyutpingLadder', () => {
     await user.click(screen.getByRole('button', { name: '返去貓 maau1' }));
     await add('冇');
 
-    expect(getBranches()).toEqual(['另一條：交 gaau1']);
-    await user.click(screen.getByRole('button', { name: '另一條：交 gaau1' }));
+    expect(getBranches()).toEqual(['交 gaau1']);
+    await user.click(screen.getByRole('button', { name: '交 gaau1' }));
 
     expect(getRows()[1]).toBe('交gaau1聲母 m → g');
     // And back by the other
-    expect(getBranches()).toEqual(['另一條：冇 maau2']);
+    expect(getBranches()).toEqual(['冇 maau2']);
   });
 
   it('should keep a step taken back with 撤回', async () => {
@@ -307,7 +307,7 @@ describe('JyutpingLadder', () => {
 
     await user.click(screen.getByRole('button', { name: '撤回' }));
 
-    expect(getBranches()).toEqual(['行過：交 gaau1']);
+    expect(getBranches()).toEqual(['交 gaau1']);
   });
 
   it('should go back no more once over, and forget the paths for the next day', async () => {
@@ -324,7 +324,7 @@ describe('JyutpingLadder', () => {
     await startNextDay();
     await add('搞');
     await user.click(screen.getByRole('button', { name: '撤回' }));
-    expect(getBranches()).toEqual(['行過：搞 gaau2']);
+    expect(getBranches()).toEqual(['搞 gaau2']);
   });
 
   it('should not let Enter add a step while an input method is composing', async () => {

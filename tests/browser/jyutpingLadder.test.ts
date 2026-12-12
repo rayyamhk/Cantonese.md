@@ -212,7 +212,10 @@ test.describe('jyutping ladder', () => {
     await page.getByRole('button', { name: '返去貓 maau1' }).click();
     await expect(getRows(page)).toHaveCount(3);
     await expect(getField(page)).toBeFocused();
-    const branch = page.getByRole('button', { name: '行過：交 gaau1・2 步' });
+    const branch = page.getByRole('button', {
+      name: '交 gaau1・2 步',
+      exact: true,
+    });
     await expect(branch).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
 
@@ -220,7 +223,7 @@ test.describe('jyutping ladder', () => {
     await expect(getRows(page)).toHaveCount(5);
     await page.getByRole('button', { name: '返去交 gaau1' }).click();
     await expect(getRows(page).nth(1)).toHaveText(
-      /交\s*gaau1\s*聲母 m → g\s*行過：貓 maau1/,
+      /交\s*gaau1\s*聲母 m → g\s*貓 maau1/,
     );
     expect(await getOverflows(page)).toEqual([]);
 
