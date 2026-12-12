@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { findChange, splitSyllable } from './syllableParts';
+
+describe('splitSyllable', () => {
+  it.each([
+    ['maau1', { initial: 'm', final: 'aau', tone: '1' }],
+    ['gwok3', { initial: 'gw', final: 'ok', tone: '3' }],
+    ['kwong4', { initial: 'kw', final: 'ong', tone: '4' }],
+    ['ngo5', { initial: 'ng', final: 'o', tone: '5' }],
+    ['jyut6', { initial: 'j', final: 'yut', tone: '6' }],
+    ['oi3', { initial: '', final: 'oi', tone: '3' }],
+    ['aa1', { initial: '', final: 'aa', tone: '1' }],
+    ['m4', { initial: '', final: 'm', tone: '4' }],
+    ['ng5', { initial: '', final: 'ng', tone: '5' }],
+    ['hm4', { initial: 'h', final: 'm', tone: '4' }],
+  ])('should split %s', (syllable, parts) => {
+    expect(splitSyllable(syllable)).toEqual(parts);
+  });
+});
+
+describe('findChange', () => {
+  it.each([
+    ['maau1', 'gaau1', { part: 'initial', from: 'm', to: 'g' }],
+    ['gaau1', 'gaau2', { part: 'tone', from: '1', to: '2' }],
+    ['gaau2', 'gau2', { part: 'final', from: 'aau', to: 'au' }],
+    ['kok3', 'gwok3', { part: 'initial', from: 'k', to: 'gw' }],
+    ['o4', 'ngo4', { part: 'initial', from: '', to: 'ng' }],
+    ['ng4', 'm4', { part: 'final', from: 'ng', to: 'm' }],
+  ])('should find one part from %s to %s', (from, to, change) => {
+    expect(findChange(from, to)).toEqual(change);
+  });
+
+  it.each([
+    ['maau1', 'maau1', 'nothing'],
+    ['sam1', 'tin1', 'two parts'],
+    ['maau1', 'gau2', 'three parts'],
+    ['ng4', 'ngo4', 'two parts, as syllabic ng is a final'],
+  ])('should find none from %s to %s: %s', (from, to) => {
+    expect(findChange(from, to)).toBeUndefined();
+  });
+});

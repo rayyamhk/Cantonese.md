@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import {
   type Part,
   splitSyllable,
-} from '@/features/jyutping/lib/jyutpingLadder';
+} from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 
 const parts: Part[] = ['initial', 'final', 'tone'];

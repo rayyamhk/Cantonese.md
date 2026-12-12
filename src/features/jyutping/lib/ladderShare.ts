@@ -4,8 +4,9 @@
 
 import { addresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
-import type { Ladder, LadderResult, Part } from './jyutpingLadder';
+import type { Ladder, LadderResult } from './jyutpingLadder';
 import { describeDate, describeTime } from './ladderMessages';
+import type { Part } from './syllableParts';
 
 const squares: Record<Part, string> = {
   initial: '🟦',

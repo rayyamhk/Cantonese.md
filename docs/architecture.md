@@ -78,6 +78,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of a round: 10 items, the score, the streak               | `src/features/games/lib/round.ts`                            |
 | Running a game's rounds on the page, and saving the score           | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
+| The parts of a Jyutping syllable                                    | `jyutping/lib/syllableParts.ts`                              |
 | The rules of 粵拼Ladder, its routes and 懶音 hints                  | `jyutping/lib/jyutpingLadder.ts`                             |
 | Which ladder 粵拼Ladder gives each day, and when a day begins       | `jyutping/lib/ladderSchedule.ts`                             |
 | Which readings of a character 粵拼Ladder accepts                    | `jyutping/lib/acceptedReadings.ts`                           |

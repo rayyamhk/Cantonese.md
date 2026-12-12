@@ -1,11 +1,7 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
-import {
-  findChange,
-  type Part,
-  type Rung,
-  type Step,
-} from '@/features/jyutping/lib/jyutpingLadder';
+import type { Rung, Step } from '@/features/jyutping/lib/jyutpingLadder';
 import { describeChange } from '@/features/jyutping/lib/ladderMessages';
+import { findChange, type Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { SyllableParts } from './SyllableParts';
 

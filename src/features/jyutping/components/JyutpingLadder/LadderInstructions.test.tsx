@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { findChange } from '@/features/jyutping/lib/jyutpingLadder';
+import { findChange } from '@/features/jyutping/lib/syllableParts';
 import { act, render, screen, within } from '@/testing/test-utils';
 import { EXAMPLES, LadderInstructions } from './LadderInstructions';
 

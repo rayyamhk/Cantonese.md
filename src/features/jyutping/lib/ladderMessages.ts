@@ -4,16 +4,15 @@
 
 import { githubAddresses } from '@/lib/addresses';
 import type {
-  Change,
   Judgement,
   Ladder,
   LadderResult,
   LazySound,
-  Part,
   Rung,
   Step,
 } from './jyutpingLadder';
 import { getDayNumber } from './ladderSchedule';
+import type { Change, Part } from './syllableParts';
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',
