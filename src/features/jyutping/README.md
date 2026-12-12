@@ -189,11 +189,29 @@ The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps i
 - **Done:** 成功完成, the steps against par, 所需時間 and the hints, as 使用提示：2. The confetti is thrown for every ladder done, in par steps or not. 最短路線 shows only when the reader took more steps than par.
 - **Given up:** 答案, the hints, and the route as the answer. No confetti and no time.
 
-Below that are the way to the next ladder and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
+Below that are 分享成績, the way to the next ladder and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
 `NextLadder` counts down to midnight in Hong Kong, such as 下一條題目會喺07:59:59後出現. Once the new day begins, it says 今日嘅Ladder出咗喇！ and shows 展開新一日, which starts the new ladder.
 
 The page never swaps a ladder by itself. A reader still climbing at midnight keeps theirs, and gets 展開新一日 once it ends.
+
+### Sharing the result
+
+分享成績 (`LadderShareButton`) shares the text that `getShareText` in `lib/ladderShare.ts` writes:
+
+```text
+粵拼Ladder | Cantonese.md
+第 345 題・2026年12月11日
+貓 → 狗
+🟦🟨🟩
+行咗 3 步（最少步數）・⏱️ 1:23・💡 2 次提示
+你又要行幾多步？
+https://cantonese.md/jyutping/ladder
+```
+
+Everyone has the same ladder that day, so the text never shows a character the reader typed. It shows a square for each step instead, coloured by the part that changed: 🟦 聲母, 🟩 韻母, 🟨 聲調. Once given up, 🏳️ 睇咗答案 stands in place of the steps and the time.
+
+On a phone or a tablet the button opens the device's own menu for sharing, which lists the reader's apps. On a computer, or where that menu fails, it copies the text and says 已複製.
 
 ### What is kept
 
@@ -213,7 +231,7 @@ The day is the ladder's own, so finishing yesterday's after midnight leaves toda
 Nothing here ever needs migrating. It counts only on its own day, and the next finished ladder replaces it. If it cannot be read, or its steps no longer fit the day's ladder, the day's ladder starts over. So when the shape changes, change it and leave old copies to fail.
 
 - **A reload before the end** starts the day's ladder over: no steps, no paths, no hint, and the clock at 0:00.
-- **A reload after the end** shows the same screen: the ladder, how it ended, the hints, the time once done, and the countdown. The confetti is not thrown again, and the paths tried are gone.
+- **A reload after the end** shows the same screen: the ladder, how it ended, the hints, the time once done, 分享成績 and the countdown. The confetti is not thrown again, and the paths tried are gone.
 - **With storage blocked**, the game works, but a reload always starts over.
 
 The game counts no ladders done, and keeps no best score or streak. Besides the last ladder finished, the page keeps only whether the reader has seen 玩法.
@@ -247,6 +265,8 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                                              |
 | Which ladder a day has, and when a day begins and ends             | `lib/ladderSchedule.ts`                                              |
 | The last ladder finished, kept for its day                         | `lib/finishedLadder.ts`                                              |
+| The text that shares a result                                      | `lib/ladderShare.ts`                                                 |
+| 分享成績                                                           | `components/JyutpingLadder/LadderShareButton.tsx`                    |
 | Loading the data and building the map                              | `components/JyutpingLadder/JyutpingLadder.tsx`                       |
 | The day's ladder, under way or finished, and the new day's         | `components/JyutpingLadder/DailyLadder.tsx`                          |
 | One ladder: the moves, the focus, the announcements, the timer     | `components/JyutpingLadder/LadderBoard.tsx`                          |
@@ -260,7 +280,7 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 | Fetching rime-cantonese's list and writing the readings            | `src/scripts/update-readings.ts`                                     |
 | Refreshing the schedule, and what is wrong with a day              | `src/scripts/update-ladders.ts`                                      |
 
-`jyutpingLadder.ts` holds only data and rules. All text a reader sees is in `ladderMessages.ts`.
+`jyutpingLadder.ts` holds only data and rules. The text a reader sees is in `ladderMessages.ts`, and what they share in `ladderShare.ts`.
 
 ## Changing it
 

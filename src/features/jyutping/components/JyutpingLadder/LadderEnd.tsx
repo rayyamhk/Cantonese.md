@@ -12,22 +12,29 @@ import {
   describeTime,
   getLadderReportUrl,
 } from '@/features/jyutping/lib/ladderMessages';
+import { getShareText } from '@/features/jyutping/lib/ladderShare';
+import { LadderShareButton } from './LadderShareButton';
 
 type LadderEndProps = {
+  day: string; // The ladder's own, such as 2026-12-11
   ladder: Ladder;
   result: LadderResult;
   time: number; // How long it took, in milliseconds
   titleRef: RefObject<HTMLParagraphElement | null>;
+  onAnnounce: (announcement: string) => void; // For a screen reader to say
   next: ReactNode; // How the reader gets to the next ladder
 };
 
-// Once a ladder is over: how it went, and what is next. Once done, it shows the time, and a shortest route only where the reader's was longer.
-// Once given up, it shows the route as the answer, and no time.
+// Once a ladder is over: how it went, to share, and what is next. Once done, it
+// shows the time, and a shortest route only where the reader's was longer. Once
+// given up, it shows the route as the answer, and no time.
 export const LadderEnd = ({
+  day,
   ladder,
   result,
   time,
   titleRef,
+  onAnnounce,
   next,
 }: LadderEndProps) => {
   const isDone = ladder.state === 'done';
@@ -83,6 +90,10 @@ export const LadderEnd = ({
           </ol>
         </div>
       )}
+      <LadderShareButton
+        text={getShareText(day, ladder, result, time)}
+        onAnnounce={onAnnounce}
+      />
       {next}
       <Link
         href={getLadderReportUrl(ladder, route)}

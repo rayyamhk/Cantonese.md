@@ -91,11 +91,15 @@ export const describeCountdown = (time: number) => {
   return `下一條題目會喺${left}後出現`;
 };
 
-// Such as 第 345 題・2026年12月11日・難度：4 步
-export const describeDay = (day: string, par: number) => {
+// Such as 第 345 題・2026年12月11日
+export const describeDate = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
-  return `第 ${getDayNumber(day)} 題・${year}年${month}月${date}日・難度：${par} 步`;
+  return `第 ${getDayNumber(day)} 題・${year}年${month}月${date}日`;
 };
+
+// Such as 第 345 題・2026年12月11日・難度：4 步
+export const describeDay = (day: string, par: number) =>
+  `${describeDate(day)}・難度：${par} 步`;
 
 // How long a ladder took in words, for screen readers, such as 1 分 23 秒
 export const sayTime = (time: number) => {

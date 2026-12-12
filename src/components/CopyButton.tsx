@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils';
 type CopyButtonProps = Omit<ComponentProps<typeof Button>, 'onClick'> & {
   text: string; // What it copies
   icon: ReactNode; // Before the label, until it has copied
+  // Says it on a status line the page has, in place of one of its own
+  onAnnounce?: (announcement: string) => void;
 };
 
 const COPIED_FOR = 2000; // Milliseconds
@@ -20,6 +22,7 @@ const COPIED_FOR = 2000; // Milliseconds
 export const CopyButton = ({
   text,
   icon,
+  onAnnounce,
   children,
   className,
   ...props
@@ -40,6 +43,7 @@ export const CopyButton = ({
     }
     clearTimeout(timeout.current);
     setIsCopied(true);
+    onAnnounce?.('已複製');
     timeout.current = setTimeout(() => setIsCopied(false), COPIED_FOR);
   };
 
@@ -59,9 +63,11 @@ export const CopyButton = ({
       </Button>
       {/* A button that changes its own name is not read out. Out of the
           layout, so it adds no gap in a row of buttons. */}
-      <span role="status" className="sr-only">
-        {isCopied ? '已複製' : ''}
-      </span>
+      {!onAnnounce && (
+        <span role="status" className="sr-only">
+          {isCopied ? '已複製' : ''}
+        </span>
+      )}
     </>
   );
 };

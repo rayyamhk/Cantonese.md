@@ -39,6 +39,20 @@ test.describe('jyutping ladder', () => {
   const passMidnight = (page: Page) =>
     page.clock.setFixedTime(new Date('2026-12-12T00:00:00+08:00'));
 
+  // Keeps what the reader shares, from the menu of a phone or the clipboard of
+  // a computer, as neither can be opened here
+  const stubSharing = (page: Page) =>
+    page.evaluate(() => {
+      const keep = (text = '') => {
+        document.body.dataset['shared'] = text;
+        return Promise.resolve();
+      };
+      navigator.share = (data) => keep(data?.text);
+      navigator.clipboard.writeText = keep;
+    });
+  const getShared = (page: Page) =>
+    page.evaluate(() => document.body.dataset['shared']);
+
   const getField = (page: Page) =>
     page.getByRole('textbox', { name: '下一步嘅字' });
 
@@ -121,6 +135,20 @@ test.describe('jyutping ladder', () => {
     await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
 
     await expect(page.getByText('使用提示：0')).toBeVisible();
+    await stubSharing(page);
+    await page.getByRole('button', { name: '分享成績' }).click();
+    expect(await getShared(page)).toBe(
+      [
+        '粵拼Ladder | Cantonese.md',
+        '第 345 題・2026年12月11日',
+        '貓 → 狗',
+        '🟦🟨🟩',
+        '行咗 3 步（最少步數）・⏱️ 0:00・💡 冇用提示',
+        '你又要行幾多步？',
+        'https://cantonese.md/jyutping/ladder',
+      ].join('\n'),
+    );
+
     await passMidnight(page);
     await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
     await page.getByRole('button', { name: '展開新一日' }).click();
@@ -193,6 +221,8 @@ test.describe('jyutping ladder', () => {
     await passMidnight(page);
     const next = page.getByRole('button', { name: '展開新一日' });
     await expect(next).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: '分享成績' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(next).toBeFocused();
     await page.keyboard.press('Enter');

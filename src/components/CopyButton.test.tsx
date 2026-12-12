@@ -42,6 +42,21 @@ it('should tell screen readers that it copied', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('已複製');
 });
 
+it('should tell them on the status line of the page where it has one', async () => {
+  const user = userEvent.setup();
+  const onAnnounce = vi.fn();
+  render(
+    <CopyButton text="ngo5" icon={<IconCopy />} onAnnounce={onAnnounce}>
+      複製
+    </CopyButton>,
+  );
+
+  await user.click(screen.getByRole('button', { name: '複製' }));
+
+  expect(onAnnounce).toHaveBeenCalledExactlyOnceWith('已複製');
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
 it('should say so for 2 seconds from the last press', async () => {
   const { user } = setup();
   await user.click(screen.getByRole('button', { name: '複製' }));

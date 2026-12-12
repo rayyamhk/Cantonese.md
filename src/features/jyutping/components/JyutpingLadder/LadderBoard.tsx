@@ -47,6 +47,7 @@ type FocusTarget = 'field' | 'choice' | 'end';
 type Clock = { startedAt: number; time?: number };
 
 type LadderBoardProps = {
+  day: string; // The ladder's own, such as 2026-12-11
   map: LadderMap;
   readings: AcceptedReadings;
   firstLadder: Ladder; // Without steps or, from an earlier visit, over
@@ -59,6 +60,7 @@ type LadderBoardProps = {
 
 // One ladder, from its start to its target. Another takes a new board.
 export const LadderBoard = ({
+  day,
   map,
   readings,
   firstLadder,
@@ -309,10 +311,12 @@ export const LadderBoard = ({
         ) : (
           result && (
             <LadderEnd
+              day={day}
               ladder={ladder}
               result={result}
               time={clock.time ?? 0}
               titleRef={endRef}
+              onAnnounce={onAnnounce}
               next={next}
             />
           )

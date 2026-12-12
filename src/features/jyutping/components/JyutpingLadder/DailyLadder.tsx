@@ -86,6 +86,7 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
       </Typography>
       <LadderBoard
         key={day}
+        day={day}
         map={map}
         readings={readings}
         firstLadder={ladder}
