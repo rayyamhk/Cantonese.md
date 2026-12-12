@@ -675,6 +675,21 @@ describe('JyutpingLadder', () => {
     expect(screen.getByText('答案')).toHaveFocus();
   });
 
+  it('should keep the focus on 提示, and a refusal as it shows', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('天');
+    const hint = screen.getByRole('button', { name: '提示' });
+
+    await user.click(hint);
+
+    expect(hint).toHaveFocus();
+    expect(getField()).toHaveValue('天');
+    expect(getField()).toHaveAccessibleDescription(
+      '天讀 tin1，同 maau1 唔係只差一樣。',
+    );
+  });
+
   it('should keep the focus on 撤回 while it can take back more, then move it to the box', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
