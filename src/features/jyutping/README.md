@@ -97,7 +97,7 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 
 `getResult(ladder, map)` returns how the ladder ended:
 
-- **`stepCount`** and **`par`**, shown as such as 4 步（最少 3 步）.
+- **`stepCount`** and **`par`**, shown as such as 用咗 4 步（最少 3 步）, or 用咗最少步數 when they match.
 - **`isFewest`**: done in par steps, with or without 提示.
 - **`route`**: a shortest route through common syllables, which starts with the rung it runs from.
   - Once done, it runs from the start, shown beside the reader's route.
@@ -108,14 +108,19 @@ A step the reader types keeps its own character, and so can be on a rare syllabl
 The time is not part of the rules, so `Ladder` holds none: `LadderBoard` keeps it. The clock starts when a ladder shows and stops when it ends, done or given up. It runs on the wall clock, so time with the tab in the background counts too. Nothing is kept: the time is shown, never saved.
 
 - While climbing, `LadderClock` shows the time so far, such as 1:23, and moves on each second. It has `role="timer"`, so a screen reader reads it when asked, not each second.
-- Once done, the end shows 時間 1:23, and the announcement says it in words, such as 時間 1 分 23 秒.
+- Once done, the end shows 所需時間：1:23, and the announcement says it in words, such as 所需時間 1 分 23 秒.
 - Once given up, no time is shown.
 
 `describeTime` and `sayTime` in `ladderMessages.ts` write the time.
 
 ## After the end
 
-`LadderEnd` shows the result, a link that opens a GitHub issue listing every character the ladder showed (for a reader to report a wrong reading), and 下一條.
+`LadderEnd` shows how the ladder ended:
+
+- **Done:** 成功完成, the steps against par, and 所需時間. The confetti is thrown for every ladder done, in par steps or not. 最短路線 shows only when the reader took more steps than par.
+- **Given up:** 答案, and the route as the answer. No confetti and no time.
+
+Below that are 下一條 and a link that opens a GitHub issue listing every character the ladder showed, for a reader to report a wrong reading. A route the page doesn't show isn't listed.
 
 The game counts no ladders done and keeps no best score. The chosen difficulty applies from the next ladder. `LadderBoard` keeps it in its state, and nothing goes in `localStorage`, so a new visit starts again at 3 steps.
 

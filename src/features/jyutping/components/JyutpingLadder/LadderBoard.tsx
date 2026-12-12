@@ -200,7 +200,7 @@ export const LadderBoard = ({ map, readings }: LadderBoardProps) => {
       {/* Positioned for the confetti, and its parts too, to show above it */}
       <Card className="relative mx-auto w-full max-w-md gap-5 px-4 md:px-6">
         {/* First, so that the positioned parts after it show above it */}
-        {state === 'done' && result?.isFewest && <Confetti />}
+        {state === 'done' && <Confetti />}
         {state === 'climbing' && (
           <LadderClock key={clock.startedAt} startedAt={clock.startedAt} />
         )}

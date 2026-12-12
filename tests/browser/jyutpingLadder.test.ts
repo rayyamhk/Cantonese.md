@@ -99,10 +99,10 @@ test.describe('jyutping ladder', () => {
 
     // gaau2 is one part from 狗 gau2, so the game adds it and the ladder ends
     await expect(getRows(page).last()).toHaveText(/狗\s*gau2\s*韻母 aau → au/);
-    await expect(page.getByText('最少步數！')).toBeVisible();
-    await expect(
-      page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
-    ).toHaveText(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
+    await expect(page.getByText('成功完成', { exact: true })).toBeVisible();
+    await expect(page.getByText('用咗最少步數', { exact: true })).toBeVisible();
+    // Done in par steps, so there is no shorter route to show
+    await expect(page.getByRole('list', { name: '最短路線' })).toHaveCount(0);
     await expect(
       page.getByRole('link', { name: /讀音有錯？話我哋知/ }),
     ).toHaveAttribute('href', /template=jyutping_error.md/);
@@ -164,8 +164,12 @@ test.describe('jyutping ladder', () => {
     await page.keyboard.type('搞');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText(
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 4 步，最少 3 步，時間 0 秒。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗 4 步，最少 3 步，所需時間 0 秒。',
     );
+    // Done in more than par steps, so a shorter route shows
+    await expect(
+      page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
+    ).toHaveText(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
     const next = page.getByRole('button', { name: '下一條' });
     await expect(next).toBeFocused();
 
@@ -243,7 +247,7 @@ test.describe('jyutping ladder', () => {
     expect(await getAnimationName(getRows(page).nth(1))).toBe('none');
 
     await add(page, '搞');
-    await expect(page.getByText('最少步數！')).toBeVisible();
+    await expect(page.getByText('用咗最少步數', { exact: true })).toBeVisible();
     await expect(getBoard(page).locator('[data-confetti]')).toBeHidden();
     expect(await countMovements(getBoard(page))).toBe(0);
   });

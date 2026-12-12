@@ -230,7 +230,7 @@ describe('JyutpingLadder', () => {
     expect(getRows()).toHaveLength(4);
   });
 
-  it('should end one part from the target, adding it as the last step, with the result and a shortest route', async () => {
+  it('should end one part from the target, adding it as the last step, with the result and no route once done in par steps', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
@@ -246,15 +246,14 @@ describe('JyutpingLadder', () => {
       '狗gau2韻母 aau → au',
     ]);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.getByText('最少步數！')).toBeInTheDocument();
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+    expect(screen.getByText('用咗最少步數')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: '最短路線' }))
-        .getAllByRole('listitem')
-        .map((step) => step.textContent),
-    ).toEqual(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
+      screen.queryByRole('list', { name: '最短路線' }),
+    ).not.toBeInTheDocument();
   });
 
-  it('should count a longer ladder against par', async () => {
+  it('should count a longer ladder against par, with a shortest route', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
@@ -263,7 +262,13 @@ describe('JyutpingLadder', () => {
       await add(character);
     }
 
-    expect(screen.getByText('5 步（最少 3 步）')).toBeInTheDocument();
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+    expect(screen.getByText('用咗 5 步（最少 3 步）')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: '最短路線' }))
+        .getAllByRole('listitem')
+        .map((step) => step.textContent),
+    ).toEqual(['貓 maau1', '交 gaau1', '搞 gaau2', '狗 gau2']);
   });
 
   it('should report a reading from the 粵拼錯誤 template', async () => {
@@ -280,6 +285,8 @@ describe('JyutpingLadder', () => {
     expect(url.searchParams.get('template')).toBe('jyutping_error.md');
     expect(url.searchParams.get('body')).toContain('出處：粵拼Ladder。');
     expect(url.searchParams.get('body')).toContain('㐂 gaau2');
+    // Done in par steps, the route is not shown, so 搞 is not listed
+    expect(url.searchParams.get('body')).not.toContain('搞');
   });
 
   it('should start another ladder with 下一條, not the one just played', async () => {
@@ -444,7 +451,7 @@ describe('JyutpingLadder', () => {
 
     await finish();
 
-    expect(screen.queryByText(/完成/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/完成 \d+ 條/)).not.toBeInTheDocument();
   });
 
   const getRouteLine = () => screen.queryByText(/^開發模式/);
@@ -519,7 +526,7 @@ describe('JyutpingLadder', () => {
     [
       'the step added last, and the end of a ladder',
       ['交', '搞'],
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數，時間 0 秒。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 0 秒。',
     ],
   ])('should announce %s', async (_, characters, announcement) => {
     render(<JyutpingLadder />);
@@ -624,7 +631,7 @@ describe('JyutpingLadder', () => {
       '狗gau2韻母 aau → au',
     ]);
     expect(getAnnouncement()).toHaveTextContent(
-      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。行到終點！用咗 3 步，係最少步數，時間 0 秒。',
+      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 0 秒。',
     );
     expect(screen.getByRole('button', { name: '下一條' })).toHaveFocus();
   });
@@ -666,29 +673,25 @@ describe('JyutpingLadder', () => {
 
   const hasConfetti = () => document.querySelector('[data-confetti]') !== null;
 
-  it('should throw confetti for a ladder done in par steps', async () => {
+  it.each([
+    ['in par steps', ['交', '搞']],
+    ['in more steps', ['交', '貓', '交', '搞']],
+  ])('should throw confetti for a ladder done %s', async (_, characters) => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    await finish();
+    for (const character of characters) {
+      await add(character);
+    }
 
     expect(hasConfetti()).toBe(true);
   });
 
-  it.each([
-    ['done in more steps', ['交', '貓', '交', '搞']],
-    ['given up', ['睇答案']],
-  ])('should throw no confetti for a ladder %s', async (_, moves) => {
+  it('should throw no confetti for a ladder given up', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    for (const move of moves) {
-      if (move === '睇答案') {
-        await user.click(screen.getByRole('button', { name: move }));
-      } else {
-        await add(move);
-      }
-    }
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
 
     expect(screen.getByRole('button', { name: '下一條' })).toBeInTheDocument();
     expect(hasConfetti()).toBe(false);
@@ -730,8 +733,8 @@ describe('JyutpingLadder', () => {
     wait(10_000);
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.getByText('時間 1:23')).toBeInTheDocument();
-    expect(getAnnouncement()).toHaveTextContent('時間 1 分 23 秒。');
+    expect(screen.getByText('所需時間：1:23')).toBeInTheDocument();
+    expect(getAnnouncement()).toHaveTextContent('所需時間 1 分 23 秒。');
   });
 
   it('should show no time for a ladder given up', async () => {
@@ -742,7 +745,7 @@ describe('JyutpingLadder', () => {
     await user.click(screen.getByRole('button', { name: '睇答案' }));
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.queryByText(/^時間/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/時間/)).not.toBeInTheDocument();
   });
 
   it('should start the clock again for the next ladder', async () => {

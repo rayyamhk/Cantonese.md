@@ -57,9 +57,9 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
   }
 };
 
-// Such as 4 步（最少 3 步）
+// Such as 用咗 4 步（最少 3 步）
 export const describeResult = ({ stepCount, par, isFewest }: LadderResult) =>
-  isFewest ? '最少步數！' : `${stepCount} 步（最少 ${par} 步）`;
+  isFewest ? '用咗最少步數' : `用咗 ${stepCount} 步（最少 ${par} 步）`;
 
 // The whole seconds of a time in milliseconds, as minutes and seconds
 const splitTime = (time: number) => {
@@ -113,9 +113,9 @@ export const announceEnd = (
   }
   const { stepCount, par, isFewest } = result;
   const steps = isFewest
-    ? `用咗 ${stepCount} 步，係最少步數`
+    ? '用咗最少步數'
     : `用咗 ${stepCount} 步，最少 ${par} 步`;
-  return `行到終點！${steps}，時間 ${sayTime(time)}。`;
+  return `成功完成！${steps}，所需時間 ${sayTime(time)}。`;
 };
 
 // An issue that lists every character the ladder showed with its reading, for

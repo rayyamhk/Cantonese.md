@@ -120,13 +120,13 @@ describe('describeResult', () => {
   it('should cheer a ladder done in the fewest steps', () => {
     expect(
       describeResult({ stepCount: 3, par: 3, isFewest: true, route: [] }),
-    ).toBe('最少步數！');
+    ).toBe('用咗最少步數');
   });
 
   it('should count the steps against par', () => {
     expect(
       describeResult({ stepCount: 4, par: 3, isFewest: false, route: [] }),
-    ).toBe('4 步（最少 3 步）');
+    ).toBe('用咗 4 步（最少 3 步）');
   });
 });
 
@@ -213,8 +213,8 @@ describe('announcements', () => {
   });
 
   it.each([
-    [3, true, '行到終點！用咗 3 步，係最少步數，時間 1 分 23 秒。'],
-    [5, false, '行到終點！用咗 5 步，最少 3 步，時間 1 分 23 秒。'],
+    [3, true, '成功完成！用咗最少步數，所需時間 1 分 23 秒。'],
+    [5, false, '成功完成！用咗 5 步，最少 3 步，所需時間 1 分 23 秒。'],
   ])(
     'should announce a ladder done in %i steps',
     (stepCount, isFewest, announcement) => {
