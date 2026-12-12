@@ -1,0 +1,138 @@
+# How 粵拼字梯 works
+
+粵拼字梯 (the Jyutping ladder, at `/jyutping/ladder`) gives the reader a start and a target, each a character with its syllable. The reader climbs from one to the other by typing characters. Each character must read one part away from the syllable above it, where a part is the initial (聲母), the final (韻母) or the tone (聲調).
+
+```text
+貓 maau1   start
+交 gaau1   聲母 m → g
+搞 gaau2   聲調 1 → 2
+狗 gau2    韻母 aau → au   target, added by the game
+```
+
+The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md).
+
+## Where the data comes from
+
+The game needs two things, and both are checked in. No build makes either.
+
+| Data                      | File                                | What it holds                                                            |
+| :------------------------ | :---------------------------------- | :----------------------------------------------------------------------- |
+| The **accepted readings** | `public/api/accepted-readings.json` | Each character mapped to the readings the game counts: 26,974 characters |
+| The table of syllables    | `lib/ladderSyllables.ts`            | Each syllable mapped to its **shown character**, or `null`               |
+
+**Accepted readings.** They come from rime-cantonese's character list (`char.csv`). Only readings marked 預設 or 常用 count, and not 變調 ones, plus the additions in `readingAdditions` (聽 ting1, 拎 ning1). `lib/acceptedReadings.ts` holds that rule. `pnpm update:readings <commit>` fetches the list at one commit, applies the rule and writes the JSON. A person runs it and reviews the diff, then names the commit in the README.
+
+**The table of syllables.** It has a row for every syllable that some accepted reading reaches. A row with a character makes a **common syllable**: ladders start, end and route through it, and the game shows that character for it. A row with `null` makes a **rare syllable**: the reader may step onto it, but the game never shows it. The comments in the table are a guide for whoever edits it. On a rare row they list the characters that read the syllable, and 建議 marks one that could show it.
+
+The browser loads the readings with `useAcceptedReadings`. The table is bundled with the page. Once the readings arrive, `JyutpingLadder` builds the map once, in a `useMemo`, and hands it to `LadderBoard`.
+
+## The map
+
+`createLadderMap(readings, table)` returns two things:
+
+- **`neighbours`**: every syllable that some character reads, mapped to the syllables one part away from it. Syllables one part apart share the other two parts. So each syllable is filed under three keys, one per part, with that part blanked out (`initial:*aau1`, `final:m*1`, `tone:maau*`). The neighbours of a syllable are the others under its three keys. That avoids comparing every pair.
+- **`characters`**: the common syllables with their shown characters, in the table's order. A table row counts only if the readings say its character reads that syllable. So a stale row drops out instead of showing a wrong reading.
+
+`splitSyllable` splits a syllable into its parts. It tries the two-letter initials first, so `gw` is not read as `g`. A syllabic `m` or `ng`, as in 唔 m4 and 吳 ng4, is a final with no initial. No initial is the empty string, as in 愛 oi3.
+
+## Picking a ladder
+
+`pickLadder(map, difficulty, random, previous)` picks a start and a target whose **par** is the difficulty: 3, 4 or 5 steps.
+
+```text
+for each common syllable, in a random order, as the start
+  distances       = steps to every syllable, through any syllable
+  commonDistances = steps to every syllable, through common syllables only
+  targets = common syllables where both distances equal the difficulty
+  pick a random target that is not the ladder just played
+if every start's only targets repeat the last ladder, play it again
+if none at all, there is no ladder (the page says 搵唔到字梯)
+```
+
+Both distances must match. A target whose common route is 4 steps, but which a rare syllable brings within 3, is never picked. Otherwise a reader who knew a rare character could finish in fewer steps than par. Both distances come from a breadth-first search (`findDistances`).
+
+`Math.random` is passed in, so the tests can fix it.
+
+## Climbing
+
+`Ladder` is plain data, and each move returns a new one: `takeStep`, `undoStep`, `showHint`, `giveUp`. Its `state` is `climbing`, then `done` or `givenUp`.
+
+### Judging a typed character
+
+`judgeStep(ladder, readings, typed)` checks a character against the last syllable on the ladder, in this order:
+
+| Result            | When                                                 | What the reader sees                                      |
+| :---------------- | :--------------------------------------------------- | :-------------------------------------------------------- |
+| `notOneCharacter` | Not exactly one Chinese character                    | 打一個中文字                                              |
+| `noReadings`      | The character has no accepted readings               | 搵唔到呢個字嘅讀音                                        |
+| `step`            | Exactly one reading is one part away                 | The step is added                                         |
+| `choice`          | Two or more readings are one part away               | The reader picks one                                      |
+| `lazy`            | Only a 懶音 form of a reading would be one part away | Such as 「你讀 nei5，唔係 lei5。好多人將 n 讀成 l。」     |
+| `tooFar`          | No reading is one part away                          | Its readings, and that each differs in more than one part |
+
+The input is trimmed and NFC-normalised first, so a compatibility ideograph counts as its unified character.
+
+The 懶音 check (`findLazyForms`) follows the changes that To, McLeod and Cheung (2015) found speakers in Hong Kong make:
+
+- n → l
+- ng dropped, or ng added before no initial
+- gw/kw → g/k before o
+- syllabic ng → m
+- the endings -ng ↔ -n and -k ↔ -t
+
+The game never accepts a 懶音 form. It only explains why the step failed.
+
+A step the reader types keeps its own character, and so can be on a rare syllable. Only the start, the target and the routes the game shows use shown characters.
+
+### Moves
+
+- **Step** (`takeStep`): adds the step. If the step is one part from the target, the game adds the target too and the ladder is `done`. The target is already on the board, so that last step asks nothing of the reader, but it still counts as a step.
+- **撤回** (`undoStep`): removes the last step. It costs nothing.
+- **提示** (`showHint`): names the part to change next on a shortest route to the target. It looks for a route through common syllables first. If the reader is on a rare syllable with no way back to common ones, it uses a route through any syllable. The hint names a part, never a character, so it shows nothing rare. Using it sets `hasUsedHint`.
+- **睇答案** (`giveUp`): ends the ladder as `givenUp`.
+
+`findPath` finds the routes. It runs the breadth-first search backwards from the target, then walks from the reader's syllable to whichever neighbour is one step closer.
+
+## The end of a ladder
+
+`getResult(ladder, map)` returns how the ladder ended:
+
+- **`stepCount`** and **`par`**, shown as such as 4 步（最少 3 步）.
+- **`isFewest`**: done in par steps, with or without 提示.
+- **`route`**: a shortest route through common syllables, which starts with the rung it runs from.
+  - Once done, it runs from the start, shown beside the reader's route.
+  - Once given up, it runs from where the reader stopped, unless no common route leads back from there. In that case it runs from the start.
+
+`LadderEnd` shows the result, a link that opens a GitHub issue listing every character the ladder showed (for a reader to report a wrong reading), and 下一條.
+
+**Ladder records** (`lib/ladderRecords.ts`) count ladders done, and those done in par steps without 提示. They are kept in `localStorage`. A ladder ended with 睇答案 counts for neither. The chosen difficulty is kept in `localStorage` too (`lib/ladderDifficulty.ts`), and a change applies from the next ladder.
+
+## Where each piece lives
+
+| What                                                               | File                                              |
+| :----------------------------------------------------------------- | :------------------------------------------------ |
+| The rules: parts, the map, judging, moves, hints, results, picking | `lib/jyutpingLadder.ts`                           |
+| Which readings of a character count                                | `lib/acceptedReadings.ts`                         |
+| The shown character of each syllable                               | `lib/ladderSyllables.ts`                          |
+| Every word the game says, on the page and to screen readers        | `lib/ladderMessages.ts`                           |
+| Records and the saved difficulty                                   | `lib/ladderRecords.ts`, `lib/ladderDifficulty.ts` |
+| Loading the readings and building the map                          | `components/JyutpingLadder/JyutpingLadder.tsx`    |
+| One ladder at a time: the moves, the focus, the announcements      | `components/JyutpingLadder/LadderBoard.tsx`       |
+| Fetching rime-cantonese's list and writing the readings            | `src/scripts/update-readings.ts`                  |
+
+`jyutpingLadder.ts` holds only data and rules. All text is in `ladderMessages.ts`.
+
+## Changing it
+
+- **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders, and can lower the par of some pairs.
+- **To show a different character for a syllable**, change its row.
+- **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README.
+- **To accept a reading the list marks 罕見**, add it to `readingAdditions` with an example word, then rerun the script.
+
+`tests/contents/jyutpingLadder.test.ts` checks the table against the readings:
+
+- the table lists exactly the syllables the readings reach, in sorted order
+- each shown character reads its syllable
+- each difficulty can still pick a ladder
+
+`tests/contents/acceptedReadings.test.ts` checks the shape of the readings and the additions. Run `pnpm test:contents` after either change.
