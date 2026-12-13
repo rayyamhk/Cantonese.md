@@ -16,6 +16,7 @@ import type {
   FinishedClimb,
 } from '@/features/jyutping/lib/ladderSchedule';
 import { CharacterField } from './CharacterField';
+import { GiveUpButton } from './GiveUpButton';
 import { LadderBranches } from './LadderBranches';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
@@ -193,9 +194,7 @@ export const LadderBoard = ({
               <Button variant="ghost" onClick={askHint}>
                 提示
               </Button>
-              <Button variant="ghost" onClick={giveUp}>
-                睇答案
-              </Button>
+              <GiveUpButton onGiveUp={giveUp} />
             </div>
           </div>
         ) : (

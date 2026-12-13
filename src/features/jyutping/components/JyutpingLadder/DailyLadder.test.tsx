@@ -6,6 +6,7 @@ import {
   getClock,
   getField,
   getRows,
+  giveUp,
   hasConfetti,
   midnight,
   moveTo,
@@ -63,7 +64,7 @@ describe('DailyLadder', () => {
 
   it.each([
     ['done', finish],
-    ['given up', () => user.click(screen.getByText('睇答案'))],
+    ['given up', giveUp],
   ])(
     'should count down to the next ladder once %s, then offer it',
     async (_, end) => {
@@ -179,9 +180,13 @@ describe('DailyLadder', () => {
       await screen.findByRole('textbox');
       wait(83_000);
       for (const move of moves) {
-        await (['提示', '睇答案'].includes(move)
-          ? user.click(screen.getByRole('button', { name: move }))
-          : add(move));
+        if (move === '睇答案') {
+          await giveUp();
+        } else if (move === '提示') {
+          await user.click(screen.getByRole('button', { name: move }));
+        } else {
+          await add(move);
+        }
       }
       const getPage = () =>
         screen.getByRole('list', { name: '字梯' }).parentElement!.textContent;

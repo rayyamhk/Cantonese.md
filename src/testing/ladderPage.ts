@@ -77,6 +77,13 @@ export const finish = async () => {
   }
 };
 
+// 睇答案, and again in the dialog that asks whether the reader means it
+export const giveUp = async () => {
+  await user.click(screen.getByRole('button', { name: '睇答案' }));
+  const dialog = screen.getByRole('dialog', { name: '真係要睇答案？' });
+  await user.click(within(dialog).getByRole('button', { name: '睇答案' }));
+};
+
 // Moves the clock on, which stands still otherwise
 export const wait = (time: number) => act(() => vi.advanceTimersByTime(time));
 export const moveTo = (time: string) => wait(Date.parse(time) - Date.now());

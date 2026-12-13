@@ -4,6 +4,7 @@ import {
   finish,
   getAnnouncement,
   getRows,
+  giveUp,
   hasConfetti,
   setUpLadderPage,
   user,
@@ -83,7 +84,7 @@ describe('LadderEnd', () => {
     await screen.findByRole('textbox');
     await add('交');
 
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     expect(screen.getByText('答案')).toBeInTheDocument();
     expect(
@@ -121,7 +122,7 @@ describe('LadderEnd', () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     expect(screen.getByText('答案')).toBeInTheDocument();
     expect(hasConfetti()).toBe(false);
@@ -132,7 +133,7 @@ describe('LadderEnd', () => {
     await screen.findByRole('textbox');
     await add('㐁');
 
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     expect(getAnnouncement()).toHaveTextContent(
       '答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',

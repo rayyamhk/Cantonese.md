@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   finish,
   getAnnouncement,
+  giveUp,
   midnight,
   moveTo,
   setUpLadderPage,
@@ -68,7 +69,7 @@ describe('LadderShareButton', () => {
     const open = async () => {
       render(<JyutpingLadder />);
       await screen.findByRole('textbox');
-      await user.click(screen.getByRole('button', { name: '睇答案' }));
+      await giveUp();
     };
 
     it('should open it with the result on a phone', async () => {

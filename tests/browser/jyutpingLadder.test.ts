@@ -392,8 +392,34 @@ test.describe('jyutping ladder', () => {
     ).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('試下改聲調');
 
-    await page.getByRole('button', { name: '睇答案' }).click();
+    // Asks first, and goes on if the reader did not mean it
+    const giveUp = page.getByRole('button', { name: '睇答案' });
+    const dialog = page.getByRole('dialog', { name: '真係要睇答案？' });
+    const confirm = dialog.getByRole('button', { name: '睇答案' });
+    await giveUp.click();
+    const confirmBox = (await confirm.boundingBox())!;
+    await dialog.getByRole('button', { name: '繼續玩' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(getRows(page)).toHaveCount(4);
+
+    // A double press, scrolled to where the dialog opens with its own 睇答案
+    // under the pointer
+    const { y } = (await giveUp.boundingBox())!;
+    await page.evaluate((top) => scrollBy(0, top), y - confirmBox.y);
+    const { x, y: top, width, height } = (await giveUp.boundingBox())!;
+    await page.mouse.move(x + width / 2, top + height / 2);
+    await page.mouse.down({ clickCount: 1 });
+    await page.mouse.up({ clickCount: 1 });
+    await expect(dialog.locator('button:hover')).toHaveText('睇答案');
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await expect(page.getByText('答案', { exact: true })).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+
+    await confirm.click();
+    await expect(dialog).toBeHidden();
     await expect(page.getByText('答案', { exact: true })).toBeVisible();
+    await expect(page.getByText('答案', { exact: true })).toBeFocused();
     await expect(
       page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
     ).toHaveText(['交 gaau1', '搞 gaau2', '狗 gau2']);

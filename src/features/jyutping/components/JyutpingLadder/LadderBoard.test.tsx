@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import {
   add,
   finish,
@@ -7,6 +7,7 @@ import {
   getClock,
   getField,
   getRows,
+  giveUp,
   setUpLadderPage,
   startNextDay,
   user,
@@ -162,7 +163,7 @@ describe('LadderBoard', () => {
 
       for (const move of moves) {
         if (move === '睇答案') {
-          await user.click(screen.getByRole('button', { name: move }));
+          await giveUp();
         } else {
           await add(move);
         }
@@ -266,7 +267,6 @@ describe('LadderBoard', () => {
   it.each([
     ['提示', [], '試下改聲母'],
     ['撤回', ['交'], '撤回咗交 gaau1。'],
-    ['睇答案', [], '答案：貓 maau1、交 gaau1、搞 gaau2、狗 gau2。'],
   ])('should announce what %s does', async (name, characters, announcement) => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
@@ -277,6 +277,17 @@ describe('LadderBoard', () => {
     await user.click(screen.getByRole('button', { name }));
 
     expect(getAnnouncement()).toHaveTextContent(announcement);
+  });
+
+  it('should announce the answer after 睇答案', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await giveUp();
+
+    expect(getAnnouncement()).toHaveTextContent(
+      '答案：貓 maau1、交 gaau1、搞 gaau2、狗 gau2。',
+    );
   });
 
   it('should leave the focus alone as the first ladder shows', async () => {
@@ -343,11 +354,62 @@ describe('LadderBoard', () => {
     expect(screen.getByText('成功完成')).toHaveFocus();
   });
 
+  // A stray press, as the button is beside 提示, would end the day's ladder
+  it.each([
+    [
+      '繼續玩',
+      () => user.click(screen.getByRole('button', { name: '繼續玩' })),
+    ],
+    ['Escape', () => user.keyboard('{Escape}')],
+    // As the dialog opens on the answer that loses nothing
+    ['Enter pressed again', () => user.keyboard('{Enter}')],
+  ])(
+    'should ask before 睇答案 ends the ladder, and go on with %s',
+    async (_, goOn) => {
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      await add('交');
+      const rows = getRows();
+      const button = screen.getByRole('button', { name: '睇答案' });
+
+      button.focus();
+      await user.keyboard('{Enter}');
+      expect(
+        screen.getByRole('dialog', { name: '真係要睇答案？' }),
+      ).toHaveAccessibleDescription('睇咗答案，呢題就會結束，唔可以再玩落去。');
+      expect(screen.queryByText('答案')).not.toBeInTheDocument();
+
+      await goOn();
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+      );
+      expect(getRows()).toEqual(rows);
+      expect(getField()).toBeInTheDocument();
+      expect(button).toHaveFocus();
+    },
+  );
+
+  // The dialog can open with its own 睇答案 right under the pointer
+  it('should not take a double press of 睇答案 as meaning it', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    const dialog = screen.getByRole('dialog', { name: '真係要睇答案？' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '睇答案' }), {
+      detail: 2,
+    });
+
+    expect(dialog).toBeInTheDocument();
+    expect(screen.queryByText('答案')).not.toBeInTheDocument();
+  });
+
   it('should move the focus to the answer after 睇答案', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     expect(screen.getByText('答案')).toHaveFocus();
   });
@@ -412,7 +474,7 @@ describe('LadderBoard', () => {
     await screen.findByRole('textbox');
     wait(83_000);
 
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
     expect(screen.queryByText(/時間/)).not.toBeInTheDocument();
@@ -422,7 +484,7 @@ describe('LadderBoard', () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     wait(83_000);
-    await user.click(screen.getByRole('button', { name: '睇答案' }));
+    await giveUp();
 
     await startNextDay();
 
