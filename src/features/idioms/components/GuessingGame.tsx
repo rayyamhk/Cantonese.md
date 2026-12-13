@@ -137,7 +137,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        verb="估中"
+        verb="答啱"
         round={round}
         message={getScoreMessage(round.score, round.total)}
         bestScore={bestScore}
@@ -204,8 +204,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   return (
     <>
       <Status>
-        {isAnswered &&
-          (isRight ? '估中咗！' : `估錯咗！答案係「${entry.answer}」`)}
+        {isAnswered && (isRight ? '答啱！' : `答錯！答案係「${entry.answer}」`)}
       </Status>
       <Board
         onKeyDown={handleKeyDown}
@@ -221,7 +220,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
               total={total}
               answeredCount={answeredCount}
               score={score}
-              scoreLabel="估中"
+              scoreLabel="答啱"
             />
             <Options round={round} onPick={pick} />
             <Verdict
@@ -363,7 +362,7 @@ const Verdict = ({
       )}
     >
       {isAnswered && (isRight ? <IconCheck /> : <IconX />)}
-      {isAnswered && (isRight ? '估中咗！' : '估錯咗！')}
+      {isAnswered && (isRight ? '答啱！' : '答錯！')}
     </Typography>
     <Button onClick={onNext} disabled={!isAnswered}>
       {isLast ? '睇結果' : '下一題'}

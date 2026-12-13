@@ -6,7 +6,7 @@ import { ROUND_LENGTH } from '@/features/games/lib/round';
 import { RoundScore, RoundStatus } from './RoundScore';
 
 type RoundEndProps = {
-  // What the reader did to score: 估中 or 答啱
+  // What the reader did to score: 答啱
   verb: string;
   round: { score: number; total: number; isCelebrated: boolean };
   message: string;

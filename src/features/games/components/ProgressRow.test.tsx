@@ -10,7 +10,7 @@ describe('ProgressRow', () => {
         total={10}
         answeredCount={2}
         score={1}
-        scoreLabel="估中"
+        scoreLabel="答啱"
       />,
     );
 
@@ -18,6 +18,6 @@ describe('ProgressRow', () => {
     expect(
       screen.getByRole('progressbar', { name: '答題進度' }),
     ).toHaveAttribute('aria-valuenow', '2');
-    expect(screen.getByText('估中 1 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
   });
 });

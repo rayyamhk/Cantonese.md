@@ -98,14 +98,14 @@ describe('GuessingGame', () => {
     const { term } = await answer(true);
     const entry = summaries.find((summary) => summary.term === term)!;
 
-    expect(screen.getByText('估中咗！', { selector: 'span' })).toBeVisible();
+    expect(screen.getByText('答啱！', { selector: 'span' })).toBeVisible();
     expect(screen.getByText(`── ${entry.answer}`)).toBeInTheDocument();
     expect(screen.getByText(entry.explanation)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '深入瞭解' })).toHaveAttribute(
       'href',
       `/idioms/${encodeURIComponent(term)}`,
     );
-    expect(screen.getByText('估中 1 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
     // The explanation is enough, and the entry has the Jyutping
     expect(screen.queryByText(/mai4/)).not.toBeInTheDocument();
   });
@@ -123,9 +123,9 @@ describe('GuessingGame', () => {
     render(<GuessingGame />);
     const { term, option } = await answer(false);
 
-    expect(screen.getByText('估錯咗！', { selector: 'span' })).toBeVisible();
+    expect(screen.getByText('答錯！', { selector: 'span' })).toBeVisible();
     expect(screen.getByText(`── ${answerOf(term)}`)).toBeInTheDocument();
-    expect(screen.getByText('估中 0 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
     expect(option).toHaveAttribute('data-result', 'wrong');
     expect(getOption(answerOf(term))).toHaveAttribute('data-result', 'right');
   });
@@ -136,7 +136,7 @@ describe('GuessingGame', () => {
 
     await user.click(getOption(answerOf(term)));
 
-    expect(screen.getByText('估錯咗！', { selector: 'span' })).toBeVisible();
+    expect(screen.getByText('答錯！', { selector: 'span' })).toBeVisible();
     getOptions().forEach((option) => expect(option).toBeDisabled());
   });
 
@@ -149,7 +149,7 @@ describe('GuessingGame', () => {
     expect(screen.getByText('第 2/10 題')).toBeInTheDocument();
     expect(await findTerm()).not.toBe(first);
     expect(
-      screen.queryByText('估中咗！', { selector: 'span' }),
+      screen.queryByText('答啱！', { selector: 'span' }),
     ).not.toBeInTheDocument();
     getOptions().forEach((option) => expect(option).toBeEnabled());
   });
@@ -164,7 +164,7 @@ describe('GuessingGame', () => {
       render(<GuessingGame />);
       await playRound(score);
 
-      expect(screen.getByText('你估中咗')).toBeInTheDocument();
+      expect(screen.getByText('你答啱咗')).toBeInTheDocument();
       expect(screen.getByText(`${score}/10`)).toBeInTheDocument();
       expect(screen.getByText(message)).toBeInTheDocument();
       expect(
@@ -279,15 +279,13 @@ describe('GuessingGame by keyboard and screen reader', () => {
   it('should announce a right answer', async () => {
     render(<GuessingGame />);
     await answer(true);
-    expect(getStatus()).toHaveTextContent('估中咗！');
+    expect(getStatus()).toHaveTextContent('答啱！');
   });
 
   it('should announce a wrong answer with the right one', async () => {
     render(<GuessingGame />);
     const { term } = await answer(false);
-    expect(getStatus()).toHaveTextContent(
-      `估錯咗！答案係「${answerOf(term)}」`,
-    );
+    expect(getStatus()).toHaveTextContent(`答錯！答案係「${answerOf(term)}」`);
   });
 
   it('should mark the right and the wrong option with more than a colour', async () => {
@@ -309,9 +307,9 @@ describe('GuessingGame by keyboard and screen reader', () => {
     render(<GuessingGame />);
     await playRound(7);
 
-    expect(document.activeElement).toHaveTextContent('你估中咗7/10題');
+    expect(document.activeElement).toHaveTextContent('你答啱咗7/10題');
     expect(getStatus()).toHaveTextContent(
-      '你估中咗 7/10 題。唔錯喎，再接再厲！',
+      '你答啱咗 7/10 題。唔錯喎，再接再厲！',
     );
   });
 

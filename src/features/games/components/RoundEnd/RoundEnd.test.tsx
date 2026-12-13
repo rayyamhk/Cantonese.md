@@ -9,7 +9,7 @@ const renderRoundEnd = (
 ) =>
   render(
     <RoundEnd
-      verb="估中"
+      verb="答啱"
       round={{ score: 7, total: 10, isCelebrated: false }}
       message="唔錯喎，再接再厲！"
       bestScore={7}
@@ -32,7 +32,7 @@ describe('RoundEnd', () => {
     renderRoundEnd();
 
     expect(screen.getByRole('region', { name: 'score' })).toHaveTextContent(
-      '你估中咗7/10題',
+      '你答啱咗7/10題',
     );
   });
 
@@ -48,7 +48,7 @@ describe('RoundEnd', () => {
     renderRoundEnd({ isNewBest: true });
 
     expect(screen.getByRole('status')).toHaveTextContent(
-      /^你估中咗 7\/10 題。唔錯喎，再接再厲！新紀錄！$/,
+      /^你答啱咗 7\/10 題。唔錯喎，再接再厲！新紀錄！$/,
     );
     expect(screen.getByText('新紀錄！')).toBeInTheDocument();
   });

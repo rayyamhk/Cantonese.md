@@ -6,7 +6,7 @@ type ProgressRowProps = {
   total: number;
   answeredCount: number;
   score: number;
-  scoreLabel: string; // Before the score, such as 估中 or 答啱
+  scoreLabel: string; // Before the score, such as 答啱
 };
 
 // How far a round has got: the question, a bar, then the score

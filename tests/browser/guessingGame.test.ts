@@ -55,10 +55,8 @@ test.describe('guessing game', () => {
       terms.add(term);
 
       await options.getByRole('button', { name: answer, exact: true }).click();
-      await expect(
-        game.locator('span', { hasText: /^估中咗！$/ }),
-      ).toBeVisible();
-      await expect(game.getByRole('status')).toHaveText('估中咗！');
+      await expect(game.locator('span', { hasText: /^答啱！$/ })).toBeVisible();
+      await expect(game.getByRole('status')).toHaveText('答啱！');
       await expect(
         game.getByText(`── ${answer}`, { exact: true }),
       ).toBeVisible();
@@ -76,7 +74,7 @@ test.describe('guessing game', () => {
     await expect(game.getByText('歇後語大師！', { exact: true })).toBeVisible();
     // The first round of a new browser is always a new best score
     await expect(game.getByRole('status')).toHaveText(
-      '你估中咗 10/10 題。歇後語大師！新紀錄！',
+      '你答啱咗 10/10 題。歇後語大師！新紀錄！',
     );
     heights.add(await getBoardHeight(page));
     listTops.add(await getListTop(page));
