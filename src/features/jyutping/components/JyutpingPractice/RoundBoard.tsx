@@ -6,6 +6,8 @@ import { Status } from '@/features/games/components/Status';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
+import { useDataFile } from '@/features/jyutping/hooks/useDataFile';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
 import {
   getScoreMessage,
@@ -22,6 +24,7 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
+import { dataAddresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
@@ -49,6 +52,10 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
   const problemId = useId();
   const { fieldRef, moveOnRef, restartRef, requestFocus, moveBetweenFields } =
     useBoardFocus(isFocusedOnStart);
+  // Only for explaining an answer, so the game goes on without them
+  const { state: accepted } = useDataFile<AcceptedReadings>(
+    dataAddresses.acceptedReadings,
+  );
 
   if (round.phase === 'finished') {
     return (
@@ -101,7 +108,8 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
   const characters = [...phrase.text];
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
-  const explanations = marks ? explainAnswer(phrase, marks) : [];
+  const readings = accepted.status === 'ready' ? accepted.data : undefined;
+  const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
   const currentIndex = round.phase === 'asking' ? round.asking.current : -1;

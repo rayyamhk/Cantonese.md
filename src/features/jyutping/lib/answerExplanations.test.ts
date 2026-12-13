@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from './acceptedReadings';
 import { explainAnswer } from './answerExplanations';
 
 // The lines under an answer to a phrase, typed with the reading given
-const explain = (text: string, jyutping: string, typed: string) => {
+const explain = (
+  text: string,
+  jyutping: string,
+  typed: string,
+  readings?: AcceptedReadings,
+) => {
   const reading = jyutping.split(' ');
   const typedSyllables = typed.split(' ');
   return explainAnswer(
@@ -12,6 +18,7 @@ const explain = (text: string, jyutping: string, typed: string) => {
       expected,
       isRight: typedSyllables[index] === expected,
     })),
+    readings,
   );
 };
 
@@ -87,5 +94,53 @@ describe('explainAnswer', () => {
     expect(explain('有人', 'jau5 jan4', 'yau')).toEqual([
       '有：英文 y 嗰個音，粵拼寫 j。',
     ]);
+  });
+
+  describe('with the readings of each character', () => {
+    const readings = {
+      行: ['haang4', 'hang4', 'hong4'],
+      上: ['soeng5', 'soeng6'],
+      有: ['jau5'],
+      人: ['jan4'],
+    };
+
+    it('should tell another reading of the character from a mistake', () => {
+      expect(explain('行人', 'haang4 jan4', 'hang4 jan4', readings)).toEqual([
+        '行：都讀得 hang4，不過呢度讀 haang4。',
+      ]);
+      // One that no rule explains either
+      expect(explain('行人', 'haang4 jan4', 'hong4 jan4', readings)).toEqual([
+        '行：都讀得 hong4，不過呢度讀 haang4。',
+      ]);
+    });
+
+    it('should explain a mistake, when the character has no such reading', () => {
+      expect(explain('行人', 'haang4 jan4', 'haang6 yan4', readings)).toEqual([
+        '人：英文 y 嗰個音，粵拼寫 j。',
+        '行：4 最低（時），6 高少少（事）。',
+      ]);
+    });
+
+    it('should count another reading as a tone when only its tone differs', () => {
+      expect(
+        explain('上有人', 'soeng6 jau5 jan4', 'soeng5 yau5 jan4', readings),
+      ).toEqual([
+        '有：英文 y 嗰個音，粵拼寫 j。',
+        '上：都讀得 soeng5，不過呢度讀 soeng6。',
+      ]);
+    });
+
+    it('should count another reading as letters otherwise', () => {
+      expect(explain('人行', 'jan4 haang4', 'jan6 hang4', readings)).toEqual([
+        '行：都讀得 hang4，不過呢度讀 haang4。',
+        '人：4 最低（時），6 高少少（事）。',
+      ]);
+    });
+
+    it('should explain a character whose readings are not known', () => {
+      expect(explain('花', 'faa1', 'fa1', readings)).toEqual([
+        '花：後面冇韻尾，一定寫 aa。',
+      ]);
+    });
   });
 });

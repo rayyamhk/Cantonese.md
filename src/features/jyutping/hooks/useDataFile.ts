@@ -1,6 +1,5 @@
-// Loads a data file that 粵拼Ladder plays with, and says whether it is loading,
-// failed or ready. Only the ladder needs such files, so only its page loads
-// them.
+// Loads a data file that a Jyutping game uses, and says whether it is loading,
+// failed or ready. Only the pages of the games that need a file load it.
 
 import { useQuery } from '@tanstack/react-query';
 

@@ -67,7 +67,7 @@ const DATA_DIRECTORY = '/api';
 export const dataAddresses = {
   directory: DATA_DIRECTORY,
   idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
-  // The readings that 粵拼Ladder accepts, from rime-cantonese under CC BY 4.0
+  // The readings of each character, from rime-cantonese under CC BY 4.0
   acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
   // The start and target 粵拼Ladder gives each day
   ladderSchedule: `${DATA_DIRECTORY}/ladder-schedule.json`,

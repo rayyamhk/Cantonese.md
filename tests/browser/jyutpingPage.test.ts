@@ -392,18 +392,39 @@ test.describe('jyutping practice', () => {
     expect(await submitButton.boundingBox()).toEqual(place);
   });
 
-  for (const width of [360, 320]) {
-    test(`should explain a wrong answer in place of the buttons, ${width} pixels wide`, async ({
+  // Phrases whose answers have the longest explanations
+  const explained = [
+    {
+      name: 'mistakes', // A wrong tone on every syllable
+      text: '一日七廣國關',
+      jyutping: 'jat1 jat6 cat1 gwong2 gwok3 gwaan1',
+      typed: 'jat2 jat2 cat2 guong5 guok2 guaan3',
+      lines: [
+        '廣、國等：gw 係一個聲母，寫 w，唔寫 u。',
+        '一、日等：收 p、t、k，通常係 1、3、6 聲。',
+      ],
+    },
+    {
+      name: 'other readings',
+      text: '上長',
+      jyutping: 'soeng6 coeng4',
+      typed: 'soeng5 zoeng2',
+      lines: [
+        '長：都讀得 zoeng2，不過呢度讀 coeng4。',
+        '上：都讀得 soeng5，不過呢度讀 soeng6。',
+      ],
+    },
+  ];
+  for (const [width, { name, text, jyutping, typed, lines: texts }] of [
+    360, 320,
+  ].flatMap((width) => explained.map((each) => [width, each] as const))) {
+    test(`should explain ${name} in place of the buttons, ${width} pixels wide`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
-      // A phrase whose mistakes have the longest explanations, about the most
-      // characters a line names
       await page.route('**/api/idioms.json', async (route) => {
         const response = await route.fetch();
         const [summary]: Idiom[] = await response.json();
-        const text = '一日七廣國關';
-        const jyutping = 'jat1 jat6 cat1 gwong2 gwok3 gwaan1';
         const json = [
           {
             ...summary,
@@ -418,14 +439,10 @@ test.describe('jyutping practice', () => {
       const submitButton = page.getByRole('button', { name: '提交' });
       const height = await getBoardHeight(page);
 
-      // A wrong tone on every syllable
-      await getField(page).fill('jat2 jat2 cat2 guong5 guok2 guaan3');
+      await getField(page).fill(typed);
       await submitButton.click();
 
-      const lines = [
-        '廣、國等：gw 係一個聲母，寫 w，唔寫 u。',
-        '一、日等：收 p、t、k，通常係 1、3、6 聲。',
-      ].map((line) => getBoard(page).getByText(line));
+      const lines = texts.map((line) => getBoard(page).getByText(line));
       for (const line of lines) {
         await expect(line).toBeVisible();
       }

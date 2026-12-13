@@ -1,10 +1,11 @@
 import { renderToString } from 'react-dom/server';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
+import { dataAddresses } from '@/lib/addresses';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
-import { render, screen, within } from '@/testing/test-utils';
+import { render, screen, waitFor, within } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 
 // 6 idioms give 12 phrases, each with its own text and reading
@@ -68,6 +69,30 @@ const answer = async (isRight: boolean) => {
   await user.keyboard(typed);
   await user.click(getSubmit());
   return { phrase, reading, typed };
+};
+
+// Replies to each data file on its own, by its address. The readings give 謎
+// one it has nowhere, to tell it from a mistake in the tone.
+const serveFiles = (replies: {
+  idioms: 'loaded' | 'loading';
+  readings: 'loaded' | 'loading' | 'failed';
+}) => {
+  const files: Record<string, { reply: string; data: unknown }> = {
+    [dataAddresses.idiomSummaries]: { reply: replies.idioms, data: summaries },
+    [dataAddresses.acceptedReadings]: {
+      reply: replies.readings,
+      data: { 謎: ['mai4', 'mai6'] },
+    },
+  };
+  const fetchMock = vi.fn<typeof fetch>().mockImplementation((input) => {
+    const { reply, data } = files[String(input)]!;
+    if (reply === 'loading') return new Promise<Response>(() => {});
+    return Promise.resolve(
+      Response.json(data, { status: reply === 'loaded' ? 200 : 500 }),
+    );
+  });
+  globalThis.fetch = fetchMock;
+  return () => fetchMock.mock.calls.map(([input]) => String(input));
 };
 
 let user: ReturnType<typeof userEvent.setup>;
@@ -394,6 +419,69 @@ describe('JyutpingPractice', () => {
       screen.getByText(`${[...phrase][0]}：4 最低（時），6 高少少（事）。`),
     ).toBeInTheDocument();
   });
+
+  it('should tell another reading of a character from a mistake, still wrong', async () => {
+    serveFiles({ idioms: 'loaded', readings: 'loaded' });
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getField(0));
+    await user.keyboard(readings.get(phrase)!.replace('mai4', 'mai6'));
+    await user.click(getSubmit());
+
+    expect(
+      await screen.findByText('謎：都讀得 mai6，不過呢度讀 mai4。'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/4 最低/)).not.toBeInTheDocument();
+    expect(getMarks()[0]).toEqual({
+      typed: 'mai6',
+      result: 'wrong',
+      expected: 'mai4',
+    });
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+  });
+
+  it('should load the readings only once the phrases have arrived', async () => {
+    const getLoadingRequests = serveFiles({
+      idioms: 'loading',
+      readings: 'loaded',
+    });
+    const { unmount } = render(<JyutpingPractice />);
+    await waitFor(() =>
+      expect(getLoadingRequests()).toEqual([dataAddresses.idiomSummaries]),
+    );
+    unmount();
+
+    const getRequests = serveFiles({ idioms: 'loaded', readings: 'loaded' });
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await waitFor(() =>
+      expect(getRequests()).toEqual([
+        dataAddresses.idiomSummaries,
+        dataAddresses.acceptedReadings,
+      ]),
+    );
+  });
+
+  it.each(['loading', 'failed'] as const)(
+    'should play on and say nothing of the readings while they are %s',
+    async (reply) => {
+      const getRequests = serveFiles({ idioms: 'loaded', readings: reply });
+      render(<JyutpingPractice />);
+      const phrase = await findPhrase();
+      await waitFor(() =>
+        expect(getRequests()).toContain(dataAddresses.acceptedReadings),
+      );
+      await user.click(getField(0));
+      await user.keyboard(readings.get(phrase)!.replace('mai4', 'mai6'));
+      await user.click(getSubmit());
+
+      expect(
+        screen.getByText('謎：4 最低（時），6 高少少（事）。'),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByText(/載入/)).not.toBeInTheDocument();
+    },
+  );
 
   it('should submit with Enter, rather than show the answer', async () => {
     render(<JyutpingPractice />);
