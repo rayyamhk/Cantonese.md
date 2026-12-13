@@ -16,6 +16,7 @@
 - **Always:** make each commit do one thing, so that it can be reviewed on its own
 - **Always:** write a failing test before fixing a bug
 - **Never:** loosen or delete a test to make it pass. If a test conflicts with the request, stop and say so
+- **Never:** add to a README or `docs/` just because the code changed. Edit them where the change makes them wrong, or where a brief explanation helps a developer understand the code or find their way around it, such as how a ladder of 粵拼Ladder is made. Don't describe every file, screen or move. When something is removed, remove its text too
 
 ## Checks
 
