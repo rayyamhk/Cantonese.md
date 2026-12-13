@@ -288,6 +288,6 @@ describe('announcements', () => {
         },
         83_000,
       ),
-    ).toBe('答案：交 gaau1、搞 gaau2、狗 gau2。');
+    ).toBe('挑戰失敗。答案：交 gaau1、搞 gaau2、狗 gau2。');
   });
 });

@@ -66,14 +66,14 @@ describe('getShareText', () => {
     );
   });
 
-  it('should share a ladder given up, without its time', () => {
+  it('should share a ladder given up, without its time or hints', () => {
     expect(share({ state: 'givenUp', steps: [交, 搞] })).toBe(
       [
         '粵拼Ladder | Cantonese.md',
         '第 346 題・2026年12月12日',
         '貓 → 狗',
         '🟦🟨',
-        '🏳️ 睇咗答案・💡 2 次提示',
+        '🏳️ 挑戰失敗',
         '你又行唔行到？',
         'https://cantonese.md/jyutping/ladder',
       ].join('\n'),
@@ -83,7 +83,7 @@ describe('getShareText', () => {
   it('should leave out the squares of a ladder given up without a step', () => {
     expect(
       share({ state: 'givenUp', steps: [] }).split('\n').slice(2, 4),
-    ).toEqual(['貓 → 狗', '🏳️ 睇咗答案・💡 2 次提示']);
+    ).toEqual(['貓 → 狗', '🏳️ 挑戰失敗']);
   });
 
   // Everyone has the same ladder that day

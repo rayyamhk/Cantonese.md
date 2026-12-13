@@ -413,13 +413,13 @@ test.describe('jyutping ladder', () => {
     await expect(dialog.locator('button:hover')).toHaveText('睇答案');
     await page.mouse.down({ clickCount: 2 });
     await page.mouse.up({ clickCount: 2 });
-    await expect(page.getByText('答案', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('挑戰失敗', { exact: true })).toHaveCount(0);
     await expect(dialog).toBeVisible();
 
     await confirm.click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('答案', { exact: true })).toBeVisible();
-    await expect(page.getByText('答案', { exact: true })).toBeFocused();
+    await expect(page.getByText('挑戰失敗', { exact: true })).toBeVisible();
+    await expect(page.getByText('挑戰失敗', { exact: true })).toBeFocused();
     await expect(
       page.getByRole('list', { name: '最短路線' }).getByRole('listitem'),
     ).toHaveText(['交 gaau1', '搞 gaau2', '狗 gau2']);
@@ -429,7 +429,7 @@ test.describe('jyutping ladder', () => {
 
     // Over for the day, on the next visit too
     await page.reload();
-    await expect(page.getByText('答案', { exact: true })).toBeVisible();
+    await expect(page.getByText('挑戰失敗', { exact: true })).toBeVisible();
     await expect(getRows(page)).toHaveText([
       /貓\s*maau1\s*起點/,
       /交\s*gaau1\s*聲母 m → g/,

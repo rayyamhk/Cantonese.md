@@ -171,11 +171,11 @@ describe('DailyLadder', () => {
 
   it.each([
     // In more steps than par, so with the time and a shortest route
-    ['done', ['提示', '交', '貓', '交', '搞']],
-    ['given up', ['提示', '交', '睇答案']],
+    ['done', ['提示', '交', '貓', '交', '搞'], '提示次數：1'],
+    ['given up', ['提示', '交', '睇答案'], '挑戰失敗'],
   ])(
     'should show the same end on a visit after it is %s, and count down',
-    async (_, moves) => {
+    async (_, moves, shown) => {
       const { unmount } = render(<JyutpingLadder />);
       await screen.findByRole('textbox');
       wait(83_000);
@@ -192,7 +192,7 @@ describe('DailyLadder', () => {
         screen.getByRole('list', { name: '字梯' }).parentElement!.textContent;
       const end = getPage();
       expect(end).toContain('最短路線');
-      expect(end).toContain('提示次數：1');
+      expect(end).toContain(shown);
 
       visitAgain(unmount);
       await screen.findByRole('list', { name: '字梯' });

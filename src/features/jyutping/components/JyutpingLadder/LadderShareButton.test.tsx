@@ -79,7 +79,7 @@ describe('LadderShareButton', () => {
       await user.click(getShare());
 
       expect(share).toHaveBeenCalledExactlyOnceWith({
-        text: expect.stringContaining('🏳️ 睇咗答案・💡 冇用提示') as string,
+        text: expect.stringContaining('🏳️ 挑戰失敗') as string,
       });
       expect(copy).not.toHaveBeenCalled();
     });
@@ -91,7 +91,7 @@ describe('LadderShareButton', () => {
       await user.click(getShare());
 
       expect(share).not.toHaveBeenCalled();
-      expect(await navigator.clipboard.readText()).toContain('睇咗答案');
+      expect(await navigator.clipboard.readText()).toContain('挑戰失敗');
     });
 
     it('should stay as it is once the reader closes it', async () => {
@@ -112,7 +112,7 @@ describe('LadderShareButton', () => {
       await user.click(getShare());
 
       expect(share).toHaveBeenCalledTimes(1);
-      expect(await navigator.clipboard.readText()).toContain('睇咗答案');
+      expect(await navigator.clipboard.readText()).toContain('挑戰失敗');
     });
   });
 });

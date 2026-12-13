@@ -286,7 +286,7 @@ describe('LadderBoard', () => {
     await giveUp();
 
     expect(getAnnouncement()).toHaveTextContent(
-      '答案：貓 maau1、交 gaau1、搞 gaau2、狗 gau2。',
+      '挑戰失敗。答案：貓 maau1、交 gaau1、搞 gaau2、狗 gau2。',
     );
   });
 
@@ -377,7 +377,7 @@ describe('LadderBoard', () => {
       expect(
         screen.getByRole('dialog', { name: '真係要睇答案？' }),
       ).toHaveAccessibleDescription('睇咗答案，呢題就會結束，唔可以再玩落去。');
-      expect(screen.queryByText('答案')).not.toBeInTheDocument();
+      expect(screen.queryByText('挑戰失敗')).not.toBeInTheDocument();
 
       await goOn();
 
@@ -402,7 +402,7 @@ describe('LadderBoard', () => {
     });
 
     expect(dialog).toBeInTheDocument();
-    expect(screen.queryByText('答案')).not.toBeInTheDocument();
+    expect(screen.queryByText('挑戰失敗')).not.toBeInTheDocument();
   });
 
   it('should move the focus to the answer after 睇答案', async () => {
@@ -411,7 +411,7 @@ describe('LadderBoard', () => {
 
     await giveUp();
 
-    expect(screen.getByText('答案')).toHaveFocus();
+    expect(screen.getByText('挑戰失敗')).toHaveFocus();
   });
 
   it('should keep the focus on 提示, and a refusal as it shows', async () => {

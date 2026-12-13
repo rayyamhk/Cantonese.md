@@ -32,7 +32,7 @@ export const getShareText = (
     ...(climb ? [climb] : []), // None where given up without a step
     isDone
       ? `行咗 ${stepCount} 步（${fewest}）・⏱️ ${describeTime(time)}・${hints}`
-      : `🏳️ 睇咗答案・${hints}`,
+      : '🏳️ 挑戰失敗',
     isDone ? '你又要行幾多步？' : '你又行唔行到？',
     addresses.jyutpingLadder.shareUrl,
   ].join('\n');

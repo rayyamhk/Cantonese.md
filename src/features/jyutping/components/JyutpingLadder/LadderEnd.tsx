@@ -22,8 +22,8 @@ type LadderEndProps = {
 };
 
 // Once a ladder is over: how it went, to share, and what is next. Once done, it
-// shows the time, and a shortest route only where the reader's was longer. Once
-// given up, it shows the route as the answer, and no time.
+// shows the time and the hints, and a shortest route only where the reader's
+// was longer. Once given up, it shows only the route, as the answer.
 export const LadderEnd = ({
   climb,
   result,
@@ -48,7 +48,7 @@ export const LadderEnd = ({
           tabIndex={-1}
           className="outline-none"
         >
-          {isDone ? '成功完成' : '答案'}
+          {isDone ? '成功完成' : '挑戰失敗'}
         </Typography>
         {isDone && (
           <>
@@ -56,11 +56,11 @@ export const LadderEnd = ({
             <Typography variant="muted" className="tabular-nums">
               {`所需時間：${describeTime(time)}`}
             </Typography>
+            <Typography variant="muted">
+              {describeHintCount(ladder.hintCount)}
+            </Typography>
           </>
         )}
-        <Typography variant="muted">
-          {describeHintCount(ladder.hintCount)}
-        </Typography>
       </div>
       {isRouteShown && (
         <div className="flex flex-col items-center gap-1">

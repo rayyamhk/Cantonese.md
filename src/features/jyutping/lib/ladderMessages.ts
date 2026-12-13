@@ -150,7 +150,7 @@ export const announceEnd = (
   time: number,
 ) => {
   if (ladder.state !== 'done') {
-    return `答案：${describeRungs(result.route).join('、')}。`;
+    return `挑戰失敗。答案：${describeRungs(result.route).join('、')}。`;
   }
   const { stepCount, par, isFewest } = result;
   const steps = isFewest

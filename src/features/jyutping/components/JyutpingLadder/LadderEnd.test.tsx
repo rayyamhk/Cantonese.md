@@ -86,13 +86,27 @@ describe('LadderEnd', () => {
 
     await giveUp();
 
-    expect(screen.getByText('答案')).toBeInTheDocument();
+    expect(screen.getByText('挑戰失敗')).toBeInTheDocument();
     expect(
       within(screen.getByRole('list', { name: '最短路線' }))
         .getAllByRole('listitem')
         .map((step) => step.textContent),
     ).toEqual(['交 gaau1', '搞 gaau2', '狗 gau2']);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('should count the hints of a ladder done, but not of one given up', async () => {
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+    expect(screen.getByText(/提示次數/)).toBeInTheDocument();
+
+    unmount();
+    localStorage.clear();
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await giveUp();
+    expect(screen.queryByText(/提示次數/)).not.toBeInTheDocument();
   });
 
   it('should count no ladders done, in par steps or not', async () => {
@@ -124,7 +138,7 @@ describe('LadderEnd', () => {
 
     await giveUp();
 
-    expect(screen.getByText('答案')).toBeInTheDocument();
+    expect(screen.getByText('挑戰失敗')).toBeInTheDocument();
     expect(hasConfetti()).toBe(false);
   });
 
@@ -136,7 +150,7 @@ describe('LadderEnd', () => {
     await giveUp();
 
     expect(getAnnouncement()).toHaveTextContent(
-      '答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',
+      '挑戰失敗。答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',
     );
   });
 });
