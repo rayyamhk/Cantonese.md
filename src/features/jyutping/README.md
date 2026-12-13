@@ -9,7 +9,7 @@
 狗 gau2    韻母 aau → au   target, added by the game
 ```
 
-The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file holds what the code can't say: where the data comes from, how to keep it, and why the game is as it is. The comments in the code say how each part works.
+The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file says how the game fits together, where its data comes from, how to keep it, and why the game is as it is. The comments in the code say how each part works.
 
 ## Where the data comes from
 
@@ -28,7 +28,21 @@ The game needs three things, and all are checked in. No build makes any of them.
 
 **The table of syllables** has a row for every syllable that some accepted reading reaches. A row with a character makes a **common syllable**: ladders start, end and route through it. A row with `null` makes a **rare syllable**: the reader may step onto it, but the game never shows it.
 
-**The ladder schedule** is written by a script. The next section is about it.
+**The ladder schedule** is written by a script. See [The daily schedule](#the-daily-schedule).
+
+## How a ladder is made
+
+```text
+readings + table of syllables
+  → createLadderMap        links the syllables one part apart
+  → pickLadder             picks a start and a target, in pnpm update:ladders
+  → ladder-schedule.json   holds them for each day
+  → createLadder           works out par, as the page opens
+```
+
+1. **The map** links every syllable that some character reads to those one part away from it. Each climb is a walk on this map, and a breadth-first search on it finds every distance and shortest route.
+2. **Picking** takes a common syllable at random as the start, and counts the steps to each other one twice: through any syllable, and through common ones only. One is a possible target only where both counts are the steps the day asks for. Otherwise a reader who knew a rare character could take a shortcut and beat par. The script then picks one at random that its rules allow.
+3. **On the day**, the page makes the same map, works out the par of the day's start and target, and judges each character typed against the last syllable (`judgeStep`).
 
 ## The daily schedule
 
@@ -52,12 +66,11 @@ A day begins at 00:00 in Hong Kong, wherever the reader is. Past the last day in
 
 Then review the diff, put back any [days edited by hand](#days-edited-by-hand), commit it and **deploy it the same day**. The site shows the old schedule until then. So if it goes out on a later day, that day's ladder changes partway through: readers get different ladders, and one who finished the old ladder starts over. If it cannot go out the same day, run the script again on the day it does.
 
-The script follows these rules. If it cannot, it stops and writes nothing.
+Besides [how it picks](#how-a-ladder-is-made), the script follows these rules. If it cannot, it stops and writes nothing.
 
 - No pair comes twice, in either direction.
 - A character that starts or ends a ladder does not do so again within 30 days.
 - The weekday sets the steps: 3 on Monday and Tuesday, 4 from Wednesday to Saturday, 5 on Sunday.
-- No route through rare syllables is shorter than par. Otherwise a reader who knew a rare character could beat it.
 
 Pairs 5 steps apart are rare: 116 when the schedule began, enough for one year of Sundays. In a year straight after another, some Sundays find none left, 3 to 16 of them when tried. They get a ladder of 4 steps, and the script lists them. Showing more rare syllables helps: the most there could be is 760, with a character for every one.
 
