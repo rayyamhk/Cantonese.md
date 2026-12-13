@@ -1,0 +1,44 @@
+// A value a game keeps in the reader's browser only, as text. Storage may be
+// blocked, and then there is no value.
+
+// The key is where the browser keeps it
+export const createKeptValue = (key: string) => {
+  // One for each value, so a write wakes only what shows it
+  const change = `keptvaluechange:${key}`;
+
+  const read = (): string | null => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null; // Blocked storage
+    }
+  };
+
+  // Says whether it could be kept
+  const write = (value: string) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      return false; // Blocked storage
+    }
+    dispatchEvent(new Event(change));
+    return true;
+  };
+
+  const subscribe = (onChange: () => void) => {
+    // Another tab of the site wrote one
+    const onWrite = (event: StorageEvent) => {
+      if (event.key === key) {
+        onChange();
+      }
+    };
+    addEventListener(change, onChange);
+    addEventListener('storage', onWrite);
+    return () => {
+      removeEventListener(change, onChange);
+      removeEventListener('storage', onWrite);
+    };
+  };
+
+  return { read, write, subscribe };
+};

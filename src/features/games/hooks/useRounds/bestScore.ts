@@ -2,22 +2,16 @@
 // blocked or hold anything, and then there is no best score.
 
 import { ROUND_LENGTH } from '@/features/games/lib/round';
+import { createKeptValue } from './keptValue';
 
 // The key is where the game keeps its best score in the browser
 export const createBestScore = (key: string) => {
-  // One for each game, so a save wakes only that game
-  const change = `bestscorechange:${key}`;
+  const kept = createKeptValue(key);
 
   const read = (): number | null => {
-    try {
-      const saved = localStorage.getItem(key);
-      const score = Number(saved);
-      return saved && /^\d+$/.test(saved) && score <= ROUND_LENGTH
-        ? score
-        : null;
-    } catch {
-      return null; // Blocked storage
-    }
+    const saved = kept.read();
+    const score = Number(saved);
+    return saved && /^\d+$/.test(saved) && score <= ROUND_LENGTH ? score : null;
   };
 
   // Saves a score that beats the saved one, or the first. Says whether it is a
@@ -27,29 +21,9 @@ export const createBestScore = (key: string) => {
     if (best !== null && score <= best) {
       return false;
     }
-    try {
-      localStorage.setItem(key, String(score));
-    } catch {
-      return false; // Blocked storage, so there is still no best score
-    }
-    dispatchEvent(new Event(change));
-    return best !== null || score > 0;
+    // Where the storage is blocked, there is still no best score
+    return kept.write(String(score)) && (best !== null || score > 0);
   };
 
-  const subscribe = (onChange: () => void) => {
-    // Another tab of the site saved one
-    const onSave = (event: StorageEvent) => {
-      if (event.key === key) {
-        onChange();
-      }
-    };
-    addEventListener(change, onChange);
-    addEventListener('storage', onSave);
-    return () => {
-      removeEventListener(change, onChange);
-      removeEventListener('storage', onSave);
-    };
-  };
-
-  return { read, save, subscribe };
+  return { read, save, subscribe: kept.subscribe };
 };
