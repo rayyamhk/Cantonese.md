@@ -65,10 +65,19 @@ type Asking = {
 // What an answered phrase keeps: a mark for each syllable
 type Answered = { marks: Mark[] };
 
-// A round of the Jyutping practice, whose questions are phrases
-export type Round = RoundOf<Phrase, Asking, Answered>;
+type PhraseRound = RoundOf<Phrase, Asking, Answered>;
 
-export const getScoreMessage = (score: number, total: number) => {
+// A round of the Jyutping practice, whose questions are phrases. It also counts
+// the right syllables of every answer so far, in wrong phrases too.
+export type Round = PhraseRound & { rightSyllables: number };
+
+// A low score hides what the reader did get right, as one wrong syllable fails
+// its phrase
+export const getScoreMessage = (
+  score: number,
+  total: number,
+  rightSyllables: number,
+) => {
   const share = score / total;
 
   if (share === 1) {
@@ -80,7 +89,9 @@ export const getScoreMessage = (score: number, total: number) => {
   if (share >= 0.5) {
     return '唔錯，繼續練！';
   }
-  return '慢慢嚟，睇下對照表！'; // The reference below the board
+  return rightSyllables > 0
+    ? `拼啱咗 ${rightSyllables} 個字，好開始！`
+    : '慢慢嚟，睇下對照表！'; // The reference below the board
 };
 
 // Spelt as the readings of entries are. A syllable that does not exist, such
@@ -142,10 +153,22 @@ const rounds = createRounds<Phrase, Phrase, Asking, Answered>({
   }),
 });
 
-export const startRound = rounds.start;
+const counting = (round: PhraseRound, rightSyllables: number): Round => ({
+  ...round,
+  rightSyllables,
+});
+
+export const startRound = (...args: Parameters<typeof rounds.start>) =>
+  counting(rounds.start(...args), 0);
 
 // Asks about the phrases in their order
-export const startRoundOf = rounds.startWith;
+export const startRoundOf = (phrases: Phrase[]) =>
+  counting(rounds.startWith(phrases), 0);
+
+const update = (round: Round, change: (asking: Asking) => Asking): Round =>
+  round.phase === 'asking'
+    ? counting(rounds.update(round, change), round.rightSyllables)
+    : round;
 
 // Types under a character. What is typed may hold several syllables, such as
 // a pasted reading, which go under the characters after it, as far as the
@@ -155,7 +178,7 @@ export const typeSyllables = (
   index: number,
   text: string,
 ): Round =>
-  rounds.update(round, (asking) => {
+  update(round, (asking) => {
     const last = asking.syllables.length - 1;
     const typed = splitSyllables(text).slice(0, last - index + 1);
     const syllables = asking.syllables.with(index, untyped);
@@ -191,7 +214,7 @@ export const shownProblems = (round: Round): (Problem | null)[] =>
 
 // Moves to the character the reader picks
 export const moveTo = (round: Round, index: number): Round =>
-  rounds.update(round, (asking) => ({ ...asking, current: index }));
+  update(round, (asking) => ({ ...asking, current: index }));
 
 // Grades each syllable as typed against the reading
 const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
@@ -201,10 +224,10 @@ const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
     expected: reading[index]!,
     isRight: typed === reading[index],
   }));
-  return rounds.answer(
-    round,
-    { marks },
-    marks.every((mark) => mark.isRight),
+  const rightCount = marks.filter(({ isRight }) => isRight).length;
+  return counting(
+    rounds.answer(round, { marks }, rightCount === marks.length),
+    round.rightSyllables + rightCount,
   );
 };
 
@@ -215,7 +238,7 @@ export const submit = (round: Round): Round => {
     return round;
   }
   if (!round.asking.canSubmit) {
-    return rounds.update(round, (asking) => ({
+    return update(round, (asking) => ({
       ...asking,
       hasTriedToSubmit: true,
       current: asking.syllables.findIndex(({ problem }) => problem !== null),
@@ -230,4 +253,7 @@ export const revealAnswer = (round: Round): Round =>
   round.phase === 'asking' ? grade(round) : round;
 
 // Moves on from an answered phrase to the next, or to the score
-export const moveOn = rounds.moveOn;
+export const moveOn = (round: Round): Round =>
+  round.phase === 'answered'
+    ? counting(rounds.moveOn(round), round.rightSyllables)
+    : round;

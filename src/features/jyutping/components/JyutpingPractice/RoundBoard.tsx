@@ -36,7 +36,11 @@ export const RoundBoard = ({
       <RoundEnd
         verb="答啱"
         round={round}
-        message={getScoreMessage(round.score, round.total)}
+        message={getScoreMessage(
+          round.score,
+          round.total,
+          round.rightSyllables,
+        )}
         bestScore={bestScore}
         isNewBest={isNewBest}
         restart={restart}

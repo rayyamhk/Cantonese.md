@@ -335,10 +335,40 @@ describe('getScoreMessage', () => {
     [8, '好掂！'],
     [7, '唔錯，繼續練！'],
     [5, '唔錯，繼續練！'],
-    [4, '慢慢嚟，睇下對照表！'],
-    [0, '慢慢嚟，睇下對照表！'],
+    [4, '拼啱咗 30 個字，好開始！'],
+    [0, '拼啱咗 30 個字，好開始！'],
   ])('should praise a score of %i out of 10 with %o', (score, message) => {
-    expect(getScoreMessage(score, 10)).toBe(message);
+    expect(getScoreMessage(score, 10, 30)).toBe(message);
+  });
+
+  it('should point to the reference with no syllable right', () => {
+    expect(getScoreMessage(0, 10, 0)).toBe('慢慢嚟，睇下對照表！');
+  });
+});
+
+describe('the right syllables of a round', () => {
+  it('should count those of every answer, in wrong phrases too', () => {
+    const phrases = ['啞仔', '啞仔', '啞仔', '啞仔'].map((text) =>
+      createPhrase(text, 'aa2 zai2'),
+    );
+    const answers = [
+      submit, // Both right
+      revealAnswer, // One typed, and right
+      submit, // One right
+      revealAnswer, // Nothing typed
+    ];
+    const typed = ['aa2 zai2', 'aa2', 'aa3 zai2', ''];
+    const counts: number[] = [];
+
+    const end = answers.reduce<Round>((round, answer, index) => {
+      expect(round.rightSyllables).toBe(counts.at(-1) ?? 0);
+      const answered = answer(typeSyllables(round, 0, typed[index]!));
+      counts.push(answered.rightSyllables);
+      return moveOn(answered);
+    }, startRound(phrases));
+
+    expect(counts).toEqual([2, 3, 4, 4]);
+    expect(end).toMatchObject({ phase: 'finished', rightSyllables: 4 });
   });
 });
 

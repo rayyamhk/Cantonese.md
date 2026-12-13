@@ -609,6 +609,18 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     expect(getStatus()).toHaveTextContent(/^你答啱咗 8\/10 題。好掂！$/);
   });
 
+  it('should say how many characters are right after a low score', async () => {
+    render(<JyutpingPractice />);
+    await playRound(3);
+
+    // 3 in each right phrase, and 2 in each wrong one
+    const message = '拼啱咗 23 個字，好開始！';
+    expect(
+      screen.getByText(message, { selector: ':not([role=status])' }),
+    ).toBeInTheDocument();
+    expect(getStatus()).toHaveTextContent(`你答啱咗 3/10 題。${message}`);
+  });
+
   it('should announce nothing at the start of a new round', async () => {
     render(<JyutpingPractice />);
     await playRound(3);
