@@ -1,1 +1,6 @@
-export { useRounds, type ReadyRounds, type Rounds } from './useRounds';
+export {
+  useRounds,
+  type ReadyRounds,
+  type RoundKind,
+  type Rounds,
+} from './useRounds';

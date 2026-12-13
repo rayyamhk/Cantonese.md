@@ -61,7 +61,7 @@ The game at its own page, 粵拼練習 at /jyutping/practice, in which a reader 
 _Avoid_: Jyutping quiz, typing game
 
 **Phrase**:
-The Chinese characters that a question of the Jyutping practice asks about, such as the term or the answer of an idiom. It knows where it came from, but the game does not.
+The Chinese characters that a question of the Jyutping practice asks about, such as the term or the answer of an idiom, or a surname in a warm-up. One from an idiom knows where it came from, but the game does not.
 _Avoid_: Word, prompt
 
 **Reading**:
@@ -84,6 +84,14 @@ _Avoid_: Cheat sheet, help
 One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder has none.
 _Avoid_: Game, session, level
 
+**Warm-up**:
+A round of the Jyutping practice (熱身) about 10 surnames of Hong Kong, from easy to hard. It has no best score, and nothing in it goes into the mistake bank.
+_Avoid_: Tutorial, trial, easy mode
+
+**Lesson**:
+One thing that a question of a warm-up teaches, such as that 粵拼 writes ch as c or z: a tip before the answer, what to remember after it, and the surnames that show it. No lesson comes twice in a warm-up.
+_Avoid_: Rule, topic, common mistake
+
 **Option**:
 One of the four answers offered for a term in the guessing game, of which only one is right.
 _Avoid_: Choice, distractor
@@ -93,7 +101,7 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank and warm-ups do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
 _Avoid_: High score
 
 **Mistake bank**:

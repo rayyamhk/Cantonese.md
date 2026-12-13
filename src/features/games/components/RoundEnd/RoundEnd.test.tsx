@@ -80,6 +80,12 @@ describe('RoundEnd', () => {
     expect(restart).toHaveBeenCalledOnce();
   });
 
+  it('should name the button as the game asks', () => {
+    renderRoundEnd({ restartLabel: '開始練習' });
+
+    expect(screen.getByRole('button')).toHaveAccessibleName('開始練習');
+  });
+
   it('should let the game move the focus to the button', () => {
     const restartRef = createRef<HTMLButtonElement>();
     renderRoundEnd({ restartRef });

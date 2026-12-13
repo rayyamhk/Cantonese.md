@@ -26,6 +26,8 @@ asking → answered → asking → … → finished
 - **`useRounds` gives a round its life on the page.** It waits for the items, starts rounds, and saves the answers and the score as moves are played.
 - **The game draws the board.** It decides what a question looks like, which keys work and where the focus goes.
 
+粵拼練習 also has a **warm-up**, whose questions it picks itself. `WarmUpBoard` plays it with the same rules and board, but outside `useRounds`, so it changes neither the best score nor the mistake bank.
+
 ## The mistake bank
 
 The **mistake bank** (錯題庫) holds the questions of a game that the reader got wrong. The switch above the board chooses between rounds of every question and rounds of the bank.
@@ -57,7 +59,7 @@ A bank is an object of counts, such as `{"十二點半鐘 sap6 ji6 dim2 bun3 zun
 
 1. **Write the rules** in the game's own `lib/`. Call `createRounds` with how to make a question from an item, and what to keep while it is asked. Then write the game's moves with the `update`, `answer` and `moveOn` it returns.
 2. **Call `useRounds`** with the items, the function that starts a round, two new storage keys, and the bank's `idOf` and `itemOf`.
-3. **Show `RoundSwitch`** above the board, whatever the status, so that nothing moves once the items load.
+3. **Show `RoundSwitch`** above the board, whatever the status, so that nothing moves once the items load. Its `warmUp` is only for a game that has one.
 4. **Draw the board**, with `roundKey` as its `key` so that each round starts afresh. Change the round only through `play`.
 5. **End with `RoundEnd`**, which takes the game's own message for the score. Give it `mistakes` in a round of the bank.
 

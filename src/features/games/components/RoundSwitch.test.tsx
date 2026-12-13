@@ -84,4 +84,82 @@ describe('RoundSwitch', () => {
     expect(getAll()).toHaveAttribute('aria-pressed', 'true');
     expect(getMistakes()).toHaveAccessibleName('錯題庫');
   });
+
+  describe('with a warm-up', () => {
+    const getWarmUp = () => screen.getByRole('button', { name: '熱身' });
+    const warmUp = { isOn: false, start: () => {}, leaveFor: () => {} };
+
+    it('should offer it first', () => {
+      render(<RoundSwitch rounds={ready()} warmUp={warmUp} />);
+
+      expect(getOptions()).toEqual([getWarmUp(), getAll(), getMistakes()]);
+      expect(getWarmUp()).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('should start it, whatever the questions do', async () => {
+      const user = userEvent.setup();
+      const start = vi.fn();
+      render(
+        <RoundSwitch
+          rounds={{ status: 'loading', bestScore: null }}
+          warmUp={{ ...warmUp, start }}
+        />,
+      );
+
+      await user.click(getWarmUp());
+
+      expect(start).toHaveBeenCalledOnce();
+    });
+
+    it('should say that it alone is on, and not start it again', async () => {
+      const user = userEvent.setup();
+      const start = vi.fn();
+      render(
+        <RoundSwitch
+          rounds={ready()}
+          warmUp={{ ...warmUp, isOn: true, start }}
+        />,
+      );
+
+      expect(
+        getOptions().map((option) => option.getAttribute('aria-pressed')),
+      ).toEqual(['true', 'false', 'false']);
+      await user.click(getWarmUp());
+      expect(start).not.toHaveBeenCalled();
+    });
+
+    it('should leave it for the kind pressed', async () => {
+      const user = userEvent.setup();
+      const leaveFor = vi.fn();
+      const switchTo = vi.fn();
+      render(
+        <RoundSwitch
+          rounds={ready({ switchTo })}
+          warmUp={{ ...warmUp, isOn: true, leaveFor }}
+        />,
+      );
+
+      await user.click(getAll());
+      expect(leaveFor).toHaveBeenLastCalledWith('all');
+      await user.click(getMistakes());
+      expect(leaveFor).toHaveBeenLastCalledWith('mistakes');
+      expect(switchTo).not.toHaveBeenCalled();
+    });
+
+    it('should be left even before the questions load', async () => {
+      const user = userEvent.setup();
+      const leaveFor = vi.fn();
+      render(
+        <RoundSwitch
+          rounds={{ status: 'loading', bestScore: null }}
+          warmUp={{ ...warmUp, isOn: true, leaveFor }}
+        />,
+      );
+
+      await user.click(getAll());
+
+      expect(leaveFor).toHaveBeenCalledWith('all');
+      expect(getMistakes()).toBeDisabled();
+    });
+  });
 });

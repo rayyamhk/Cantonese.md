@@ -20,6 +20,7 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
+import type { Teaching } from '@/features/jyutping/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
@@ -28,6 +29,7 @@ import { CharacterColumn } from './CharacterColumn';
 import { PhraseRow } from './PhraseRow';
 import { RoundProgress } from './RoundProgress';
 import { SyllableField } from './SyllableField';
+import { TeachingNote } from './TeachingNote';
 
 type QuestionBoardProps = {
   round: Exclude<Round, { phase: 'finished' }>;
@@ -35,6 +37,7 @@ type QuestionBoardProps = {
   focus: ReturnType<typeof useBoardFocus>;
   // Follows the result, if there is anything to add
   getNote?: (isRight: boolean) => string;
+  teaching?: Teaching; // In a warm-up
 };
 
 // A phrase of a round, asked and then answered
@@ -43,9 +46,11 @@ export const QuestionBoard = ({
   play,
   focus: { fieldRef, moveOnRef, requestFocus, moveBetweenFields },
   getNote,
+  teaching,
 }: QuestionBoardProps) => {
   const phraseId = useId();
   const problemId = useId();
+  const tipId = useId();
   // Only for explaining an answer, so the game goes on without them
   const { state: accepted } = useDataFile<AcceptedReadings>(
     dataAddresses.acceptedReadings,
@@ -86,6 +91,11 @@ export const QuestionBoard = ({
   const problems = shownProblems(round);
   const explainedIndex = problems.findIndex((problem) => problem !== null);
   const explained = problems[explainedIndex];
+  // Read out with a field: what its question teaches, then its problem
+  const describedBy = (index: number) =>
+    [teaching && tipId, index === explainedIndex && problemId]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const note =
     round.phase === 'answered' ? (getNote?.(round.isRight) ?? '') : '';
 
@@ -93,9 +103,15 @@ export const QuestionBoard = ({
     <>
       <Status>
         {marks &&
-          [announceResult(phrase, marks), ...explanations, note].join('')}
+          [
+            announceResult(phrase, marks),
+            ...explanations,
+            teaching?.takeaway,
+            note,
+          ].join('')}
       </Status>
       <BoardCard
+        isTall={teaching !== undefined}
         // Room for a phrase of 4 characters on most phones
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
       >
@@ -110,6 +126,13 @@ export const QuestionBoard = ({
         <Typography variant="h2" id={phraseId} className="sr-only">
           {phrase.text}
         </Typography>
+        {teaching && (
+          <TeachingNote
+            id={tipId}
+            teaching={teaching}
+            isAnswered={isAnswered}
+          />
+        )}
         <form
           // Into the card's padding, as a line of explanation just fills it on
           // phones, and some systems draw the same text wider
@@ -152,9 +175,7 @@ export const QuestionBoard = ({
                       ref={fieldRef(index)}
                       character={character}
                       isInvalid={Boolean(problems[index])}
-                      aria-describedby={
-                        index === explainedIndex ? problemId : undefined
-                      }
+                      aria-describedby={describedBy(index)}
                       value={typedSyllables[index]!.typed}
                       onChange={(event) => type(index, event.target.value)}
                       onKeyDown={(event) => moveBetweenFields(index, event)}

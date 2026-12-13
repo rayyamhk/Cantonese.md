@@ -14,6 +14,7 @@ type RoundEndProps = {
   bestScore: number | null;
   isNewBest: boolean;
   restart: () => void;
+  restartLabel?: string; // What the button says, for another kind of round
   restartRef?: Ref<HTMLButtonElement>; // The button, whichever it is
   // For a round of the mistake bank: how many it still holds, and what starts a
   // round of every question
@@ -34,6 +35,7 @@ export const RoundEnd = ({
   bestScore,
   isNewBest,
   restart,
+  restartLabel = '再玩一次',
   restartRef,
   mistakes,
   children,
@@ -75,7 +77,7 @@ export const RoundEnd = ({
               size="xl"
               onClick={mistakes && isBankEmpty ? mistakes.playAll : restart}
             >
-              {isBankEmpty ? '全部題目' : '再玩一次'}
+              {isBankEmpty ? '全部題目' : restartLabel}
             </Button>
           </div>
         ),

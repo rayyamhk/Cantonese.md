@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { lessons } from '@/features/jyutping/lib/warmUp';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
 import { countMovements, type Idiom, idioms, open } from './helpers';
@@ -310,6 +311,99 @@ test.describe('jyutping practice', () => {
     expect(x + width).toBeLessThanOrEqual(320);
   });
 
+  test.describe('the warm-up', () => {
+    const surnames = Object.values(lessons)
+      .flat()
+      .flatMap(({ surnames }) => surnames);
+
+    // Picks the first lessons of each level, or the last, which are all of them
+    // between the two
+    const picks = [
+      { name: 'first', random: 0 },
+      { name: 'last', random: 0.999 },
+    ];
+
+    const startWarmUp = async (page: Page, random: number) => {
+      await page.addInitScript((random) => {
+        Math.random = () => random;
+      }, random);
+      await open(page, practicePath);
+      await expect(getField(page)).toBeVisible();
+      await page.getByRole('button', { name: '熱身', exact: true }).click();
+    };
+
+    // A phone in common use, where the most that a surname shows still fits
+    for (const { width, name, random } of [360, 1280].flatMap((width) =>
+      picks.map((pick) => ({ width, ...pick })),
+    )) {
+      test(`should keep its size through the ${name} lessons, ${width} pixels wide`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await startWarmUp(page, random);
+        const height = await getBoardHeight(page);
+        const heights = new Set<number>();
+
+        for (let question = 1; question <= 10; question++) {
+          await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+          const phrase = await getPhrase(page);
+          const { spelling, syllable } = surnames.find(
+            ({ character }) => character === phrase,
+          )!;
+          heights.add(await getBoardHeight(page));
+
+          // The usual spelling with another tone shows the most explanations
+          const tone = syllable.endsWith('1') ? 2 : 1;
+          await getField(page).fill(`${spelling.toLowerCase()}${tone}`);
+          await page.keyboard.press('Enter');
+          await expect(getBoard(page).getByText('答錯！')).toBeVisible();
+          expect(await getOverflows(page)).toEqual([]);
+          heights.add(await getBoardHeight(page));
+          await page.keyboard.press('Enter');
+        }
+
+        await expect(getBoard(page).getByText('熱身完成！')).toBeVisible();
+        heights.add(await getBoardHeight(page));
+        expect([...heights]).toEqual([height]);
+
+        await page.getByRole('button', { name: '開始練習' }).click();
+        await expect(page.getByText('第 1/10 題')).toBeVisible();
+        await expect(getField(page)).toBeFocused();
+      });
+    }
+
+    for (const { name, random } of picks) {
+      test(`should fit the ${name} lessons on the narrowest phone`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await startWarmUp(page, random);
+
+        const roundSwitch = page.getByRole('group', { name: '題目範圍' });
+        await expect(roundSwitch.getByRole('button')).toHaveCount(3);
+        const { x, width, height } = (await roundSwitch.boundingBox())!;
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x + width).toBeLessThanOrEqual(320);
+        expect(height).toBeLessThan(50); // One line
+
+        for (let question = 1; question <= 10; question++) {
+          await expect(page.getByText(`第 ${question}/10 題`)).toBeVisible();
+          expect(await getOverflows(page)).toEqual([]);
+          await page.getByRole('button', { name: '睇答案' }).click();
+          await expect(getBoard(page).getByText('答錯！')).toBeVisible();
+          expect(await getOverflows(page)).toEqual([]);
+          await page.keyboard.press('Enter');
+        }
+
+        const board = (await getBoard(page).boundingBox())!;
+        const again = (await page
+          .getByRole('button', { name: '再熱身' })
+          .boundingBox())!;
+        expect(again.y + again.height).toBeLessThan(board.y + board.height);
+      });
+    }
+  });
+
   // Each key and where it moves the focus is tested in JyutpingPractice.test.tsx
   test('should be reached by Tab, and answered by typing', async ({
     page,
@@ -322,6 +416,10 @@ test.describe('jyutping practice', () => {
 
     // Into the game from the heading above it
     await page.getByRole('heading', { level: 1, name: '粵拼練習' }).click();
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: '熱身', exact: true }),
+    ).toBeFocused();
     await page.keyboard.press('Tab');
     // 錯題庫 beside it is empty, and so disabled
     await expect(page.getByRole('button', { name: '全部題目' })).toBeFocused();
