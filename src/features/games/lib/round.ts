@@ -1,7 +1,7 @@
-// The rules every round of a game shares: 10 questions about different items,
-// each asked and then answered, with a score and a streak, then a score at the
-// end. A game supplies its questions and what it keeps while asking and once
-// answered, and knows nothing of how a round moves on.
+// The rules every round of a game shares: up to 10 questions about different
+// items, each asked and then answered, with a score and a streak, then a score
+// at the end. A game supplies its questions and what it keeps while asking and
+// once answered, and knows nothing of how a round moves on.
 
 import { sample } from '@/lib/sample';
 
@@ -92,10 +92,16 @@ export const createRounds = <Item, Question, Asking, Answered>({
     };
   };
 
-  // Asks about items picked from the pool, the first of them first
-  const start = (pool: Item[], random = Math.random): GameRound =>
+  // Asks about items picked from the pool, the first of them first. A round that
+  // may ask only about some of the pool, such as the reader's mistakes, names
+  // them as the candidates.
+  const start = (
+    pool: Item[],
+    random = Math.random,
+    candidates = pool,
+  ): GameRound =>
     ask(
-      sample(pool, ROUND_LENGTH, random).map((item) =>
+      sample(candidates, ROUND_LENGTH, random).map((item) =>
         toQuestion(item, pool, random),
       ),
       0,

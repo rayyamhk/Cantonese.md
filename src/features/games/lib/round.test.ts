@@ -108,6 +108,34 @@ describe('createRounds', () => {
     ]);
   });
 
+  it('should pick only from the candidates, and make questions from the pool', () => {
+    const calls: unknown[][] = [];
+    const recording = createRounds<number, number, null, null>({
+      toQuestion: (...args) => {
+        calls.push(args);
+        return args[0];
+      },
+      startAsking: () => null,
+    });
+
+    const round = recording.start(pool(20), inOrder, [12, 5]);
+
+    expect(round).toMatchObject({ questions: [12, 5], progress: { total: 2 } });
+    expect(calls).toEqual([
+      [12, pool(20), inOrder],
+      [5, pool(20), inOrder],
+    ]);
+  });
+
+  it('should ask 10 of the candidates when there are more', () => {
+    const candidates = pool(40).slice(20);
+
+    const round = asking(rounds.start(pool(40), Math.random, candidates));
+
+    expect(round.questions).toHaveLength(ROUND_LENGTH);
+    round.questions.forEach(({ value }) => expect(candidates).toContain(value));
+  });
+
   it('should start by asking the first of 10 questions, with its state', () => {
     expect(rounds.start(pool(20), inOrder)).toEqual({
       phase: 'asking',
