@@ -192,7 +192,7 @@ describe('DailyLadder', () => {
         screen.getByRole('list', { name: '字梯' }).parentElement!.textContent;
       const end = getPage();
       expect(end).toContain('最短路線');
-      expect(end).toContain('使用提示：1');
+      expect(end).toContain('提示次數：1');
 
       visitAgain(unmount);
       await screen.findByRole('list', { name: '字梯' });

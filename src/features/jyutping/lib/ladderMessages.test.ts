@@ -57,8 +57,8 @@ describe('describeHint', () => {
 
 describe('describeHintCount', () => {
   it.each([
-    [0, '使用提示：0'],
-    [2, '使用提示：2'],
+    [0, '提示次數：0'],
+    [2, '提示次數：2'],
   ])('should describe %i', (count, shown) => {
     expect(describeHintCount(count)).toBe(shown);
   });

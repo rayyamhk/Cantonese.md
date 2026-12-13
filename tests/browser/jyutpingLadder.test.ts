@@ -134,7 +134,7 @@ test.describe('jyutping ladder', () => {
     expect(await getOverflows(page)).toEqual([]);
     await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
 
-    await expect(page.getByText('使用提示：0')).toBeVisible();
+    await expect(page.getByText('提示次數：0')).toBeVisible();
     await stubSharing(page);
     await page.getByRole('button', { name: '分享成績' }).click();
     expect(await getShared(page)).toBe(
