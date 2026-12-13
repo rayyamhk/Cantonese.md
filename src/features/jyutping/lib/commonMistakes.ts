@@ -103,6 +103,8 @@ const SOUNDS: Record<string, string> = {
   ek: '石',
   au: '口',
   ou: '好',
+  m: '唔',
+  ng: '五',
 };
 
 const tellApart = (from: string, to: string) =>
@@ -192,6 +194,7 @@ const letterRules: Rule[] = [
       ...{ eoi: 'ui', eon: 'un', eot: 'ut' },
       ...{ ung: 'ong', ong: 'ung', ing: 'eng', eng: 'ing', ik: 'ek', ek: 'ik' },
       au: 'ou', // As in pinyin, such as shou for 手
+      m: 'ng',
     }),
     explain: tellApart,
   },
@@ -258,6 +261,11 @@ const letterRules: Rule[] = [
       ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
       ...swapInFinal(/^eoi$/, ['eoy'])(right),
       ...swapInFinal(/^eon$/, ['uen'])(right),
+      ...swapInFinal(/^a?ai$/, ['ay'])(right),
+      ...swapInFinal(/^ei$/, ['ey'])(right),
+      ...swapInFinal(/^oi$/, ['oy'])(right),
+      ...swapInFinal(/^e$/, ['eh'])(right),
+      ...swapInFinal(/^m$/, ['mm', 'hm'])(right),
       // As in pinyin
       ...swapInFinal(/^(aau|au|ou)$/, ['ao'])(right),
       ...swapInFinal(/^iu$/, ['iao'])(right),
@@ -265,6 +273,41 @@ const letterRules: Rule[] = [
       ...swapInFinal(/^o$/, ['uo'])(right),
     ],
     explain: notInJyutping,
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^ai$/, ['y']),
+    explain: () => '「米」嗰個音，寫 ai。',
+  },
+  {
+    // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
+    kind: 'spelling',
+    makeWrong: swapEnding('m', 'n'),
+    explain: () => '收 m 要合埋嘴（三），收 n 唔使（山）。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) => [
+      ...swapEnding('p', 'b')(right),
+      ...swapEnding('t', 'd')(right),
+      ...swapEnding('k', 'g')(right),
+    ],
+    explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: ({ final }) => {
+      const [, vowel, ending] = /^(.+)([ptk])$/.exec(final) ?? [];
+      return vowel && ending
+        ? // A short a left alone is often written aa, as in jaa for 一
+          (vowel === 'a' ? ['a', 'aa'] : [vowel]).map((to) => ({
+            parts: { final: to },
+            from: `-${ending}`,
+            to: '',
+          }))
+        : [];
+    },
+    explain: (from) => `收尾有個短促嘅 ${from.slice(1)}，要寫埋。`,
   },
   // 懶音, as To, McLeod and Cheung (2015) found speakers in Hong Kong say it.
   // Those who can't tell n from l also write n for l.

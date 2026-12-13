@@ -119,6 +119,14 @@ describe('a final spelt another way', () => {
     ['周', 'zow1', 'zau1', 'au', 'ow', '粵拼冇 ow，寫 au。'],
     ['笑', 'siew3', 'siu3', 'iu', 'iew', '粵拼冇 iew，寫 iu。'],
     ['笑', 'sew3', 'siu3', 'iu', 'ew', '粵拼冇 ew，寫 iu。'],
+    ['雞', 'gay1', 'gai1', 'ai', 'ay', '粵拼冇 ay，寫 ai。'],
+    ['街', 'gay1', 'gaai1', 'aai', 'ay', '粵拼冇 ay，寫 aai。'],
+    ['米', 'my5', 'mai5', 'ai', 'y', '「米」嗰個音，寫 ai。'],
+    ['四', 'sey3', 'sei3', 'ei', 'ey', '粵拼冇 ey，寫 ei。'],
+    ['海', 'hoy2', 'hoi2', 'oi', 'oy', '粵拼冇 oy，寫 oi。'],
+    ['寫', 'seh2', 'se2', 'e', 'eh', '粵拼冇 eh，寫 e。'],
+    ['唔', 'mm4', 'm4', 'm', 'mm', '粵拼冇 mm，寫 m。'],
+    ['唔', 'hm4', 'm4', 'm', 'hm', '粵拼冇 hm，寫 m。'],
     // As in pinyin
     ['爆', 'bao3', 'baau3', 'aau', 'ao', '粵拼冇 ao，寫 aau。'],
     ['口', 'hao2', 'hau2', 'au', 'ao', '粵拼冇 ao，寫 au。'],
@@ -147,6 +155,7 @@ describe('a final written as another', () => {
   const eng = '「鏡」嗰個音寫 eng，「英」嗰個音寫 ing。';
   const ik = '「色」嗰個音寫 ik，「石」嗰個音寫 ek。';
   const ek = '「石」嗰個音寫 ek，「色」嗰個音寫 ik。';
+  const m = '「唔」嗰個音寫 m，「五」嗰個音寫 ng。';
   const au = '「口」嗰個音寫 au，「好」嗰個音寫 ou。';
 
   itShouldExplain('spelling', [
@@ -159,7 +168,25 @@ describe('a final written as another', () => {
     ['病', 'bing6', 'beng6', 'eng', 'ing', eng],
     ['食', 'sek6', 'sik6', 'ik', 'ek', ik],
     ['石', 'sik6', 'sek6', 'ek', 'ik', ek],
+    ['唔', 'ng4', 'm4', 'm', 'ng', m],
     ['手', 'sou2', 'sau2', 'au', 'ou', au], // As in pinyin shou
+  ]);
+});
+
+describe('an ending spelt another way, or left out', () => {
+  const m = '收 m 要合埋嘴（三），收 n 唔使（山）。';
+  const stop = '粵拼收 p、t、k，唔寫 b、d、g。';
+
+  itShouldExplain('spelling', [
+    ['三', 'saan1', 'saam1', '-m', '-n', m],
+    ['十', 'sab6', 'sap6', '-p', '-b', stop],
+    ['一', 'jad1', 'jat1', '-t', '-d', stop],
+    ['色', 'sig1', 'sik1', '-k', '-g', stop],
+    ['鴨', 'aa3', 'aap3', '-p', '', '收尾有個短促嘅 p，要寫埋。'],
+    ['紮', 'zaa3', 'zaat3', '-t', '', '收尾有個短促嘅 t，要寫埋。'],
+    ['一', 'ja1', 'jat1', '-t', '', '收尾有個短促嘅 t，要寫埋。'],
+    ['一', 'jaa1', 'jat1', '-t', '', '收尾有個短促嘅 t，要寫埋。'],
+    ['福', 'fu1', 'fuk1', '-k', '', '收尾有個短促嘅 k，要寫埋。'],
   ]);
 });
 
