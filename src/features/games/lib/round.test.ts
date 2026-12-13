@@ -108,6 +108,17 @@ describe('createRounds', () => {
     ]);
   });
 
+  it('should ask the questions it is given, in their order', () => {
+    const questions = [{ value: 3 }, { value: 1 }, { value: 2 }];
+
+    expect(rounds.startWith(questions)).toMatchObject({
+      phase: 'asking',
+      questions,
+      question: { value: 3 },
+      progress: { number: 1, total: 3, score: 0, streak: 0 },
+    });
+  });
+
   it('should pick only from the candidates, and make questions from the pool', () => {
     const calls: unknown[][] = [];
     const recording = createRounds<number, number, null, null>({

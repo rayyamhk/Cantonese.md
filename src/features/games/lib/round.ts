@@ -92,6 +92,10 @@ export const createRounds = <Item, Question, Asking, Answered>({
     };
   };
 
+  // Asks the questions a game picked itself, in their order
+  const startWith = (questions: Question[]): GameRound =>
+    ask(questions, 0, 0, 0);
+
   // Asks about items picked from the pool, the first of them first. A round that
   // may ask only about some of the pool, such as the reader's mistakes, names
   // them as the candidates.
@@ -100,13 +104,10 @@ export const createRounds = <Item, Question, Asking, Answered>({
     random = Math.random,
     candidates = pool,
   ): GameRound =>
-    ask(
+    startWith(
       sample(candidates, ROUND_LENGTH, random).map((item) =>
         toQuestion(item, pool, random),
       ),
-      0,
-      0,
-      0,
     );
 
   // Changes what the game keeps while the question is asked
@@ -154,5 +155,5 @@ export const createRounds = <Item, Question, Asking, Answered>({
         )
       : round;
 
-  return { start, update, answer, moveOn };
+  return { start, startWith, update, answer, moveOn };
 };
