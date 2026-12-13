@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useState } from 'react';
 import { IconHelpCircle, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import {
@@ -12,13 +12,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
-import {
-  hasSeenInstructions,
-  markInstructionsSeen,
-  subscribeToInstructions,
-} from '@/features/jyutping/lib/ladderInstructions';
+import { useHasSeen } from '@/features/jyutping/hooks/useHasSeen';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { partNames } from '@/features/jyutping/lib/ladderMessages';
+import { createSeenDialog } from '@/features/jyutping/lib/seenDialog';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
@@ -27,6 +24,8 @@ import {
   partClassNames,
   SyllableParts,
 } from './SyllableParts';
+
+const instructions = createSeenDialog('jyutping-ladder:instructions-seen');
 
 type Example = {
   part: Part | null; // The part it changes, or none for one too far
@@ -73,12 +72,7 @@ export const EXAMPLES: Example[] = [
 // shows them. It opens by itself on a first visit, and the 點樣玩 button opens
 // it again.
 export const LadderInstructions = () => {
-  // The build cannot know whether the reader has been, so it opens nothing
-  const hasSeen = useSyncExternalStore(
-    subscribeToInstructions,
-    hasSeenInstructions,
-    () => true,
-  );
+  const hasSeen = useHasSeen(instructions);
   const [isOpen, setIsOpen] = useState(false);
   const examplesId = useId();
 
@@ -86,7 +80,7 @@ export const LadderInstructions = () => {
   const onOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      markInstructionsSeen();
+      instructions.markSeen();
     }
   };
 

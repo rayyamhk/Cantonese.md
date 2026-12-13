@@ -1,36 +1,34 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  hasSeenInstructions,
-  markInstructionsSeen,
-  subscribeToInstructions,
-} from './ladderInstructions';
+import { createSeenDialog } from './seenDialog';
+
+const { hasSeen, markSeen, subscribe } = createSeenDialog('dialog-seen');
 
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
 });
 
-describe('the instructions seen', () => {
+describe('createSeenDialog', () => {
   it('should be unseen until marked, then seen', () => {
-    expect(hasSeenInstructions()).toBe(false);
+    expect(hasSeen()).toBe(false);
 
-    markInstructionsSeen();
+    markSeen();
 
-    expect(hasSeenInstructions()).toBe(true);
+    expect(hasSeen()).toBe(true);
   });
 
   it('should tell whoever listens once marked', () => {
     const onChange = vi.fn();
-    const stop = subscribeToInstructions(onChange);
+    const stop = subscribe(onChange);
 
-    markInstructionsSeen();
+    markSeen();
     stop();
-    markInstructionsSeen();
+    markSeen();
 
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  // So that a reader whose browser keeps nothing is not shown them each visit
+  // So that a reader whose browser keeps nothing is not shown it each visit
   it('should count as seen where storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Blocked');
@@ -39,7 +37,7 @@ describe('the instructions seen', () => {
       throw new Error('Blocked');
     });
 
-    expect(hasSeenInstructions()).toBe(true);
-    expect(() => markInstructionsSeen()).not.toThrow();
+    expect(hasSeen()).toBe(true);
+    expect(() => markSeen()).not.toThrow();
   });
 });
