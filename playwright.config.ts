@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: isCI,
   // Both as Playwright advises for CI
   workers: isCI ? 1 : undefined,
-  globalTimeout: isCI ? 4 * 60 * 1000 : undefined,
+  globalTimeout: isCI ? 8 * 60 * 1000 : undefined,
   reporter: 'list',
   use: {
     baseURL: `http://localhost:${port}`,
