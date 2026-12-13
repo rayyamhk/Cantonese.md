@@ -2,15 +2,24 @@
 // the readings checked in each entry
 
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
+import { addresses } from '@/lib/addresses';
 import { isPlayable, phraseId, type Phrase } from './jyutpingGame';
 
 export const phrasesFromIdioms = (idioms: Idiom[]) => {
   const phrases = idioms
-    .flatMap(({ term, termJyutping, answer, answerJyutping, fileName }) => {
-      const source = { fileName };
+    .flatMap((idiom) => {
+      const { term, answer, explanation, fileName } = idiom;
+      const origin = {
+        source: { fileName },
+        meaning: {
+          saying: `${term} ── ${answer}`,
+          explanation,
+          path: addresses.idiom(fileName).path,
+        },
+      };
       return [
-        { text: term, jyutping: termJyutping, source },
-        { text: answer, jyutping: answerJyutping, source },
+        { text: term, jyutping: idiom.termJyutping, ...origin },
+        { text: answer, jyutping: idiom.answerJyutping, ...origin },
       ] satisfies Phrase[];
     })
     .filter(isPlayable);

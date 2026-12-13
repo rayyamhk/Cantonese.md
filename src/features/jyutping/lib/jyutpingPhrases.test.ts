@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { addresses } from '@/lib/addresses';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { phrasesFromIdioms } from './jyutpingPhrases';
 
@@ -9,18 +10,26 @@ describe('phrasesFromIdioms', () => {
       termJyutping: 'aa2 zai2 sik6 wong4 lin4',
       answer: '有苦自己知',
       answerJyutping: 'jau5 fu2 zi6 gei2 zi1',
+      explanation: '有苦衷但講唔出口。',
     });
+    const meaning = {
+      saying: '啞仔食黃蓮 ── 有苦自己知',
+      explanation: '有苦衷但講唔出口。',
+      path: addresses.idiom('啞仔食黃蓮').path,
+    };
 
     expect(phrasesFromIdioms([idiom])).toEqual([
       {
         text: '啞仔食黃蓮',
         jyutping: 'aa2 zai2 sik6 wong4 lin4',
         source: { fileName: '啞仔食黃蓮' },
+        meaning,
       },
       {
         text: '有苦自己知',
         jyutping: 'jau5 fu2 zi6 gei2 zi1',
         source: { fileName: '啞仔食黃蓮' },
+        meaning,
       },
     ]);
   });
@@ -72,6 +81,11 @@ describe('phrasesFromIdioms', () => {
         text: '噏得就噏',
         jyutping: 'ngap1 dak1 zau6 ngap1',
         source: { fileName: '001' },
+        meaning: {
+          saying: '鬼打鬼 ── 噏得就噏',
+          explanation: '解釋',
+          path: '/idioms/001',
+        },
       },
       expect.objectContaining({ text: '人打人' }),
     ]);

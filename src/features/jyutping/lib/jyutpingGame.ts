@@ -13,6 +13,15 @@ export type Phrase = {
   jyutping: string; // Its reading: one syllable for each character
   // The idiom it comes from, if any, where a wrong reading can be fixed
   source?: { fileName: string };
+  // What to learn from it once answered, if anything. It may hold more than the
+  // phrase, so it gives the answer away before.
+  meaning?: Meaning;
+};
+
+export type Meaning = {
+  saying: string; // All of what the phrase is a part of
+  explanation: string;
+  path: string; // The page to read more on
 };
 
 // What tells a phrase from every other. The same text with another reading is
