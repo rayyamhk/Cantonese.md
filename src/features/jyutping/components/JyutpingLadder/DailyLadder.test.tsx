@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { addresses } from '@/lib/addresses';
 import {
   add,
   finish,
@@ -107,6 +108,37 @@ describe('DailyLadder', () => {
     expect(getField()).toHaveValue('');
     expect(getField()).toHaveFocus();
   });
+
+  it.each([
+    ['done', finish],
+    ['given up', giveUp],
+  ])(
+    'should lead on to 粵拼練習 once a ladder is %s, after sharing and what is next',
+    async (_, end) => {
+      const getLink = () =>
+        screen.queryByRole('link', { name: '想自己拼？試下粵拼練習' });
+      const expectAfter = (element: HTMLElement | null) =>
+        expect(element!.compareDocumentPosition(getLink()!)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      expect(getLink()).not.toBeInTheDocument();
+
+      await end();
+
+      expect(getLink()).toHaveAttribute(
+        'href',
+        addresses.jyutpingPractice.path,
+      );
+      expectAfter(screen.getByRole('button', { name: '分享成績' }));
+      expectAfter(getCountdown());
+
+      moveTo(midnight);
+
+      expectAfter(getNextDay());
+    },
+  );
 
   // What the browser keeps of the ladder finished last
   const getKept = () =>

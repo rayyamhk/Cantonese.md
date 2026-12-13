@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import type { LadderResult } from '@/features/jyutping/lib/jyutpingLadder';
@@ -11,6 +12,7 @@ import {
 } from '@/features/jyutping/lib/ladderMessages';
 import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
 import { getShareText } from '@/features/jyutping/lib/ladderShare';
+import { addresses } from '@/lib/addresses';
 import { LadderShareButton } from './LadderShareButton';
 
 type LadderEndProps = {
@@ -21,9 +23,10 @@ type LadderEndProps = {
   next: ReactNode; // How the reader gets to the next ladder
 };
 
-// Once a ladder is over: how it went, to share, and what is next. Once done, it
-// shows the time and the hints, and a shortest route only where the reader's
-// was longer. Once given up, it shows only the route, as the answer.
+// Once a ladder is over: how it went, to share, then the next ladder and
+// 粵拼練習. Once done, it shows the time and the hints, and a shortest route only
+// where the reader's was longer. Once given up, it shows only the route, as the
+// answer.
 export const LadderEnd = ({
   climb,
   result,
@@ -90,6 +93,11 @@ export const LadderEnd = ({
         onAnnounce={onAnnounce}
       />
       {next}
+      {/* The ladder asks for no Jyutping, so this is where to learn it */}
+      <ButtonLink href={addresses.jyutpingPractice.path} variant="link">
+        想自己拼？試下粵拼練習
+        <IconArrowRight />
+      </ButtonLink>
       <Link
         href={getLadderReportUrl(ladder, route)}
         className="text-muted-foreground text-xs"
