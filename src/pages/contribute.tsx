@@ -74,7 +74,7 @@ export default function ContributePage() {
         </div>
       </Section>
 
-      <Section className="flex max-w-3xl flex-col gap-16">
+      <Section className="flex max-w-3xl flex-col gap-8 md:gap-10">
         {contributions.map(({ icon, title, subtitle, description }, index) => {
           return (
             <Fragment key={index}>
