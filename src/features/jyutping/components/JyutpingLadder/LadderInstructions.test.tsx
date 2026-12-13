@@ -229,6 +229,19 @@ describe('LadderInstructions', () => {
     expect(getDemoRows()).toHaveLength(4);
   });
 
+  it('should still close where storage is full', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('Full');
+    });
+    render(<LadderInstructions />);
+
+    await user.click(
+      within(getDialog()).getByRole('button', { name: '開始玩' }),
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('should not open by itself where storage is blocked, but still with 點樣玩', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Blocked');

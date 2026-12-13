@@ -73,7 +73,9 @@ export const EXAMPLES: Example[] = [
 // it again.
 export const LadderInstructions = () => {
   const hasSeen = useHasSeen(instructions);
-  const [isOpen, setIsOpen] = useState(false);
+  // Until the reader opens or closes them. Once closed they stay so, even where
+  // the browser could not keep that they were seen.
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
   const examplesId = useId();
 
   // Closed any way, they count as seen
@@ -85,7 +87,7 @@ export const LadderInstructions = () => {
   };
 
   return (
-    <Dialog open={isOpen || !hasSeen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen ?? !hasSeen} onOpenChange={onOpenChange}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <IconHelpCircle data-icon="inline-start" aria-hidden />
         點樣玩
