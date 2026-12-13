@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 type LinkProps = Omit<ComponentProps<typeof NextLink>, 'target' | 'rel'> & {
   hideExternalIcon?: boolean;
+  isNewTab?: boolean; // For a link of this site, as others always open one
 };
 
 export const Link = ({
@@ -12,10 +13,11 @@ export const Link = ({
   className,
   children,
   hideExternalIcon = false,
+  isNewTab = false,
   ...props
 }: LinkProps) => {
   const hrefStr = typeof href === 'string' ? href : (href.pathname ?? '');
-  const external = isExternalHref(hrefStr);
+  const external = isNewTab || isExternalHref(hrefStr);
 
   return (
     <NextLink
