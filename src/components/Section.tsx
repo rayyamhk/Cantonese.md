@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Container } from './Container';
 
 type SectionProps = {
-  title?: React.ReactNode; // A string becomes the heading; anything else shows as it is
+  title?: string;
   subtitle?: string;
   actionButton?: React.ReactNode;
   children: React.ReactNode;
@@ -29,9 +29,7 @@ export const Section = ({
     >
       {isHeaderVisible && (
         <div className="relative mb-8 flex flex-col items-center gap-3">
-          {typeof title === 'string'
-            ? title && <Typography variant="h2">{title}</Typography>
-            : title}
+          {title && <Typography variant="h2">{title}</Typography>}
           {subtitle && <Typography variant="muted">{subtitle}</Typography>}
           {actionButton && (
             <div className="absolute top-1/2 right-0 -translate-y-1/2">
