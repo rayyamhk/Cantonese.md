@@ -61,7 +61,7 @@ describe('LadderInstructions', () => {
     render(<LadderInstructions />);
 
     expect(getDialog()).toHaveAccessibleDescription(
-      '由起點行到終點。每一步打一個字，佢嘅粵拼同上一個字只可以差一樣：聲母、韻母或者聲調。',
+      '由起點行到終點。每一步打一個中文字，佢嘅粵拼同上一個字只可以差一樣：聲母、韻母或者聲調。',
     );
   });
 
@@ -164,9 +164,14 @@ describe('LadderInstructions', () => {
       '狗gau2終點・最少 3 步',
     ]);
 
-    // 膠 is typed in, then added
+    // The box asks for a character, as the board's does, until 膠 is typed in,
+    // then added
+    expect(within(getDemo()).getByText('打一個中文字')).toBeInTheDocument();
     await wait(1000);
     expect(within(getDemo()).getByText('膠')).toBeInTheDocument();
+    expect(
+      within(getDemo()).queryByText('打一個中文字'),
+    ).not.toBeInTheDocument();
     expect(getDemoRows()).toHaveLength(3);
     await wait(1000);
     expect(getDemoRows()).toEqual([

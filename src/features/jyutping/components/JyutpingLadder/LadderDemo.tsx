@@ -2,7 +2,10 @@ import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { Typography } from '@/components/ui/Typography';
 import type { Step } from '@/features/jyutping/lib/jyutpingLadder';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
-import { describeChange } from '@/features/jyutping/lib/ladderMessages';
+import {
+  characterPrompt,
+  describeChange,
+} from '@/features/jyutping/lib/ladderMessages';
 import { findChange, type Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { SyllableParts } from './SyllableParts';
@@ -145,6 +148,11 @@ export const LadderDemo = () => {
                   </span>
                 )}
                 <span className="bg-foreground ms-px h-5 w-px motion-safe:animate-pulse" />
+                {!typed && (
+                  <span className="text-muted-foreground ms-px">
+                    {characterPrompt}
+                  </span>
+                )}
               </span>
               <span
                 // Looks like the board's 加入, without its hover and press,

@@ -35,6 +35,7 @@ describe('LadderBoard', () => {
       '下一步',
       '狗gau2終點・最少 3 步',
     ]);
+    expect(getField()).toHaveAttribute('placeholder', '打一個中文字');
     expect(getField()).toHaveAttribute('autocorrect', 'off');
     expect(getField()).toHaveAttribute('autocapitalize', 'off');
     expect(getField()).toHaveAttribute('spellcheck', 'false');

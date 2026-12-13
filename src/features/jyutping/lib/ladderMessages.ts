@@ -44,13 +44,16 @@ const describeLazySound = ({ from, to }: LazySound) => {
   return `好多人將 ${from} 讀成 ${to}。`;
 };
 
+// What the box is for: some take it for one to type Jyutping in
+export const characterPrompt = '打一個中文字';
+
 type Refusal = Exclude<Judgement, { result: 'step' } | { result: 'choice' }>;
 
 // Why a character is not a step from the last syllable
 export const explainRefusal = (refusal: Refusal, last: string) => {
   switch (refusal.result) {
     case 'notOneCharacter':
-      return '打一個中文字';
+      return characterPrompt;
     case 'noReadings':
       return '搵唔到呢個字嘅讀音';
     case 'lazy':

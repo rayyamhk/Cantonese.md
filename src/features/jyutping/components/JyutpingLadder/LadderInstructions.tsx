@@ -100,7 +100,7 @@ export const LadderInstructions = () => {
         <DialogHeader className="gap-2 pe-14 pb-4">
           <DialogTitle className="text-lg">玩法</DialogTitle>
           <DialogDescription>
-            由起點行到終點。每一步打一個字，佢嘅粵拼同上一個字只可以差一樣：聲母、韻母或者聲調。
+            由起點行到終點。每一步打一個中文字，佢嘅粵拼同上一個字只可以差一樣：聲母、韻母或者聲調。
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6 overflow-y-auto px-6 pb-2">
