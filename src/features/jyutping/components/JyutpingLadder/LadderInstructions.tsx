@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 import { IconHelpCircle, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import {
@@ -66,9 +66,11 @@ export const EXAMPLES: Example[] = [
   },
 ];
 
-// 玩法: what counts as a step, then a whole ladder played. It leaves out going
-// back, the timer and the hints, as the board shows them. It opens by itself on
-// a first visit, and the 點樣玩 button opens it again.
+// 玩法: the rule, a whole ladder played, then what counts as a step. The demo
+// comes before the examples, as a new player may close what starts with a lot
+// to read. It leaves out going back, the timer and the hints, as the board
+// shows them. It opens by itself on a first visit, and the 點樣玩 button opens
+// it again.
 export const LadderInstructions = () => {
   // The build cannot know whether the reader has been, so it opens nothing
   const hasSeen = useSyncExternalStore(
@@ -77,6 +79,7 @@ export const LadderInstructions = () => {
     () => true,
   );
   const [isOpen, setIsOpen] = useState(false);
+  const examplesId = useId();
 
   // Closed any way, they count as seen
   const onOpenChange = (open: boolean) => {
@@ -100,15 +103,20 @@ export const LadderInstructions = () => {
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6 overflow-y-auto px-6 pb-2">
-          <ul aria-label="例子" className="flex flex-col gap-2.5">
-            {EXAMPLES.map((example) => (
-              <ExampleRow
-                key={`${example.from.syllable}:${example.to.syllable}`}
-                {...example}
-              />
-            ))}
-          </ul>
           <LadderDemo />
+          <div className="flex flex-col gap-2">
+            <h3 id={examplesId} className="text-sm font-medium">
+              例子
+            </h3>
+            <ul aria-labelledby={examplesId} className="flex flex-col gap-2.5">
+              {EXAMPLES.map((example) => (
+                <ExampleRow
+                  key={`${example.from.syllable}:${example.to.syllable}`}
+                  {...example}
+                />
+              ))}
+            </ul>
+          </div>
         </div>
         <DialogFooter className="pt-4">
           <DialogClose

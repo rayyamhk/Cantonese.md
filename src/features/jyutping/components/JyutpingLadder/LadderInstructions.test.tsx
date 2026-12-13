@@ -129,6 +129,21 @@ describe('LadderInstructions', () => {
     ]);
   });
 
+  // Whoever would close a wall of text sees the game played first
+  it('should show the demo above the examples, under their own heading', () => {
+    render(<LadderInstructions />);
+
+    const heading = within(getDialog()).getByRole('heading', { name: '例子' });
+    const examples = within(getDialog()).getByRole('list', { name: '例子' });
+    const { DOCUMENT_POSITION_FOLLOWING } = Node;
+    expect(getDemo().compareDocumentPosition(heading)).toBe(
+      DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(heading.compareDocumentPosition(examples)).toBe(
+      DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   // A wrong example would teach a wrong rule
   it.each(EXAMPLES)(
     'should change $part from $from.syllable to $to.syllable',
