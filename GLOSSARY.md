@@ -81,7 +81,7 @@ The tables under the Jyutping practice and the Jyutping ladder, 粵拼對照表:
 _Avoid_: Cheat sheet, help
 
 **Round**:
-One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. The Jyutping ladder has none.
+One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder has none.
 _Avoid_: Game, session, level
 
 **Option**:
@@ -93,7 +93,7 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
 _Avoid_: High score
 
 **Mistake bank**:

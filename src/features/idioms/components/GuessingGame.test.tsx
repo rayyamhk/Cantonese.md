@@ -470,3 +470,20 @@ describe('GuessingGame best score', () => {
     expect(localStorage.getItem(KEY)).toBe('8');
   });
 });
+
+describe('GuessingGame mistake bank', () => {
+  it('should keep an idiom answered wrong, by its file, apart from the other game', async () => {
+    localStorage.setItem('jyutping-mistakes', '{"謎面 mai4 min6":1}');
+    render(<GuessingGame />);
+
+    const { term } = await answer(false);
+
+    const { fileName } = summaries.find((summary) => summary.term === term)!;
+    expect(JSON.parse(localStorage.getItem('guess-mistakes')!)).toEqual({
+      [fileName]: 0,
+    });
+    expect(localStorage.getItem('jyutping-mistakes')).toBe(
+      '{"謎面 mai4 min6":1}',
+    );
+  });
+});

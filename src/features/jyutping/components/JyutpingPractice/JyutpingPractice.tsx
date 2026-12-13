@@ -4,7 +4,7 @@ import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRounds } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
-import { startRound } from '@/features/jyutping/lib/jyutpingGame';
+import { phraseId, startRound } from '@/features/jyutping/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { Board, BoardCard } from './Board';
 import { RoundBoard } from './RoundBoard';
@@ -24,6 +24,11 @@ export const JyutpingPractice = () => {
         : null,
     startRound,
     bestScoreKey: 'jyutping-best-score',
+    mistakeBank: {
+      key: 'jyutping-mistakes',
+      idOf: phraseId,
+      itemOf: (phrase) => phrase,
+    },
   });
 
   return (

@@ -44,6 +44,11 @@ export const GuessingGame = () => {
     startRound,
     // Best scores saved by earlier versions of the site are under this key too
     bestScoreKey: 'guess-best-score',
+    mistakeBank: {
+      key: 'guess-mistakes',
+      idOf: ({ fileName }) => fileName,
+      itemOf: ({ entry }) => entry,
+    },
   });
   const { bestScore } = rounds;
 

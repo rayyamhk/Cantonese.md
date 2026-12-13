@@ -26,7 +26,7 @@ src/
 │   ├── appShell/        # What frames every page: layout, header, footer, SEO tags
 │   ├── idioms/          # Entries, schema, cards, the list and entry pages, the guessing game
 │   ├── jyutping/        # The Jyutping practice, ladder and converter, the reference table
-│   ├── games/           # What every game shares: rounds, best scores, focus, the end of a round
+│   ├── games/           # What every game shares: rounds, best scores, mistake banks, focus, the end of a round
 │   ├── search/          # The search bar and modal, and which entries match
 │   ├── theme/           # The light and dark theme
 │   └── home/            # The home page
@@ -75,8 +75,9 @@ Each of these is the only place that decides its concern, so a change there chan
 | Every page address, redirects, and the addresses of data and GitHub | `src/lib/addresses.ts`                                       |
 | A page's title, description, canonical address and JSON-LD          | `src/lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`    |
 | Light or dark, run before the page paints                           | `src/features/theme/lib/theme.ts`                            |
-| The rules of a round: 10 items, the score, the streak               | `src/features/games/lib/round.ts`                            |
-| Running a game's rounds on the page, and saving the score           | `src/features/games/hooks/useRounds/`                        |
+| The rules of a round: up to 10 items, the score, the streak         | `src/features/games/lib/round.ts`                            |
+| What goes in and out of a mistake bank (錯題庫)                     | `src/features/games/lib/mistakeBank.ts`                      |
+| Running a game's rounds on the page, and saving the score and bank  | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
 | The parts of a Jyutping syllable                                    | `jyutping/lib/syllableParts.ts`                              |
 | The shortest routes between the syllables of 粵拼Ladder             | `jyutping/lib/ladderMap.ts`                                  |

@@ -730,3 +730,27 @@ describe('JyutpingPractice at the end of a round', () => {
     expect(html).not.toContain('最高分');
   });
 });
+
+describe('JyutpingPractice mistake bank', () => {
+  const getKept = () =>
+    JSON.parse(localStorage.getItem('jyutping-mistakes')!) as unknown;
+
+  it('should keep a phrase answered wrong, by its text and reading, apart from the other game', async () => {
+    localStorage.setItem('guess-mistakes', '{"謎面一":1}');
+    render(<JyutpingPractice />);
+
+    const { phrase, reading } = await answer(false);
+
+    expect(getKept()).toEqual({ [`${phrase} ${reading}`]: 0 });
+    expect(localStorage.getItem('guess-mistakes')).toBe('{"謎面一":1}');
+  });
+
+  it('should keep a phrase whose answer was shown', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+
+    await user.click(getReveal());
+
+    expect(getKept()).toEqual({ [`${phrase} ${readings.get(phrase)}`]: 0 });
+  });
+});

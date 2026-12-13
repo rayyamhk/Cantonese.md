@@ -19,6 +19,14 @@ const rounds = createRounds<string, string, null, null>({
 });
 
 const KEY = 'test-rounds-best-score';
+const BANK_KEY = 'test-rounds-mistakes';
+
+// Each item is known by itself
+const mistakeBank = {
+  key: BANK_KEY,
+  idOf: (item: string) => item,
+  itemOf: (question: string) => question,
+};
 
 const answer = (isRight: boolean) => (round: GameRound) =>
   rounds.answer(round, null, isRight);
@@ -37,8 +45,9 @@ const renderRounds = (loaded: Partial<Loaded> = {}) =>
       useRounds({
         items,
         failure,
-        startRound: (items) => rounds.start(items),
+        startRound: rounds.start,
         bestScoreKey: KEY,
+        mistakeBank,
       }),
     { initialProps: { items, failure: null, ...loaded } },
   );
@@ -104,8 +113,9 @@ describe('useRounds', () => {
       const { status, bestScore } = useRounds({
         items: undefined, // As the browser loads them
         failure: null,
-        startRound: (items: string[]) => rounds.start(items),
+        startRound: rounds.start,
         bestScoreKey: KEY,
+        mistakeBank,
       });
       return `${status} ${bestScore}`;
     };
@@ -282,6 +292,291 @@ describe('useRounds', () => {
       isFocusedOnStart: true,
       isNewBest: false,
       bestScore: 10,
+    });
+  });
+});
+
+describe('the mistake bank of useRounds', () => {
+  const keepMistakes = (counts: Record<string, number>) =>
+    localStorage.setItem(BANK_KEY, JSON.stringify(counts));
+  const keptMistakes = () =>
+    JSON.parse(localStorage.getItem(BANK_KEY) ?? '{}') as unknown;
+
+  const currentQuestion = async (result: Rendered) => {
+    const { round } = await ready(result);
+    if (round.phase === 'finished') throw new Error('Finished');
+    return round.question;
+  };
+
+  // A round from a bank that holds these, once it is on
+  const renderMistakes = async (counts: Record<string, number>) => {
+    keepMistakes(counts);
+    const rendered = renderRounds();
+    const { switchTo } = await ready(rendered.result);
+    act(() => switchTo('mistakes'));
+    return rendered;
+  };
+
+  it('should start with every item, and an empty bank', async () => {
+    const { result } = renderRounds();
+
+    expect(await ready(result)).toMatchObject({
+      kind: 'all',
+      mistakeCount: 0,
+      rightAnswersNeeded: 0,
+    });
+  });
+
+  it('should start with every item even when the bank holds some', async () => {
+    keepMistakes({ 'item 1': 0 });
+    const { result } = renderRounds();
+
+    expect(await ready(result)).toMatchObject({
+      kind: 'all',
+      round: { progress: { total: ROUND_LENGTH } },
+      mistakeCount: 1,
+    });
+  });
+
+  it('should put a question answered wrong in the bank at once', async () => {
+    const { result } = renderRounds();
+    const question = await currentQuestion(result);
+    const { play } = await ready(result);
+
+    act(() => play(answer(false)));
+
+    expect(await ready(result)).toMatchObject({
+      mistakeCount: 1,
+      rightAnswersNeeded: 3,
+    });
+    expect(keptMistakes()).toEqual({ [question]: 0 });
+  });
+
+  it('should leave the bank alone after a right answer to another question', async () => {
+    const { result } = renderRounds();
+
+    await playRound(result, Array(10).fill(true));
+
+    expect(await ready(result)).toMatchObject({ mistakeCount: 0 });
+    expect(localStorage.getItem(BANK_KEY)).toBeNull();
+  });
+
+  it('should count a right answer in a round of every item too', async () => {
+    keepMistakes({ 'item 0': 1 });
+    const { result } = renderRounds({ items: ['item 0'] });
+
+    await playRound(result, [true]);
+
+    expect(await ready(result)).toMatchObject({ kind: 'all' });
+    expect(keptMistakes()).toEqual({ 'item 0': 2 });
+  });
+
+  it('should count each answer once', async () => {
+    keepMistakes({ 'item 0': 0 });
+    const { result } = renderRounds({ items: ['item 0'] });
+    const { play } = await ready(result);
+
+    act(() => {
+      play(answer(true));
+      play(answer(true));
+    });
+
+    expect(keptMistakes()).toEqual({ 'item 0': 1 });
+  });
+
+  it('should play only the questions in the bank, in a shorter round', async () => {
+    const { result } = await renderMistakes({ 'item 2': 0, 'item 5': 1 });
+
+    const { kind, round, roundKey, isFocusedOnStart } = await ready(result);
+
+    expect(kind).toBe('mistakes');
+    if (round.phase !== 'asking') throw new Error('Not asking');
+    expect(round.questions.toSorted()).toEqual(['item 2', 'item 5']);
+    expect(round.progress.total).toBe(2);
+    expect({ roundKey, isFocusedOnStart }).toEqual({
+      roundKey: 1,
+      isFocusedOnStart: true,
+    });
+  });
+
+  it('should ask 10 questions when the bank holds more', async () => {
+    const { result } = await renderMistakes(
+      Object.fromEntries(items.map((item) => [item, 0])),
+    );
+
+    expect(await ready(result)).toMatchObject({
+      mistakeCount: 12,
+      round: { progress: { total: ROUND_LENGTH } },
+    });
+  });
+
+  it('should make the questions of the bank from every item', async () => {
+    keepMistakes({ 'item 2': 0 });
+    const startRound = vi.fn(rounds.start);
+    const { result } = renderHook(() =>
+      useRounds({
+        items,
+        failure: null,
+        startRound,
+        bestScoreKey: KEY,
+        mistakeBank,
+      }),
+    );
+    const { switchTo } = await ready(result);
+
+    act(() => switchTo('mistakes'));
+
+    expect(startRound).toHaveBeenLastCalledWith(items, expect.any(Function), [
+      'item 2',
+    ]);
+  });
+
+  it('should drop the round being played when it switches', async () => {
+    const { result } = await renderMistakes({ 'item 2': 0, 'item 5': 0 });
+    const { play } = await ready(result);
+    act(() => play(answer(true)));
+    const { switchTo } = await ready(result);
+
+    act(() => switchTo('all'));
+
+    expect(await ready(result)).toMatchObject({
+      kind: 'all',
+      roundKey: 2,
+      round: {
+        phase: 'asking',
+        progress: { number: 1, total: ROUND_LENGTH, score: 0 },
+      },
+    });
+  });
+
+  it('should go on with the round when it switches to the kind being played', async () => {
+    const { result } = renderRounds();
+    const { round, switchTo } = await ready(result);
+
+    act(() => switchTo('all'));
+
+    const after = await ready(result);
+    expect(after.round).toBe(round);
+    expect(after.roundKey).toBe(0);
+  });
+
+  it('should not switch to an empty bank', async () => {
+    const { result } = renderRounds();
+    const { round, switchTo } = await ready(result);
+
+    act(() => switchTo('mistakes'));
+
+    expect(await ready(result)).toMatchObject({ kind: 'all', roundKey: 0 });
+    expect((await ready(result)).round).toBe(round);
+  });
+
+  it('should play another round of the bank', async () => {
+    const { result } = await renderMistakes({ 'item 2': 0 });
+    await playRound(result, [true]);
+    const { restart } = await ready(result);
+
+    act(() => restart());
+
+    expect(await ready(result)).toMatchObject({
+      kind: 'mistakes',
+      roundKey: 2,
+      round: { phase: 'asking', question: 'item 2', progress: { total: 1 } },
+    });
+  });
+
+  it('should say how many more right answers a question needs', async () => {
+    const { result } = await renderMistakes({ 'item 2': 1 });
+    const { play } = await ready(result);
+    expect(await ready(result)).toMatchObject({ rightAnswersNeeded: 2 });
+
+    act(() => play(answer(true)));
+
+    expect(await ready(result)).toMatchObject({ rightAnswersNeeded: 1 });
+  });
+
+  it('should empty the bank, and then play no more of it', async () => {
+    const { result } = await renderMistakes({ 'item 2': 2 });
+    const { play } = await ready(result);
+    act(() => play(answer(true)));
+    expect(await ready(result)).toMatchObject({
+      rightAnswersNeeded: 0,
+      mistakeCount: 0,
+    });
+
+    act(() => play(rounds.moveOn));
+    const { restart } = await ready(result);
+    act(() => restart());
+
+    expect(await ready(result)).toMatchObject({
+      kind: 'mistakes',
+      roundKey: 1,
+      mistakeCount: 0,
+      round: { phase: 'finished', score: 1, total: 1 },
+    });
+  });
+
+  it('should never save a round of the bank as the best score', async () => {
+    const ids = items.slice(0, ROUND_LENGTH);
+    const { result } = await renderMistakes(
+      Object.fromEntries(ids.map((id) => [id, 0])),
+    );
+
+    await playRound(result, Array(ROUND_LENGTH).fill(true));
+
+    expect(await ready(result)).toMatchObject({
+      round: { phase: 'finished', score: 10 },
+      isNewBest: false,
+      bestScore: null,
+    });
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('should save the best score again back in a round of every item', async () => {
+    const { result } = await renderMistakes({ 'item 2': 0 });
+    const { switchTo } = await ready(result);
+    act(() => switchTo('all'));
+
+    await playRound(result, Array(10).fill(true));
+
+    expect(await ready(result)).toMatchObject({
+      isNewBest: true,
+      bestScore: 10,
+    });
+  });
+
+  // Such as an idiom removed, or a phrase whose reading was corrected
+  it('should neither count nor ask a question that no longer exists', async () => {
+    const { result } = await renderMistakes({ 'item 2': 0, 'item 99': 0 });
+
+    expect(await ready(result)).toMatchObject({
+      mistakeCount: 1,
+      round: { questions: ['item 2'] },
+    });
+  });
+
+  it('should show at once what another tab puts in the bank', async () => {
+    const { result } = renderRounds();
+    await ready(result);
+
+    act(() => {
+      keepMistakes({ 'item 2': 0 });
+      dispatchEvent(new StorageEvent('storage', { key: BANK_KEY }));
+    });
+
+    expect(await ready(result)).toMatchObject({ mistakeCount: 1 });
+  });
+
+  it('should still play, with an empty bank, when the storage is blocked', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('The storage is blocked');
+    });
+    const { result } = renderRounds();
+
+    await playRound(result, Array(10).fill(false));
+
+    expect(await ready(result)).toMatchObject({
+      round: { phase: 'finished', score: 0 },
+      mistakeCount: 0,
     });
   });
 });
