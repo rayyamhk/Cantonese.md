@@ -487,3 +487,153 @@ describe('GuessingGame mistake bank', () => {
     );
   });
 });
+
+describe('GuessingGame rounds of the mistake bank', () => {
+  const keep = (counts: Record<string, number>) =>
+    localStorage.setItem('guess-mistakes', JSON.stringify(counts));
+
+  const getAll = () =>
+    within(screen.getByRole('group', { name: '題目範圍' })).getByRole(
+      'button',
+      { name: '全部題目' },
+    );
+  const getMistakes = () => screen.getByRole('button', { name: /^錯題庫/ });
+
+  // On to a round of the idioms in these files
+  const playMistakes = async (counts: Record<string, number>) => {
+    keep(counts);
+    render(<GuessingGame />);
+    await findTerm();
+    await user.click(getMistakes());
+  };
+
+  const moveOn = () =>
+    user.click(screen.getByRole('button', { name: /^(下一題|睇結果)$/ }));
+
+  it('should start with every idiom, and show the switch disabled until they load', async () => {
+    keep({ 謎面1: 0 });
+    render(<GuessingGame />);
+    expect(getAll()).toBeDisabled();
+    expect(getMistakes()).toHaveAccessibleName('錯題庫');
+
+    await findTerm();
+
+    expect(getAll()).toHaveAttribute('aria-pressed', 'true');
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 1 題');
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+  });
+
+  it('should open the bank with the first mistake, saying nothing new of the answer', async () => {
+    render(<GuessingGame />);
+    await findTerm();
+    expect(getMistakes()).toBeDisabled();
+
+    await answer(false);
+
+    expect(getMistakes()).toBeEnabled();
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 1 題');
+    expect(
+      screen.getByText('答錯！', { selector: 'span' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).not.toHaveTextContent('由頭計過');
+  });
+
+  it('should ask only the idioms in the bank, ready for the keys', async () => {
+    await playMistakes({ 謎面1: 0, 謎面2: 0 });
+
+    expect(screen.getByText('第 1/2 題')).toBeInTheDocument();
+    expect(getMistakes()).toHaveAttribute('aria-pressed', 'true');
+    const first = await findTerm();
+
+    await user.keyboard('1'); // The paper has the focus
+    expect(screen.getByText('第 1/2 題')).toBeInTheDocument();
+    await moveOn();
+
+    expect([first, await findTerm()].toSorted()).toEqual(['謎面1', '謎面2']);
+  });
+
+  it('should offer four options for the only idiom in the bank', async () => {
+    await playMistakes({ 謎面1: 0 });
+
+    expect(getOptions()).toHaveLength(4);
+    expect(getOption('謎底1')).toBeInTheDocument();
+  });
+
+  it.each([
+    [0, true, '答啱！仲差 2 次'],
+    [1, true, '答啱！仲差 1 次'],
+    [2, true, '答啱！已移出錯題庫'],
+    [2, false, '答錯！由頭計過'],
+  ])(
+    'should say after %i right answers, then one that is right: %s, %s',
+    async (count, isRight, line) => {
+      await playMistakes({ 謎面1: count });
+
+      await answer(isRight);
+
+      expect(screen.getByText(line, { selector: 'span' })).toBeInTheDocument();
+      // Read out with the rest of the result
+      expect(screen.getByRole('status').textContent).toBe(
+        isRight ? line : '答錯！答案係「謎底1」。由頭計過',
+      );
+    },
+  );
+
+  it('should say how many are left at the end, and play them again', async () => {
+    localStorage.setItem('guess-best-score', '9');
+    await playMistakes({ 謎面1: 0 });
+    await answer(true);
+    await moveOn();
+
+    expect(screen.getByText('1/1')).toBeInTheDocument();
+    expect(
+      screen.getByText('錯題庫仲有 1 題', { selector: 'p:not([role])' }),
+    ).toBeInTheDocument();
+    // Beside the title only
+    expect(screen.getAllByText(/最高分/)).toHaveLength(1);
+    expect(document.querySelector('[data-confetti]')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '再玩一次' }));
+
+    expect(await findTerm()).toBe('謎面1');
+    expect(screen.getByText('第 1/1 題')).toBeInTheDocument();
+    expect(localStorage.getItem('guess-best-score')).toBe('9');
+  });
+
+  it('should celebrate emptying the bank, then go back to every idiom', async () => {
+    await playMistakes({ 謎面1: 2 });
+    await answer(true);
+    await moveOn();
+
+    expect(
+      screen.getByText('錯題庫清晒喇！', { selector: 'p:not([role])' }),
+    ).toBeInTheDocument();
+    expect(document.querySelector('[data-confetti]')).toBeInTheDocument();
+    expect(getMistakes()).toBeDisabled();
+
+    // From the score, which has the focus, to the button after it
+    await user.tab();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(getAll()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('should drop the round when it switches back', async () => {
+    await playMistakes({ 謎面1: 0, 謎面2: 0 });
+    await answer(true);
+
+    await user.click(getAll());
+
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+  });
+
+  it('should leave out an idiom that was removed', async () => {
+    keep({ 謎面1: 0, 生草藥: 0 });
+    render(<GuessingGame />);
+    await findTerm();
+
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 1 題');
+  });
+});

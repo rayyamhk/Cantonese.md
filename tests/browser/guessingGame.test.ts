@@ -104,6 +104,9 @@ test.describe('guessing game', () => {
     // Into the game from the subtitle above it
     await game.getByText('透過歇後語嘅謎面，揀出正確嘅謎底').click();
     await page.keyboard.press('Tab');
+    // 錯題庫 beside it is empty, and so disabled
+    await expect(game.getByRole('button', { name: '全部題目' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(options.getByRole('button').first()).toBeFocused();
 
     await page.keyboard.press('2');
@@ -138,6 +141,79 @@ test.describe('guessing game', () => {
     await option.click();
     return option;
   };
+
+  // What each answer does to the bank is tested in GuessingGame.test.tsx
+  for (const width of [null, 320]) {
+    test(`should play a mistake from 錯題庫 until it is empty, without moving the cards below, ${width ? `${width} pixels wide` : 'as wide as usual'}`, async ({
+      page,
+    }) => {
+      if (width) {
+        await page.setViewportSize({ width, height: 800 });
+      }
+      await open(page, listPath);
+      const game = getGame(page);
+      const mistakes = game.getByRole('button', { name: /^錯題庫/ });
+      const getTerm = () =>
+        game.getByRole('heading', { level: 3 }).textContent();
+      // Its place on the page, however far that is scrolled, with the list's
+      const getPlaces = async () => ({
+        board: await getBoard(page).evaluate((board) => {
+          const { x, y, width, height } = board.getBoundingClientRect();
+          return { x, y: y + window.scrollY, width, height };
+        }),
+        listTop: await getListTop(page),
+      });
+      await expect(game.getByRole('heading', { level: 3 })).toBeVisible();
+      const places = await getPlaces();
+      await expect(mistakes).toBeDisabled();
+
+      const term = await getTerm();
+      await answerQuestion(page, false);
+      await expect(mistakes).toHaveAccessibleName('錯題庫 1 題');
+      await page.reload(); // Kept in the browser
+      await mistakes.click();
+
+      for (const line of [
+        '答啱！仲差 2 次',
+        '答啱！仲差 1 次',
+        '答啱！已移出錯題庫',
+      ]) {
+        await expect(game.getByText('第 1/1 題')).toBeVisible();
+        expect(await getTerm()).toBe(term);
+        await expect(
+          game.getByRole('group', { name: '答案選項' }).getByRole('button'),
+        ).toHaveCount(4);
+
+        await answerQuestion(page, true);
+        await expect(game.locator('span', { hasText: line })).toBeVisible();
+        expect(await fitsInBoard(page)).toBe(true);
+        expect(await getPlaces()).toEqual(places);
+
+        await game.getByRole('button', { name: '睇結果' }).click();
+        await expect(game.getByText('1/1', { exact: true })).toBeVisible();
+        expect(await getPlaces()).toEqual(places);
+        if (line !== '答啱！已移出錯題庫') {
+          await expect(
+            game.getByText('錯題庫仲有 1 題', { exact: true }),
+          ).toBeVisible();
+          await game.getByRole('button', { name: '再玩一次' }).click();
+        }
+      }
+
+      await expect(
+        game.getByText('錯題庫清晒喇！', { exact: true }),
+      ).toBeVisible();
+      await expect(mistakes).toBeDisabled();
+      await getBoard(page).getByRole('button', { name: '全部題目' }).click();
+      await expect(game.getByText('第 1/10 題')).toBeVisible();
+      expect(await getPlaces()).toEqual(places);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    });
+  }
 
   const winRound = async (page: Page) => {
     const game = getGame(page);

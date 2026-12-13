@@ -11,9 +11,11 @@ import { formatBestScore } from '@/features/games/components/BestScore';
 import { StreakBadge } from '@/features/games/components/FeatBadge';
 import { ProgressRow } from '@/features/games/components/ProgressRow';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
+import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
+import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { ROUND_LENGTH } from '@/features/games/lib/round';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import {
@@ -71,8 +73,9 @@ export const GuessingGame = () => {
       }
       subtitle="透過歇後語嘅謎面，揀出正確嘅謎底"
       // The header covers the top
-      className="scroll-mt-16"
+      className="scroll-mt-16 space-y-4"
     >
+      <RoundSwitch rounds={rounds} />
       {rounds.status === 'ready' ? (
         <Round key={rounds.roundKey} rounds={rounds} />
       ) : rounds.status === 'failed' ? (
@@ -130,8 +133,19 @@ const paperClassNames =
   'h-full items-center justify-center gap-2 px-6 py-4 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:gap-3 md:px-10 md:py-6';
 
 const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
-  const { round, play, isNewBest, bestScore, restart, isFocusedOnStart } =
-    rounds;
+  const {
+    round,
+    play,
+    isNewBest,
+    bestScore,
+    restart,
+    isFocusedOnStart,
+    kind,
+    switchTo,
+    mistakeCount,
+    rightAnswersNeeded,
+  } = rounds;
+  const isOfMistakes = kind === 'mistakes';
   // The paper shows what changed: the answer, the next question or the score.
   // Each change asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
@@ -149,6 +163,11 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
         bestScore={bestScore}
         isNewBest={isNewBest}
         restart={restart}
+        mistakes={
+          isOfMistakes
+            ? { count: mistakeCount, playAll: () => switchTo('all') }
+            : null
+        }
       >
         {({ score, summary }) => (
           <Board
@@ -170,6 +189,11 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   } = round;
   const isAnswered = round.phase === 'answered';
   const isRight = isAnswered && round.isRight;
+  // How far the idiom is from leaving the bank
+  const note =
+    isOfMistakes && isAnswered
+      ? getMistakeNote(isRight, rightAnswersNeeded)
+      : '';
 
   // The focus follows only a move that changes the round
   const pick = (option: string) => {
@@ -210,7 +234,10 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   return (
     <>
       <Status>
-        {isAnswered && (isRight ? '答啱！' : `答錯！答案係「${entry.answer}」`)}
+        {isAnswered &&
+          (isRight
+            ? `答啱！${note}`
+            : `答錯！答案係「${entry.answer}」${note && `。${note}`}`)}
       </Status>
       <Board
         onKeyDown={handleKeyDown}
@@ -232,6 +259,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
             <Verdict
               isAnswered={isAnswered}
               isRight={isRight}
+              note={note}
               isLast={isLast}
               onNext={next}
             />
@@ -339,16 +367,19 @@ const Options = ({
   );
 };
 
-// Whether the choice was right, and the button that moves on. It is kept in
-// place before the answer, so that nothing moves once it is given.
+// Whether the choice was right, with the note that follows if there is any, and
+// the button that moves on. It is kept in place before the answer, so that
+// nothing moves once it is given.
 const Verdict = ({
   isAnswered,
   isRight,
+  note,
   isLast,
   onNext,
 }: {
   isAnswered: boolean;
   isRight: boolean;
+  note: string;
   isLast: boolean;
   onNext: () => void;
 }) => (
@@ -363,12 +394,13 @@ const Verdict = ({
       as="span"
       aria-hidden
       className={cn(
-        'flex items-center gap-1.5 font-semibold',
+        // Where it is too long for a narrow phone, it breaks only before the note
+        'flex items-center gap-1.5 font-semibold break-keep',
         isRight ? 'text-green-700 dark:text-green-400' : 'text-destructive',
       )}
     >
       {isAnswered && (isRight ? <IconCheck /> : <IconX />)}
-      {isAnswered && (isRight ? '答啱！' : '答錯！')}
+      {isAnswered && `${isRight ? '答啱！' : '答錯！'}${note}`}
     </Typography>
     <Button onClick={onNext} disabled={!isAnswered}>
       {isLast ? '睇結果' : '下一題'}
