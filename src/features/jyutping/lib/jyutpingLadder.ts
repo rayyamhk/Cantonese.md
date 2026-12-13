@@ -84,6 +84,7 @@ const findLazyForms = (reading: string) => {
 // What the game makes of a typed character, in the order it checks
 export type Judgement =
   | { result: 'notOneCharacter' }
+  | { result: 'jyutping' } // Typed in place of a character
   | { result: 'noReadings'; character: string }
   | { result: 'step'; step: Step }
   // Two or more readings fit, and the reader picks one
@@ -118,6 +119,10 @@ export const getLastRung = ({ steps, start }: Ladder): Rung =>
 
 const chineseCharacter = /^\p{Script=Han}$/u;
 
+// Letters with a tone, such as gaau1, or without, whether or not they make a
+// syllable. A lone letter may be a slip of the finger.
+const jyutping = /^([a-z]+\s*\d|[a-z]{2,})$/i;
+
 // Judges a character against the last syllable of the ladder. Only a step
 // adds to the ladder, with takeStep.
 export const judgeStep = (
@@ -127,6 +132,9 @@ export const judgeStep = (
 ): Judgement => {
   // As one code point, such as a compatibility ideograph as its unified one
   const character = typed.trim().normalize('NFC');
+  if (jyutping.test(character)) {
+    return { result: 'jyutping' };
+  }
   if (!chineseCharacter.test(character)) {
     return { result: 'notOneCharacter' };
   }

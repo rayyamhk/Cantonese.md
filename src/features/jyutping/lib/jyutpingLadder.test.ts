@@ -156,6 +156,14 @@ describe('judgeStep', () => {
     expect(judge('maau1', typed)).toEqual({ result: 'notOneCharacter' });
   });
 
+  // Some take the box for one to type Jyutping in
+  it.each(['gaau1', 'gaau', 'Gaau1', 'gaau 1', ' gaau1 ', 'm4'])(
+    'should tell that %o is Jyutping',
+    (typed) => {
+      expect(judge('maau1', typed)).toEqual({ result: 'jyutping' });
+    },
+  );
+
   it('should take a character with spaces around it', () => {
     expect(judge('maau1', ' 交 ')).toEqual({
       result: 'step',

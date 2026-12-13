@@ -54,6 +54,8 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
   switch (refusal.result) {
     case 'notOneCharacter':
       return characterPrompt;
+    case 'jyutping':
+      return '要打中文字，唔係打粵拼';
     case 'noReadings':
       return '搵唔到呢個字嘅讀音';
     case 'lazy':

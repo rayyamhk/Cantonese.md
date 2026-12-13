@@ -58,6 +58,7 @@ describe('LadderBoard', () => {
 
   it.each([
     ['交搞', '打一個中文字'],
+    ['gaau1', '要打中文字，唔係打粵拼'],
     ['丼', '搵唔到呢個字嘅讀音'],
     ['天', '天讀 tin1，同 maau1 唔係只差一樣。'],
   ])('should refuse %o, keeping it in the box', async (typed, message) => {

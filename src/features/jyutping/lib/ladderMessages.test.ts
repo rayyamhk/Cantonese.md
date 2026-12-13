@@ -78,6 +78,7 @@ describe('describeChange', () => {
 describe('explainRefusal', () => {
   it.each([
     [{ result: 'notOneCharacter' }, '打一個中文字'],
+    [{ result: 'jyutping' }, '要打中文字，唔係打粵拼'],
     [{ result: 'noReadings', character: '丼' }, '搵唔到呢個字嘅讀音'],
     [
       { result: 'tooFar', character: '天', readings: ['tin1'] },
