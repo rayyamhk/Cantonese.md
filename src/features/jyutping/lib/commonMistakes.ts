@@ -87,6 +87,26 @@ const puffPairs = Object.fromEntries(
   ]),
 );
 
+// Finals that people write as one another, each with a character everyone knows
+const SOUNDS: Record<string, string> = {
+  eoi: '水',
+  ui: '杯',
+  eon: '春',
+  un: '門',
+  eot: '出',
+  ut: '活',
+};
+
+const tellApart = (from: string, to: string) =>
+  `「${SOUNDS[from]}」嗰個音寫 ${from}，「${SOUNDS[to]}」嗰個音寫 ${to}。`;
+
+const swapFinal =
+  (wrongs: Record<string, string>) =>
+  ({ final }: Parts): Wrong[] => {
+    const to = wrongs[final];
+    return to ? [{ parts: { final: to }, from: final, to }] : [];
+  };
+
 const letterRules: Rule[] = [
   {
     kind: 'spelling',
@@ -150,12 +170,13 @@ const letterRules: Rule[] = [
   },
   {
     kind: 'spelling',
-    makeWrong: (right) => [
-      ...swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu', 'u'])(right),
-      ...swapInFinal(/^eoi$/, ['eoy'])(right),
-      ...swapInFinal(/^eon$/, ['uen'])(right),
-    ],
-    explain: () => 'i、n、t 前面寫 eo。',
+    makeWrong: swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu']),
+    explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapFinal({ eoi: 'ui', eon: 'un', eot: 'ut' }),
+    explain: tellApart,
   },
   {
     kind: 'spelling',
@@ -218,6 +239,8 @@ const letterRules: Rule[] = [
       ...swapInFinal(/^u(?=[int]?$)/, ['oo'])(right),
       ...swapInFinal(/^au$/, ['ow'])(right),
       ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
+      ...swapInFinal(/^eoi$/, ['eoy'])(right),
+      ...swapInFinal(/^eon$/, ['uen'])(right),
     ],
     explain: notInJyutping,
   },

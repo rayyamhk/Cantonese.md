@@ -78,11 +78,10 @@ describe('a final spelt another way', () => {
     ['心', 'saam1', 'sam1', 'a', 'aa', 'aa 長（三），a 短（心）。'],
     ['心', 'sum1', 'sam1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
     ['七', 'cut1', 'cat1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
-    ['水', 'soei2', 'seoi2', 'eo', 'oe', 'i、n、t 前面寫 eo。'],
-    ['水', 'sui2', 'seoi2', 'eo', 'u', 'i、n、t 前面寫 eo。'],
-    ['水', 'seoy2', 'seoi2', 'eoi', 'eoy', 'i、n、t 前面寫 eo。'],
-    ['春', 'ceun1', 'ceon1', 'eo', 'eu', 'i、n、t 前面寫 eo。'],
-    ['春', 'cuen1', 'ceon1', 'eon', 'uen', 'i、n、t 前面寫 eo。'],
+    ['水', 'soei2', 'seoi2', 'eo', 'oe', 'i、n、t 前面寫 eo，唔寫 oe。'],
+    ['春', 'ceun1', 'ceon1', 'eo', 'eu', 'i、n、t 前面寫 eo，唔寫 eu。'],
+    ['水', 'seoy2', 'seoi2', 'eoi', 'eoy', '粵拼冇 eoy，寫 eoi。'],
+    ['春', 'cuen1', 'ceon1', 'eon', 'uen', '粵拼冇 uen，寫 eon。'],
     ['香', 'heong1', 'hoeng1', 'oe', 'eo', 'ng、k 前面寫 oe。'],
     ['腳', 'geuk3', 'goek3', 'oe', 'eu', 'ng、k 前面寫 oe。'],
     ['靴', 'heo1', 'hoe1', 'oe', 'eo', '後面冇韻尾，寫 oe。'],
@@ -126,6 +125,18 @@ describe('a final spelt another way', () => {
   ])('should not explain %s %s, which is %s', (_, typed, right) => {
     expect(findMistakes(typed, right)).toEqual([]);
   });
+});
+
+describe('a final written as another', () => {
+  const eoi = '「水」嗰個音寫 eoi，「杯」嗰個音寫 ui。';
+  const eon = '「春」嗰個音寫 eon，「門」嗰個音寫 un。';
+  const eot = '「出」嗰個音寫 eot，「活」嗰個音寫 ut。';
+
+  itShouldExplain('spelling', [
+    ['水', 'sui2', 'seoi2', 'eoi', 'ui', eoi],
+    ['信', 'sun3', 'seon3', 'eon', 'un', eon],
+    ['律', 'lut6', 'leot6', 'eot', 'ut', eot],
+  ]);
 });
 
 describe('懶音', () => {
