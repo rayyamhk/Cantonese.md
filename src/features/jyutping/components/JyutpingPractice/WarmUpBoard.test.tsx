@@ -52,6 +52,19 @@ beforeEach(() => {
 });
 
 describe('the warm-up of JyutpingPractice', () => {
+  it('should leave no room for a meaning, as a surname has none', async () => {
+    const { container } = render(<JyutpingPractice />);
+    const getMeaning = () => container.querySelector('[data-meaning]');
+    await screen.findByText(/^第 1\/2 題$/);
+    await user.click(getButton('睇答案'));
+    expect(getMeaning()).toBeInTheDocument();
+
+    await user.click(getButton('熱身'));
+    await answer(true);
+    expect(getButton('下一題')).toBeEnabled();
+    expect(getMeaning()).not.toBeInTheDocument();
+  });
+
   it('should ask about a surname, teaching without giving the answer away', async () => {
     render(<JyutpingPractice />);
     await screen.findByText(/^第 1\/2 題$/);

@@ -13,6 +13,7 @@ export type Idiom = {
   termJyutping: string;
   answer: string;
   answerJyutping: string;
+  explanation: string;
   content: string;
 };
 

@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
 import { CharacterColumn } from './CharacterColumn';
+import { MeaningNote } from './MeaningNote';
 import { PhraseRow } from './PhraseRow';
 import { RoundProgress } from './RoundProgress';
 import { SyllableField } from './SyllableField';
@@ -114,6 +115,10 @@ export const QuestionBoard = ({
         isTall={teaching !== undefined}
         // Room for a phrase of 4 characters on most phones
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
+        footer={
+          isAnswered &&
+          phrase.meaning && <MeaningNote meaning={phrase.meaning} />
+        }
       >
         <RoundProgress
           streak={progress.streak}

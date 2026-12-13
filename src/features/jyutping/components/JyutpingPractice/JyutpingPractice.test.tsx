@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { dataAddresses } from '@/lib/addresses';
+import { addresses, dataAddresses } from '@/lib/addresses';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
@@ -365,6 +365,50 @@ describe('JyutpingPractice', () => {
     ]);
     expect(screen.getByText('答錯！')).toBeInTheDocument();
     expect(screen.getByText('答啱 0 題')).toBeInTheDocument();
+  });
+
+  describe('the meaning of a phrase', () => {
+    // The whole idiom, which names the link to its entry
+    const getSaying = (phrase: string) => {
+      const { term, answer } = summaries.find((summary) =>
+        [summary.term, summary.answer].includes(phrase),
+      )!;
+      return { term, name: `${term} ── ${answer}` };
+    };
+
+    const expectMeaningOf = (phrase: string) => {
+      const { term, name } = getSaying(phrase);
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', addresses.idiom(term).path);
+      // The round goes on in this one
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(screen.getByText('解釋')).toBeInTheDocument();
+      // Read out after the result, not with it
+      expect(screen.getByRole('status')).not.toHaveTextContent('解釋');
+    };
+
+    it.each([
+      ['a right answer', true],
+      ['a wrong answer', false],
+    ])('should show after %s, and never before', async (_, isRight) => {
+      render(<JyutpingPractice />);
+      const { name } = getSaying(await findPhrase());
+      expect(screen.queryByText(name)).not.toBeInTheDocument();
+      expect(screen.queryByText('解釋')).not.toBeInTheDocument();
+
+      const { phrase } = await answer(isRight);
+      expectMeaningOf(phrase);
+
+      await user.click(screen.getByRole('button', { name: '下一題' }));
+      expect(screen.queryByText('解釋')).not.toBeInTheDocument();
+    });
+
+    it('should show once the answer is shown', async () => {
+      render(<JyutpingPractice />);
+      const phrase = await findPhrase();
+      await user.click(getReveal());
+      expectMeaningOf(phrase);
+    });
   });
 
   it('should allow one try only', async () => {

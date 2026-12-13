@@ -43,8 +43,16 @@ test.describe('jyutping practice', () => {
       .getByRole('heading', { level: 2, name: '粵拼對照表' })
       .locator('../..');
 
+  // Without the meaning of an answered phrase, which the board grows for, below
+  // all of the rest
   const getBoardHeight = (page: Page) =>
-    getBoard(page).evaluate((board) => board.getBoundingClientRect().height);
+    getBoard(page).evaluate((board) => {
+      const meaning = board.querySelector('[data-meaning]');
+      return (
+        board.getBoundingClientRect().height -
+        (meaning?.getBoundingClientRect().height ?? 0)
+      );
+    });
 
   // What is cut off or pushed out sideways once nothing moves, which nothing
   // may be, even on the narrowest phone. A shake moves a syllable sideways for
@@ -207,7 +215,10 @@ test.describe('jyutping practice', () => {
     const mistakes = page.getByRole('button', { name: /^錯題庫/ });
     const moveOn = page.getByRole('button', { name: /^(下一題|睇結果)$/ });
     // Where the board is too, as the switch sits above it
-    const getPlace = () => getBoard(page).boundingBox();
+    const getPlace = async () => ({
+      ...(await getBoard(page).boundingBox())!,
+      height: await getBoardHeight(page),
+    });
     const place = await getPlace();
     await expect(mistakes).toBeDisabled();
 
@@ -534,7 +545,12 @@ test.describe('jyutping practice', () => {
     },
   ];
 
-  const servePhrase = (page: Page, text: string, jyutping: string) =>
+  const servePhrase = (
+    page: Page,
+    text: string,
+    jyutping: string,
+    more: Partial<Idiom> = {},
+  ) =>
     page.route('**/api/idioms.json', async (route) => {
       const response = await route.fetch();
       const [summary]: Idiom[] = await response.json();
@@ -543,6 +559,7 @@ test.describe('jyutping practice', () => {
           ...summary,
           ...{ term: text, termJyutping: jyutping },
           ...{ answer: text, answerJyutping: jyutping },
+          ...more,
         },
       ];
       await route.fulfill({ response, json });
@@ -590,6 +607,48 @@ test.describe('jyutping practice', () => {
   }
 
   for (const width of [1280, 320]) {
+    test(`should show the longest meaning below the rest, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      const { explanation } = idioms.reduce((longest, idiom) =>
+        idiom.explanation.length > longest.explanation.length ? idiom : longest,
+      );
+      const [text, jyutping] = [...readings].find(([text]) =>
+        /^\p{Script=Han}{8}$/u.test(text),
+      )!;
+      await page.setViewportSize({ width, height: 800 });
+      await servePhrase(page, text, jyutping, { explanation });
+      await open(page, practicePath);
+      await expect(getField(page)).toBeVisible();
+      await expect(page.getByText(explanation)).toBeHidden();
+      const height = await getBoardHeight(page);
+
+      await typeAnswer(page, false);
+
+      const meaning = getBoard(page).getByText(explanation);
+      await expect(meaning).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      const moveOn = page.getByRole('button', { name: '睇結果' });
+      await expect(moveOn).toBeFocused();
+      await expect(moveOn).toBeInViewport({ ratio: 1 });
+      const moveOnBox = (await moveOn.boundingBox())!;
+      const link = getBoard(page).getByRole('link', {
+        name: `${text} ── ${text}`,
+      });
+      const linkBox = (await link.boundingBox())!;
+      expect(linkBox.y).toBeGreaterThan(moveOnBox.y + moveOnBox.height);
+
+      // Leaves the round where it is
+      const opened = page.waitForEvent('popup');
+      await link.click();
+      await (await opened).close();
+      await expect(meaning).toBeVisible();
+
+      await moveOn.click();
+      await expect(meaning).toBeHidden();
+      expect(await getBoardHeight(page)).toBe(height);
+    });
+
     test(`should grow to show every explanation, ${width} pixels wide`, async ({
       page,
     }) => {
