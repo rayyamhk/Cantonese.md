@@ -100,6 +100,10 @@ _Avoid_: High score
 The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder has none.
 _Avoid_: Wrong-question bank, question bank
 
+**Common mistake**:
+One way people often get a part of a syllable wrong, with why (常見錯誤), such as y for j in 有 yau5. It is about 粵拼 itself, not about what one reader got wrong, which is in the mistake bank.
+_Avoid_: Error, typo
+
 **Jyutping ladder**:
 The game at its own page, 粵拼Ladder at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It gives one ladder a day, the same for everyone, and has no rounds.
 _Avoid_: Word ladder, sound ladder

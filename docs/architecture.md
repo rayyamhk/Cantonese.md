@@ -80,6 +80,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Running a game's rounds on the page, and saving the score and bank  | `src/features/games/hooks/useRounds/`                        |
 | The rules of 估一估 and of 粵拼練習                                 | `idioms/lib/guessingGame.ts`, `jyutping/lib/jyutpingGame.ts` |
 | The parts of a Jyutping syllable                                    | `jyutping/lib/syllableParts.ts`                              |
+| The common mistakes in Jyutping, and why each is one                | `jyutping/lib/commonMistakes.ts`                             |
 | The shortest routes between the syllables of 粵拼Ladder             | `jyutping/lib/ladderMap.ts`                                  |
 | The rules of 粵拼Ladder and its 懶音 hints                          | `jyutping/lib/jyutpingLadder.ts`                             |
 | Picking a ladder for the schedule of 粵拼Ladder                     | `jyutping/lib/ladderPicking.ts`                              |

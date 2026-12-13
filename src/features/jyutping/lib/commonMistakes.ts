@@ -1,0 +1,381 @@
+// The ways people often get a syllable wrong, each with why. It knows only the
+// 粵拼 scheme: no character, data or game, so that any of them can use it.
+//
+// To add one, put a rule in the list below, at the end of its kind, with an
+// example in the test. A rule goes from the right syllable to the wrong ones.
+// It must never make the right one, nor a form that another rule makes: the
+// tests try it on every syllable of the scheme.
+
+import { joinParts, type Parts, splitSyllable } from './syllableParts';
+
+export type MistakeKind =
+  | 'spelling' // The sound is right, but written another way
+  | 'sound' // 懶音: the sound is said another way
+  | 'closeTone' // Two tones that people mix up
+  | 'tone'; // Any other wrong tone
+
+export type Mistake = {
+  kind: MistakeKind;
+  from: string; // What the syllable has, such as j. No initial is empty.
+  to: string; // What took its place, such as y
+  explanation: string; // In Cantonese, such as 英文 y 嗰個音，粵拼寫 j。
+};
+
+// What a mistake makes of a syllable: the parts it changes, and how to name that
+type Wrong = { parts: Partial<Parts>; from: string; to: string };
+
+type Rule = {
+  kind: MistakeKind;
+  makeWrong: (right: Parts) => Wrong[];
+  explain: (from: string, to: string) => string;
+};
+
+const isSyllabic = ({ initial, final }: Parts) =>
+  initial === '' && (final === 'm' || final === 'ng');
+
+const swapInitial =
+  (wrongs: Record<string, string[]>) =>
+  ({ initial }: Parts): Wrong[] =>
+    (wrongs[initial] ?? []).map((to) => ({
+      parts: { initial: to },
+      from: initial,
+      to,
+    }));
+
+// Swaps the letters of the final that match. The same letters may come in many
+// finals, such as the a of both am and at.
+const swapInFinal =
+  (letters: RegExp, wrongs: string[]) =>
+  ({ final }: Parts): Wrong[] => {
+    const [from] = letters.exec(final) ?? [];
+    return from
+      ? wrongs.map((to) => ({
+          parts: { final: final.replace(letters, to) },
+          from,
+          to,
+        }))
+      : [];
+  };
+
+const swapEnding =
+  (from: string, to: string) =>
+  (right: Parts): Wrong[] => {
+    const [, vowel, ending] = /^([aeiouy]+)(.+)$/.exec(right.final) ?? [];
+    return ending === from
+      ? [{ parts: { final: vowel + to }, from: `-${from}`, to: `-${to}` }]
+      : [];
+  };
+
+const notInJyutping = (from: string, to: string) =>
+  `粵拼冇 ${to}，寫 ${from}。`;
+
+const saidAs = (from: string, to: string) => `好多人將 ${from} 讀成 ${to}。`;
+
+// The initials with no puff of air, each with its partner that has one
+const PUFFS: Record<string, string> = {
+  b: 'p',
+  d: 't',
+  g: 'k',
+  gw: 'kw',
+  z: 'c',
+};
+
+const puffPairs = Object.fromEntries(
+  Object.entries(PUFFS).flatMap(([without, withPuff]) => [
+    [without, [withPuff]],
+    [withPuff, [without]],
+  ]),
+);
+
+const letterRules: Rule[] = [
+  {
+    kind: 'spelling',
+    // The j of jyu goes with its yu, below
+    makeWrong: (right) =>
+      right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
+    explain: () => '英文 y 嗰個音，粵拼寫 j。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInitial({ z: ['j'] }),
+    explain: () => '英文 j 嗰個音，粵拼寫 z。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInitial({
+      z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
+      c: ['ch', 'ts', 'q', 'tsz'],
+      s: ['sh', 'x'],
+    }),
+    explain: notInJyutping,
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInitial(puffPairs),
+    explain: (from, to) => {
+      const [without, withPuff] = PUFFS[from] ? [from, to] : [to, from];
+      return `${without} 唔噴氣，${withPuff} 噴氣。`;
+    },
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInitial({ gw: ['gu', 'ku', 'qu'], kw: ['ku', 'gu', 'qu'] }),
+    explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) =>
+      ['u', 'ui', 'un', 'ut'].includes(right.final)
+        ? swapInitial({ g: ['gw', 'kw'], k: ['kw'] })(right)
+        : [],
+    explain: () => '後面係 u，唔使加 w。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^aa$/, ['a', 'ah', 'ar']),
+    explain: () => '後面冇韻尾，一定寫 aa。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) => [
+      ...swapInFinal(/^aa(?=.)/, ['a'])(right),
+      ...swapInFinal(/^a(?=[^a])/, ['aa'])(right),
+    ],
+    explain: () => 'aa 長（三），a 短（心）。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^a(?=[mnptk])/, ['u']),
+    explain: () => '英文 sum 嗰個 u，粵拼寫 a。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) => [
+      ...swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu', 'u'])(right),
+      ...swapInFinal(/^eoi$/, ['eoy'])(right),
+      ...swapInFinal(/^eon$/, ['uen'])(right),
+    ],
+    explain: () => 'i、n、t 前面寫 eo。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^oe(?=ng|k)/, ['eo', 'eu']),
+    explain: () => 'ng、k 前面寫 oe。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^oe$/, ['eo', 'eu']),
+    explain: () => '後面冇韻尾，寫 oe。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) =>
+      right.initial === 'j'
+        ? []
+        : swapInFinal(/^yu/, ['u', 'ue', 'y', 'yue'])(right),
+    explain: () => 'yu 係一個音，兩個字母都要寫。',
+  },
+  {
+    kind: 'spelling',
+    // The j and the yu run together, so it changes both parts
+    makeWrong: ({ initial, final }) =>
+      initial === 'j' && final.startsWith('yu')
+        ? ['yu', 'ju', 'jy', 'y', 'yue'].map((to) => ({
+            parts: { initial: '', final: final.replace('yu', to) },
+            from: 'jyu',
+            to,
+          }))
+        : [],
+    explain: () => 'j 同 yu 都要寫：jyu。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^ou$/, ['o']),
+    explain: () => '「高」嗰個音，寫 ou。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^o$/, ['ou']),
+    explain: () => '「波」嗰個音，寫 o。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^ei$/, ['i', 'ai', 'ie']),
+    explain: () => '「飛」嗰個音，寫 ei。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInFinal(/^i$/, ['ei', 'ie', 'ze', 'z']),
+    explain: () => '「詩」嗰個音，寫 i。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: (right) => [
+      ...swapInFinal(/^ou$/, ['ow', 'oh'])(right),
+      ...swapInFinal(/^o$/, ['aw', 'or', 'oh'])(right),
+      ...swapInFinal(/^ei$/, ['ee', 'ay'])(right),
+      ...swapInFinal(/^i$/, ['ee'])(right),
+      ...swapInFinal(/^u(?=[int]?$)/, ['oo'])(right),
+      ...swapInFinal(/^au$/, ['ow'])(right),
+      ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
+    ],
+    explain: notInJyutping,
+  },
+  // 懶音, as To, McLeod and Cheung (2015) found speakers in Hong Kong say it.
+  // Those who can't tell n from l also write n for l.
+  {
+    kind: 'sound',
+    makeWrong: swapInitial({ n: ['l'], l: ['n'] }),
+    explain: saidAs,
+  },
+  {
+    kind: 'sound',
+    makeWrong: swapInitial({ ng: [''] }),
+    explain: (from) => `好多人漏咗 ${from}。`,
+  },
+  {
+    kind: 'sound',
+    makeWrong: (right) =>
+      isSyllabic(right) ? [] : swapInitial({ '': ['ng'] })(right),
+    explain: (_, to) => `好多人喺前面加咗 ${to}。`,
+  },
+  {
+    kind: 'sound',
+    makeWrong: (right) =>
+      right.final.startsWith('o')
+        ? swapInitial({ gw: ['g'], kw: ['k'] })(right)
+        : [],
+    explain: saidAs,
+  },
+  {
+    kind: 'sound',
+    makeWrong: (right) =>
+      isSyllabic(right) ? swapInFinal(/^ng$/, ['m'])(right) : [],
+    explain: saidAs,
+  },
+  {
+    kind: 'sound',
+    makeWrong: (right) => [
+      ...swapEnding('ng', 'n')(right),
+      ...swapEnding('n', 'ng')(right),
+      ...swapEnding('k', 't')(right),
+      ...swapEnding('t', 'k')(right),
+    ],
+    explain: saidAs,
+  },
+];
+
+// Each tone with a character that everyone knows, all read si
+const TONES: Record<string, string> = {
+  1: '詩',
+  2: '史',
+  3: '試',
+  4: '時',
+  5: '市',
+  6: '事',
+};
+
+// The pairs that people mix up, and how to tell them apart
+const CLOSE_TONES = [
+  { pair: ['2', '5'], explanation: '2 升到高（史），5 升到中（市）。' },
+  { pair: ['3', '6'], explanation: '3 係中（試），6 係低（事）。' },
+  { pair: ['4', '6'], explanation: '4 最低（時），6 高少少（事）。' },
+];
+
+const findCloseTones = (from: string, to: string) =>
+  CLOSE_TONES.find(({ pair }) => pair.includes(from) && pair.includes(to));
+
+// Why a tone is wrong. The first that fits explains it, so every wrong tone has
+// just one explanation.
+const describeWrongTone = (right: Parts, to: string): Mistake => {
+  const from = right.tone;
+  // A syllable that ends in -p, -t or -k takes 1, 3 or 6, unless changed to 2
+  const isStopped = /[ptk]$/.test(right.final);
+  const fitsStop = (tone: string) => ['1', '3', '6'].includes(tone);
+  if (isStopped && fitsStop(from) && !fitsStop(to)) {
+    const explanation = '收 p、t、k，通常係 1、3、6 聲。';
+    return { kind: 'tone', from, to, explanation };
+  }
+  const close = findCloseTones(from, to);
+  if (close && (!isStopped || (fitsStop(from) && fitsStop(to)))) {
+    return { kind: 'closeTone', from, to, explanation: close.explanation };
+  }
+  const explanation = `同「${TONES[from]}」一樣，係第 ${from} 聲。`;
+  return { kind: 'tone', from, to, explanation };
+};
+
+type MadeWrong = { parts: Partial<Parts>; mistake: Mistake };
+
+const makeWrongLetters = (right: Parts): MadeWrong[] =>
+  letterRules.flatMap(({ kind, makeWrong, explain }) =>
+    makeWrong(right).map(({ parts, from, to }) => ({
+      parts,
+      mistake: { kind, from, to, explanation: explain(from, to) },
+    })),
+  );
+
+const makeWrongTones = (right: Parts): MadeWrong[] =>
+  Object.keys(TONES)
+    .filter((tone) => tone !== right.tone)
+    .map((tone) => ({
+      parts: { tone },
+      mistake: describeWrongTone(right, tone),
+    }));
+
+// What each mistake of these kinds would make of a well-formed syllable
+export const findMistakenForms = (
+  right: string,
+  kinds: MistakeKind[],
+): { form: string; mistake: Mistake }[] => {
+  const parts = splitSyllable(right);
+  return [...makeWrongLetters(parts), ...makeWrongTones(parts)]
+    .filter(({ mistake }) => kinds.includes(mistake.kind))
+    .map((made) => ({
+      form: joinParts({ ...parts, ...made.parts }),
+      mistake: made.mistake,
+    }));
+};
+
+// The one mistake that explains all the letters, or else one in the initial and
+// one in the final that do together
+const explainLetters = (letters: string, right: Parts): Mistake[] => {
+  const makes = (parts: Partial<Parts>) =>
+    joinParts({ ...right, ...parts, tone: '' }) === letters;
+  if (makes({})) {
+    return [];
+  }
+
+  const wrongs = makeWrongLetters(right);
+  const one = wrongs.find(({ parts }) => makes(parts));
+  if (one) {
+    return [one.mistake];
+  }
+
+  const inInitial = wrongs.filter(({ parts }) => parts.final === undefined);
+  const inFinal = wrongs.filter(({ parts }) => parts.initial === undefined);
+  for (const first of inInitial) {
+    const second = inFinal.find(({ parts }) =>
+      makes({ ...first.parts, ...parts }),
+    );
+    if (second) {
+      return [first.mistake, second.mistake];
+    }
+  }
+  return [];
+};
+
+// Why what was typed is not the right syllable: the letters first, then the
+// tone. The right one is well formed, and what was typed may be anything. It
+// leaves out what no rule explains, so finding none doesn't make it right.
+export const findMistakes = (typed: string, right: string): Mistake[] => {
+  const [, letters, tone] = /^([a-z]+)([1-6]?)$/.exec(typed) ?? [];
+  if (!letters) {
+    return [];
+  }
+  const parts = splitSyllable(right);
+  const isToneWrong = tone && tone !== parts.tone;
+  return [
+    ...explainLetters(letters, parts),
+    ...(isToneWrong ? [describeWrongTone(parts, tone)] : []),
+  ];
+};
