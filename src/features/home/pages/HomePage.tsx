@@ -20,6 +20,7 @@ export const HomePage = ({ suggestions }: HomePageProps) => {
   return (
     <Layout seo={homePageSeo()}>
       <HeroSection />
+      <JyutpingSection />
       <IntroductionSection />
       <IdiomSuggestions initialEntries={suggestions} />
     </Layout>
@@ -90,6 +91,39 @@ const HeroSection = () => {
           </Card>
         </div>
       </div>
+    </Section>
+  );
+};
+
+// Leads with 粵拼Ladder, which asks for no Jyutping, unlike 粵拼練習
+const JyutpingSection = () => {
+  return (
+    <Section>
+      <Card className="items-center gap-6 px-6 py-10 text-center md:py-14">
+        <div className="flex flex-col items-center gap-3">
+          {/* Breaks only between words on the narrowest phones, not in 廣東話 */}
+          <Typography variant="h2" className="text-balance break-keep">
+            你講咗咁多年
+            <wbr />
+            廣東話，識唔識拼？
+          </Typography>
+          <Typography className="text-muted-foreground text-balance">
+            學校冇教，唔係你問題。每日一條字梯，打中文字就玩到，唔使識粵拼。
+          </Typography>
+        </div>
+        <div className="flex flex-wrap justify-center gap-4">
+          <ButtonLink href={addresses.jyutpingLadder.path} size="xl">
+            玩今日嘅Ladder
+          </ButtonLink>
+          <ButtonLink
+            href={addresses.jyutpingPractice.path}
+            variant="outline"
+            size="xl"
+          >
+            粵拼練習
+          </ButtonLink>
+        </div>
+      </Card>
     </Section>
   );
 };
