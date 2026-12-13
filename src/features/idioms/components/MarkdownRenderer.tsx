@@ -59,7 +59,7 @@ const components: Components = {
   ),
   li: ({ children }) => <Typography as="li">{children}</Typography>,
   blockquote: ({ children }) => (
-    <Typography variant="blockquote" className="mb-6">
+    <Typography variant="blockquote" className="mb-6 last:mb-0">
       {children}
     </Typography>
   ),
