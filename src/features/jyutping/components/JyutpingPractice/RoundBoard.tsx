@@ -146,7 +146,9 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
           {phrase.text}
         </Typography>
         <form
-          className="flex w-full flex-col items-center gap-4 md:gap-5"
+          // Into the card's padding, as a line of explanation just fills it on
+          // phones, and some systems draw the same text wider
+          className="-mx-2.5 flex flex-col items-center gap-4 self-stretch md:gap-5"
           onSubmit={(event) => {
             event.preventDefault();
             // To the button that moves on, or to the first problem
