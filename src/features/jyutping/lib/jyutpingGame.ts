@@ -11,8 +11,8 @@ import { jyutpingSyllable } from '@/lib/jyutpingFormat';
 export type Phrase = {
   text: string;
   jyutping: string; // Its reading: one syllable for each character
-  // The idiom it comes from, where a wrong reading can be fixed
-  source: { fileName: string };
+  // The idiom it comes from, if any, where a wrong reading can be fixed
+  source?: { fileName: string };
 };
 
 // What tells a phrase from every other. The same text with another reading is
@@ -143,6 +143,9 @@ const rounds = createRounds<Phrase, Phrase, Asking, Answered>({
 });
 
 export const startRound = rounds.start;
+
+// Asks about the phrases in their order
+export const startRoundOf = rounds.startWith;
 
 // Types under a character. What is typed may hold several syllables, such as
 // a pasted reading, which go under the characters after it, as far as the

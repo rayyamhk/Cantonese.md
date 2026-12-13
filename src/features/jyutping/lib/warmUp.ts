@@ -1,0 +1,164 @@
+// The warm-up of 粵拼練習: lessons in three levels, each with surnames of Hong
+// Kong that show it. Readers know how their surnames are
+// spelt in English, so each question is about how 粵拼 differs.
+
+import { sample } from '@/lib/sample';
+import { startRoundOf, type Phrase, type Round } from './jyutpingGame';
+
+type Surname = {
+  character: string;
+  spelling: string; // The usual one in Hong Kong
+  syllable: string;
+};
+
+export type Lesson = {
+  tip: string; // Before the answer, which it must not give away
+  takeaway: string; // Once answered
+  surnames: Surname[];
+};
+
+// Such as 陳 Chan can4, 蔡 Choi coi3
+const surnames = (list: string): Surname[] =>
+  list.split(', ').map((surname) => {
+    const [character, spelling, syllable] = surname.split(' ');
+    return {
+      character: character!,
+      spelling: spelling!,
+      syllable: syllable!,
+    };
+  });
+
+const tone = (takeaway: string, list: string): Lesson => ({
+  tip: '串法一樣，淨係揀聲調：似下面邊個字？',
+  takeaway,
+  surnames: surnames(list),
+});
+
+const spelling = (tip: string, list: string): Lesson => ({
+  tip,
+  takeaway: tip,
+  surnames: surnames(list),
+});
+
+// Each reading is the only one of its character in accepted-readings.json.
+// Where a lesson has two answers, such as c and z, its surnames take turns, as
+// the first few are shown once one is answered.
+export const lessons = {
+  // Spelt the same, so that only the tone is new. One for each tone, in order.
+  easy: [
+    tone(
+      '第 1 聲：同「詩」一樣，高而平。',
+      '方 Fong fong1, 蕭 Siu siu1, 溫 Wan wan1',
+    ),
+    tone('第 2 聲：同「史」一樣，升到高。', '孔 Hung hung2, 冼 Sin sin2'),
+    tone(
+      '第 3 聲：同「試」一樣，中而平。',
+      '宋 Sung sung3, 霍 Fok fok3, 薛 Sit sit3',
+    ),
+    tone(
+      '第 4 聲：同「時」一樣，最低。',
+      '林 Lam lam4, 何 Ho ho4, 黃 Wong wong4, 劉 Lau lau4, 羅 Lo lo4, 吳 Ng ng4, 王 Wong wong4, 洪 Hung hung4, 黎 Lai lai4, 馮 Fung fung4, 胡 Wu wu4',
+    ),
+    tone('第 5 聲：同「市」一樣，升到中。', '伍 Ng ng5, 尹 Wan wan5'),
+    tone(
+      '第 6 聲：同「事」一樣，低而平。',
+      '賀 Ho ho6, 麥 Mak mak6, 項 Hong hong6, 莫 Mok mok6, 陸 Luk luk6',
+    ),
+  ],
+  // One change of spelling
+  medium: [
+    spelling(
+      '粵拼冇 ch 同 ts：噴氣寫 c，唔噴氣寫 z。',
+      '陳 Chan can4, 趙 Chiu ziu6, 蔡 Choi coi3, 謝 Tse ze6, 程 Ching cing4, 鍾 Chung zung1, 鄭 Cheng zeng6',
+    ),
+    spelling(
+      '英文 y 嗰個音，粵拼寫 j。',
+      '葉 Yip jip6, 邱 Yau jau1, 翁 Yung jung1',
+    ),
+    spelling(
+      'k、t、p 噴氣，唔噴氣就寫 g、d、b。',
+      '江 Kong gong1, 鄧 Tang dang6, 郭 Kwok gwok3, 甘 Kam gam1',
+    ),
+    spelling(
+      '粵拼冇 ee、oo 同 sh：ee 寫 ei，oo 寫 u，sh 寫 s。',
+      '李 Lee lei5, 潘 Poon pun1, 石 Shek sek6',
+    ),
+    spelling(
+      'aa 長（三），a 短（心）。後面冇韻尾，一定寫 aa。',
+      '馬 Ma maa5, 譚 Tam taam4, 彭 Pang paang4, 賴 Lai laai6',
+    ),
+    spelling(
+      '「高」嗰個音寫 ou，「哥」嗰個音寫 o。',
+      '蘇 So sou1, 盧 Lo lou4, 陶 To tou4, 毛 Mo mou4',
+    ),
+  ],
+  // A sound that English has no letters for, or two changes at once
+  hard: [
+    spelling(
+      '「香」嗰個音寫 oe：oeng、oek。',
+      '張 Cheung zoeng1, 梁 Leung loeng4, 楊 Yeung joeng4, 卓 Cheuk coek3, 蔣 Tseung zoeng2',
+    ),
+    spelling(
+      '「水」同「春」嗰個音寫 eo：eoi、eon。',
+      '徐 Tsui ceoi4, 許 Hui heoi2, 秦 Chun ceon4, 呂 Lui leoi5, 雷 Lui leoi4, 崔 Chui ceoi1',
+    ),
+    spelling(
+      '「書」嗰個音寫 yu，兩個字母都要寫。',
+      '朱 Chu zyu1, 余 Yu jyu4, 袁 Yuen jyun4, 孫 Suen syun1',
+    ),
+    spelling(
+      '今次聲母同韻母都要改，諗下之前學過嘅。',
+      '周 Chow zau1, 關 Kwan gwaan1, 高 Ko gou1, 戴 Tai daai3, 杜 To dou6, 古 Koo gu2, 曹 Tso cou4, 白 Pak baak6, 包 Pau baau1, 簡 Kan gaan2',
+    ),
+  ],
+};
+
+// How many questions a warm-up asks of each level, the easiest first
+const plan = [
+  { level: 'easy', count: 3 },
+  { level: 'medium', count: 4 },
+  { level: 'hard', count: 3 },
+] as const;
+
+// Each question is about a lesson of its own, so that each teaches another
+// thing, and another warm-up brings other lessons
+const pickSurnames = (random: () => number): Phrase[] =>
+  plan
+    .flatMap(({ level, count }) => sample(lessons[level], count, random))
+    .flatMap(({ surnames }) => sample(surnames, 1, random))
+    .map(({ character, syllable }) => ({
+      text: character,
+      jyutping: syllable,
+    }));
+
+// A round of 粵拼練習 that asks about surnames, from easy to hard
+export const startWarmUp = (random = Math.random): Round =>
+  startRoundOf(pickSurnames(random));
+
+// Enough to show a pattern in one line
+const MAX_OTHERS = 3;
+
+// What a question of the warm-up shows besides the surname
+export type Teaching = Pick<Lesson, 'tip' | 'takeaway'> & {
+  spelling: string;
+  others: string; // Other surnames of the lesson, such as 蔡 coi3、趙 ziu6
+};
+
+// No surname is in two lessons
+export const teachingOf = ({ text }: Phrase): Teaching => {
+  const { tip, takeaway, surnames } = Object.values(lessons)
+    .flat()
+    .find(({ surnames }) =>
+      surnames.some(({ character }) => character === text),
+    )!;
+  return {
+    tip,
+    takeaway,
+    spelling: surnames.find(({ character }) => character === text)!.spelling,
+    others: surnames
+      .filter(({ character }) => character !== text)
+      .slice(0, MAX_OTHERS)
+      .map(({ character, syllable }) => `${character} ${syllable}`)
+      .join('、'),
+  };
+};
