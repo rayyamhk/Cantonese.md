@@ -6,6 +6,7 @@ import { Status } from '@/features/games/components/Status';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
+import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
 import {
   getScoreMessage,
   moveOn,
@@ -21,6 +22,7 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
+import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
 import { CharacterColumn } from './CharacterColumn';
@@ -99,6 +101,7 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
   const characters = [...phrase.text];
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
+  const explanations = marks ? explainAnswer(phrase, marks) : [];
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
   const currentIndex = round.phase === 'asking' ? round.asking.current : -1;
@@ -184,29 +187,54 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
               />
             ))}
           </PhraseRow>
-          {/* Enter in a field submits, as the form's only submit button. The
-              two are as wide as each other. */}
-          <div className="grid w-full max-w-64 grid-cols-2 gap-2">
-            <Button
-              type="submit"
-              size="lg"
-              // An answer that is not ready is explained, not graded
-              disabled={isAnswered}
+          {/* Once answered, why it is wrong takes the place of the buttons, which
+              do nothing then, so that nothing moves */}
+          <div className="grid w-full place-items-center *:col-start-1 *:row-start-1">
+            {/* Enter in a field submits, as the form's only submit button. The
+                two are as wide as each other. */}
+            <div
+              className={cn(
+                'grid w-full max-w-64 grid-cols-2 gap-2',
+                // At once, where a button would fade out under the text
+                explanations.length > 0 && 'invisible *:transition-none',
+              )}
             >
-              提交
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => {
-                play(revealAnswer);
-                requestFocus({ target: 'moveOn' });
-              }}
-              disabled={isAnswered}
-            >
-              睇答案
-            </Button>
+              <Button
+                type="submit"
+                size="lg"
+                // An answer that is not ready is explained, not graded
+                disabled={isAnswered}
+              >
+                提交
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  play(revealAnswer);
+                  requestFocus({ target: 'moveOn' });
+                }}
+                disabled={isAnswered}
+              >
+                睇答案
+              </Button>
+            </div>
+            {explanations.length > 0 && (
+              <div data-explanations className="text-center">
+                {explanations.map((explanation) => (
+                  <Typography
+                    key={explanation}
+                    // Two lines are as tall as the buttons, as long as the
+                    // longest doesn't wrap on the narrowest phones
+                    variant="label"
+                    className="text-xs leading-5 font-normal min-[360px]:text-sm"
+                  >
+                    {explanation}
+                  </Typography>
+                ))}
+              </div>
+            )}
           </div>
         </form>
         <AnswerFooter

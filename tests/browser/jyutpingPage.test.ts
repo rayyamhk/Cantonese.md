@@ -392,6 +392,64 @@ test.describe('jyutping practice', () => {
     expect(await submitButton.boundingBox()).toEqual(place);
   });
 
+  for (const width of [360, 320]) {
+    test(`should explain a wrong answer in place of the buttons, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      // A phrase whose mistakes have the longest explanations, about the most
+      // characters a line names
+      await page.route('**/api/idioms.json', async (route) => {
+        const response = await route.fetch();
+        const [summary]: Idiom[] = await response.json();
+        const text = '一日七廣國關';
+        const jyutping = 'jat1 jat6 cat1 gwong2 gwok3 gwaan1';
+        const json = [
+          {
+            ...summary,
+            ...{ term: text, termJyutping: jyutping },
+            ...{ answer: text, answerJyutping: jyutping },
+          },
+        ];
+        await route.fulfill({ response, json });
+      });
+      await open(page, practicePath);
+      await expect(getField(page)).toBeVisible();
+      const submitButton = page.getByRole('button', { name: '提交' });
+      const height = await getBoardHeight(page);
+
+      // A wrong tone on every syllable
+      await getField(page).fill('jat2 jat2 cat2 guong5 guok2 guaan3');
+      await submitButton.click();
+
+      const lines = [
+        '廣、國等：gw 係一個聲母，寫 w，唔寫 u。',
+        '一、日等：收 p、t、k，通常係 1、3、6 聲。',
+      ].map((line) => getBoard(page).getByText(line));
+      for (const line of lines) {
+        await expect(line).toBeVisible();
+      }
+      await expect(submitButton).toBeHidden();
+      await expect(page.getByRole('button', { name: '睇答案' })).toBeHidden();
+      await expect(page.getByRole('button', { name: '睇結果' })).toBeFocused();
+
+      // Within the place of the buttons, still kept for them, so that they
+      // push nothing else away
+      const buttons = (await page
+        .locator('button', { hasText: '提交' })
+        .boundingBox())!;
+      const [first, last] = await Promise.all(
+        lines.map(async (line) => (await line.boundingBox())!),
+      );
+      expect(first!.y).toBeGreaterThanOrEqual(buttons.y);
+      expect(last!.y + last!.height).toBeLessThanOrEqual(
+        buttons.y + buttons.height,
+      );
+      expect(await getBoardHeight(page)).toBe(height);
+      expect(await getOverflows(page)).toEqual([]);
+    });
+  }
+
   test('should put 提交 first, as wide as 睇答案', async ({ page }) => {
     await open(page, practicePath);
     const submitButton = (await page

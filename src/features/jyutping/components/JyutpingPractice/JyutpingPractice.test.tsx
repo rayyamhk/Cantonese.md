@@ -367,6 +367,34 @@ describe('JyutpingPractice', () => {
     expect(screen.getByRole('button', { name: '下一題' })).toHaveFocus();
   });
 
+  // Which ones show, and for which characters, is tested in answerExplanations.test.ts
+  it('should explain the mistakes of a wrong answer', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const reading = readings.get(phrase)!;
+    await user.click(getField(0));
+    await user.keyboard(reading.replace('mai4', 'mei6'));
+    expect(screen.queryByText(/4 最低/)).not.toBeInTheDocument();
+    await user.click(getSubmit());
+
+    // No rule explains mei for mai
+    expect(
+      screen.getByText(`${[...phrase][0]}：4 最低（時），6 高少少（事）。`),
+    ).toBeInTheDocument();
+  });
+
+  it('should explain what was typed once the answer is shown', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getField(0));
+    await user.keyboard('mai6');
+    await user.click(getReveal());
+
+    expect(
+      screen.getByText(`${[...phrase][0]}：4 最低（時），6 高少少（事）。`),
+    ).toBeInTheDocument();
+  });
+
   it('should submit with Enter, rather than show the answer', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
