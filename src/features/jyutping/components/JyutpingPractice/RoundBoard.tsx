@@ -118,7 +118,10 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
 
   return (
     <>
-      <Status>{marks && `${announceResult(phrase, marks)}${note}`}</Status>
+      <Status>
+        {marks &&
+          [announceResult(phrase, marks), ...explanations, note].join('')}
+      </Status>
       <BoardCard
         // Room for a phrase of 4 characters on most phones
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
@@ -221,7 +224,8 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
               </Button>
             </div>
             {explanations.length > 0 && (
-              <div data-explanations className="text-center">
+              // The status above already reads them out
+              <div aria-hidden className="text-center">
                 {explanations.map((explanation) => (
                   <Typography
                     key={explanation}

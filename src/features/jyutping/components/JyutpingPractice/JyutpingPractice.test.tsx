@@ -479,15 +479,26 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
     expect(getStatus()).toHaveTextContent(/^答啱！$/);
   });
 
-  it('should announce a wrong answer with each wrong syllable and its right reading', async () => {
+  it('should announce a wrong answer with each wrong syllable, its right reading and why', async () => {
+    // Why the tone that answer(false) types is wrong, for each last syllable
+    const explanations: Record<string, string> = {
+      jat1: '收 p、t、k，通常係 1、3、6 聲。',
+      ji6: '同「事」一樣，係第 6 聲。',
+      saam1: '同「詩」一樣，係第 1 聲。',
+      sei3: '同「試」一樣，係第 3 聲。',
+      ng5: '同「市」一樣，係第 5 聲。',
+      luk6: '同「事」一樣，係第 6 聲。',
+    };
     render(<JyutpingPractice />);
     const { phrase, reading, typed } = await answer(false);
     const character = [...phrase].at(-1);
-    const expected = reading.split(' ').at(-1);
+    const expected = reading.split(' ').at(-1)!;
     const wrong = typed.split(' ').at(-1);
 
     expect(getStatus()).toHaveTextContent(
-      new RegExp(`^答錯！「${character}」係 ${expected}，唔係 ${wrong}。$`),
+      new RegExp(
+        `^答錯！「${character}」係 ${expected}，唔係 ${wrong}。${character}：${explanations[expected]}$`,
+      ),
     );
   });
 
@@ -538,7 +549,7 @@ describe('JyutpingPractice by keyboard and screen reader', () => {
 
     expect(getStatus()).toHaveTextContent(
       new RegExp(
-        `^答錯！「${characters[0]}」係 ${first}，唔係 mai3。「${characters[1]}」係 ${second}。「${characters[2]}」係 ${third}。$`,
+        `^答錯！「${characters[0]}」係 ${first}，唔係 mai3。「${characters[1]}」係 ${second}。「${characters[2]}」係 ${third}。${characters[0]}：同「時」一樣，係第 4 聲。$`,
       ),
     );
   });
