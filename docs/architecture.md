@@ -82,7 +82,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The parts of a Jyutping syllable                                    | `jyutping/lib/syllableParts.ts`                              |
 | The common mistakes in Jyutping, and why each is one                | `jyutping/lib/commonMistakes.ts`                             |
 | The shortest routes between the syllables of 粵拼Ladder             | `jyutping/lib/ladderMap.ts`                                  |
-| The rules of 粵拼Ladder and its 懶音 hints                          | `jyutping/lib/jyutpingLadder.ts`                             |
+| The rules of 粵拼Ladder                                             | `jyutping/lib/jyutpingLadder.ts`                             |
 | Picking a ladder for the schedule of 粵拼Ladder                     | `jyutping/lib/ladderPicking.ts`                              |
 | Which ladder 粵拼Ladder gives each day, and when a day begins       | `jyutping/lib/ladderSchedule.ts`                             |
 | Which readings of a character 粵拼Ladder accepts                    | `jyutping/lib/acceptedReadings.ts`                           |

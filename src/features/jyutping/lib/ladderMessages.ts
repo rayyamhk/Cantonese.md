@@ -3,13 +3,8 @@
 // give only the data.
 
 import { githubAddresses } from '@/lib/addresses';
-import type {
-  Judgement,
-  Ladder,
-  LadderResult,
-  LazySound,
-  Step,
-} from './jyutpingLadder';
+import { findMistakes } from './commonMistakes';
+import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
 import { getDayNumber } from './ladderSchedule';
 import type { Change, Part } from './syllableParts';
@@ -33,17 +28,6 @@ const shown = (sound: string) => sound || '冇';
 export const describeChange = ({ part, from, to }: Change) =>
   `${partNames[part]} ${shown(from)} → ${shown(to)}`;
 
-// How many readers say a reading, such as n as l
-const describeLazySound = ({ from, to }: LazySound) => {
-  if (to === '') {
-    return `好多人漏咗 ${from}。`;
-  }
-  if (from === '') {
-    return `好多人喺前面加咗 ${to}。`;
-  }
-  return `好多人將 ${from} 讀成 ${to}。`;
-};
-
 // What the box is for: some take it for one to type Jyutping in
 export const characterPrompt = '打一個中文字';
 
@@ -58,8 +42,11 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
       return '要打中文字，唔係打粵拼';
     case 'noReadings':
       return '搵唔到呢個字嘅讀音';
-    case 'lazy':
-      return `${refusal.character}讀 ${refusal.reading}，唔係 ${refusal.form}。${describeLazySound(refusal.sound)}`;
+    case 'lazy': {
+      const { character, reading, form } = refusal;
+      const why = findMistakes(form, reading).map((each) => each.explanation);
+      return `${character}讀 ${reading}，唔係 ${form}。${why.join('')}`;
+    }
     case 'tooFar':
       // One with the sound of the last changes nothing, rather than too much
       if (refusal.readings.includes(last)) {

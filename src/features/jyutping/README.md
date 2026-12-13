@@ -110,7 +110,7 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 ## Why it is so
 
 - **The game adds the target.** One part from it, the last step would ask nothing of the reader, as the target is already on the board. It still counts as a step.
-- **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are those that To, McLeod and Cheung (2015) found speakers in Hong Kong use.
+- **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are the 懶音 of `commonMistakes.ts`.
 - **Going back costs nothing and loses nothing.** Only the steps that reach the target count, and the paths left can be taken up again until the ladder ends.
 - **A hint names a part, not a character.** So it gives no step away, and can help from a rare syllable without showing a rare character.
 - **The clock runs on with the tab in the background**, as it goes by the wall clock.
@@ -130,7 +130,7 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 
 Most files are named after what they hold. These are the ones to know first:
 
-- **The rules** are in `lib/syllableParts.ts`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
+- **The rules** are in `lib/syllableParts.ts`, `commonMistakes.ts`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
 - **What the game says** of each move and ending, on the page and to screen readers, is in `lib/ladderMessages.ts`.
 - **What each move does** to the focus, the announcements and the timer is in `hooks/useLadderClimb.ts`. `LadderBoard.tsx` only draws the board.
 - **What is wrong with a scheduled day** is worked out in `src/scripts/update-ladders.ts`, and the contents test asks it.

@@ -26,6 +26,7 @@ const exampleReadings: AcceptedReadings = {
   日: ['jat6'],
   行: ['haang4', 'hang4', 'hang6', 'hong4'],
   你: ['nei5'],
+  李: ['lei5'],
   我: ['ngo5'],
   愛: ['oi3'],
   吳: ['ng4'],
@@ -102,6 +103,7 @@ describe('judgeStep', () => {
 
   it.each([
     ['lei4', '你', 'nei5', 'lei5', { from: 'n', to: 'l' }],
+    ['nei4', '李', 'lei5', 'nei5', { from: 'l', to: 'n' }],
     ['o4', '我', 'ngo5', 'o5', { from: 'ng', to: '' }],
     ['ngoi6', '愛', 'oi3', 'ngoi3', { from: '', to: 'ng' }],
     ['m5', '吳', 'ng4', 'm4', { from: 'ng', to: 'm' }],

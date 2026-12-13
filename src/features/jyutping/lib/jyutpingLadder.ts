@@ -5,6 +5,7 @@
 // arguments.
 
 import type { AcceptedReadings } from './acceptedReadings';
+import { findMistakenForms } from './commonMistakes';
 import {
   findPar,
   findPath,
@@ -13,73 +14,11 @@ import {
   type LadderMap,
   type Rung,
 } from './ladderMap';
-import {
-  type Change,
-  findChange,
-  joinParts,
-  type Part,
-  type Parts,
-  splitSyllable,
-} from './syllableParts';
+import { type Change, findChange, type Part } from './syllableParts';
 
 // A rung one part from the syllable above it: a character the reader typed,
 // with that reading, or the target, which the game adds last
 export type Step = Rung & { change: Change };
-
-// What a 懶音 form changes in the reading: an initial, such as n to l, where
-// no initial is the empty string, a syllabic ng to m, or an ending, such as -k
-// to -t
-export type LazySound = { from: string; to: string };
-
-const ENDINGS = [
-  ['ng', 'n'],
-  ['n', 'ng'],
-  ['k', 't'],
-  ['t', 'k'],
-] as const;
-
-// The ways To, McLeod and Cheung (2015) found speakers in Hong Kong change a
-// reading
-const findLazyForms = (reading: string) => {
-  const parts = splitSyllable(reading);
-  const { initial, final } = parts;
-  const forms: { form: string; sound: LazySound }[] = [];
-  const add = (changed: Partial<Parts>, from: string, to: string) =>
-    forms.push({
-      form: joinParts({ ...parts, ...changed }),
-      sound: { from, to },
-    });
-  const isSyllabic = initial === '' && (final === 'm' || final === 'ng');
-
-  if (initial === 'n') {
-    add({ initial: 'l' }, 'n', 'l');
-  }
-  if (initial === 'ng') {
-    add({ initial: '' }, 'ng', '');
-  }
-  if (initial === '' && !isSyllabic) {
-    add({ initial: 'ng' }, '', 'ng');
-  }
-  if ((initial === 'gw' || initial === 'kw') && final.startsWith('o')) {
-    add({ initial: initial.slice(0, 1) }, initial, initial.slice(0, 1));
-  }
-  if (isSyllabic && final === 'ng') {
-    add({ final: 'm' }, 'ng', 'm');
-  }
-  if (!isSyllabic) {
-    const ending = ENDINGS.find(
-      ([from]) =>
-        final.endsWith(from) &&
-        final.length > from.length &&
-        !(from === 'n' && final.endsWith('ng')),
-    );
-    if (ending) {
-      const [from, to] = ending;
-      add({ final: final.slice(0, -from.length) + to }, `-${from}`, `-${to}`);
-    }
-  }
-  return forms;
-};
 
 // What the game makes of a typed character, in the order it checks
 export type Judgement =
@@ -95,7 +34,7 @@ export type Judgement =
       character: string;
       reading: string;
       form: string;
-      sound: LazySound;
+      sound: { from: string; to: string }; // Such as -k to -t
     }
   | { result: 'tooFar'; character: string; readings: string[] };
 
@@ -162,11 +101,13 @@ export const judgeStep = (
   }
 
   for (const reading of own) {
-    const lazy = findLazyForms(reading).find(
+    const lazy = findMistakenForms(reading, ['sound']).find(
       ({ form }) => !own.includes(form) && findChange(last, form),
     );
     if (lazy) {
-      return { result: 'lazy', character, reading, ...lazy };
+      const { form, mistake } = lazy;
+      const sound = { from: mistake.from, to: mistake.to };
+      return { result: 'lazy', character, reading, form, sound };
     }
   }
   return { result: 'tooFar', character, readings: own };
