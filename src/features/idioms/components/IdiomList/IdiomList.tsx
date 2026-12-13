@@ -1,6 +1,6 @@
 import { IconArrowsSort } from '@tabler/icons-react';
-import { Container } from '@/components/Container';
 import { LoadFailure } from '@/components/LoadFailure';
+import { Section } from '@/components/Section';
 import {
   Select,
   SelectContent,
@@ -40,7 +40,7 @@ export const IdiomList = ({ firstPage, entryCount }: IdiomListProps) => {
     useIdiomList({ firstPage, entryCount });
 
   return (
-    <Container>
+    <Section>
       <div className="mb-6 flex items-center justify-end gap-2">
         <IconArrowsSort className="text-primary" />
         <Select
@@ -76,6 +76,6 @@ export const IdiomList = ({ firstPage, entryCount }: IdiomListProps) => {
           />
         </div>
       )}
-    </Container>
+    </Section>
   );
 };

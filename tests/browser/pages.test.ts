@@ -73,3 +73,25 @@ pages.forEach(({ name, path, heading, status = 200 }) => {
     check(widths.scrollWidth).toBe(widths.clientWidth);
   });
 });
+
+pages
+  .filter(({ status }) => status !== 404) // Next.js's own page, with no sections
+  .forEach(({ name, path }) => {
+    test(`${name} should space its sections alike`, async ({ page }) => {
+      await page.goto(path);
+      const paddings = await page.locator('main > *').evaluateAll((sections) =>
+        sections.flatMap((section, index) => {
+          const { paddingTop, paddingBottom } = getComputedStyle(section);
+          return [
+            ...(index > 0 ? [paddingTop] : []),
+            ...(index < sections.length - 1 ? [paddingBottom] : []),
+          ];
+        }),
+      );
+
+      // Half the space between two sections, from each of them
+      const half = test.info().project.name === 'phone' ? '24px' : '40px';
+      expect(paddings.length).toBeGreaterThan(0);
+      expect(new Set(paddings)).toEqual(new Set([half]));
+    });
+  });

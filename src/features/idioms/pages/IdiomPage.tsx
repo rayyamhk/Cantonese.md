@@ -1,4 +1,4 @@
-import { Container } from '@/components/Container';
+import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
 import { HeroSection } from '@/features/idioms/components/HeroSection';
@@ -23,12 +23,12 @@ export const IdiomPage = ({ entry, suggestions }: IdiomPageProps) => {
           {entry.termJyutping} ── {entry.answerJyutping}
         </Typography>
       </HeroSection>
-      <Container>
+      <Section>
         <MarkdownRenderer
           content={entry.content}
           converter={jyutping.converter}
         />
-      </Container>
+      </Section>
       <IdiomSuggestions
         initialEntries={suggestions}
         currentFileName={entry.fileName}
