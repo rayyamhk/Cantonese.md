@@ -14,6 +14,10 @@ const typographyVariants = cva('', {
       body: 'text-sm leading-normal text-foreground md:text-base',
       lead: 'text-base leading-relaxed text-muted-foreground md:text-lg lg:text-xl',
       muted: 'text-xs leading-relaxed text-muted-foreground md:text-sm',
+      // The same size on every screen, for where space is tight: a small title,
+      // and a detail beside or under something
+      label: 'text-sm font-medium text-foreground',
+      caption: 'text-xs text-muted-foreground',
       code: 'font-mono text-xs leading-none tracking-wide text-muted-foreground',
       blockquote:
         'my-4 border-s-4 border-primary/50 bg-muted p-4 text-base italic text-muted-foreground leading-relaxed [&_p]:leading-relaxed [&_p]:text-muted-foreground',
@@ -35,6 +39,8 @@ const defaultElements: Record<string, keyof React.JSX.IntrinsicElements> = {
   body: 'p',
   lead: 'p',
   muted: 'p',
+  label: 'p',
+  caption: 'span',
   code: 'code',
   blockquote: 'blockquote',
 };

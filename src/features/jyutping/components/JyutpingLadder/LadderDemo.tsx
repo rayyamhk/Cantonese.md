@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { Typography } from '@/components/ui/Typography';
 import type { Step } from '@/features/jyutping/lib/jyutpingLadder';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { describeChange } from '@/features/jyutping/lib/ladderMessages';
@@ -91,9 +92,9 @@ export const LadderDemo = () => {
 
   return (
     <figure aria-labelledby={captionId} className="flex flex-col gap-2">
-      <figcaption id={captionId} className="text-sm font-medium">
+      <Typography variant="label" as="figcaption" id={captionId}>
         示範
-      </figcaption>
+      </Typography>
       <p className="sr-only">
         由貓 maau1 行到狗 gau2：打膠 gaau1，改聲母；再打搞
         gaau2，改聲調。搞同狗只差韻母，遊戲自動加埋狗，完成。
@@ -116,18 +117,25 @@ export const LadderDemo = () => {
           ))}
           {!isDone && (
             <>
-              <li className="border-border text-muted-foreground rounded-2xl border border-dashed px-3 py-2 text-center text-xs">
+              <Typography
+                variant="caption"
+                as="li"
+                className="border-border rounded-2xl border border-dashed px-3 py-2 text-center"
+              >
                 下一步
-              </li>
+              </Typography>
               <DemoRung {...target} detail="終點・最少 3 步" />
             </>
           )}
         </ol>
         <div className="flex h-9 items-center gap-2">
           {isDone ? (
-            <p className="motion-safe:animate-in motion-safe:fade-in w-full text-center text-sm font-medium">
+            <Typography
+              variant="label"
+              className="motion-safe:animate-in motion-safe:fade-in w-full text-center"
+            >
               最後一步自動完成！
-            </p>
+            </Typography>
           ) : (
             <>
               <span className="border-input bg-background flex h-9 flex-1 items-center justify-center rounded-4xl border text-base">
@@ -179,7 +187,7 @@ const DemoRung = ({
     <span className="text-2xl leading-none">{character}</span>
     <span className="flex flex-col">
       <SyllableParts syllable={syllable} marked={marked ? [marked] : []} />
-      <span className="text-muted-foreground text-xs">{detail}</span>
+      <Typography variant="caption">{detail}</Typography>
     </span>
   </li>
 );

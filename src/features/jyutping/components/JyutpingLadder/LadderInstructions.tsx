@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/Dialog';
+import { Typography } from '@/components/ui/Typography';
 import {
   hasSeenInstructions,
   markInstructionsSeen,
@@ -105,9 +106,9 @@ export const LadderInstructions = () => {
         <div className="flex flex-col gap-6 overflow-y-auto px-6 pb-2">
           <LadderDemo />
           <div className="flex flex-col gap-2">
-            <h3 id={examplesId} className="text-sm font-medium">
+            <Typography variant="label" as="h3" id={examplesId}>
               例子
-            </h3>
+            </Typography>
             <ul aria-labelledby={examplesId} className="flex flex-col gap-2.5">
               {EXAMPLES.map((example) => (
                 <ExampleRow
@@ -149,7 +150,7 @@ const ExampleRow = ({ part, from, to, note }: Example) => {
         <ExampleRung {...from} marked={marked} />
         <span className="text-muted-foreground">→</span>
         <ExampleRung {...to} marked={marked} />
-        {note && <span className="text-muted-foreground text-xs">{note}</span>}
+        {note && <Typography variant="caption">{note}</Typography>}
       </span>
     </li>
   );
