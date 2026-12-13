@@ -157,6 +157,22 @@ describe('explainRefusal', () => {
       ).toBe(`${character}讀 ${reading}，唔係 ${form}。${why}`);
     },
   );
+
+  it.each([
+    ['東', 'dung1', 'dong1', '「風」嗰個音寫 ung，「方」寫 ong。'],
+    ['走', 'zau2', 'jau2', '英文 j 嗰個音，粵拼寫 z。'],
+    ['三', 'saam1', 'sam1', 'aa 長（三），a 短（心）。'],
+  ])(
+    'should say how the sound of %s %s is written, not %s',
+    (character, reading, form, why) => {
+      expect(
+        explainRefusal(
+          { result: 'misread', character, reading, form },
+          'gong1',
+        ),
+      ).toBe(`${character}讀 ${reading}，唔係 ${form}。${why}`);
+    },
+  );
 });
 
 describe('describeResult', () => {

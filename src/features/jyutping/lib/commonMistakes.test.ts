@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   findMistakenForms,
+  findMisreadForms,
   findMistakes,
   type MistakeKind,
 } from './commonMistakes';
+import { findChange } from './syllableParts';
 
 const KINDS: MistakeKind[] = ['spelling', 'sound', 'closeTone', 'tone'];
 
@@ -299,6 +301,17 @@ describe('findMistakenForms', () => {
   });
 });
 
+describe('findMisreadForms', () => {
+  it('should give only the forms that a reader may take for the right one', () => {
+    const formsOf = (right: string) =>
+      findMisreadForms(right).map(({ form }) => form);
+
+    expect(formsOf('zung1')).toEqual(['jung1', 'zong1']);
+    expect(formsOf('saam1')).toEqual(['sam1']);
+    expect(formsOf('baa3')).toEqual([]);
+  });
+});
+
 // Whatever rule is added, it must hold for any syllable. So these try each that
 // the scheme can spell, whether or not a character reads it.
 describe('every syllable', () => {
@@ -322,6 +335,20 @@ describe('every syllable', () => {
 
   it('should have no mistake that changes nothing', () => {
     expect(forms.filter(({ form, right }) => form === right)).toEqual([]);
+  });
+
+  // The ladder compares them with 粵拼 part by part, so dz would be d there
+  it('should misread only as another initial or final of the scheme', () => {
+    const misread = syllables.flatMap((right) =>
+      findMisreadForms(right).map(({ form }) => ({ right, form })),
+    );
+    const unreal = misread.filter(({ right, form }) => {
+      const change = findChange(right, form);
+      return !change || ![...initials, ...finals].includes(change.to);
+    });
+
+    expect(misread).not.toEqual([]);
+    expect(unreal).toEqual([]);
   });
 
   it('should have no form that two mistakes would make', () => {

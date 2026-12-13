@@ -46,6 +46,18 @@ const exampleReadings: AcceptedReadings = {
   時: ['si4'],
   事: ['si6'],
   學: ['hok6'],
+  走: ['zau2'],
+  見: ['gin3'],
+  三: ['saam1'],
+  心: ['sam1'],
+  東: ['dung1'],
+  鏡: ['geng3'],
+  石: ['sek6'],
+  水: ['seoi2'],
+  春: ['ceon1'],
+  手: ['sau2'],
+  冷: ['laang5'],
+  百: ['baak3'],
 };
 
 // A ladder that has reached the given syllable, from 貓 maau1 to 狗 gau2
@@ -149,6 +161,51 @@ describe('judgeStep', () => {
       });
     },
   );
+
+  it.each([
+    ['jau4', '走', 'zau2', 'jau2'],
+    ['jin1', '見', 'gin3', 'jin3'],
+    ['sam2', '三', 'saam1', 'sam1'],
+    ['saam3', '心', 'sam1', 'saam1'],
+    ['gong1', '東', 'dung1', 'dong1'],
+    ['ging1', '鏡', 'geng3', 'ging3'],
+    ['lik6', '石', 'sek6', 'sik6'],
+    ['bui2', '水', 'seoi2', 'sui2'],
+    ['bun1', '春', 'ceon1', 'cun1'],
+    ['hou2', '手', 'sau2', 'sou2'],
+  ])(
+    'should refuse %s with %s, whose sound people take to be written as one that fits',
+    (last, character, reading, form) => {
+      expect(judge(last, character)).toEqual({
+        result: 'misread',
+        character,
+        reading,
+        form,
+      });
+    },
+  );
+
+  it('should look for 懶音 and a close tone before a misread rung', () => {
+    // Both naang5 and lang5 are one part away
+    expect(judge('nang5', '冷')).toMatchObject({
+      result: 'lazy',
+      form: 'naang5',
+    });
+    // Both zau5 and jau2 are one part away
+    expect(judge('jau5', '走')).toMatchObject({
+      result: 'closeTone',
+      form: 'zau5',
+    });
+  });
+
+  it('should not explain a mistake made only in typing 粵拼', () => {
+    // It would fit as baa3, with its ending left out
+    expect(judge('maa3', '百')).toEqual({
+      result: 'tooFar',
+      character: '百',
+      readings: ['baak3'],
+    });
+  });
 
   it('should refuse a tone that nobody takes for the one that fits as too far', () => {
     expect(judge('san1', '運')).toEqual({

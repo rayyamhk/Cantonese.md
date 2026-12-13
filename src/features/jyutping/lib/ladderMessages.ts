@@ -43,7 +43,8 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
     case 'noReadings':
       return '搵唔到呢個字嘅讀音';
     case 'lazy':
-    case 'closeTone': {
+    case 'closeTone':
+    case 'misread': {
       const { character, reading, form } = refusal;
       const why = findMistakes(form, reading).map((each) => each.explanation);
       return `${character}讀 ${reading}，唔係 ${form}。${why.join('')}`;

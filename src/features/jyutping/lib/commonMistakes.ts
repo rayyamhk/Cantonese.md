@@ -28,6 +28,9 @@ type Rule = {
   kind: MistakeKind;
   makeWrong: (right: Parts) => Wrong[];
   explain: (from: string, to: string) => string;
+  // Someone reading the wrong form, rather than typing it, may take it for the
+  // right one, as jau2 for 走 zau2. The wrong form must be 粵拼 too.
+  isMisread?: true;
 };
 
 const isSyllabic = ({ initial, final }: Parts) =>
@@ -129,11 +132,13 @@ const letterRules: Rule[] = [
     kind: 'spelling',
     makeWrong: swapInitial({ z: ['j'] }),
     explain: () => '英文 j 嗰個音，粵拼寫 z。',
+    isMisread: true,
   },
   {
     kind: 'spelling',
     makeWrong: swapInitial({ g: ['j'] }),
     explain: () => '普通話讀 j 嘅字，廣東話好多讀 g。',
+    isMisread: true,
   },
   {
     kind: 'spelling',
@@ -177,6 +182,7 @@ const letterRules: Rule[] = [
       ...swapInFinal(/^a(?=[^a])/, ['aa'])(right),
     ],
     explain: () => 'aa 長（三），a 短（心）。',
+    isMisread: true,
   },
   {
     kind: 'spelling',
@@ -194,8 +200,13 @@ const letterRules: Rule[] = [
       ...{ eoi: 'ui', eon: 'un', eot: 'ut' },
       ...{ ung: 'ong', ong: 'ung', ing: 'eng', eng: 'ing', ik: 'ek', ek: 'ik' },
       au: 'ou', // As in pinyin, such as shou for 手
-      m: 'ng',
     }),
+    explain: tellApart,
+    isMisread: true,
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapFinal({ m: 'ng' }),
     explain: tellApart,
   },
   {
@@ -394,8 +405,8 @@ const describeWrongTone = (right: Parts, to: string): Mistake => {
 
 type MadeWrong = { parts: Partial<Parts>; mistake: Mistake };
 
-const makeWrongLetters = (right: Parts): MadeWrong[] =>
-  letterRules.flatMap(({ kind, makeWrong, explain }) =>
+const makeWrongLetters = (right: Parts, rules = letterRules): MadeWrong[] =>
+  rules.flatMap(({ kind, makeWrong, explain }) =>
     makeWrong(right).map(({ parts, from, to }) => ({
       parts,
       mistake: { kind, from, to, explanation: explain(from, to) },
@@ -410,18 +421,33 @@ const makeWrongTones = (right: Parts): MadeWrong[] =>
       mistake: describeWrongTone(right, tone),
     }));
 
+// A wrong form of a syllable, and the mistake that makes it
+export type MistakenForm = { form: string; mistake: Mistake };
+
+const toForm =
+  (right: Parts) =>
+  ({ parts, mistake }: MadeWrong): MistakenForm => ({
+    form: joinParts({ ...right, ...parts }),
+    mistake,
+  });
+
 // What each mistake of these kinds would make of a well-formed syllable
 export const findMistakenForms = (
   right: string,
   kinds: MistakeKind[],
-): { form: string; mistake: Mistake }[] => {
+): MistakenForm[] => {
   const parts = splitSyllable(right);
   return [...makeWrongLetters(parts), ...makeWrongTones(parts)]
     .filter(({ mistake }) => kinds.includes(mistake.kind))
-    .map((made) => ({
-      form: joinParts({ ...parts, ...made.parts }),
-      mistake: made.mistake,
-    }));
+    .map(toForm(parts));
+};
+
+const misreadRules = letterRules.filter(({ isMisread }) => isMisread);
+
+// The other 粵拼 that a reader may take for a well-formed syllable's
+export const findMisreadForms = (right: string): MistakenForm[] => {
+  const parts = splitSyllable(right);
+  return makeWrongLetters(parts, misreadRules).map(toForm(parts));
 };
 
 // The one mistake that explains all the letters, or else one in the initial and

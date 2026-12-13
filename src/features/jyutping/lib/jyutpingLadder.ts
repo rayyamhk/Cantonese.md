@@ -5,7 +5,11 @@
 // arguments.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import { findMistakenForms, type MistakeKind } from './commonMistakes';
+import {
+  findMisreadForms,
+  findMistakenForms,
+  type MistakenForm,
+} from './commonMistakes';
 import {
   findPar,
   findPath,
@@ -38,6 +42,9 @@ export type Judgement =
     }
   // A reading would fit if its tone were one that people mix up with it
   | { result: 'closeTone'; character: string; reading: string; form: string }
+  // A reading would fit if its sound were written as people often take it to
+  // be, such as 東 dung1 as dong1
+  | { result: 'misread'; character: string; reading: string; form: string }
   | { result: 'tooFar'; character: string; readings: string[] };
 
 export type Ladder = {
@@ -103,25 +110,31 @@ export const judgeStep = (
   }
 
   // A form that is another of its readings would have been a step
-  const findFormThatFits = (kind: MistakeKind) =>
+  const findFormThatFits = (findForms: (reading: string) => MistakenForm[]) =>
     own
       .flatMap((reading) =>
-        findMistakenForms(reading, [kind]).map((made) => ({
-          reading,
-          ...made,
-        })),
+        findForms(reading).map((made) => ({ reading, ...made })),
       )
       .find(({ form }) => findChange(last, form));
-  const lazy = findFormThatFits('sound');
+  const lazy = findFormThatFits((reading) =>
+    findMistakenForms(reading, ['sound']),
+  );
   if (lazy) {
     const { reading, form, mistake } = lazy;
     const sound = { from: mistake.from, to: mistake.to };
     return { result: 'lazy', character, reading, form, sound };
   }
-  const close = findFormThatFits('closeTone');
+  const close = findFormThatFits((reading) =>
+    findMistakenForms(reading, ['closeTone']),
+  );
   if (close) {
     const { reading, form } = close;
     return { result: 'closeTone', character, reading, form };
+  }
+  const misread = findFormThatFits(findMisreadForms);
+  if (misread) {
+    const { reading, form } = misread;
+    return { result: 'misread', character, reading, form };
   }
   return { result: 'tooFar', character, readings: own };
 };
