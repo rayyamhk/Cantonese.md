@@ -96,6 +96,10 @@ _Avoid_: Combo, run
 The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
 _Avoid_: High score
 
+**Mistake bank**:
+The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder has none.
+_Avoid_: Wrong-question bank, question bank
+
 **Jyutping ladder**:
 The game at its own page, 粵拼Ladder at /jyutping/ladder, in which a reader climbs from one syllable to another by typing characters, each reading one part away from the last. It gives one ladder a day, the same for everyone, and has no rounds.
 _Avoid_: Word ladder, sound ladder
