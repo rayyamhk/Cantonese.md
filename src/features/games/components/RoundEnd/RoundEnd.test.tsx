@@ -88,4 +88,46 @@ describe('RoundEnd', () => {
       screen.getByRole('button', { name: '再玩一次' }),
     );
   });
+
+  describe('of the mistake bank', () => {
+    it('should say how many are left, with no confetti or best score', async () => {
+      const user = userEvent.setup();
+      const restart = vi.fn();
+      renderRoundEnd({
+        round: { score: 3, total: 3, isCelebrated: true },
+        restart,
+        mistakes: { count: 3, playAll: () => {} },
+      });
+
+      const summary = screen.getByRole('region', { name: 'summary' });
+      expect(summary).toHaveTextContent(/^錯題庫仲有 3 題再玩一次$/);
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /^你答啱咗 3\/3 題。錯題庫仲有 3 題$/,
+      );
+      expect(document.querySelector('[data-confetti]')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '再玩一次' }));
+      expect(restart).toHaveBeenCalledOnce();
+    });
+
+    it('should celebrate an emptied bank, and lead back to every question', async () => {
+      const user = userEvent.setup();
+      const playAll = vi.fn();
+      const restartRef = createRef<HTMLButtonElement>();
+      renderRoundEnd({
+        round: { score: 1, total: 1, isCelebrated: true },
+        restartRef,
+        mistakes: { count: 0, playAll },
+      });
+
+      const summary = screen.getByRole('region', { name: 'summary' });
+      expect(summary).toHaveTextContent(/^錯題庫清晒喇！全部題目$/);
+      expect(document.querySelector('[data-confetti]')).toBeInTheDocument();
+
+      const button = screen.getByRole('button', { name: '全部題目' });
+      expect(restartRef.current).toBe(button);
+      await user.click(button);
+      expect(playAll).toHaveBeenCalledOnce();
+    });
+  });
 });
