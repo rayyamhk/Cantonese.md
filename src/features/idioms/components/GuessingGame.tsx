@@ -98,7 +98,8 @@ export const GuessingGame = () => {
 };
 
 // The paper beside the options on a wide screen, and above them on a phone. It is
-// the same size whatever it shows, so that the cards below never move.
+// the same size whatever it shows, so that the cards below never move. On a phone
+// it is little taller than the longest explanation, so that the options show too.
 const Board = ({
   paper,
   panel,
@@ -110,7 +111,7 @@ const Board = ({
 }) => (
   <div
     onKeyDown={onKeyDown}
-    className="mx-auto grid h-[33rem] max-w-4xl grid-rows-[19rem_1fr] gap-4 md:h-80 md:grid-cols-2 md:grid-rows-1 md:gap-8"
+    className="mx-auto grid h-[29.5rem] max-w-4xl grid-rows-[15.5rem_1fr] gap-4 md:h-80 md:grid-cols-2 md:grid-rows-1 md:gap-8"
   >
     {paper}
     <div className="flex min-h-0 flex-col justify-center gap-3 md:gap-4">
@@ -121,7 +122,7 @@ const Board = ({
 
 // The paper takes the focus when it changes, so it needs a ring for the keyboard
 const paperClassNames =
-  'h-full items-center justify-center gap-3 px-6 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:px-10';
+  'h-full items-center justify-center gap-2 px-6 py-4 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:gap-3 md:px-10 md:py-6';
 
 const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   const { round, play, isNewBest, bestScore, restart, isFocusedOnStart } =
@@ -247,7 +248,7 @@ const Question = ({
   isAnswered: boolean;
 }) => (
   <>
-    <StreakBadge streak={streak} className="absolute top-3 right-3" />
+    <StreakBadge streak={streak} className="absolute top-2 right-3 md:top-3" />
     <Typography variant="h3" className="font-bold">
       {entry.term}
     </Typography>
@@ -261,7 +262,7 @@ const Question = ({
       ── {isAnswered ? entry.answer : '？'}
     </Typography>
     {isAnswered && (
-      <div className="motion-safe:animate-in motion-safe:fade-in flex flex-col items-center gap-3 motion-safe:duration-300">
+      <div className="motion-safe:animate-in motion-safe:fade-in flex flex-col items-center gap-2 motion-safe:duration-300 md:gap-3">
         <Typography className="text-muted-foreground text-sm md:text-sm">
           {entry.explanation}
         </Typography>
