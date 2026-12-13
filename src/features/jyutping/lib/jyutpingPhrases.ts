@@ -2,7 +2,7 @@
 // the readings checked in each entry
 
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { isPlayable, type Phrase } from './jyutpingGame';
+import { isPlayable, phraseId, type Phrase } from './jyutpingGame';
 
 export const phrasesFromIdioms = (idioms: Idiom[]) => {
   const phrases = idioms
@@ -15,15 +15,14 @@ export const phrasesFromIdioms = (idioms: Idiom[]) => {
     })
     .filter(isPlayable);
 
-  // Two idioms may share a phrase, which a round must not ask twice. The same
-  // text with another reading is another phrase.
+  // Two idioms may share a phrase, which a round must not ask twice
   const seen = new Set<string>();
-  return phrases.filter(({ text, jyutping }) => {
-    const key = `${text} ${jyutping}`;
-    if (seen.has(key)) {
+  return phrases.filter((phrase) => {
+    const id = phraseId(phrase);
+    if (seen.has(id)) {
       return false;
     }
-    seen.add(key);
+    seen.add(id);
     return true;
   });
 };

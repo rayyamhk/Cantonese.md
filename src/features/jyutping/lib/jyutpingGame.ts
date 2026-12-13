@@ -15,6 +15,10 @@ export type Phrase = {
   source: { fileName: string };
 };
 
+// What tells a phrase from every other. The same text with another reading is
+// another phrase.
+export const phraseId = ({ text, jyutping }: Phrase) => `${text} ${jyutping}`;
+
 const readingOf = ({ jyutping }: Phrase) => jyutping.split(' ');
 
 // The longest phrase that fits the board, even on a phone
