@@ -35,6 +35,7 @@ describe('an initial spelt another way', () => {
   itShouldExplain('spelling', [
     ['有', 'yau5', 'jau5', 'j', 'y', '英文 y 嗰個音，粵拼寫 j。'],
     ['張', 'joeng1', 'zoeng1', 'z', 'j', '英文 j 嗰個音，粵拼寫 z。'],
+    ['見', 'jin3', 'gin3', 'g', 'j', '普通話讀 j 嘅字，廣東話好多讀 g。'],
     ['中', 'zhung1', 'zung1', 'z', 'zh', '粵拼冇 zh，寫 z。'],
     ['張', 'choeng1', 'zoeng1', 'z', 'ch', '粵拼冇 ch，寫 z。'],
     ['謝', 'tse6', 'ze6', 'z', 'ts', '粵拼冇 ts，寫 z。'],
@@ -113,13 +114,22 @@ describe('a final spelt another way', () => {
     ['詩', 'see1', 'si1', 'i', 'ee', '粵拼冇 ee，寫 i。'],
     ['夫', 'foo1', 'fu1', 'u', 'oo', '粵拼冇 oo，寫 u。'],
     ['本', 'boon2', 'bun2', 'u', 'oo', '粵拼冇 oo，寫 u。'],
+    ['福', 'fook1', 'fuk1', 'u', 'oo', '粵拼冇 oo，寫 u。'],
+    ['東', 'doong1', 'dung1', 'u', 'oo', '粵拼冇 oo，寫 u。'],
     ['周', 'zow1', 'zau1', 'au', 'ow', '粵拼冇 ow，寫 au。'],
     ['笑', 'siew3', 'siu3', 'iu', 'iew', '粵拼冇 iew，寫 iu。'],
     ['笑', 'sew3', 'siu3', 'iu', 'ew', '粵拼冇 ew，寫 iu。'],
+    // As in pinyin
+    ['爆', 'bao3', 'baau3', 'aau', 'ao', '粵拼冇 ao，寫 aau。'],
+    ['口', 'hao2', 'hau2', 'au', 'ao', '粵拼冇 ao，寫 au。'],
+    ['好', 'hao2', 'hou2', 'ou', 'ao', '粵拼冇 ao，寫 ou。'],
+    ['小', 'siao2', 'siu2', 'iu', 'iao', '粵拼冇 iao，寫 iu。'],
+    ['天', 'tian1', 'tin1', 'in', 'ian', '粵拼冇 ian，寫 in。'],
+    ['多', 'duo1', 'do1', 'o', 'uo', '粵拼冇 uo，寫 o。'],
   ]);
 
   it.each([
-    ['風', 'fong1', 'fung1'],
+    ['飛', 'hei1', 'fei1'],
     ['國', 'gwoek3', 'gwok3'],
     ['靴', 'ho1', 'hoe1'],
   ])('should not explain %s %s, which is %s', (_, typed, right) => {
@@ -131,11 +141,25 @@ describe('a final written as another', () => {
   const eoi = '「水」嗰個音寫 eoi，「杯」嗰個音寫 ui。';
   const eon = '「春」嗰個音寫 eon，「門」嗰個音寫 un。';
   const eot = '「出」嗰個音寫 eot，「活」嗰個音寫 ut。';
+  const ung = '「風」嗰個音寫 ung，「方」嗰個音寫 ong。';
+  const ong = '「方」嗰個音寫 ong，「風」嗰個音寫 ung。';
+  const ing = '「英」嗰個音寫 ing，「鏡」嗰個音寫 eng。';
+  const eng = '「鏡」嗰個音寫 eng，「英」嗰個音寫 ing。';
+  const ik = '「色」嗰個音寫 ik，「石」嗰個音寫 ek。';
+  const ek = '「石」嗰個音寫 ek，「色」嗰個音寫 ik。';
+  const au = '「口」嗰個音寫 au，「好」嗰個音寫 ou。';
 
   itShouldExplain('spelling', [
     ['水', 'sui2', 'seoi2', 'eoi', 'ui', eoi],
     ['信', 'sun3', 'seon3', 'eon', 'un', eon],
     ['律', 'lut6', 'leot6', 'eot', 'ut', eot],
+    ['風', 'fong1', 'fung1', 'ung', 'ong', ung],
+    ['江', 'gung1', 'gong1', 'ong', 'ung', ong],
+    ['英', 'jeng1', 'jing1', 'ing', 'eng', ing],
+    ['病', 'bing6', 'beng6', 'eng', 'ing', eng],
+    ['食', 'sek6', 'sik6', 'ik', 'ek', ik],
+    ['石', 'sik6', 'sek6', 'ek', 'ik', ek],
+    ['手', 'sou2', 'sau2', 'au', 'ou', au], // As in pinyin shou
   ]);
 });
 

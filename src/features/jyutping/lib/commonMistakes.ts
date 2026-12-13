@@ -95,6 +95,14 @@ const SOUNDS: Record<string, string> = {
   un: '門',
   eot: '出',
   ut: '活',
+  ung: '風',
+  ong: '方',
+  ing: '英',
+  eng: '鏡',
+  ik: '色',
+  ek: '石',
+  au: '口',
+  ou: '好',
 };
 
 const tellApart = (from: string, to: string) =>
@@ -119,6 +127,11 @@ const letterRules: Rule[] = [
     kind: 'spelling',
     makeWrong: swapInitial({ z: ['j'] }),
     explain: () => '英文 j 嗰個音，粵拼寫 z。',
+  },
+  {
+    kind: 'spelling',
+    makeWrong: swapInitial({ g: ['j'] }),
+    explain: () => '普通話讀 j 嘅字，廣東話好多讀 g。',
   },
   {
     kind: 'spelling',
@@ -175,7 +188,11 @@ const letterRules: Rule[] = [
   },
   {
     kind: 'spelling',
-    makeWrong: swapFinal({ eoi: 'ui', eon: 'un', eot: 'ut' }),
+    makeWrong: swapFinal({
+      ...{ eoi: 'ui', eon: 'un', eot: 'ut' },
+      ...{ ung: 'ong', ong: 'ung', ing: 'eng', eng: 'ing', ik: 'ek', ek: 'ik' },
+      au: 'ou', // As in pinyin, such as shou for 手
+    }),
     explain: tellApart,
   },
   {
@@ -236,11 +253,16 @@ const letterRules: Rule[] = [
       ...swapInFinal(/^o$/, ['aw', 'or', 'oh'])(right),
       ...swapInFinal(/^ei$/, ['ee', 'ay'])(right),
       ...swapInFinal(/^i$/, ['ee'])(right),
-      ...swapInFinal(/^u(?=[int]?$)/, ['oo'])(right),
+      ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
       ...swapInFinal(/^au$/, ['ow'])(right),
       ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
       ...swapInFinal(/^eoi$/, ['eoy'])(right),
       ...swapInFinal(/^eon$/, ['uen'])(right),
+      // As in pinyin
+      ...swapInFinal(/^(aau|au|ou)$/, ['ao'])(right),
+      ...swapInFinal(/^iu$/, ['iao'])(right),
+      ...swapInFinal(/^in$/, ['ian'])(right),
+      ...swapInFinal(/^o$/, ['uo'])(right),
     ],
     explain: notInJyutping,
   },
