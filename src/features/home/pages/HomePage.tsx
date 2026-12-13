@@ -72,7 +72,8 @@ const HeroSection = () => {
         </div>
       </div>
       <div className="flex-1">
-        <div className="relative mt-8 mr-4 ml-auto w-[90%] max-w-[480px] md:mt-0 md:mr-0 md:w-[85%] lg:w-[80%]">
+        {/* The bottom margin holds the card, which hangs below the image */}
+        <div className="relative mt-8 mr-4 mb-6 ml-auto w-[90%] max-w-[480px] sm:mb-12 md:mt-0 md:mr-0 md:w-[85%] lg:w-[80%]">
           <Image
             src="/assets/hero.webp"
             alt="Hong Kong Neon Street"
