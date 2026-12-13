@@ -148,6 +148,10 @@ _Avoid_: Score, record time
 A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list and not 變調, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
 
+**Approved reading**:
+A reading of a character in an entry that no source gives, and that a person has checked, such as 輕 heng1 in 口輕輕. The check of the entries' 粵拼 lets it pass, in every entry. It isn't an accepted reading, so the Jyutping ladder does not count it.
+_Avoid_: Exception
+
 **Shown character**:
 The one character the Jyutping ladder shows a common syllable with, as a start, a target or a rung of a route, chosen by a person in the ladder's table of syllables. A step the reader types keeps its own character.
 _Avoid_: Representative, default character

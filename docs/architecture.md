@@ -87,6 +87,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Which ladder 粵拼Ladder gives each day, and when a day begins       | `jyutping/lib/ladderSchedule.ts`                             |
 | Which readings of a character 粵拼Ladder accepts                    | `jyutping/lib/acceptedReadings.ts`                           |
 | The syllables of 粵拼Ladder, and the character it shows for each    | `jyutping/lib/ladderSyllables.ts`                            |
+| Which readings typed in an entry a person must look up              | `jyutping/lib/readingCheck.ts`                               |
 | What 粵拼轉換器 makes of any text                                   | `jyutping/lib/jyutpingConversion.ts`                         |
 | Loading to-jyutping, once for every page                            | `src/lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts`  |
 
