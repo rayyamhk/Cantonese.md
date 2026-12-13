@@ -4,6 +4,7 @@ import { Typography } from '@/components/ui/Typography';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import { Status } from '@/features/games/components/Status';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
+import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
 import {
   getScoreMessage,
@@ -29,8 +30,19 @@ import { SyllableField } from './SyllableField';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
-  const { round, play, isNewBest, bestScore, restart, isFocusedOnStart } =
-    rounds;
+  const {
+    round,
+    play,
+    isNewBest,
+    bestScore,
+    restart,
+    isFocusedOnStart,
+    kind,
+    switchTo,
+    mistakeCount,
+    rightAnswersNeeded,
+  } = rounds;
+  const isOfMistakes = kind === 'mistakes';
   const phraseId = useId();
   const problemId = useId();
   const { fieldRef, moveOnRef, restartRef, requestFocus, moveBetweenFields } =
@@ -46,6 +58,11 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
         isNewBest={isNewBest}
         restart={restart}
         restartRef={restartRef}
+        mistakes={
+          isOfMistakes
+            ? { count: mistakeCount, playAll: () => switchTo('all') }
+            : null
+        }
       >
         {({ score, summary }) => (
           <BoardCard className="relative items-center justify-center px-6 text-center">
@@ -90,10 +107,15 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
   const problems = shownProblems(round);
   const explainedIndex = problems.findIndex((problem) => problem !== null);
   const explained = problems[explainedIndex];
+  // How far the phrase is from leaving the bank
+  const note =
+    isOfMistakes && round.phase === 'answered'
+      ? getMistakeNote(round.isRight, rightAnswersNeeded)
+      : '';
 
   return (
     <>
-      <Status>{marks && announceResult(phrase, marks)}</Status>
+      <Status>{marks && `${announceResult(phrase, marks)}${note}`}</Status>
       <BoardCard
         // Room for a phrase of 4 characters on most phones
         className="relative items-center justify-center gap-5 px-3 md:gap-6 md:px-10"
@@ -198,6 +220,7 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
             round.phase === 'answered'
               ? {
                   isRight: round.isRight,
+                  note,
                   reportUrl: getReportUrl(phrase, round.answered.marks),
                 }
               : null

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
-import { render, screen } from '@/testing/test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 
 // 6 idioms give 12 phrases, each with its own text and reading
@@ -35,8 +35,11 @@ const readings = new Map(
 const findPhrase = async () =>
   (await screen.findByRole('heading', { level: 2 })).textContent!;
 
-// The characters of the phrase, each with what is under it
-const getColumns = () => [...screen.getByRole('group').children];
+// The characters of the phrase, which names them, each with what is under it
+const getColumns = () => {
+  const name = screen.getByRole('heading', { level: 2 }).textContent!;
+  return [...screen.getByRole('group', { name }).children];
+};
 
 // A field under each character
 const getFields = () => screen.getAllByRole('textbox');
@@ -752,5 +755,161 @@ describe('JyutpingPractice mistake bank', () => {
     await user.click(getReveal());
 
     expect(getKept()).toEqual({ [`${phrase} ${readings.get(phrase)}`]: 0 });
+  });
+});
+
+describe('JyutpingPractice rounds of the mistake bank', () => {
+  // As kept, by text and reading
+  const keep = (counts: Record<string, number>) =>
+    localStorage.setItem(
+      'jyutping-mistakes',
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries(counts).map(([phrase, count]) => [
+            `${phrase} ${readings.get(phrase)}`,
+            count,
+          ]),
+        ),
+      ),
+    );
+
+  const getAll = () =>
+    within(screen.getByRole('group', { name: '題目範圍' })).getByRole(
+      'button',
+      { name: '全部題目' },
+    );
+  const getMistakes = () => screen.getByRole('button', { name: /^錯題庫/ });
+
+  // On to a round of these phrases
+  const playMistakes = async (counts: Record<string, number>) => {
+    keep(counts);
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getMistakes());
+  };
+
+  const moveOn = () =>
+    user.click(screen.getByRole('button', { name: /^(下一題|睇結果)$/ }));
+
+  it('should start with every phrase, and show the switch disabled until they load', async () => {
+    keep({ 謎面一: 0 });
+    render(<JyutpingPractice />);
+    expect(getAll()).toBeDisabled();
+    expect(getMistakes()).toHaveAccessibleName('錯題庫');
+
+    await findPhrase();
+
+    expect(getAll()).toHaveAttribute('aria-pressed', 'true');
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 1 題');
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+  });
+
+  it('should open the bank with the first mistake, saying nothing new of the answer', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(getMistakes()).toBeDisabled();
+
+    await answer(false);
+
+    expect(getMistakes()).toBeEnabled();
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 1 題');
+    expect(
+      screen.getByText('答錯！', { selector: 'span' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).not.toHaveTextContent('由頭計過');
+  });
+
+  it('should ask only the phrases in the bank, from the first field', async () => {
+    await playMistakes({ 謎面一: 0, 謎底二: 0 });
+
+    expect(screen.getByText('第 1/2 題')).toBeInTheDocument();
+    expect(getMistakes()).toHaveAttribute('aria-pressed', 'true');
+    expect(getField(0)).toHaveFocus();
+    const first = await findPhrase();
+    await answer(true);
+    await moveOn();
+    expect([first, await findPhrase()].toSorted()).toEqual(
+      ['謎面一', '謎底二'].toSorted(),
+    );
+  });
+
+  it.each([
+    [0, true, '答啱！仲差 2 次'],
+    [1, true, '答啱！仲差 1 次'],
+    [2, true, '答啱！已移出錯題庫'],
+    [2, false, '答錯！由頭計過'],
+  ])(
+    'should say after %i right answers, then one that is right: %s, %s',
+    async (count, isRight, line) => {
+      await playMistakes({ 謎面一: count });
+
+      await answer(isRight);
+
+      expect(screen.getByText(line, { selector: 'span' })).toBeInTheDocument();
+      // Read out with the rest of the result
+      const note = line.split('！')[1]!;
+      expect(screen.getByRole('status').textContent).toMatch(
+        new RegExp(`^${isRight ? '答啱' : '答錯'}！.*${note}$`),
+      );
+    },
+  );
+
+  it('should say how many are left at the end, and play them again', async () => {
+    localStorage.setItem('jyutping-best-score', '9');
+    await playMistakes({ 謎面一: 0 });
+    await answer(true);
+    await moveOn();
+
+    expect(screen.getByText('1/1')).toBeInTheDocument();
+    expect(
+      screen.getByText('錯題庫仲有 1 題', { selector: 'p:not([role])' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-confetti]')).not.toBeInTheDocument();
+    const restart = screen.getByRole('button', { name: '再玩一次' });
+    expect(restart).toHaveFocus();
+
+    await user.click(restart);
+
+    expect(await findPhrase()).toBe('謎面一');
+    expect(screen.getByText('第 1/1 題')).toBeInTheDocument();
+    expect(localStorage.getItem('jyutping-best-score')).toBe('9');
+  });
+
+  it('should celebrate emptying the bank, then go back to every phrase', async () => {
+    await playMistakes({ 謎面一: 2 });
+    await answer(true);
+    await moveOn();
+
+    expect(
+      screen.getByText('錯題庫清晒喇！', { selector: 'p:not([role])' }),
+    ).toBeInTheDocument();
+    expect(document.querySelector('[data-confetti]')).toBeInTheDocument();
+    expect(getMistakes()).toBeDisabled();
+
+    await user.keyboard('{Enter}'); // The button has the focus
+
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(getAll()).toHaveAttribute('aria-pressed', 'true');
+    expect(getField(0)).toHaveFocus();
+  });
+
+  it('should drop the round and what is typed when it switches back', async () => {
+    await playMistakes({ 謎面一: 0, 謎底二: 0 });
+    await user.keyboard('mai4');
+
+    await user.click(getAll());
+
+    expect(screen.getByText('第 1/10 題')).toBeInTheDocument();
+    expect(getTyped()).toEqual(['', '', '']);
+    expect(getField(0)).toHaveFocus();
+  });
+
+  it('should leave out a phrase whose reading was corrected', async () => {
+    localStorage.setItem('jyutping-mistakes', '{"謎面一 mai4 min6 jat6":0}');
+    render(<JyutpingPractice />);
+    await findPhrase();
+
+    expect(getMistakes()).toHaveAccessibleName('錯題庫 0 題');
   });
 });

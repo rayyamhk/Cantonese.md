@@ -9,7 +9,8 @@ import { ResultMark } from './ResultMark';
 type AnswerFooterProps = {
   problemId: string;
   problem: string | null; // What keeps the answer from being graded
-  answer: { isRight: boolean; reportUrl: string } | null; // Once answered
+  // Once answered. The note follows the result, if there is any.
+  answer: { isRight: boolean; note: string; reportUrl: string } | null;
   isLast: boolean;
   onMoveOn: () => void;
   moveOnRef: RefObject<HTMLButtonElement | null>;
@@ -42,19 +43,20 @@ export const AnswerFooter = ({
       )}
     >
       <div className="flex flex-col gap-1">
-        {/* The status above already reads it out */}
+        {/* The status above already reads it out. Where it is too long for the
+            narrowest phones, it breaks only before the note. */}
         <Typography
           as="span"
           aria-hidden
           className={cn(
-            'flex items-center gap-1.5 font-semibold',
+            'flex items-center gap-1.5 font-semibold break-keep',
             answer?.isRight
               ? 'text-green-700 dark:text-green-400'
               : 'text-destructive',
           )}
         >
           {answer && <ResultMark isRight={answer.isRight} />}
-          {answer && (answer.isRight ? '答啱！' : '答錯！')}
+          {answer && `${answer.isRight ? '答啱！' : '答錯！'}${answer.note}`}
         </Typography>
         {answer && (
           <Link

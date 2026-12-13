@@ -187,6 +187,129 @@ test.describe('jyutping practice', () => {
     await expect(getField(page)).toBeVisible();
   });
 
+  // What each answer does to the bank is tested in JyutpingPractice.test.tsx
+  test('should play a mistake from 錯題庫 until it is empty, without changing size', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const mistakes = page.getByRole('button', { name: /^錯題庫/ });
+    const moveOn = page.getByRole('button', { name: /^(下一題|睇結果)$/ });
+    // Where the board is too, as the switch sits above it
+    const getPlace = () => getBoard(page).boundingBox();
+    const place = await getPlace();
+    await expect(mistakes).toBeDisabled();
+
+    const phrase = await getPhrase(page);
+    await typeAnswer(page, false);
+    await expect(mistakes).toHaveAccessibleName('錯題庫 1 題');
+    await page.reload(); // Kept in the browser
+    await mistakes.click();
+
+    for (const line of [
+      '答啱！仲差 2 次',
+      '答啱！仲差 1 次',
+      '答啱！已移出錯題庫',
+    ]) {
+      await expect(page.getByText('第 1/1 題')).toBeVisible();
+      expect(await getPhrase(page)).toBe(phrase);
+      await expect(getField(page)).toBeFocused();
+
+      await typeAnswer(page, true);
+      await expect(getBoard(page).getByText(line)).toBeVisible();
+      expect(await getPlace()).toEqual(place);
+
+      await moveOn.click();
+      await expect(page.getByText('1/1', { exact: true })).toBeVisible();
+      expect(await getPlace()).toEqual(place);
+      if (line !== '答啱！已移出錯題庫') {
+        await expect(getBoard(page).getByText('錯題庫仲有 1 題')).toBeVisible();
+        await page.getByRole('button', { name: '再玩一次' }).click();
+      }
+    }
+
+    await expect(getBoard(page).getByText('錯題庫清晒喇！')).toBeVisible();
+    await expect(mistakes).toBeDisabled();
+    await getBoard(page).getByRole('button', { name: '全部題目' }).click();
+    await expect(page.getByText('第 1/10 題')).toBeVisible();
+    expect(await getPlace()).toEqual(place);
+  });
+
+  for (const [isRight, note] of [
+    [true, '已移出錯題庫'], // The longest
+    [false, '由頭計過'], // Under the most lines
+  ] as const) {
+    test(`should fit a full 錯題庫 and 「${note}」 on the narrowest phone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await serveLongestPhrases(page);
+      await page.addInitScript(
+        (bank) => localStorage.setItem('jyutping-mistakes', bank),
+        // Every phrase, one right answer from leaving
+        JSON.stringify(
+          Object.fromEntries(
+            [...readings].map(([text, reading]) => [`${text} ${reading}`, 2]),
+          ),
+        ),
+      );
+      await open(page, practicePath);
+      await page.getByRole('button', { name: /^錯題庫/ }).click();
+      await expect(getField(page)).toBeFocused();
+
+      await typeAnswer(page, isRight);
+
+      const result = getBoard(page).getByText(note);
+      await expect(result).toBeVisible();
+      expect(await getOverflows(page)).toEqual([]);
+      // The note is not broken in the middle
+      const lineCount = await result.evaluate((result, note) => {
+        const text = [...result.childNodes].find((node) =>
+          node.textContent!.includes(note),
+        )!;
+        const range = document.createRange();
+        range.setStart(text, text.textContent!.indexOf(note));
+        range.setEnd(text, text.textContent!.length);
+        return range.getClientRects().length;
+      }, note);
+      expect(lineCount).toBe(1);
+      // Everything stays inside the card, from top to bottom
+      const card = (await getBoard(page)
+        .locator('[data-slot=card]')
+        .boundingBox())!;
+      const top = (await page.getByText(/^第 1\/\d+ 題$/).boundingBox())!;
+      const report = (await getBoard(page)
+        .getByRole('link', { name: /讀音有錯/ })
+        .boundingBox())!;
+      expect(top.y).toBeGreaterThan(card.y);
+      expect(report.y + report.height).toBeLessThan(card.y + card.height);
+    });
+  }
+
+  test('should fit the switch with 3 digits on the narrowest phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.addInitScript(
+      (bank) => localStorage.setItem('jyutping-mistakes', bank),
+      JSON.stringify(
+        Object.fromEntries(
+          [...readings].map(([text, reading]) => [`${text} ${reading}`, 0]),
+        ),
+      ),
+    );
+    await open(page, practicePath);
+    await expect(
+      page.getByRole('button', { name: /^錯題庫 \d{3} 題$/ }),
+    ).toBeEnabled();
+
+    const { x, width } = (await page
+      .getByRole('group', { name: '題目範圍' })
+      .boundingBox())!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(320);
+  });
+
   // Each key and where it moves the focus is tested in JyutpingPractice.test.tsx
   test('should be reached by Tab, and answered by typing', async ({
     page,
@@ -199,6 +322,9 @@ test.describe('jyutping practice', () => {
 
     // Into the game from the heading above it
     await page.getByRole('heading', { level: 1, name: '粵拼練習' }).click();
+    await page.keyboard.press('Tab');
+    // 錯題庫 beside it is empty, and so disabled
+    await expect(page.getByRole('button', { name: '全部題目' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(getField(page)).toBeFocused();
 

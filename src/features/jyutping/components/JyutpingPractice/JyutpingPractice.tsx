@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { useRounds } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { phraseId, startRound } from '@/features/jyutping/lib/jyutpingGame';
@@ -32,7 +33,8 @@ export const JyutpingPractice = () => {
   });
 
   return (
-    <Section>
+    <Section className="space-y-4">
+      <RoundSwitch rounds={rounds} />
       {rounds.status === 'ready' ? (
         <RoundBoard key={rounds.roundKey} rounds={rounds} />
       ) : rounds.status === 'failed' ? (
