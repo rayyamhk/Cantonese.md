@@ -40,6 +40,12 @@ const exampleReadings: AcceptedReadings = {
   天: ['tin1'],
   貓: ['maau1'],
   狗: ['gau2'],
+  運: ['wan6'],
+  史: ['si2'],
+  市: ['si5'],
+  時: ['si4'],
+  事: ['si6'],
+  學: ['hok6'],
 };
 
 // A ladder that has reached the given syllable, from 貓 maau1 to 狗 gau2
@@ -122,6 +128,54 @@ describe('judgeStep', () => {
       });
     },
   );
+
+  it.each([
+    ['san3', '運', 'wan6', 'wan3'],
+    ['zi5', '史', 'si2', 'si5'],
+    ['zi2', '市', 'si5', 'si2'],
+    ['zi6', '時', 'si4', 'si6'],
+    ['zi4', '事', 'si6', 'si4'],
+    ['gok3', '學', 'hok6', 'hok3'],
+    // Not the first of its readings
+    ['gong6', '行', 'hong4', 'hong6'],
+  ])(
+    'should refuse %s with %s, whose tone is close to one that fits',
+    (last, character, reading, form) => {
+      expect(judge(last, character)).toEqual({
+        result: 'closeTone',
+        character,
+        reading,
+        form,
+      });
+    },
+  );
+
+  it('should refuse a tone that nobody takes for the one that fits as too far', () => {
+    expect(judge('san1', '運')).toEqual({
+      result: 'tooFar',
+      character: '運',
+      readings: ['wan6'],
+    });
+  });
+
+  it('should look for 懶音 before a close tone', () => {
+    // Both lei5 and nei2 are one part away
+    expect(judge('lei2', '你')).toEqual({
+      result: 'lazy',
+      character: '你',
+      reading: 'nei5',
+      form: 'lei5',
+      sound: { from: 'n', to: 'l' },
+    });
+  });
+
+  it('should take a reading before looking for a close tone', () => {
+    // 行 reads both hang4 and hang6, so neither is the other by mistake
+    expect(judge('kang6', '行')).toEqual({
+      result: 'step',
+      step: step('行', 'hang6', 'initial', 'k', 'h'),
+    });
+  });
 
   it('should refuse a character whose readings are all too far', () => {
     expect(judge('sam1', '天')).toEqual({

@@ -42,7 +42,8 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
       return '要打中文字，唔係打粵拼';
     case 'noReadings':
       return '搵唔到呢個字嘅讀音';
-    case 'lazy': {
+    case 'lazy':
+    case 'closeTone': {
       const { character, reading, form } = refusal;
       const why = findMistakes(form, reading).map((each) => each.explanation);
       return `${character}讀 ${reading}，唔係 ${form}。${why.join('')}`;

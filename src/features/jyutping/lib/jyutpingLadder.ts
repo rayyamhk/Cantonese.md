@@ -5,7 +5,7 @@
 // arguments.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import { findMistakenForms } from './commonMistakes';
+import { findMistakenForms, type MistakeKind } from './commonMistakes';
 import {
   findPar,
   findPath,
@@ -36,6 +36,8 @@ export type Judgement =
       form: string;
       sound: { from: string; to: string }; // Such as -k to -t
     }
+  // A reading would fit if its tone were one that people mix up with it
+  | { result: 'closeTone'; character: string; reading: string; form: string }
   | { result: 'tooFar'; character: string; readings: string[] };
 
 export type Ladder = {
@@ -95,20 +97,31 @@ export const judgeStep = (
     return { result: 'choice', steps };
   }
 
-  // It changes nothing, so a 懶音 form that would fit explains nothing
+  // It changes nothing, so a mistaken form that would fit explains nothing
   if (own.includes(last)) {
     return { result: 'tooFar', character, readings: own };
   }
 
-  for (const reading of own) {
-    const lazy = findMistakenForms(reading, ['sound']).find(
-      ({ form }) => !own.includes(form) && findChange(last, form),
-    );
-    if (lazy) {
-      const { form, mistake } = lazy;
-      const sound = { from: mistake.from, to: mistake.to };
-      return { result: 'lazy', character, reading, form, sound };
-    }
+  // A form that is another of its readings would have been a step
+  const findFormThatFits = (kind: MistakeKind) =>
+    own
+      .flatMap((reading) =>
+        findMistakenForms(reading, [kind]).map((made) => ({
+          reading,
+          ...made,
+        })),
+      )
+      .find(({ form }) => findChange(last, form));
+  const lazy = findFormThatFits('sound');
+  if (lazy) {
+    const { reading, form, mistake } = lazy;
+    const sound = { from: mistake.from, to: mistake.to };
+    return { result: 'lazy', character, reading, form, sound };
+  }
+  const close = findFormThatFits('closeTone');
+  if (close) {
+    const { reading, form } = close;
+    return { result: 'closeTone', character, reading, form };
   }
   return { result: 'tooFar', character, readings: own };
 };

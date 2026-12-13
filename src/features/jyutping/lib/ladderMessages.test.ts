@@ -141,6 +141,22 @@ describe('explainRefusal', () => {
       ),
     ).toBe(message);
   });
+
+  it.each([
+    ['史', 'si2', 'si5', '2 升到高（史），5 升到中（市）。'],
+    ['運', 'wan6', 'wan3', '3 係中（試），6 係低（事）。'],
+    ['時', 'si4', 'si6', '4 最低（時），6 高少少（事）。'],
+  ])(
+    'should say how to tell the tone of %s %s from %s',
+    (character, reading, form, why) => {
+      expect(
+        explainRefusal(
+          { result: 'closeTone', character, reading, form },
+          'zi6',
+        ),
+      ).toBe(`${character}讀 ${reading}，唔係 ${form}。${why}`);
+    },
+  );
 });
 
 describe('describeResult', () => {
