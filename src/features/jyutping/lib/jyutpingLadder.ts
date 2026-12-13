@@ -156,6 +156,11 @@ export const judgeStep = (
     return { result: 'choice', steps };
   }
 
+  // It changes nothing, so a 懶音 form that would fit explains nothing
+  if (own.includes(last)) {
+    return { result: 'tooFar', character, readings: own };
+  }
+
   for (const reading of own) {
     const lazy = findLazyForms(reading).find(
       ({ form }) => !own.includes(form) && findChange(last, form),

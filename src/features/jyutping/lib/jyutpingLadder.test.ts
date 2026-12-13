@@ -137,6 +137,15 @@ describe('judgeStep', () => {
     });
   });
 
+  it('should refuse the syllable it is already on before looking for 懶音', () => {
+    // Its 懶音 form lei5 is one part away, but 你 has changed nothing
+    expect(judge('nei5', '你')).toEqual({
+      result: 'tooFar',
+      character: '你',
+      readings: ['nei5'],
+    });
+  });
+
   it('should take a reading before looking for 懶音', () => {
     // 拎 reads both ning1 and ling1, its n- said as l-, which is a reading too
     expect(judge('ling1', '拎')).toEqual({
