@@ -405,6 +405,16 @@ test.describe('jyutping practice', () => {
       ],
     },
     {
+      name: 'finals written as others',
+      text: '水舉風中',
+      jyutping: 'seoi2 geoi2 fung1 zung1',
+      typed: 'sui2 gui2 fong1 zong1',
+      lines: [
+        '水、舉：「水」嗰個音寫 eoi，「杯」寫 ui。',
+        '風、中：「風」嗰個音寫 ung，「方」寫 ong。',
+      ],
+    },
+    {
       name: 'other readings',
       text: '上長',
       jyutping: 'soeng6 coeng4',

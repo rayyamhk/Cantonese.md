@@ -237,8 +237,8 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
                 {explanations.map((explanation) => (
                   <Typography
                     key={explanation}
-                    // Two lines are as tall as the buttons, as long as the
-                    // longest doesn't wrap on the narrowest phones
+                    // Two lines are as tall as the buttons. On the narrowest
+                    // phones, only one that names many characters wraps.
                     variant="label"
                     className="text-xs leading-5 font-normal min-[360px]:text-sm"
                   >

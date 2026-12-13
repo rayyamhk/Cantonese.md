@@ -108,7 +108,7 @@ const SOUNDS: Record<string, string> = {
 };
 
 const tellApart = (from: string, to: string) =>
-  `「${SOUNDS[from]}」嗰個音寫 ${from}，「${SOUNDS[to]}」嗰個音寫 ${to}。`;
+  `「${SOUNDS[from]}」嗰個音寫 ${from}，「${SOUNDS[to]}」寫 ${to}。`;
 
 const swapFinal =
   (wrongs: Record<string, string>) =>

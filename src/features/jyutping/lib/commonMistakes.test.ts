@@ -146,17 +146,17 @@ describe('a final spelt another way', () => {
 });
 
 describe('a final written as another', () => {
-  const eoi = '「水」嗰個音寫 eoi，「杯」嗰個音寫 ui。';
-  const eon = '「春」嗰個音寫 eon，「門」嗰個音寫 un。';
-  const eot = '「出」嗰個音寫 eot，「活」嗰個音寫 ut。';
-  const ung = '「風」嗰個音寫 ung，「方」嗰個音寫 ong。';
-  const ong = '「方」嗰個音寫 ong，「風」嗰個音寫 ung。';
-  const ing = '「英」嗰個音寫 ing，「鏡」嗰個音寫 eng。';
-  const eng = '「鏡」嗰個音寫 eng，「英」嗰個音寫 ing。';
-  const ik = '「色」嗰個音寫 ik，「石」嗰個音寫 ek。';
-  const ek = '「石」嗰個音寫 ek，「色」嗰個音寫 ik。';
-  const m = '「唔」嗰個音寫 m，「五」嗰個音寫 ng。';
-  const au = '「口」嗰個音寫 au，「好」嗰個音寫 ou。';
+  const eoi = '「水」嗰個音寫 eoi，「杯」寫 ui。';
+  const eon = '「春」嗰個音寫 eon，「門」寫 un。';
+  const eot = '「出」嗰個音寫 eot，「活」寫 ut。';
+  const ung = '「風」嗰個音寫 ung，「方」寫 ong。';
+  const ong = '「方」嗰個音寫 ong，「風」寫 ung。';
+  const ing = '「英」嗰個音寫 ing，「鏡」寫 eng。';
+  const eng = '「鏡」嗰個音寫 eng，「英」寫 ing。';
+  const ik = '「色」嗰個音寫 ik，「石」寫 ek。';
+  const ek = '「石」嗰個音寫 ek，「色」寫 ik。';
+  const m = '「唔」嗰個音寫 m，「五」寫 ng。';
+  const au = '「口」嗰個音寫 au，「好」寫 ou。';
 
   itShouldExplain('spelling', [
     ['水', 'sui2', 'seoi2', 'eoi', 'ui', eoi],
