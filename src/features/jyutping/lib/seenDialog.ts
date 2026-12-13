@@ -1,15 +1,18 @@
 // Whether the reader has seen a dialog that opens by itself on a first visit,
 // kept in their browser only, so that it does so on that visit alone.
 
-// The key is where the browser keeps it
-export const createSeenDialog = (key: string) => {
+// The key is where the browser keeps it. A reader who has been before may have
+// other keys instead, from when there was no dialog.
+export const createSeenDialog = (key: string, earlierKeys: string[] = []) => {
   const change = `dialogseen:${key}`;
 
   // Blocked storage counts as seen, so that a reader whose browser keeps
   // nothing is not shown the dialog on every visit
   const hasSeen = () => {
     try {
-      return localStorage.getItem(key) !== null;
+      return [key, ...earlierKeys].some(
+        (key) => localStorage.getItem(key) !== null,
+      );
     } catch {
       return true;
     }

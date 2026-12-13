@@ -9,7 +9,9 @@ import { phraseId, startRound } from '@/features/jyutping/lib/jyutpingGame';
 import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
 import { Board, BoardCard } from './Board';
 import { RoundBoard } from './RoundBoard';
+import { storageKeys } from './storageKeys';
 import { WarmUpBoard } from './WarmUpBoard';
+import { WarmUpOffer } from './WarmUpOffer';
 
 // A round of 粵拼練習. The idioms arrive in the browser, so the page's HTML only
 // holds a placeholder and every visit gets its own round.
@@ -25,9 +27,9 @@ export const JyutpingPractice = () => {
         ? { isRetrying: state.isRetrying, retry: () => void retry() }
         : null,
     startRound,
-    bestScoreKey: 'jyutping-best-score',
+    bestScoreKey: storageKeys.bestScore,
     mistakeBank: {
-      key: 'jyutping-mistakes',
+      key: storageKeys.mistakes,
       idOf: phraseId,
       itemOf: (phrase) => phrase,
     },
@@ -35,6 +37,8 @@ export const JyutpingPractice = () => {
   // Numbers the warm-up under way, so that each starts afresh
   const [warmUpKey, setWarmUpKey] = useState<number | null>(null);
   const startWarmUp = () => setWarmUpKey((key) => (key ?? 0) + 1);
+  // Chosen over a warm-up on a first visit, so the round on takes the focus
+  const [isChosen, setIsChosen] = useState(false);
   // The round dropped for the warm-up does not come back
   const leaveFor = (kind: RoundKind) => {
     setWarmUpKey(null);
@@ -49,6 +53,10 @@ export const JyutpingPractice = () => {
 
   return (
     <Section className="space-y-4">
+      <WarmUpOffer
+        startWarmUp={startWarmUp}
+        startPractice={() => setIsChosen(true)}
+      />
       <RoundSwitch
         rounds={rounds}
         warmUp={{ isOn: warmUpKey !== null, start: startWarmUp, leaveFor }}
@@ -60,7 +68,12 @@ export const JyutpingPractice = () => {
           startPractice={() => leaveFor('all')}
         />
       ) : rounds.status === 'ready' ? (
-        <RoundBoard key={rounds.roundKey} rounds={rounds} />
+        <RoundBoard
+          // Put on the board again once chosen, as it takes the focus then only
+          key={`${rounds.roundKey} ${isChosen}`}
+          rounds={rounds}
+          isFocusedOnStart={rounds.isFocusedOnStart || isChosen}
+        />
       ) : rounds.status === 'failed' ? (
         <BoardCard className="items-center justify-center gap-3 px-6 text-center">
           <LoadFailure retry={rounds.retry} isRetrying={rounds.isRetrying} />

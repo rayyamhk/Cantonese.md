@@ -17,6 +17,16 @@ describe('createSeenDialog', () => {
     expect(hasSeen()).toBe(true);
   });
 
+  it('should count as seen by a reader whose browser keeps an earlier key', () => {
+    const dialog = createSeenDialog('another-seen', ['score', 'mistakes']);
+    expect(dialog.hasSeen()).toBe(false);
+
+    localStorage.setItem('mistakes', '{}');
+
+    expect(dialog.hasSeen()).toBe(true);
+    expect(hasSeen()).toBe(false);
+  });
+
   it('should tell whoever listens once marked', () => {
     const onChange = vi.fn();
     const stop = subscribe(onChange);

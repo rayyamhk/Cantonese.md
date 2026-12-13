@@ -46,7 +46,7 @@ Each game says what the bank knows a question by, its `idOf`. This decides which
 
 ## What is kept in the browser
 
-Nothing is sent anywhere. Each game has its own two keys in `localStorage`:
+Nothing is sent anywhere. Each game has its own two keys in `localStorage` for its rounds:
 
 | Game     | Best score            | Mistake bank        |
 | :------- | :-------------------- | :------------------ |
@@ -86,4 +86,4 @@ To try the last step of leaving the bank, run this in the browser's console, the
 localStorage.setItem('guess-mistakes', '{"FILE":2}');
 ```
 
-`FILE` is the name of a file in `src/contents/idioms/`, without `.md`. One right answer then empties the bank. To start over, delete the keys [above](#what-is-kept-in-the-browser).
+`FILE` is the name of a file in `src/contents/idioms/`, without `.md`. One right answer then empties the bank. To start over, delete the keys [above](#what-is-kept-in-the-browser). 粵拼練習 then offers a warm-up as on a first visit, once `jyutping-practice:warm-up-offered` is deleted too.

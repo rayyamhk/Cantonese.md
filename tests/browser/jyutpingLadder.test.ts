@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { countMovements, open, skipLadderInstructions } from './helpers';
+import { countMovements, open, skipFirstVisits } from './helpers';
 
 test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
@@ -11,7 +11,7 @@ test.describe('jyutping ladder', () => {
   // go there and then back. The clock stands still, so each ladder takes 0 秒,
   // while timers still run.
   const serveLadder = async (page: Page) => {
-    await skipLadderInstructions(page);
+    await skipFirstVisits(page);
     await page.clock.setFixedTime(new Date('2026-12-11T10:00:00+08:00'));
     await page.route('**/api/ladder-schedule.json', (route) =>
       route.fulfill({
@@ -451,7 +451,7 @@ test.describe('jyutping ladder', () => {
   test('should say so when the readings fail to load, and load them on 再試', async ({
     page,
   }) => {
-    await skipLadderInstructions(page);
+    await skipFirstVisits(page);
     let isDown = true;
     await page.route('**/api/accepted-readings.json', (route) =>
       isDown ? route.fulfill({ status: 500 }) : route.fallback(),

@@ -2,10 +2,20 @@ import type { Page } from '@playwright/test';
 import { lessons } from '@/features/jyutping/lib/warmUp';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { countMovements, type Idiom, idioms, open } from './helpers';
+import {
+  countMovements,
+  type Idiom,
+  idioms,
+  open,
+  skipFirstVisits,
+} from './helpers';
 
 test.describe('jyutping practice', () => {
   const practicePath = addresses.jyutpingPractice.path;
+
+  test.beforeEach(async ({ page }) => {
+    await skipFirstVisits(page);
+  });
 
   // Every phrase has one reading, so the reading of what shows is known
   const readings = new Map(
@@ -949,4 +959,71 @@ test.describe('jyutping practice', () => {
       expect(await getBoardHeight(page)).toBe(height);
     }
   });
+});
+
+test.describe('the first visit to jyutping practice', () => {
+  const practicePath = addresses.jyutpingPractice.path;
+  const getDialog = (page: Page) =>
+    page.getByRole('dialog', { name: '第一次玩？' });
+  const getFirstField = (page: Page) => page.getByRole('textbox').first();
+
+  test('should offer a warm-up once, fitting the screen', async ({
+    page,
+    problems,
+  }) => {
+    await open(page, practicePath);
+    const dialog = getDialog(page);
+    await expect(dialog).toBeVisible();
+
+    const { width, height } = page.viewportSize()!;
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+
+    await dialog.getByRole('button', { name: '先熱身' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: '熱身', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(getFirstField(page)).toBeFocused();
+
+    // The practice, as on every visit
+    await page.reload();
+    await expect(getFirstField(page)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '全部題目' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog).toBeHidden();
+    expect(problems).toEqual([]);
+  });
+
+  for (const close of ['直接開始', 'Escape', 'outside']) {
+    test(`should go on to the practice, in its first field: ${close}`, async ({
+      page,
+    }) => {
+      await open(page, practicePath);
+      const dialog = getDialog(page);
+      await expect(dialog).toBeVisible();
+
+      if (close === 'Escape') {
+        await page.keyboard.press('Escape');
+      } else if (close === 'outside') {
+        await page.mouse.click(5, 300);
+      } else {
+        await dialog.getByRole('button', { name: close }).click();
+      }
+
+      await expect(dialog).toBeHidden();
+      await expect(
+        page.getByRole('button', { name: '全部題目' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await expect(getFirstField(page)).toBeFocused();
+
+      await page.reload();
+      await expect(getFirstField(page)).toBeVisible();
+      await expect(dialog).toBeHidden();
+    });
+  }
 });

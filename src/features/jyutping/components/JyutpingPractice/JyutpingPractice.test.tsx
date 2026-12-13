@@ -7,6 +7,7 @@ import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
+import { storageKeys } from './storageKeys';
 
 // 6 idioms give 12 phrases, each with its own text and reading
 const numbers = [
@@ -99,6 +100,8 @@ let user: ReturnType<typeof userEvent.setup>;
 
 beforeEach(() => {
   localStorage.clear(); // Finished rounds save a best score
+  // A reader who has been before, whom the warm-up is not offered to
+  localStorage.setItem(storageKeys.warmUpOffered, '1');
   user = userEvent.setup();
   setupFetchMock({ scenario: 'success', summaries });
 });

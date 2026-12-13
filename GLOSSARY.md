@@ -85,7 +85,7 @@ One play of the guessing game or the Jyutping practice: 10 questions about diffe
 _Avoid_: Game, session, level
 
 **Warm-up**:
-A round of the Jyutping practice (熱身) about 10 surnames of Hong Kong, from easy to hard. It has no best score, and nothing in it goes into the mistake bank.
+A round of the Jyutping practice (熱身) about 10 surnames of Hong Kong, from easy to hard. It has no best score, and nothing in it goes into the mistake bank. A dialog offers one on a reader's first visit to the practice, once.
 _Avoid_: Tutorial, trial, easy mode
 
 **Lesson**:

@@ -10,14 +10,19 @@ import { BoardCard } from './Board';
 import { QuestionBoard } from './QuestionBoard';
 
 // A round, from its first phrase to its score
-export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
+export const RoundBoard = ({
+  rounds,
+  isFocusedOnStart,
+}: {
+  rounds: ReadyRounds<Round>;
+  isFocusedOnStart: boolean;
+}) => {
   const {
     round,
     play,
     isNewBest,
     bestScore,
     restart,
-    isFocusedOnStart,
     kind,
     switchTo,
     mistakeCount,

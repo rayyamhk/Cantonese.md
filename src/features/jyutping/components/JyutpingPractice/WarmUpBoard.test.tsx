@@ -5,6 +5,7 @@ import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
+import { storageKeys } from './storageKeys';
 
 const syllables = new Map(
   Object.values(lessons)
@@ -44,6 +45,8 @@ const playAll = async (rightCount: number) => {
 
 beforeEach(() => {
   localStorage.clear();
+  // A reader who has been before, whom the warm-up is not offered to
+  localStorage.setItem(storageKeys.warmUpOffered, '1');
   user = userEvent.setup();
   setupFetchMock({ scenario: 'success', summaries });
 });
@@ -131,7 +134,8 @@ describe('the warm-up of JyutpingPractice', () => {
 
     await playAll(5);
 
-    expect(localStorage).toHaveLength(0);
+    // Nothing is kept but that the warm-up was offered
+    expect(Object.keys(localStorage)).toEqual([storageKeys.warmUpOffered]);
     expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
     expect(getButton('錯題庫 0 題')).toBeDisabled();
   });

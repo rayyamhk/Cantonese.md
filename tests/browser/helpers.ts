@@ -37,15 +37,17 @@ export const open = async (page: Page, path: string) => {
   await waitForReact(page);
 };
 
-// Keyframe animations, and transitions of position or size. Buttons fade their
-// colours too, which reduce motion allows.
-// As if the reader had been before, so that 玩法 of the Jyutping ladder,
-// which opens by itself on a first visit, does not cover the page
-export const skipLadderInstructions = (page: Page) =>
+// As if the reader had been before, so that no dialog that opens by itself on a
+// first visit covers the page: 玩法 of the Jyutping ladder, and the warm-up
+// offered in the Jyutping practice
+export const skipFirstVisits = (page: Page) =>
   page.addInitScript(() => {
     localStorage.setItem('jyutping-ladder:instructions-seen', '1');
+    localStorage.setItem('jyutping-practice:warm-up-offered', '1');
   });
 
+// Keyframe animations, and transitions of position or size. Buttons fade their
+// colours too, which reduce motion allows.
 export const countMovements = (locator: Locator) =>
   locator.evaluate(
     (element) =>
