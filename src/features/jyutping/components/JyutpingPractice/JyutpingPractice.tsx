@@ -43,7 +43,7 @@ export const JyutpingPractice = () => {
         </BoardCard>
       ) : (
         <Board>
-          <Skeleton className="h-full rounded-4xl" />
+          <Skeleton className="flex-1 rounded-4xl" />
         </Board>
       )}
     </Section>

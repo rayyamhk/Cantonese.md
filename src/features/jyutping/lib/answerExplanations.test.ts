@@ -37,32 +37,17 @@ describe('explainAnswer', () => {
     expect(explain('有人', 'jau5 jan4', 'jau5 gwok4')).toEqual([]);
   });
 
-  it('should explain one mistake in the letters, then one in a tone', () => {
-    // The tone comes first in the phrase, and 花 has a second in its letters
-    expect(explain('史有花', 'si2 jau5 faa1', 'si5 yau5 fa1')).toEqual([
-      '有：英文 y 嗰個音，粵拼寫 j。',
-      '史：2 升到高（史），5 升到中（市）。',
-    ]);
-  });
-
-  it('should explain both mistakes of one syllable', () => {
-    expect(explain('有人', 'jau5 jan4', 'yau2 jan4')).toEqual([
-      '有：英文 y 嗰個音，粵拼寫 j。',
-      '有：2 升到高（史），5 升到中（市）。',
-    ]);
-  });
-
-  it('should explain the first two in the letters when the tones are right', () => {
-    expect(explain('花有張', 'faa1 jau5 zoeng1', 'fa1 yau5 joeng1')).toEqual([
+  it('should explain every mistake, in the order of the characters', () => {
+    expect(
+      explain('豬入水花', 'zyu1 jap6 seoi2 faa1', 'jyu1 yup3 seoy5 fa1'),
+    ).toEqual([
+      '豬：英文 j 嗰個音，粵拼寫 z。',
+      '入：英文 y 嗰個音，粵拼寫 j。',
+      '入：英文 sum 嗰個 u，粵拼寫 a。',
+      '入：3 係中（試），6 係低（事）。',
+      '水：i、n、t 前面寫 eo。',
+      '水：2 升到高（史），5 升到中（市）。',
       '花：後面冇韻尾，一定寫 aa。',
-      '有：英文 y 嗰個音，粵拼寫 j。',
-    ]);
-  });
-
-  it('should explain the first two in the tones when the letters are right', () => {
-    expect(explain('史試時', 'si2 si3 si4', 'si5 si6 si6')).toEqual([
-      '史：2 升到高（史），5 升到中（市）。',
-      '試：3 係中（試），6 係低（事）。',
     ]);
   });
 
@@ -116,24 +101,17 @@ describe('explainAnswer', () => {
 
     it('should explain a mistake, when the character has no such reading', () => {
       expect(explain('行人', 'haang4 jan4', 'haang6 yan4', readings)).toEqual([
-        '人：英文 y 嗰個音，粵拼寫 j。',
         '行：4 最低（時），6 高少少（事）。',
+        '人：英文 y 嗰個音，粵拼寫 j。',
       ]);
     });
 
-    it('should count another reading as a tone when only its tone differs', () => {
+    it('should keep another reading in the order of the characters', () => {
       expect(
         explain('上有人', 'soeng6 jau5 jan4', 'soeng5 yau5 jan4', readings),
       ).toEqual([
-        '有：英文 y 嗰個音，粵拼寫 j。',
         '上：都讀得 soeng5，不過呢度讀 soeng6。',
-      ]);
-    });
-
-    it('should count another reading as letters otherwise', () => {
-      expect(explain('人行', 'jan4 haang4', 'jan6 hang4', readings)).toEqual([
-        '行：都讀得 hang4，不過呢度讀 haang4。',
-        '人：4 最低（時），6 高少少（事）。',
+        '有：英文 y 嗰個音，粵拼寫 j。',
       ]);
     });
 

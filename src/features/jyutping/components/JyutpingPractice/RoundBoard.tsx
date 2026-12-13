@@ -199,7 +199,7 @@ export const RoundBoard = ({ rounds }: { rounds: ReadyRounds<Round> }) => {
             ))}
           </PhraseRow>
           {/* Once answered, why it is wrong takes the place of the buttons, which
-              do nothing then, so that nothing moves */}
+              do nothing then, so that nothing moves unless it needs more room */}
           <div className="grid w-full place-items-center *:col-start-1 *:row-start-1">
             {/* Enter in a field submits, as the form's only submit button. The
                 two are as wide as each other. */}

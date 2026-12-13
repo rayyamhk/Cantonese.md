@@ -392,16 +392,16 @@ test.describe('jyutping practice', () => {
     expect(await submitButton.boundingBox()).toEqual(place);
   });
 
-  // Phrases whose answers have the longest explanations
+  // Phrases whose answers have the longest explanations, on two lines
   const explained = [
     {
-      name: 'mistakes', // A wrong tone on every syllable
+      name: 'mistakes',
       text: '一日七廣國關',
       jyutping: 'jat1 jat6 cat1 gwong2 gwok3 gwaan1',
-      typed: 'jat2 jat2 cat2 guong5 guok2 guaan3',
+      typed: 'jat2 jat2 cat2 guong2 guok3 guaan1',
       lines: [
-        '廣、國等：gw 係一個聲母，寫 w，唔寫 u。',
         '一、日等：收 p、t、k，通常係 1、3、6 聲。',
+        '廣、國等：gw 係一個聲母，寫 w，唔寫 u。',
       ],
     },
     {
@@ -410,11 +410,26 @@ test.describe('jyutping practice', () => {
       jyutping: 'soeng6 coeng4',
       typed: 'soeng5 zoeng2',
       lines: [
-        '長：都讀得 zoeng2，不過呢度讀 coeng4。',
         '上：都讀得 soeng5，不過呢度讀 soeng6。',
+        '長：都讀得 zoeng2，不過呢度讀 coeng4。',
       ],
     },
   ];
+
+  const servePhrase = (page: Page, text: string, jyutping: string) =>
+    page.route('**/api/idioms.json', async (route) => {
+      const response = await route.fetch();
+      const [summary]: Idiom[] = await response.json();
+      const json = [
+        {
+          ...summary,
+          ...{ term: text, termJyutping: jyutping },
+          ...{ answer: text, answerJyutping: jyutping },
+        },
+      ];
+      await route.fulfill({ response, json });
+    });
+
   for (const [width, { name, text, jyutping, typed, lines: texts }] of [
     360, 320,
   ].flatMap((width) => explained.map((each) => [width, each] as const))) {
@@ -422,18 +437,7 @@ test.describe('jyutping practice', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.route('**/api/idioms.json', async (route) => {
-        const response = await route.fetch();
-        const [summary]: Idiom[] = await response.json();
-        const json = [
-          {
-            ...summary,
-            ...{ term: text, termJyutping: jyutping },
-            ...{ answer: text, answerJyutping: jyutping },
-          },
-        ];
-        await route.fulfill({ response, json });
-      });
+      await servePhrase(page, text, jyutping);
       await open(page, practicePath);
       await expect(getField(page)).toBeVisible();
       const submitButton = page.getByRole('button', { name: '提交' });
@@ -464,6 +468,45 @@ test.describe('jyutping practice', () => {
       );
       expect(await getBoardHeight(page)).toBe(height);
       expect(await getOverflows(page)).toEqual([]);
+    });
+  }
+
+  for (const width of [1280, 320]) {
+    test(`should grow to show every explanation, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await servePhrase(page, '豬入水花', 'zyu1 jap6 seoi2 faa1');
+      await open(page, practicePath);
+      await expect(getField(page)).toBeVisible();
+      const height = await getBoardHeight(page);
+
+      await getField(page).fill('jyu1 yup3 seoy5 fa1');
+      await page.getByRole('button', { name: '提交' }).click();
+
+      for (const line of [
+        '豬：英文 j 嗰個音，粵拼寫 z。',
+        '入：英文 y 嗰個音，粵拼寫 j。',
+        '入：英文 sum 嗰個 u，粵拼寫 a。',
+        '入：3 係中（試），6 係低（事）。',
+        '水：i、n、t 前面寫 eo。',
+        '水：2 升到高（史），5 升到中（市）。',
+        '花：後面冇韻尾，一定寫 aa。',
+      ]) {
+        await expect(getBoard(page).getByText(line)).toBeVisible();
+      }
+      const moveOn = page.getByRole('button', { name: '睇結果' });
+      await expect(moveOn).toBeFocused();
+      await expect(moveOn).toBeInViewport({ ratio: 1 });
+      expect(await getBoardHeight(page)).toBeGreaterThan(height);
+      expect(await getOverflows(page)).toEqual([]);
+
+      // Back to its size for the next
+      await moveOn.click();
+      await expect(
+        page.getByRole('button', { name: '再玩一次' }),
+      ).toBeVisible();
+      expect(await getBoardHeight(page)).toBe(height);
     });
   }
 
@@ -789,10 +832,13 @@ test.describe('jyutping practice', () => {
       await typeAnswer(page, false);
       await expect(getBoard(page).getByText('答錯！')).toBeVisible();
       expect(await getOverflows(page)).toEqual([]);
-      expect(await getBoardHeight(page)).toBe(height);
+      // Taller for more than two explanations, then back to its size
+      expect(await getBoardHeight(page)).toBeGreaterThanOrEqual(height);
       await page
         .getByRole('button', { name: question < total ? '下一題' : '睇結果' })
         .click();
+      await expect(getBoard(page).getByText('答錯！')).toBeHidden();
+      expect(await getBoardHeight(page)).toBe(height);
     }
   });
 });
