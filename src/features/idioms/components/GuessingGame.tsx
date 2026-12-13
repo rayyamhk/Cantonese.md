@@ -2,12 +2,10 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
-import { formatBestScore } from '@/features/games/components/BestScore';
 import { StreakBadge } from '@/features/games/components/FeatBadge';
 import { ProgressRow } from '@/features/games/components/ProgressRow';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
@@ -16,7 +14,6 @@ import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
-import { ROUND_LENGTH } from '@/features/games/lib/round';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import {
   choose,
@@ -52,25 +49,11 @@ export const GuessingGame = () => {
       itemOf: ({ entry }) => entry,
     },
   });
-  const { bestScore } = rounds;
 
   return (
     <Section
       id="guess"
-      title={
-        <div className="relative">
-          <Typography variant="h2">估一估</Typography>
-          {bestScore !== null && (
-            // Beside the title, which stays in the middle
-            <Badge
-              variant="secondary"
-              className="absolute top-1/2 left-full ms-2 -translate-y-1/2 md:ms-3"
-            >
-              {formatBestScore(bestScore, ROUND_LENGTH)}
-            </Badge>
-          )}
-        </div>
-      }
+      title="估一估"
       subtitle="透過歇後語嘅謎面，揀出正確嘅謎底"
       // The header covers the top
       className="scroll-mt-16 space-y-4"

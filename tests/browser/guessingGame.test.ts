@@ -289,8 +289,12 @@ test.describe('guessing game', () => {
 
     await page.reload();
     await waitForReact(page);
+    // The end screen alone shows it, and a round as good is not a new one
+    await expect(getGame(page).getByText(/最高分/)).toHaveCount(0);
+    await winRound(page);
     await expect(getGame(page).getByText('最高分：10/10')).toBeVisible();
-    // The page's HTML has no best score, so React must not complain when it adds one
+    await expect(getGame(page).getByText('新紀錄！')).toHaveCount(0);
+    // The page's HTML has no best score, so React must not complain of a saved one
     expect(problems).toEqual([]);
   });
 });

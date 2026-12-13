@@ -438,11 +438,17 @@ describe('GuessingGame best score', () => {
     expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
   });
 
-  it('should show the saved best score beside the title', async () => {
+  it('should show the saved best score only once the round is over', async () => {
     localStorage.setItem(KEY, '7');
     render(<GuessingGame />);
+    await findTerm();
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
 
-    expect(await screen.findByText('最高分：7/10')).toBeInTheDocument();
+    await playRound(6);
+
+    expect(screen.getByText('最高分：7/10')).toBeInTheDocument();
+    expect(screen.queryByText('新紀錄！')).not.toBeInTheDocument();
+    expect(localStorage.getItem(KEY)).toBe('7');
   });
 
   it('should show none in the HTML from the server, which has no storage', () => {
@@ -463,9 +469,8 @@ describe('GuessingGame best score', () => {
     await playRound(8);
 
     expect(screen.getByText('新紀錄！')).toBeInTheDocument();
-    // Beside the title and on the end screen
-    expect(screen.getAllByText('最高分：8/10')).toHaveLength(2);
-    expect(screen.queryByText('最高分：6/10')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/最高分/)).toHaveLength(1);
+    expect(screen.getByText('最高分：8/10')).toBeInTheDocument();
     expect(getStatus()).toHaveTextContent(/新紀錄！/);
     expect(localStorage.getItem(KEY)).toBe('8');
   });
@@ -589,8 +594,7 @@ describe('GuessingGame rounds of the mistake bank', () => {
     expect(
       screen.getByText('錯題庫仲有 1 題', { selector: 'p:not([role])' }),
     ).toBeInTheDocument();
-    // Beside the title only
-    expect(screen.getAllByText(/最高分/)).toHaveLength(1);
+    expect(screen.queryByText(/最高分/)).not.toBeInTheDocument();
     expect(document.querySelector('[data-confetti]')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '再玩一次' }));

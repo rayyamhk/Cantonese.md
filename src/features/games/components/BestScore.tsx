@@ -1,8 +1,5 @@
 import { FeatBadge } from './FeatBadge';
 
-export const formatBestScore = (score: number, roundLength: number) =>
-  `最高分：${score}/${roundLength}`;
-
 // The best score at the end of a round, and whether the round set it
 export const RoundBestScore = ({
   bestScore,
@@ -17,7 +14,7 @@ export const RoundBestScore = ({
     <div className="flex items-center gap-2 text-sm">
       {isNewBest && <FeatBadge>新紀錄！</FeatBadge>}
       <span className="text-muted-foreground">
-        {formatBestScore(bestScore, roundLength)}
+        最高分：{bestScore}/{roundLength}
       </span>
     </div>
   );
