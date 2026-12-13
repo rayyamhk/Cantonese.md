@@ -108,6 +108,14 @@ describe('typeSyllables', () => {
     ['aaaaaaaa', 'tooLong'],
     ['aa7', 'badTone'],
     ['aa0', 'badTone'],
+    // As those who learnt nine tones number the ones on -p, -t and -k
+    ['jat7', 'stopTone'],
+    ['baat8', 'stopTone'],
+    ['jap9', 'stopTone'],
+    ['luk9', 'stopTone'],
+    ['jat0', 'badTone'],
+    ['jat78', 'badTone'],
+    ['saam9', 'badTone'],
     ['2', 'noLetters'],
     ['1234', 'noLetters'],
     ['aaaaaaaa1', 'tooLong'], // Longer than a reading of an entry may be
@@ -130,7 +138,7 @@ describe('shownProblems', () => {
     expect(shownProblems(typeFirst('aa'))).toEqual([null, null]);
   });
 
-  it.each(['aa7', 'aaaaaaaa', '1', 'a-'])(
+  it.each(['aa7', 'jat7', 'aaaaaaaa', '1', 'a-'])(
     'should show at once what typing more cannot fix, such as %o',
     (text) => {
       const [problem] = askingOf(typeFirst(text)).syllables.map(

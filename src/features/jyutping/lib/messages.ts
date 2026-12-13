@@ -34,6 +34,7 @@ const problemMessages: Record<Problem, string> = {
   empty: '未打粵拼',
   noTone: '未有聲調，喺尾加 1 至 6',
   badTone: '嘅聲調要係 1 至 6',
+  stopTone: '粵拼冇 7、8、9 聲，寫 1、3、6',
   tooLong: '嘅粵拼最多 7 個字母',
   noLetters: '要先打字母，再打聲調',
   notLetters: '只可以打字母同聲調',

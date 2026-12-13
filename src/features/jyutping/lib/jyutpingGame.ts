@@ -36,6 +36,7 @@ export type Problem =
   | 'empty'
   | 'noTone'
   | 'badTone' // Not from 1 to 6
+  | 'stopTone' // 7, 8 or 9 on -p, -t or -k, as those who learnt nine tones write
   | 'tooLong' // More than 7 letters
   | 'noLetters' // A tone first
   | 'notLetters'; // Signs that are neither letters nor tones
@@ -116,7 +117,12 @@ const findProblem = (typed: string): Problem | null => {
   if (letters.length > 7) {
     return 'tooLong';
   }
-  return tone === '' ? 'noTone' : 'badTone';
+  if (tone === '') {
+    return 'noTone';
+  }
+  return /[ptk]$/.test(letters) && /^[789]$/.test(tone)
+    ? 'stopTone'
+    : 'badTone';
 };
 
 // Typing more can finish these, so they show only once the reader tries to
