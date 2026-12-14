@@ -15,7 +15,7 @@ This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **
 
 The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file says how the game fits together, where its data comes from, how to keep it, and why the game is as it is. The comments in the code say how each part works.
 
-## Where the data comes from
+### Where the data comes from
 
 The game needs three things, and all are checked in. No build makes any of them. [Changing it](#changing-it) says how to update each.
 
@@ -34,7 +34,7 @@ The game needs three things, and all are checked in. No build makes any of them.
 
 **The ladder schedule** is written by a script. See [The daily schedule](#the-daily-schedule).
 
-## How a ladder is made
+### How a ladder is made
 
 ```text
 readings + table of syllables
@@ -48,7 +48,7 @@ readings + table of syllables
 2. **Picking** takes a common syllable at random as the start, and counts the steps to each other one twice: through any syllable, and through common ones only. One is a possible target only where both counts are the steps the day asks for. Otherwise a reader who knew a rare character could take a shortcut and beat par. The script then picks one at random that its rules allow.
 3. **On the day**, the page makes the same map, works out the par of the day's start and target, and judges each character typed against the last syllable (`judgeStep`).
 
-## The daily schedule
+### The daily schedule
 
 Each line of the schedule is a day with its start and target:
 
@@ -60,7 +60,7 @@ The **par** is not there, as the page works it out. Anyone can open the file and
 
 A day begins at 00:00 in Hong Kong, wherever the reader is. Past the last day in the file, a day takes the ladder of the same date in an earlier year. So the game never stops for want of a new year. It only repeats itself.
 
-### Refreshing the schedule
+#### Refreshing the schedule
 
 `pnpm update:ladders` replaces the whole schedule with one year from today. Only today's ladder stays, as readers may be climbing it. Run it:
 
@@ -78,7 +78,7 @@ Besides [how it picks](#how-a-ladder-is-made), the script follows these rules. I
 
 Pairs 5 steps apart are rare: 116 when the schedule began, enough for one year of Sundays. In a year straight after another, some Sundays find none left, 3 to 16 of them when tried. They get a ladder of 4 steps, and the script lists them. Showing more rare syllables helps: the most there could be is 742, with a character for every one.
 
-### Days edited by hand
+#### Days edited by hand
 
 A person can give a day another ladder in the JSON. These days were:
 
@@ -88,7 +88,7 @@ A person can give a day another ladder in the JSON. These days were:
 
 `pnpm test:contents` checks that such a ladder works, but not that it follows the script's rules. So give it the weekday's steps, and characters that the 30 days around it don't use.
 
-### What can break a scheduled ladder
+#### What can break a scheduled ladder
 
 The schedule is made once, but the page plays it with the table and the readings as they are on the day. So a later change to either can break a ladder that was fine when it was picked.
 
@@ -111,7 +111,7 @@ A ladder that only changes length within 3 to 5 steps still passes, and the page
 
 If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲再試下。 for that day, and the next day's works as usual.
 
-## Why it is so
+### Why it is so
 
 - **The game adds the target.** One part from it, the last step would ask nothing of the reader, as the target is already on the board. It still counts as a step.
 - **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are the 懶音 of `commonMistakes.ts`.
@@ -126,13 +126,13 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 - **Only the last finished ladder is kept**, in the reader's browser, besides whether they have seen 玩法. So a reload before the end starts over, and there is no count of ladders done, best score or streak.
 - **Nothing kept ever needs migrating.** It counts only on its own day, and the next finished ladder replaces it. One that can't be read, or that no longer fits the day's ladder, counts as none. So when its shape changes, change it and leave old copies to fail.
 
-## Testing it by hand
+### Testing it by hand
 
 In `pnpm dev` only, `?date=2028-02-29` opens that day's ladder. At the end, 展開新一日 goes to today's, as the day is not today. To play a finished day again, delete `jyutping-ladder:finished` from the browser's `localStorage`. To see 玩法 open by itself again, delete `jyutping-ladder:instructions-seen`.
 
 Also in `pnpm dev` only, a line under the board shows a shortest route from the last step to the target, such as 開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2. Follow it to finish in par, stray from it to finish in more steps, or step onto a rare syllable to see the route go round it. After two rare steps there may be no common way back, and the line says 由呢度冇常用路線.
 
-## Where each piece lives
+### Where each piece lives
 
 Most files are named after what they hold. These are the ones to know first:
 
@@ -141,7 +141,7 @@ Most files are named after what they hold. These are the ones to know first:
 - **What each move does** to the focus, the announcements and the timer is in `hooks/useLadderClimb.ts`. `LadderBoard.tsx` only draws the board.
 - **What is wrong with a scheduled day** is worked out in `src/scripts/update-ladders.ts`, and the contents test asks it.
 
-## Changing it
+### Changing it
 
 Run `pnpm test:contents` after any of these. If it names a day of the schedule, see [What can break a scheduled ladder](#what-can-break-a-scheduled-ladder).
 
