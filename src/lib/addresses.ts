@@ -71,6 +71,8 @@ export const dataAddresses = {
   acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
   // The start and target 粵拼Ladder gives each day
   ladderSchedule: `${DATA_DIRECTORY}/ladder-schedule.json`,
+  // The target 粵拼Wordle gives each day
+  wordleSchedule: `${DATA_DIRECTORY}/wordle-schedule.json`,
 };
 
 // Where the site leads readers on GitHub: the repository, the source of an

@@ -58,6 +58,8 @@ public/api/*
 !public/api/accepted-readings.json
 # Checked in, and extended by hand with `pnpm update:ladders`
 !public/api/ladder-schedule.json
+# Checked in, and extended by hand with `pnpm update:wordles`
+!public/api/wordle-schedule.json
 public/sitemap.xml
 public/_headers
 public/_redirects

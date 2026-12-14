@@ -1,0 +1,179 @@
+// @vitest-environment node
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
+import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
+import {
+  findWordleScheduleProblems,
+  getPreferredLength,
+  getWordleRunningLow,
+  main,
+  pickWordleTarget,
+  refreshWordleSchedule,
+} from './update-wordles';
+
+const tempDirs: string[] = [];
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const dir of tempDirs.splice(0)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('pickWordleTarget', () => {
+  const eligible = [
+    { character: '詩', syllable: 'si1' },
+    { character: '早', syllable: 'zou2' },
+    { character: '餐', syllable: 'caan1' },
+    { character: '薑', syllable: 'goeng1' },
+  ];
+
+  it('should prefer the weekday length when available', () => {
+    // 2026-12-14 is Monday → preferred length 3
+    expect(getPreferredLength('2026-12-14')).toBe(3);
+    expect(pickWordleTarget({}, '2026-12-14', eligible, () => 0)).toBe(
+      '詩 si1',
+    );
+  });
+
+  it('should fall back to another eligible length when preferred length is exhausted', () => {
+    const schedule: WordleSchedule = { '2026-12-07': '詩 si1' };
+    expect(pickWordleTarget(schedule, '2026-12-14', eligible, () => 0)).toBe(
+      '早 zou2',
+    );
+  });
+
+  it('should never repeat a syllable or reuse a character within 30 days', () => {
+    const sameChar = [
+      { character: '好', syllable: 'hou2' },
+      { character: '好', syllable: 'hou3' },
+      { character: '早', syllable: 'zou2' },
+    ];
+    const schedule: WordleSchedule = { '2026-12-10': '好 hou2' };
+
+    expect(pickWordleTarget(schedule, '2026-12-15', sameChar, () => 0)).toBe(
+      '早 zou2',
+    );
+  });
+});
+
+describe('findWordleScheduleProblems', () => {
+  const readings: AcceptedReadings = {
+    餐: ['caan1'],
+    唔: ['m4'],
+    硬: ['ngaang6'],
+  };
+
+  it('should report bad dates, bad format, disallowed lengths, and misreadings', () => {
+    const problems = findWordleScheduleProblems(
+      {
+        'not-a-day': '餐 caan1',
+        '2026-12-14': '餐',
+        '2026-12-15': '唔 m4',
+        '2026-12-16': '硬 ngaang6',
+        '2026-12-17': '餐 can1',
+        '2026-12-18': '餐 caan1',
+      },
+      readings,
+    );
+
+    expect(problems).toEqual([
+      'not-a-day: not a date',
+      '2026-12-14: "餐" is not a character and its syllable',
+      '2026-12-15: m4 has length 2, not 3 to 6',
+      '2026-12-16: ngaang6 has length 7, not 3 to 6',
+      '2026-12-17: 餐 does not read can1',
+    ]);
+  });
+});
+
+describe('getWordleRunningLow', () => {
+  it('should return nothing when at least 60 days remain', () => {
+    expect(
+      getWordleRunningLow({ '2027-02-12': '餐 caan1' }, '2026-12-14'),
+    ).toBeUndefined();
+  });
+
+  it('should warn when fewer than 60 days remain or when expired', () => {
+    expect(
+      getWordleRunningLow({ '2026-12-20': '餐 caan1' }, '2026-12-14'),
+    ).toContain('6 more days');
+    expect(
+      getWordleRunningLow({ '2026-12-10': '餐 caan1' }, '2026-12-14'),
+    ).toContain('ran out of puzzles');
+  });
+});
+
+describe('refreshWordleSchedule and main', () => {
+  const makeTableAndReadings = (count: number) => {
+    const table: LadderSyllables = {};
+    const readings: AcceptedReadings = {};
+    const initials = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k'];
+    const finals = ['aa', 'ai', 'au', 'am', 'an', 'ang', 'ei', 'ou'];
+    let i = 0;
+    for (const initial of initials) {
+      for (const final of finals) {
+        for (let tone = 1; tone <= 6; tone++) {
+          if (i >= count) break;
+          const syllable = `${initial}${final}${tone}`;
+          const character = String.fromCodePoint(0x4e00 + i);
+          table[syllable] = character;
+          readings[character] = [syllable];
+          i++;
+        }
+      }
+    }
+    return { table, readings };
+  };
+
+  it('should preserve a valid target for today and schedule a full year', () => {
+    const { table, readings } = makeTableAndReadings(400);
+    const todayChar = Object.values(table)[0]!;
+    const todaySyl = Object.keys(table)[0]!;
+    const existing: WordleSchedule = {
+      '2026-12-14': `${todayChar} ${todaySyl}`,
+    };
+
+    const refreshed = refreshWordleSchedule(
+      existing,
+      readings,
+      table,
+      () => 0,
+      '2026-12-14',
+    );
+
+    expect(Object.keys(refreshed)).toHaveLength(365);
+    expect(refreshed['2026-12-14']).toBe(`${todayChar} ${todaySyl}`);
+    expect(new Set(Object.values(refreshed)).size).toBe(365);
+  });
+
+  it('should write a schedule file through main', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wordle-schedule-'));
+    tempDirs.push(dir);
+    const { table, readings } = makeTableAndReadings(400);
+    const readingsPath = path.join(dir, 'accepted-readings.json');
+    const outputPath = path.join(dir, 'wordle-schedule.json');
+    fs.writeFileSync(readingsPath, JSON.stringify(readings), 'utf8');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    const exitCode = main({
+      readingsPath,
+      outputPath,
+      table,
+      today: '2026-12-14',
+      random: () => 0,
+    });
+
+    expect(exitCode).toBe(0);
+    const written = JSON.parse(
+      fs.readFileSync(outputPath, 'utf8'),
+    ) as WordleSchedule;
+    expect(Object.keys(written)).toHaveLength(365);
+    expect(findWordleScheduleProblems(written, readings)).toEqual([]);
+  });
+});

@@ -1,0 +1,48 @@
+// @vitest-environment node
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
+import {
+  findWordleScheduleProblems,
+  getWordleRunningLow,
+} from '@/scripts/update-wordles';
+
+const read = (name: string) =>
+  JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public/api', name), 'utf8'),
+  ) as unknown;
+
+describe('the schedule of 粵拼Wordle', () => {
+  const schedule = read('wordle-schedule.json') as WordleSchedule;
+  const readings = read('accepted-readings.json') as AcceptedReadings;
+
+  it('should give every day a valid target of length 3–6', () => {
+    expect(Object.keys(schedule).length).toBeGreaterThan(0);
+    expect(findWordleScheduleProblems(schedule, readings)).toEqual([]);
+  });
+
+  it('should miss no day, list them in order, and repeat no syllable', () => {
+    const days = Object.keys(schedule);
+    expect(
+      days.filter(
+        (day, index) => index > 0 && countDays(days[index - 1]!, day) !== 1,
+      ),
+    ).toEqual([]);
+
+    const syllables = Object.values(schedule).map(
+      (entry) => entry.split(' ')[1],
+    );
+    expect(new Set(syllables).size).toBe(syllables.length);
+  });
+
+  it('should say when few days are left', () => {
+    const warning = getWordleRunningLow(schedule, getDay(Date.now()));
+    if (warning) {
+      console.warn(warning);
+    }
+  });
+});
