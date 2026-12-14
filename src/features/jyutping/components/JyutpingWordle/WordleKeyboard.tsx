@@ -10,7 +10,6 @@ import { wordleStatusColours } from './wordleColours';
 
 type WordleKeyboardProps = {
   statuses: Record<string, TileStatus>;
-  disabled?: boolean;
   onKey: (key: string) => void;
   onBackspace: () => void;
   onSubmit: () => void;
@@ -37,7 +36,6 @@ const toneStatusLabels: Record<TileStatus, string> = {
 
 export const WordleKeyboard = ({
   statuses,
-  disabled = false,
   onKey,
   onBackspace,
   onSubmit,
@@ -73,11 +71,10 @@ export const WordleKeyboard = ({
       <button
         key={tone}
         type="button"
-        disabled={disabled}
         aria-label={label}
         onClick={(event) => handlePointerSafeClick(event, () => onKey(tone))}
         className={cn(
-          'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
+          'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
           status ? wordleStatusColours[status].key : defaultKeyClassName,
         )}
       >
@@ -109,7 +106,7 @@ export const WordleKeyboard = ({
       <button
         key={letter}
         type="button"
-        disabled={disabled || isUnused}
+        disabled={isUnused}
         aria-label={label}
         onClick={(event) => handlePointerSafeClick(event, () => onKey(letter))}
         className={cn(
@@ -119,7 +116,6 @@ export const WordleKeyboard = ({
             : status
               ? wordleStatusColours[status].key
               : defaultKeyClassName,
-          disabled && !isUnused && 'opacity-50',
         )}
       >
         {letter}
@@ -162,10 +158,9 @@ export const WordleKeyboard = ({
       <div className="flex w-full gap-0.5 sm:gap-1.5">
         <button
           type="button"
-          disabled={disabled}
           aria-label="提交"
           onClick={(event) => handlePointerSafeClick(event, onSubmit)}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none"
         >
           <IconCornerDownLeft className="size-4" aria-hidden />
           <span className="sr-only sm:not-sr-only sm:ms-1">提交</span>
@@ -173,11 +168,10 @@ export const WordleKeyboard = ({
         {ROW_3.map(renderLetterKey)}
         <button
           type="button"
-          disabled={disabled}
           aria-label="刪除"
           onClick={(event) => handlePointerSafeClick(event, onBackspace)}
           className={cn(
-            'focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
+            'focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
             defaultKeyClassName,
           )}
         >

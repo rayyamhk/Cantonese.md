@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
-import { createLadderMap } from './ladderMap';
+import { createLadderMap, getShownCharacter } from './ladderMap';
 
 const map = createLadderMap(mapReadings, mapSyllables);
 
@@ -29,5 +29,14 @@ describe('createLadderMap', () => {
     });
 
     expect(wrongMap.characters.has('tin1')).toBe(false);
+  });
+});
+
+describe('getShownCharacter', () => {
+  it('should return the shown character for common syllables and undefined for null, absent, or prototype keys', () => {
+    expect(getShownCharacter('maau1', mapSyllables)).toBe('貓');
+    expect(getShownCharacter('maau3', mapSyllables)).toBeUndefined();
+    expect(getShownCharacter('missing1', mapSyllables)).toBeUndefined();
+    expect(getShownCharacter('toString', mapSyllables)).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
 import type { WordleDictionary } from './jyutpingWordle';
-import type { LadderSyllables } from './ladderMap';
+import { getShownCharacter, type LadderSyllables } from './ladderMap';
 import { ladderSyllables } from './ladderSyllables';
 
 export type PreviewToneOption = {
@@ -25,13 +25,9 @@ export const getPreviewCharacter = (
   syllable: string,
   dictionary: WordleDictionary,
   table: LadderSyllables = ladderSyllables,
-): string | undefined => {
-  const curated = Object.hasOwn(table, syllable) ? table[syllable] : undefined;
-  if (curated) {
-    return curated;
-  }
-  return dictionary.syllableCharacters.get(syllable)?.[0];
-};
+): string | undefined =>
+  getShownCharacter(syllable, table) ??
+  dictionary.syllableCharacters.get(syllable)?.[0];
 
 // Two-stage live preview strictly derived from what the player has typed:
 // - Stage 1 (all letter slots filled, before tone): valid tones + characters

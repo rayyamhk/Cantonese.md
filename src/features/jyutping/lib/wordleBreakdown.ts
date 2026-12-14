@@ -12,7 +12,7 @@ import {
   type WordleDictionary,
   type WordleState,
 } from './jyutpingWordle';
-import type { LadderSyllables } from './ladderMap';
+import { getShownCharacter, type LadderSyllables } from './ladderMap';
 import { ladderSyllables } from './ladderSyllables';
 import { joinParts, splitSyllable } from './syllableParts';
 import type { WordleTarget } from './wordleSchedule';
@@ -76,9 +76,7 @@ export const getToneFamily = (
       continue;
     }
     const syllable = joinParts({ ...parts, tone });
-    const character = Object.hasOwn(table, syllable)
-      ? table[syllable]
-      : undefined;
+    const character = getShownCharacter(syllable, table);
     if (character) {
       family.push({ character, syllable });
     }
@@ -215,9 +213,7 @@ export const getWordleMinimalPairs = (
     if (pairs.length >= limit || seen.has(syllable)) {
       continue;
     }
-    const character = Object.hasOwn(table, syllable)
-      ? table[syllable]
-      : undefined;
+    const character = getShownCharacter(syllable, table);
     if (character) {
       seen.add(syllable);
       pairs.push({ character, syllable, label });

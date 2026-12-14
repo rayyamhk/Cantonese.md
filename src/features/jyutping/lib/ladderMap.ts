@@ -12,6 +12,14 @@ export type Rung = { character: string; syllable: string };
 // rare syllable, which no ladder or route goes through
 export type LadderSyllables = Record<string, string | null>;
 
+// The character shown for a syllable in the table, or undefined when rare
+// (null) or absent
+export const getShownCharacter = (
+  syllable: string,
+  table: LadderSyllables,
+): string | undefined =>
+  Object.hasOwn(table, syllable) ? (table[syllable] ?? undefined) : undefined;
+
 // Every syllable that some character reads, the syllables one part from each,
 // and the common ones with their characters
 export type LadderMap = {
