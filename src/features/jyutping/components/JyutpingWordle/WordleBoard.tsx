@@ -53,6 +53,33 @@ const tileStatusClassNames: Record<TileStatus, string> = {
     'border-zinc-500 bg-zinc-500 text-white dark:border-zinc-700 dark:bg-zinc-700',
 };
 
+const tileSizeClass = (targetLength: number) =>
+  targetLength >= 6
+    ? 'size-9 text-base min-[375px]:size-10 sm:size-12 sm:text-xl'
+    : targetLength === 5
+      ? 'size-10 text-lg min-[375px]:size-11 sm:size-12 sm:text-xl'
+      : 'size-11 text-lg sm:size-12 sm:text-xl';
+
+const tileStatusWords: Record<TileStatus, string> = {
+  correct: '啱位',
+  present: '喺入面但錯位',
+  absent: '唔喺入面',
+};
+
+const toneStatusWords: Record<TileStatus, string> = {
+  correct: '聲調啱',
+  present: '同組聲調',
+  absent: '唔係呢組聲調',
+};
+
+const describeTileAriaLabel = (tile: TileEvaluation) => {
+  if (tile.isTone && tile.toneGroup) {
+    const groupName = tile.toneGroup === 'yin' ? '陰調' : '陽調';
+    return `第 ${tile.char} 聲（${groupName}），${toneStatusWords[tile.status]}`;
+  }
+  return `${tile.char}，${tileStatusWords[tile.status]}`;
+};
+
 const isInteractiveTarget = (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -228,7 +255,7 @@ export const WordleBoard = ({
       <div
         role="group"
         aria-label={`粵拼Wordle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
-        className="flex flex-col gap-1.5 sm:gap-2"
+        className="flex flex-col gap-1 sm:gap-2"
       >
         {rows.map(({ rowIndex, submitted, isActive }) => {
           const rowDigraphs = submitted
@@ -236,12 +263,13 @@ export const WordleBoard = ({
             : isActive
               ? activeDigraphs
               : {};
+          const sizeClass = tileSizeClass(targetLength);
 
           return (
             <div
               key={isActive ? `active-${shakeCount}` : rowIndex}
               className={cn(
-                'flex items-center justify-center gap-1.5 sm:gap-2',
+                'flex items-center justify-center gap-1 sm:gap-2',
                 isActive && shakeCount > 0 && 'motion-safe:animate-shake',
               )}
             >
@@ -254,6 +282,7 @@ export const WordleBoard = ({
                     <SubmittedTile
                       key={colIndex}
                       tile={tile}
+                      sizeClass={sizeClass}
                       digraph={digraph}
                     />
                   );
@@ -263,6 +292,7 @@ export const WordleBoard = ({
                   <DraftTile
                     key={colIndex}
                     char={char}
+                    sizeClass={sizeClass}
                     isToneSlot={isToneSlot}
                     isActive={isActive && colIndex === draft.length}
                     digraph={char ? digraph : undefined}
@@ -379,16 +409,20 @@ const DigraphBar = ({
 
 const SubmittedTile = ({
   tile,
+  sizeClass,
   digraph,
 }: {
   tile: TileEvaluation;
+  sizeClass: string;
   digraph?: DigraphPosition;
 }) => {
   const toneLabel = tile.toneGroup ? TONE_GROUP_LABELS[tile.toneGroup] : '';
   return (
     <div
+      aria-label={describeTileAriaLabel(tile)}
       className={cn(
-        'relative flex size-11 items-center justify-center rounded-xl border-2 font-mono text-lg font-bold transition-colors select-none sm:size-12 sm:text-xl',
+        'relative flex items-center justify-center rounded-xl border-2 font-mono font-bold transition-colors select-none',
+        sizeClass,
         tileStatusClassNames[tile.status],
       )}
     >
@@ -397,7 +431,7 @@ const SubmittedTile = ({
       {tile.isTone && toneLabel && (
         <span
           aria-hidden
-          className="absolute right-1 bottom-0.5 font-sans text-[9px] leading-none font-medium text-white/85"
+          className="absolute right-0.5 bottom-0.5 font-sans text-[8px] leading-none font-medium text-white/85 sm:right-1 sm:text-[9px]"
         >
           {toneLabel}
         </span>
@@ -408,15 +442,23 @@ const SubmittedTile = ({
 
 type DraftTileProps = {
   char: string;
+  sizeClass: string;
   isToneSlot: boolean;
   isActive: boolean;
   digraph?: DigraphPosition;
 };
 
-const DraftTile = ({ char, isToneSlot, isActive, digraph }: DraftTileProps) => (
+const DraftTile = ({
+  char,
+  sizeClass,
+  isToneSlot,
+  isActive,
+  digraph,
+}: DraftTileProps) => (
   <div
     className={cn(
-      'relative flex size-11 items-center justify-center rounded-xl border-2 font-mono text-lg font-bold transition-colors select-none sm:size-12 sm:text-xl',
+      'relative flex items-center justify-center rounded-xl border-2 font-mono font-bold transition-colors select-none',
+      sizeClass,
       char
         ? 'border-foreground/50 bg-background text-foreground motion-safe:animate-pop'
         : isToneSlot

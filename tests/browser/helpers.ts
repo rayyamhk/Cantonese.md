@@ -44,6 +44,7 @@ export const open = async (page: Page, path: string) => {
 export const skipFirstVisits = (page: Page) =>
   page.addInitScript(() => {
     localStorage.setItem('jyutping-ladder:instructions-seen', '1');
+    localStorage.setItem('jyutping-wordle:instructions-seen', '1');
     localStorage.setItem('jyutping-practice:warm-up-offered', '1');
   });
 

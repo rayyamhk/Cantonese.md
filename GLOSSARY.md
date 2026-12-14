@@ -171,3 +171,11 @@ _Avoid_: Shown syllable, valid syllable
 **Rare syllable**:
 A syllable that some accepted reading reaches but that has no shown character. A reader may step onto one, but no ladder or route goes through it, and no ladder is given that a route through one would make shorter than par.
 _Avoid_: Hidden syllable, unknown syllable
+
+**Jyutping wordle**:
+The game at its own page, 粵拼Wordle at /jyutping/wordle, in which a reader has six guesses to spell the full Jyutping syllable (letters plus mandatory tone 1–6) of one daily character on a variable-length grid (3–6 slots). Every guess must match an accepted reading.
+_Avoid_: Wordle clone, spelling puzzle
+
+**Wordle schedule**:
+The character and syllable 粵拼Wordle gives each day, checked in a year at a time. Like the ladder schedule, a day begins at midnight in Hong Kong, and one past the end repeats the same date from an earlier year.
+_Avoid_: Word list, answer bank

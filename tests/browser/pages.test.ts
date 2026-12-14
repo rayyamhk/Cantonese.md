@@ -10,7 +10,7 @@ const entryFiles = fs
 const term = path.basename(entryFiles[0]!, '.md');
 
 const { home, aboutUs, contribute, jyutpingPractice } = addresses;
-const { jyutpingConverter, jyutpingLadder } = addresses;
+const { jyutpingConverter, jyutpingLadder, jyutpingWordle } = addresses;
 const list = addresses.idioms;
 const entry = addresses.idiom(term);
 
@@ -34,6 +34,11 @@ const pages = [
     name: 'Jyutping ladder page',
     path: jyutpingLadder.path,
     heading: '粵拼Ladder',
+  },
+  {
+    name: 'Jyutping wordle page',
+    path: jyutpingWordle.path,
+    heading: '粵拼Wordle',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
 ];

@@ -126,8 +126,8 @@ export const WordleKeyboard = ({
       className="flex w-full flex-col gap-1.5"
     >
       {/* Dedicated top tone row: 陰 1–3 | 陽 4–6 with 詩史試時市事 anchors */}
-      <div className="flex w-full items-center gap-1 sm:gap-1.5">
-        <div className="flex flex-1 gap-1 sm:gap-1.5">
+      <div className="flex w-full items-center gap-0.5 sm:gap-1.5">
+        <div className="flex flex-1 gap-0.5 sm:gap-1.5">
           {yinTones.map(renderToneKey)}
         </div>
         <span
@@ -135,23 +135,23 @@ export const WordleKeyboard = ({
           className="bg-border mx-0.5 h-7 w-px shrink-0"
           title="陰調（1–3）｜陽調（4–6）"
         />
-        <div className="flex flex-1 gap-1 sm:gap-1.5">
+        <div className="flex flex-1 gap-0.5 sm:gap-1.5">
           {yangTones.map(renderToneKey)}
         </div>
       </div>
 
       {/* QWERTY Row 1 */}
-      <div className="flex w-full gap-1 sm:gap-1.5">
+      <div className="flex w-full gap-0.5 sm:gap-1.5">
         {ROW_1.map(renderLetterKey)}
       </div>
 
       {/* QWERTY Row 2 */}
-      <div className="flex w-full gap-1 px-2.5 sm:gap-1.5 sm:px-4">
+      <div className="flex w-full gap-0.5 px-2 sm:gap-1.5 sm:px-4">
         {ROW_2.map(renderLetterKey)}
       </div>
 
       {/* QWERTY Row 3 + Enter / Backspace */}
-      <div className="flex w-full gap-1 sm:gap-1.5">
+      <div className="flex w-full gap-0.5 sm:gap-1.5">
         <button
           type="button"
           disabled={disabled}
