@@ -272,4 +272,21 @@ describe('JyutpingWordle', () => {
     expect(screen.getByText('估中咗！用咗 1 / 6 次')).toHaveFocus();
     vi.useRealTimers();
   });
+
+  it('should throw confetti when winning, but not when reloading a game already won', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await user.keyboard('caan1{Enter}');
+    expect(container.querySelector('[data-confetti="true"]')).not.toBeNull();
+
+    // Reloading the already-won puzzle must not replay confetti
+    unmount();
+    const reloaded = render(<JyutpingWordle />);
+    expect(await reloaded.findByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(
+      reloaded.container.querySelector('[data-confetti="true"]'),
+    ).toBeNull();
+  });
 });

@@ -364,4 +364,61 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should show the loss panel, X/6 share text, and persist the loss across reload after six wrong guesses', async ({
+    page,
+    problems,
+  }) => {
+    await skipFirstVisits(page);
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({
+        json: {
+          餐: ['caan1'],
+          產: ['caan2'],
+          燦: ['caan3'],
+          殘: ['caan4'],
+          棧: ['caan6'],
+          山: ['saan1'],
+          散: ['saan2'],
+        },
+      }),
+    );
+
+    await open(page, addresses.jyutpingWordle.path);
+
+    for (const guess of [
+      'saan1',
+      'saan2',
+      'caan2',
+      'caan3',
+      'caan4',
+      'caan6',
+    ]) {
+      await page.keyboard.type(guess);
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(page.getByText('差少少，聽日再挑戰！')).toBeVisible();
+    await expect(page.getByText('餐', { exact: true })).toBeVisible();
+    await expect(page.getByText('caan1', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-confetti="true"]')).toHaveCount(0);
+
+    await stubSharing(page);
+    await page.getByRole('button', { name: '分享成績' }).click();
+    const shared = await getShared(page);
+    expect(shared).toContain('X/6');
+    expect(shared).not.toContain('餐');
+    expect(shared).not.toContain('caan1');
+
+    // Reloading still shows the loss panel
+    await page.reload();
+    await expect(page.getByText('差少少，聽日再挑戰！')).toBeVisible();
+    await expect(page.getByText('餐', { exact: true })).toBeVisible();
+
+    expect(problems).toEqual([]);
+  });
 });

@@ -47,6 +47,8 @@ export const WordleEnd = ({
   const homophones = getWordleHomophones(target, dictionary);
   const toneFamily = getToneFamily(target);
   const minimalPairs = getWordleMinimalPairs(target);
+  const hasBreakdown =
+    homophones.length > 1 || toneFamily.length > 0 || minimalPairs.length > 0;
   const shareText = getWordleShareText(day, state);
 
   const share = async () => {
@@ -90,81 +92,83 @@ export const WordleEnd = ({
       </div>
 
       {/* Learning breakdown: homophones, tone family, minimal pairs */}
-      <div className="bg-muted/35 flex w-full flex-col gap-3 rounded-2xl p-3.5 text-left text-sm">
-        {homophones.length > 1 && (
-          <div className="flex flex-col gap-1">
-            <Typography
-              variant="caption"
-              className="text-muted-foreground font-medium"
-            >
-              同音字（{target.syllable}）
-            </Typography>
-            <div className="flex flex-wrap gap-1.5">
-              {homophones.map((ch, index) => (
-                <span
-                  key={ch}
-                  className={
-                    index === 0
-                      ? 'bg-primary text-primary-foreground rounded-md px-2 py-0.5 font-semibold'
-                      : 'bg-background border-border rounded-md border px-2 py-0.5'
-                  }
-                >
-                  {ch}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {toneFamily.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <Typography
-              variant="caption"
-              className="text-muted-foreground font-medium"
-            >
-              同音唔同調
-            </Typography>
-            <div className="flex flex-wrap gap-1.5">
-              {toneFamily.map(({ character, syllable }) => (
-                <span
-                  key={syllable}
-                  className="bg-background border-border inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs"
-                >
-                  <span className="text-sm font-medium">{character}</span>
-                  <span className="text-muted-foreground font-mono">
-                    {syllable}
+      {hasBreakdown && (
+        <div className="bg-muted/35 flex w-full flex-col gap-3 rounded-2xl p-3.5 text-left text-sm">
+          {homophones.length > 1 && (
+            <div className="flex flex-col gap-1">
+              <Typography
+                variant="caption"
+                className="text-muted-foreground font-medium"
+              >
+                同音字（{target.syllable}）
+              </Typography>
+              <div className="flex flex-wrap gap-1.5">
+                {homophones.map((ch, index) => (
+                  <span
+                    key={ch}
+                    className={
+                      index === 0
+                        ? 'bg-primary text-primary-foreground rounded-md px-2 py-0.5 font-semibold'
+                        : 'bg-background border-border rounded-md border px-2 py-0.5'
+                    }
+                  >
+                    {ch}
                   </span>
-                </span>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {minimalPairs.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <Typography
-              variant="caption"
-              className="text-muted-foreground font-medium"
-            >
-              易撈亂對比
-            </Typography>
-            <div className="flex flex-wrap gap-1.5">
-              {minimalPairs.map(({ character, syllable, label }) => (
-                <span
-                  key={syllable}
-                  className="bg-background border-border inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs"
-                >
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="text-sm font-medium">{character}</span>
-                  <span className="text-muted-foreground font-mono">
-                    {syllable}
+          {toneFamily.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <Typography
+                variant="caption"
+                className="text-muted-foreground font-medium"
+              >
+                同音唔同調
+              </Typography>
+              <div className="flex flex-wrap gap-1.5">
+                {toneFamily.map(({ character, syllable }) => (
+                  <span
+                    key={syllable}
+                    className="bg-background border-border inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs"
+                  >
+                    <span className="text-sm font-medium">{character}</span>
+                    <span className="text-muted-foreground font-mono">
+                      {syllable}
+                    </span>
                   </span>
-                </span>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+
+          {minimalPairs.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <Typography
+                variant="caption"
+                className="text-muted-foreground font-medium"
+              >
+                易撈亂對比
+              </Typography>
+              <div className="flex flex-wrap gap-1.5">
+                {minimalPairs.map(({ character, syllable, label }) => (
+                  <span
+                    key={syllable}
+                    className="bg-background border-border inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs"
+                  >
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="text-sm font-medium">{character}</span>
+                    <span className="text-muted-foreground font-mono">
+                      {syllable}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {canShare ? (
         <Button {...shareProps} onClick={share}>

@@ -44,4 +44,22 @@ describe('WordleEnd', () => {
     await user.click(screen.getByRole('button', { name: '分享成績' }));
     expect(onAnnounce).toHaveBeenCalled();
   });
+
+  it('should omit the breakdown box when a target has no homophones, tone family, or minimal pairs', () => {
+    const dict = buildWordleDictionary({ 啲: ['di1'] });
+    const target = { character: '啲', syllable: 'di1' };
+    const won = submitGuess(createWordle(target), 'di1', dict).state;
+
+    const { container } = render(
+      <WordleEnd
+        day="2027-02-08"
+        state={won}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(container.querySelector('.bg-muted\\/35')).toBeNull();
+  });
 });

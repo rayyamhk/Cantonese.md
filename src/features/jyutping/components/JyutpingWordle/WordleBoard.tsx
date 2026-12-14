@@ -241,7 +241,7 @@ export const WordleBoard = ({
 
   return (
     <Card className="relative mx-auto flex w-full max-w-md flex-col items-center gap-4 px-3 py-5 sm:px-5 sm:py-6">
-      {state.status === 'won' && <Confetti />}
+      {state.status === 'won' && !wasOver && <Confetti />}
 
       {/* Grid of 6 guesses × variable syllable length */}
       <div
