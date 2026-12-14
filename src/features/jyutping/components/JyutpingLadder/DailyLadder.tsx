@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { getFirstDay } from '@/features/jyutping/lib/dailySchedule';
 import {
   getFinished,
   saveFinished,
@@ -17,22 +18,10 @@ import {
   type DailyClimb,
   getDay,
   getScheduledEnds,
-  isDay,
   type LadderSchedule,
 } from '@/features/jyutping/lib/ladderSchedule';
 import { LadderBoard } from './LadderBoard';
 import { NextLadder } from './NextLadder';
-
-// The day to open with: today or, in pnpm dev only, the one in ?date=
-const getFirstDay = () => {
-  if (process.env.NODE_ENV === 'development') {
-    const day = new URLSearchParams(location.search).get('date');
-    if (day && isDay(day)) {
-      return day;
-    }
-  }
-  return getDay(Date.now());
-};
 
 type DailyLadderProps = {
   map: LadderMap;

@@ -3,8 +3,19 @@
 // from today, so every reader gets the same ladder on the same day. A day is
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
+import {
+  addDays,
+  countDays,
+  getDay,
+  getDayEnd,
+  getDayNumber,
+  getScheduledEntry,
+  isDay,
+} from './dailySchedule';
 import type { Ladder } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
+
+export { addDays, countDays, getDay, getDayEnd, getDayNumber, isDay };
 
 // Each day's start and target, as a character and its syllable: 貓 maau1. The
 // syllable says which reading is meant, and keeps the day as it is when the
@@ -20,35 +31,6 @@ export type DailyClimb = {
 
 // One that is over, done or given up
 export type FinishedClimb = Required<DailyClimb>;
-
-const DAY = 24 * 60 * 60 * 1000;
-// Hong Kong has no summer time
-const HONG_KONG_OFFSET = 8 * 60 * 60 * 1000;
-
-// The day in Hong Kong at a time from Date.now
-export const getDay = (time: number) =>
-  new Date(time + HONG_KONG_OFFSET).toISOString().slice(0, 10);
-
-// When a day ends and the next begins
-export const getDayEnd = (day: string) =>
-  Date.parse(day) - HONG_KONG_OFFSET + DAY;
-
-export const addDays = (day: string, count: number) =>
-  new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
-
-export const isDay = (text: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(text) &&
-  !Number.isNaN(Date.parse(text)) &&
-  addDays(text, 0) === text;
-
-export const countDays = (from: string, to: string) =>
-  (Date.parse(to) - Date.parse(from)) / DAY;
-
-const getYear = (day: string) => Number(day.slice(0, 4));
-
-// The number of the day's ladder, which is 1 each 1 January
-export const getDayNumber = (day: string) =>
-  countDays(`${day.slice(0, 4)}-01-01`, day) + 1;
 
 export const formatRung = ({ character, syllable }: Rung) =>
   `${character} ${syllable}`;
@@ -66,18 +48,10 @@ export const getScheduledEnds = (
   schedule: LadderSchedule,
   day: string,
 ): [start: Rung, target: Rung] | undefined => {
-  const first = Object.keys(schedule).sort()[0];
-  if (first === undefined) {
+  const entry = getScheduledEntry(schedule, day);
+  if (!entry) {
     return undefined;
   }
-  const date = day.slice(4); // Such as -12-11
-  let scheduled = first;
-  for (let year = getYear(day); year >= getYear(first); year--) {
-    if (Object.hasOwn(schedule, `${year}${date}`)) {
-      scheduled = `${year}${date}`;
-      break;
-    }
-  }
-  const [start, target] = schedule[scheduled]!;
+  const [start, target] = entry;
   return [parseRung(start), parseRung(target)];
 };

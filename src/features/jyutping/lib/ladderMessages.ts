@@ -4,10 +4,12 @@
 
 import { githubAddresses } from '@/lib/addresses';
 import { findMistakes } from './commonMistakes';
+import { describeCountdown, describeDate } from './dailySchedule';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
-import { getDayNumber } from './ladderSchedule';
 import type { Change, Part } from './syllableParts';
+
+export { describeCountdown, describeDate };
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',
@@ -72,26 +74,6 @@ const splitTime = (time: number) => {
 export const describeTime = (time: number) => {
   const { minutes, seconds } = splitTime(time);
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
-};
-
-// How long until the next ladder. A second under way counts as whole, so that
-// it never reads 00:00:00.
-export const describeCountdown = (time: number) => {
-  const seconds = Math.ceil(time / 1000);
-  const left = [
-    Math.floor(seconds / 3600),
-    Math.floor(seconds / 60) % 60,
-    seconds % 60,
-  ]
-    .map((part) => String(part).padStart(2, '0'))
-    .join(':');
-  return `下一條題目會喺${left}後出現`;
-};
-
-// Such as 第 345 題・2026年12月11日
-export const describeDate = (day: string) => {
-  const [year, month, date] = day.split('-').map(Number);
-  return `第 ${getDayNumber(day)} 題・${year}年${month}月${date}日`;
 };
 
 // Such as 第 345 題・2026年12月11日・難度：4 步
