@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
 import {
   type TileStatus,
@@ -44,6 +45,19 @@ export const WordleKeyboard = ({
   const yinTones = TONE_ANCHORS.slice(0, 3);
   const yangTones = TONE_ANCHORS.slice(3, 6);
 
+  // Pointer clicks (detail > 0) clear focus after activating the key so a
+  // physical Enter right after submits the guess instead of repeating that key.
+  // Keyboard Tab + Enter/Space sends detail === 0 and keeps focus on the key.
+  const handlePointerSafeClick = (
+    event: MouseEvent<HTMLButtonElement>,
+    action: () => void,
+  ) => {
+    if (event.detail > 0) {
+      event.currentTarget.blur();
+    }
+    action();
+  };
+
   const renderToneKey = ({
     tone,
     character,
@@ -61,7 +75,7 @@ export const WordleKeyboard = ({
         type="button"
         disabled={disabled}
         aria-label={label}
-        onClick={() => onKey(tone)}
+        onClick={(event) => handlePointerSafeClick(event, () => onKey(tone))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
           status ? wordleStatusColours[status].key : defaultKeyClassName,
@@ -97,7 +111,7 @@ export const WordleKeyboard = ({
         type="button"
         disabled={disabled || isUnused}
         aria-label={label}
-        onClick={() => onKey(letter)}
+        onClick={(event) => handlePointerSafeClick(event, () => onKey(letter))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
           isUnused
@@ -150,7 +164,7 @@ export const WordleKeyboard = ({
           type="button"
           disabled={disabled}
           aria-label="提交"
-          onClick={onSubmit}
+          onClick={(event) => handlePointerSafeClick(event, onSubmit)}
           className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
         >
           <IconCornerDownLeft className="size-4" aria-hidden />
@@ -161,7 +175,7 @@ export const WordleKeyboard = ({
           type="button"
           disabled={disabled}
           aria-label="刪除"
-          onClick={onBackspace}
+          onClick={(event) => handlePointerSafeClick(event, onBackspace)}
           className={cn(
             'focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
             defaultKeyClassName,

@@ -55,6 +55,14 @@ const isInteractiveTarget = (target: EventTarget | null) => {
   );
 };
 
+const isActivatableTarget = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  Boolean(
+    target.closest(
+      'a[href], button, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]',
+    ),
+  );
+
 export const WordleBoard = ({
   day,
   initialState,
@@ -174,7 +182,13 @@ export const WordleBoard = ({
     }
 
     if (event.key === 'Enter') {
+      if (isActivatableTarget(event.target)) {
+        return;
+      }
       event.preventDefault();
+      if (event.repeat) {
+        return;
+      }
       handleSubmit();
     } else if (event.key === 'Backspace') {
       event.preventDefault();

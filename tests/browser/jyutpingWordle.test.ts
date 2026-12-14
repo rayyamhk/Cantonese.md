@@ -287,4 +287,81 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should let Enter work on header links, 點樣玩, Tab-focused keys, clicked keys, and held Enter', async ({
+    page,
+    problems,
+  }) => {
+    await skipFirstVisits(page);
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({
+        json: {
+          餐: ['caan1'],
+          山: ['saan1'],
+        },
+      }),
+    );
+
+    // 1. Desktop viewport so header's 關於我哋 link is directly visible
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, addresses.jyutpingWordle.path);
+
+    // Enter on focused 點樣玩 opens 玩法 dialog and does not submit an empty guess
+    const helpButton = page.getByRole('button', { name: '點樣玩' });
+    await helpButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: '玩法（1 / 2）' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: '直接開始' }).click();
+    await expect(page.getByRole('status')).toHaveText('');
+    await expect(page.getByText(/未打完/)).toHaveCount(0);
+
+    // Enter on focused header link 關於我哋 navigates instead of submitting
+    const aboutLink = page
+      .getByRole('banner')
+      .getByRole('link', { name: '關於我哋' });
+    await aboutLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(addresses.aboutUs.path);
+
+    // Return to Wordle
+    await open(page, addresses.jyutpingWordle.path);
+
+    // 2. Reaching an on-screen key by keyboard focus (Tab) lets Enter/Space press it
+    const keyS = page.getByRole('button', { name: 's', exact: true });
+    await keyS.focus();
+    await page.keyboard.press('Enter');
+    const keyA = page.getByRole('button', { name: 'a', exact: true });
+    await keyA.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    // Finish typing 'n' and '1' by clicking on-screen keys
+    await page.getByRole('button', { name: 'n', exact: true }).click();
+    await page.getByRole('button', { name: '第 1 聲（詩，陰調）' }).click();
+    await expect(page.getByLabel('拼字預覽：山 saan1')).toBeVisible();
+
+    // 3. After clicking an on-screen key, physical Enter submits the guess (not re-typing key 1)
+    //    AND holding Enter (repeat events) submits once without an empty-row error
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          repeat: true,
+          bubbles: true,
+        }),
+      );
+    });
+    await expect(
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+    ).toBeVisible();
+    await expect(page.getByText(/未打完/)).toHaveCount(0);
+
+    expect(problems).toEqual([]);
+  });
 });
