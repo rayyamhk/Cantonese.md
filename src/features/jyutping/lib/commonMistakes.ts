@@ -135,6 +135,55 @@ const puffPairs = Object.fromEntries(
   ]),
 );
 
+const LONG_A = /^aa(?=.)/;
+const SHORT_A = /^a(?=[^a])/;
+
+// Swaps long aa ↔ short a in a final that has a coda (such as aan ↔ an)
+export const swapVowelLength = (final: string): string | undefined =>
+  LONG_A.test(final)
+    ? final.replace(LONG_A, 'a')
+    : SHORT_A.test(final)
+      ? final.replace(SHORT_A, 'aa')
+      : undefined;
+
+const NL_INITIAL_PAIR = ['n', 'l'] as const;
+
+const MANDARIN_CODA_PAIR = ['m', 'n'] as const;
+
+const LAZY_CODA_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['ng', 'n'],
+  ['k', 't'],
+];
+
+const ONE_WAY_CONFUSABLE_FINALS: ReadonlyArray<readonly [string, string]> = [
+  ['eoi', 'ui'],
+  ['eon', 'un'],
+  ['eot', 'ut'],
+  ['au', 'ou'], // As in pinyin, such as shou for 手
+];
+
+const TWO_WAY_CONFUSABLE_FINALS: ReadonlyArray<readonly [string, string]> = [
+  ['ung', 'ong'],
+  ['ing', 'eng'],
+  ['ik', 'ek'],
+];
+
+// Sound contrast pairs that commonMistakes already knows, exported so other
+// code (such as 粵拼Wordle's minimal pairs) does not keep a second list.
+export const SOUND_CONTRASTS = {
+  aspiration: Object.entries(PUFFS) as ReadonlyArray<readonly [string, string]>,
+  nl: [NL_INITIAL_PAIR] as ReadonlyArray<readonly [string, string]>,
+  codas: [
+    LAZY_CODA_PAIRS[0]!,
+    MANDARIN_CODA_PAIR,
+    LAZY_CODA_PAIRS[1]!,
+  ] as ReadonlyArray<readonly [string, string]>,
+  finals: [
+    ...ONE_WAY_CONFUSABLE_FINALS,
+    ...TWO_WAY_CONFUSABLE_FINALS,
+  ] as ReadonlyArray<readonly [string, string]>,
+} as const;
+
 // Finals that people write as one another, each with a character everyone knows
 const SOUNDS: Record<string, string> = {
   eoi: '水',
@@ -219,8 +268,8 @@ const letterRules: Rule[] = [
   {
     kind: 'spelling',
     makeWrong: (right) => [
-      ...swapInFinal(/^aa(?=.)/, ['a'])(right),
-      ...swapInFinal(/^a(?=[^a])/, ['aa'])(right),
+      ...swapInFinal(LONG_A, ['a'])(right),
+      ...swapInFinal(SHORT_A, ['aa'])(right),
     ],
     explain: () => 'aa 長（三），a 短（心）。',
     isMisread: true,
@@ -237,11 +286,15 @@ const letterRules: Rule[] = [
   },
   {
     kind: 'spelling',
-    makeWrong: swapFinal({
-      ...{ eoi: 'ui', eon: 'un', eot: 'ut' },
-      ...{ ung: 'ong', ong: 'ung', ing: 'eng', eng: 'ing', ik: 'ek', ek: 'ik' },
-      au: 'ou', // As in pinyin, such as shou for 手
-    }),
+    makeWrong: swapFinal(
+      Object.fromEntries([
+        ...ONE_WAY_CONFUSABLE_FINALS,
+        ...TWO_WAY_CONFUSABLE_FINALS.flatMap(([a, b]) => [
+          [a, b],
+          [b, a],
+        ]),
+      ]),
+    ),
     explain: tellApart,
     isMisread: true,
   },
@@ -334,7 +387,7 @@ const letterRules: Rule[] = [
   {
     // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
     kind: 'spelling',
-    makeWrong: swapEnding('m', 'n'),
+    makeWrong: swapEnding(...MANDARIN_CODA_PAIR),
     explain: () => '收 m 要合埋嘴（三），收 n 唔使（山）。',
   },
   {
@@ -365,7 +418,10 @@ const letterRules: Rule[] = [
   // Those who can't tell n from l also write n for l.
   {
     kind: 'sound',
-    makeWrong: swapInitial({ n: ['l'], l: ['n'] }),
+    makeWrong: swapInitial({
+      [NL_INITIAL_PAIR[0]]: [NL_INITIAL_PAIR[1]],
+      [NL_INITIAL_PAIR[1]]: [NL_INITIAL_PAIR[0]],
+    }),
     explain: saidAs,
   },
   {
@@ -395,12 +451,11 @@ const letterRules: Rule[] = [
   },
   {
     kind: 'sound',
-    makeWrong: (right) => [
-      ...swapEnding('ng', 'n')(right),
-      ...swapEnding('n', 'ng')(right),
-      ...swapEnding('k', 't')(right),
-      ...swapEnding('t', 'k')(right),
-    ],
+    makeWrong: (right) =>
+      LAZY_CODA_PAIRS.flatMap(([a, b]) => [
+        ...swapEnding(a, b)(right),
+        ...swapEnding(b, a)(right),
+      ]),
     explain: saidAs,
   },
 ];

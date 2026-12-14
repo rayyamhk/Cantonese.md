@@ -4,6 +4,7 @@
 
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
+import { SOUND_CONTRASTS, swapVowelLength } from './commonMistakes';
 import { describeDate } from './dailySchedule';
 import {
   type TileStatus,
@@ -85,54 +86,61 @@ export const getToneFamily = (
   return family;
 };
 
-const ASPIRATION_PARTNERS: Record<string, string> = {
-  b: 'p',
-  p: 'b',
-  d: 't',
-  t: 'd',
-  g: 'k',
-  k: 'g',
-  gw: 'kw',
-  kw: 'gw',
-  z: 'c',
-  c: 'z',
-};
+const toPartnerMap = (
+  pairs: ReadonlyArray<readonly [string, string]>,
+): Record<string, string> =>
+  Object.fromEntries(
+    pairs.flatMap(([a, b]) => [
+      [a, b],
+      [b, a],
+    ]),
+  );
 
-const CODA_SWAPS: Array<[string, string]> = [
-  ['ng', 'n'],
-  ['n', 'ng'],
-  ['n', 'm'],
-  ['m', 'n'],
-  ['k', 't'],
-  ['t', 'k'],
+const ASPIRATION_PARTNERS = toPartnerMap(SOUND_CONTRASTS.aspiration);
+const NL_PARTNERS = toPartnerMap(SOUND_CONTRASTS.nl);
+
+// Extra contrasts useful to teach in 粵拼Wordle that are not common spelling
+// or 懶音 mistakes in commonMistakes.ts (adding them there would change
+// 粵拼練習's mistake checks).
+const TEACHING_CODA_CONTRASTS: ReadonlyArray<readonly [string, string]> = [
   ['t', 'p'],
-  ['p', 't'],
 ];
 
-const NL_PARTNERS: Record<string, string> = {
-  n: 'l',
-  l: 'n',
-};
+const CODA_SWAPS: Array<[string, string]> = [
+  ...SOUND_CONTRASTS.codas,
+  ...TEACHING_CODA_CONTRASTS,
+].flatMap(([a, b]): Array<[string, string]> => [
+  [a, b],
+  [b, a],
+]);
 
-// Confusable Cantonese finals (mirroring commonMistakes.ts)
-const FINAL_CONTRASTS: Record<string, readonly string[]> = {
+const TEACHING_FINAL_CONTRASTS: Record<string, readonly string[]> = {
   oeng: ['ong', 'ung', 'eng'],
   oek: ['ok', 'ek'],
-  ung: ['ong'],
-  ong: ['ung', 'oeng'],
-  ing: ['eng'],
-  eng: ['ing', 'oeng'],
-  ik: ['ek'],
-  ek: ['ik', 'oek'],
-  eoi: ['ui'],
-  ui: ['eoi'],
-  eon: ['un'],
-  un: ['eon'],
-  eot: ['ut'],
-  ut: ['eot'],
-  au: ['ou'],
-  ou: ['au'],
+  ong: ['oeng'],
+  eng: ['oeng'],
+  ek: ['oek'],
 };
+
+const FINAL_CONTRASTS: Record<string, string[]> = (() => {
+  const map: Record<string, string[]> = {};
+  const add = (from: string, to: string) => {
+    map[from] ??= [];
+    if (!map[from].includes(to)) {
+      map[from].push(to);
+    }
+  };
+  for (const [a, b] of SOUND_CONTRASTS.finals) {
+    add(a, b);
+    add(b, a);
+  }
+  for (const [from, extras] of Object.entries(TEACHING_FINAL_CONTRASTS)) {
+    for (const to of extras) {
+      add(from, to);
+    }
+  }
+  return map;
+})();
 
 const swapFinalCoda = (final: string, from: string, to: string) => {
   if (from === 'n' && final.endsWith('ng')) {
@@ -155,20 +163,10 @@ export const getWordleMinimalPairs = (
   const candidates: Array<{ syllable: string; label: string }> = [];
 
   // 1. Vowel length contrast (aa ↔ a)
-  if (/^aa.+/.test(parts.final)) {
+  const swappedVowel = swapVowelLength(parts.final);
+  if (swappedVowel) {
     candidates.push({
-      syllable: joinParts({
-        ...parts,
-        final: parts.final.replace(/^aa/, 'a'),
-      }),
-      label: '長短元音',
-    });
-  } else if (/^a[^a]/.test(parts.final)) {
-    candidates.push({
-      syllable: joinParts({
-        ...parts,
-        final: parts.final.replace(/^a/, 'aa'),
-      }),
+      syllable: joinParts({ ...parts, final: swappedVowel }),
       label: '長短元音',
     });
   }
