@@ -13,6 +13,9 @@ import {
 test.describe('jyutping practice', () => {
   const practicePath = addresses.jyutpingPractice.path;
 
+  // Why a test does not run on the phone as well, where it would do the same
+  const ownWidth = 'sets its own width';
+
   test.beforeEach(async ({ page }) => {
     await skipFirstVisits(page);
   });
@@ -261,7 +264,10 @@ test.describe('jyutping practice', () => {
   ] as const) {
     test(`should fit a full 錯題庫 and 「${note}」 on the narrowest phone`, async ({
       page,
+      isMobile,
     }) => {
+      test.skip(isMobile, ownWidth);
+
       await page.setViewportSize({ width: 320, height: 800 });
       await serveLongestPhrases(page);
       await page.addInitScript(
@@ -308,7 +314,10 @@ test.describe('jyutping practice', () => {
 
   test('should fit the switch with 3 digits on the narrowest phone', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     await page.setViewportSize({ width: 320, height: 800 });
     await page.addInitScript(
       (bank) => localStorage.setItem('jyutping-mistakes', bank),
@@ -331,6 +340,8 @@ test.describe('jyutping practice', () => {
   });
 
   test.describe('the warm-up', () => {
+    test.skip(({ isMobile }) => isMobile, ownWidth);
+
     const surnames = Object.values(lessons)
       .flat()
       .flatMap(({ surnames }) => surnames);
@@ -568,7 +579,10 @@ test.describe('jyutping practice', () => {
   ].flatMap((width) => explained.map((each) => [width, each] as const))) {
     test(`should explain ${name} in place of the buttons, ${width} pixels wide`, async ({
       page,
+      isMobile,
     }) => {
+      test.skip(isMobile, ownWidth);
+
       await page.setViewportSize({ width, height: 800 });
       await servePhrase(page, text, jyutping);
       await open(page, practicePath);
@@ -607,7 +621,10 @@ test.describe('jyutping practice', () => {
   for (const width of [1280, 320]) {
     test(`should show the longest meaning below the rest, ${width} pixels wide`, async ({
       page,
+      isMobile,
     }) => {
+      test.skip(isMobile, ownWidth);
+
       const { explanation } = idioms.reduce((longest, idiom) =>
         idiom.explanation.length > longest.explanation.length ? idiom : longest,
       );
@@ -649,7 +666,10 @@ test.describe('jyutping practice', () => {
 
     test(`should grow to show every explanation, ${width} pixels wide`, async ({
       page,
+      isMobile,
     }) => {
+      test.skip(isMobile, ownWidth);
+
       await page.setViewportSize({ width, height: 800 });
       await servePhrase(page, '豬入水花', 'zyu1 jap6 seoi2 faa1');
       await open(page, practicePath);
@@ -764,7 +784,10 @@ test.describe('jyutping practice', () => {
 
   test('should keep a phrase that fits still, in the middle of the row', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     const syllables = await openLongest(page, 1280);
     const phraseOffCentre = () =>
       getRow(page).evaluate((row) => {
@@ -789,7 +812,10 @@ test.describe('jyutping practice', () => {
 
   test('should keep a phrase of 4 characters still on most phones', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     await page.setViewportSize({ width: 360, height: 800 });
     await servePhrases(page, (length) => length === 4);
     await open(page, practicePath);
@@ -800,7 +826,10 @@ test.describe('jyutping practice', () => {
 
   test('should scroll a phrase too long for the row to the character being typed', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     const syllables = await openLongest(page, 320);
     const middle = Math.floor(syllables.length / 2);
 
@@ -842,7 +871,10 @@ test.describe('jyutping practice', () => {
 
   test('should fade the row only on the side with more characters', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     const syllables = await openLongest(page, 320);
 
     await expect
@@ -877,7 +909,10 @@ test.describe('jyutping practice', () => {
 
   test('should jump to the character being typed with reduce motion', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, ownWidth);
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const syllables = await openLongest(page, 320);
     const middle = Math.floor(syllables.length / 2);
@@ -945,6 +980,8 @@ test.describe('jyutping practice', () => {
   // The tones across the top; below, the initials beside the finals, wider
   // than they. Too narrow for both, the three stack, the tones first.
   test.describe('the reference, by the width of the screen', () => {
+    test.skip(({ isMobile }) => isMobile, ownWidth);
+
     const getBoxes = async (page: Page) => {
       const reference = getReference(page);
       const parts = [

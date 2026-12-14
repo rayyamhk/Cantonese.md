@@ -146,7 +146,10 @@ test.describe('guessing game', () => {
   for (const width of [null, 320]) {
     test(`should play a mistake from 錯題庫 until it is empty, without moving the cards below, ${width ? `${width} pixels wide` : 'as wide as usual'}`, async ({
       page,
+      isMobile,
     }) => {
+      test.skip(isMobile && width !== null, 'a phone is as narrow already');
+
       if (width) {
         await page.setViewportSize({ width, height: 800 });
       }

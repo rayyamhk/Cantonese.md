@@ -164,7 +164,12 @@ test.describe('jyutping ladder', () => {
     expect(problems).toEqual([]);
   });
 
-  test('should play a ladder with the keyboard alone', async ({ page }) => {
+  test('should play a ladder with the keyboard alone', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+
     await serveLadder(page);
     await open(page, addresses.jyutpingLadder.path);
     await expect(getRows(page)).toHaveCount(3);
