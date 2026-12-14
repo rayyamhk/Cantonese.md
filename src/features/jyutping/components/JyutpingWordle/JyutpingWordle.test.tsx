@@ -1,22 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import { getDay } from '@/features/jyutping/lib/dailySchedule';
+import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
-import { render, screen } from '@/testing/test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingWordle } from './JyutpingWordle';
 
 const sampleReadings: AcceptedReadings = {
   餐: ['caan1'],
   山: ['saan1'],
+  散: ['saan2'],
   殘: ['caan4'],
   早: ['zou2'],
 };
 
 const today = getDay(Date.now());
+const tomorrow = addDays(today, 1);
 const sampleSchedule: WordleSchedule = {
   [today]: '餐 caan1',
+  [tomorrow]: '早 zou2',
 };
 
 const mockFetchData = (
@@ -168,5 +171,105 @@ describe('JyutpingWordle', () => {
     expect(
       screen.queryByRole('button', { name: '唔知點開波？試個起手字' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('should announce guess evaluation, expose tiles and preview by role and name, and clear announcements when typing', async () => {
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+
+    // Opening the page must not move focus
+    expect(document.body).toHaveFocus();
+
+    // Full-syllable preview is exposed by role and accessible name
+    await user.keyboard('saan2');
+    expect(
+      screen.getByRole('img', { name: '拼字預覽：散 saan2' }),
+    ).toBeVisible();
+
+    // Submitting a non-ending guess announces how each letter and tone did
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'saan2：s，唔喺入面；a，啱位；a，啱位；n，啱位；第 2 聲（陰調），同組聲調。',
+    );
+
+    // Rows can be told apart and each submitted tile is exposed by role and name
+    const row1 = screen.getByRole('group', { name: '第 1 次估' });
+    expect(
+      within(row1).getByRole('img', { name: 's，唔喺入面' }),
+    ).toBeVisible();
+    expect(within(row1).getAllByRole('img', { name: 'a，啱位' })).toHaveLength(
+      2,
+    );
+    expect(
+      within(row1).getByRole('img', { name: '第 2 聲（陰調），同組聲調' }),
+    ).toBeVisible();
+
+    // Making the same mistake twice: typing clears the announcement so the second mistake is heard again
+    await user.keyboard('caan5{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '「caan」冇第 5 聲，試下其他聲調。',
+    );
+    await user.keyboard('{Backspace}');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    await user.keyboard('5{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '「caan」冇第 5 聲，試下其他聲調。',
+    );
+  });
+
+  it('should move focus to the new board after 展開新一日 and let physical typing work right away', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await user.keyboard('caan1{Enter}');
+    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+
+    // Cross Hong Kong midnight
+    vi.setSystemTime(new Date(`${tomorrow}T00:00:01+08:00`));
+    const nextButton = await screen.findByRole('button', {
+      name: '展開新一日',
+    });
+    await user.click(nextButton);
+
+    const newBoard = screen.getByRole('group', {
+      name: /粵拼Wordle 拼字格，共 4 格/,
+    });
+    expect(newBoard).toHaveFocus();
+
+    // Physical keyboard works immediately after 展開新一日
+    await user.keyboard('zou2{Enter}');
+    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    vi.useRealTimers();
+  });
+
+  it('should move focus to the result heading when 展開新一日 opens an already-finished day', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await user.keyboard('caan1{Enter}');
+    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+
+    // Pre-save tomorrow's puzzle as already won (e.g. played in another tab)
+    localStorage.setItem(
+      'jyutping-wordle:daily',
+      JSON.stringify({ day: tomorrow, target: '早 zou2', guesses: ['zou2'] }),
+    );
+
+    vi.setSystemTime(new Date(`${tomorrow}T00:00:01+08:00`));
+    const nextButton = await screen.findByRole('button', {
+      name: '展開新一日',
+    });
+    await user.click(nextButton);
+
+    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toHaveFocus();
+    vi.useRealTimers();
   });
 });

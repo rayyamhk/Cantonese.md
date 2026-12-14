@@ -45,11 +45,14 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
   };
 
   const [opened, setOpened] = useState(() => openDay(getFirstDay()));
+  // Not as the page opens: only 展開新一日 moves the focus onto the board
+  const [hasAsked, setHasAsked] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
   const startNewDay = () => {
     const next = openDay(getDay(Date.now()));
     setOpened(next);
+    setHasAsked(true);
     setAnnouncement(
       next ? `新一日題目，共 ${next.state.target.syllable.length} 格。` : '',
     );
@@ -76,6 +79,7 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
         day={day}
         initialState={state}
         dictionary={dictionary}
+        isFocused={hasAsked}
         onStateChange={(updated) => saveWordle(day, updated)}
         onAnnounce={setAnnouncement}
         next={

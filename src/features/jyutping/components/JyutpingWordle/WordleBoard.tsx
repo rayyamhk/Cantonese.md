@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
+import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import {
   appendKey,
   getKeyboardStatuses,
@@ -30,12 +31,19 @@ import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
 import { cn } from '@/lib/utils';
 import { WordleEnd } from './WordleEnd';
 import { WordleKeyboard } from './WordleKeyboard';
-import { getBoardTileSize, WordleTile } from './WordleTile';
+import {
+  describeGuessAnnouncement,
+  getBoardTileSize,
+  WordleTile,
+} from './WordleTile';
+
+type FocusTarget = 'board' | 'end';
 
 type WordleBoardProps = {
   day: string;
   initialState: WordleState;
   dictionary: WordleDictionary;
+  isFocused?: boolean;
   onStateChange: (state: WordleState) => void;
   onAnnounce: (message: string) => void;
   next: ReactNode;
@@ -67,6 +75,7 @@ export const WordleBoard = ({
   day,
   initialState,
   dictionary,
+  isFocused = false,
   onStateChange,
   onAnnounce,
   next,
@@ -75,8 +84,19 @@ export const WordleBoard = ({
   const [draft, setDraft] = useState('');
   const [message, setMessage] = useState('');
   const [shakeCount, setShakeCount] = useState(0);
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
-  const wasOver = useRef(initialState.status !== 'playing');
+  const wasOver = initialState.status !== 'playing';
+  const requestFocus = useFocusRequest<FocusTarget>(
+    isFocused ? (wasOver ? 'end' : 'board') : null,
+    (target) => {
+      if (target === 'end') {
+        endTitleRef.current?.focus();
+      } else {
+        boardRef.current?.focus();
+      }
+    },
+  );
 
   const targetLength = state.target.syllable.length;
   const letterSlots = targetLength - 1;
@@ -119,6 +139,7 @@ export const WordleBoard = ({
     if (result.ok) {
       setDraft(result.draft);
       setMessage('');
+      onAnnounce('');
     } else {
       reportError(
         explainWordleInputRejection(result.reason, key, draft, letterSlots),
@@ -132,6 +153,7 @@ export const WordleBoard = ({
     }
     setDraft((current) => current.slice(0, -1));
     setMessage('');
+    onAnnounce('');
   };
 
   const handleSubmit = () => {
@@ -160,12 +182,14 @@ export const WordleBoard = ({
       onAnnounce(
         `估中咗！答案係${state.target.character} ${state.target.syllable}，用咗 ${result.state.guesses.length} 次。`,
       );
+      requestFocus('end');
     } else if (result.state.status === 'lost') {
       onAnnounce(
         `今次估唔中。答案係${state.target.character} ${state.target.syllable}。`,
       );
+      requestFocus('end');
     } else {
-      onAnnounce(`已提交 ${result.guess.syllable}。`);
+      onAnnounce(describeGuessAnnouncement(result.guess));
     }
   };
 
@@ -209,13 +233,6 @@ export const WordleBoard = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (isOver && !wasOver.current) {
-      endTitleRef.current?.focus();
-    }
-    wasOver.current = isOver;
-  }, [isOver]);
-
   const rows = Array.from({ length: WORDLE_MAX_GUESSES }, (_, rowIndex) => {
     const submitted = state.guesses[rowIndex];
     const isActive = !isOver && rowIndex === state.guesses.length;
@@ -228,9 +245,11 @@ export const WordleBoard = ({
 
       {/* Grid of 6 guesses × variable syllable length */}
       <div
+        ref={boardRef}
+        tabIndex={-1}
         role="group"
         aria-label={`粵拼Wordle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
-        className="flex flex-col gap-1 sm:gap-2"
+        className="flex flex-col gap-1 outline-none sm:gap-2"
       >
         {rows.map(({ rowIndex, submitted, isActive }) => {
           const rowDigraphs = submitted
@@ -243,6 +262,8 @@ export const WordleBoard = ({
           return (
             <div
               key={isActive ? `active-${shakeCount}` : rowIndex}
+              role="group"
+              aria-label={`第 ${rowIndex + 1} 次估`}
               className={cn(
                 'flex items-center justify-center gap-1 sm:gap-2',
                 isActive && shakeCount > 0 && 'motion-safe:animate-shake',
@@ -307,11 +328,17 @@ export const WordleBoard = ({
         )}
         {preview.stage === 'syllable' && (
           <div
+            role="img"
             aria-label={`拼字預覽：${preview.character} ${preview.syllable}`}
             className="bg-secondary/70 inline-flex items-baseline gap-1.5 rounded-full px-3 py-0.5 text-sm"
           >
-            <span className="font-semibold">{preview.character}</span>
-            <span className="text-muted-foreground font-mono text-xs">
+            <span aria-hidden className="font-semibold">
+              {preview.character}
+            </span>
+            <span
+              aria-hidden
+              className="text-muted-foreground font-mono text-xs"
+            >
               {preview.syllable}
             </span>
           </div>

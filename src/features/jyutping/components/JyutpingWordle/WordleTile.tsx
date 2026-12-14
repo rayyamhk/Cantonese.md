@@ -2,6 +2,7 @@ import {
   type TileStatus,
   TONE_GROUP_LABELS,
   type ToneGroup,
+  type WordleGuess,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import type { DigraphPosition } from '@/features/jyutping/lib/wordleCues';
 import { cn } from '@/lib/utils';
@@ -32,7 +33,7 @@ const toneStatusWords: Record<TileStatus, string> = {
   absent: '唔係呢組聲調',
 };
 
-const describeTileAriaLabel = (
+export const describeTileAriaLabel = (
   char: string,
   status: TileStatus,
   isTone: boolean,
@@ -43,6 +44,15 @@ const describeTileAriaLabel = (
     return `第 ${char} 聲（${groupName}），${toneStatusWords[status]}`;
   }
   return `${char}，${tileStatusWords[status]}`;
+};
+
+export const describeGuessAnnouncement = ({ syllable, tiles }: WordleGuess) => {
+  const details = tiles
+    .map(({ char, status, isTone, toneGroup }) =>
+      describeTileAriaLabel(char, status, isTone, toneGroup),
+    )
+    .join('；');
+  return `${syllable}：${details}。`;
 };
 
 type WordleTileProps = {
@@ -74,6 +84,7 @@ export const WordleTile = ({
 
   return (
     <div
+      role={status ? 'img' : undefined}
       aria-label={
         status
           ? describeTileAriaLabel(char, status, isTone, toneGroup)
@@ -96,7 +107,7 @@ export const WordleTile = ({
       )}
     >
       {status ? (
-        <span>{char}</span>
+        <span aria-hidden>{char}</span>
       ) : (
         char ||
         (isTone && (
