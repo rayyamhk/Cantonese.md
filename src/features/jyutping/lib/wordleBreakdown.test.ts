@@ -14,17 +14,24 @@ import {
 } from './wordleBreakdown';
 
 describe('getWordleHomophones', () => {
-  it('should place the featured character first and prefer CJK Basic homophones', () => {
+  it('should place the featured character first and keep only Big5 first-level homophones', () => {
     const dict = buildWordleDictionary({
-      㺗: ['caan1'],
+      㺗: ['fei1'],
+      妃: ['fei1'],
+      婓: ['fei1'],
+      非: ['fei1'],
+      飛: ['fei1'],
       喰: ['caan1'],
-      餐: ['caan1'],
       湌: ['caan1'],
+      餐: ['caan1'],
     });
 
     expect(
+      getWordleHomophones({ character: '飛', syllable: 'fei1' }, dict),
+    ).toEqual(['飛', '妃', '非']);
+    expect(
       getWordleHomophones({ character: '餐', syllable: 'caan1' }, dict),
-    ).toEqual(['餐', '喰', '湌', '㺗']);
+    ).toEqual(['餐']);
   });
 });
 

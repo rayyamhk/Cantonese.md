@@ -22,17 +22,44 @@ export type MinimalPair = {
   label: string;
 };
 
-// Homophone examples for today's target: featured character first, followed by
-// additional readings from accepted-readings.json (CJK Basic block prioritized
-// by buildWordleDictionary).
+let big5Level1Cache: Set<string> | undefined;
+
+// Big5's first level: 5,401 frequently used traditional characters (bytes
+// 0xA440 to 0xC67E). Built lazily via TextDecoder('big5') so no extra data
+// file is needed in the browser or Node.
+const getBig5Level1 = (): Set<string> => {
+  if (big5Level1Cache) {
+    return big5Level1Cache;
+  }
+  const bytes: number[] = [];
+  for (let hi = 0xa4; hi <= 0xc6; hi++) {
+    for (let lo = 0x40; lo <= 0x7e; lo++) {
+      bytes.push(hi, lo);
+    }
+    if (hi < 0xc6) {
+      for (let lo = 0xa1; lo <= 0xfe; lo++) {
+        bytes.push(hi, lo);
+      }
+    }
+  }
+  const decoded = new TextDecoder('big5').decode(new Uint8Array(bytes));
+  big5Level1Cache = new Set([...decoded].filter((ch) => ch !== '\ufffd'));
+  return big5Level1Cache;
+};
+
+// Homophone examples for today's target: featured character first (even if
+// outside Big5 level 1), followed by everyday homophones in Big5's first level.
 export const getWordleHomophones = (
   target: WordleTarget,
   dictionary: WordleDictionary,
   limit = 8,
 ): string[] => {
+  const everyday = getBig5Level1();
   const others = (
     dictionary.syllableCharacters.get(target.syllable) ?? []
-  ).filter((character) => character !== target.character);
+  ).filter(
+    (character) => character !== target.character && everyday.has(character),
+  );
   return [target.character, ...others].slice(0, limit);
 };
 

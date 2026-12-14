@@ -11,12 +11,12 @@ import { WordleEnd } from './WordleEnd';
 describe('WordleEnd', () => {
   it('should render featured character, homophones, tone family, minimal pairs, share button, and report link', async () => {
     const dict = buildWordleDictionary({
-      餐: ['caan1'],
-      喰: ['caan1'],
-      湌: ['caan1'],
+      山: ['saan1'],
+      刪: ['saan1'],
+      喰: ['saan1'],
     });
-    const target = { character: '餐', syllable: 'caan1' };
-    const won = submitGuess(createWordle(target), 'caan1', dict).state;
+    const target = { character: '山', syllable: 'saan1' };
+    const won = submitGuess(createWordle(target), 'saan1', dict).state;
     const onAnnounce = vi.fn();
     const user = userEvent.setup();
 
@@ -31,12 +31,13 @@ describe('WordleEnd', () => {
     );
 
     expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
-    expect(screen.getByText('聲母：c ・ 韻母：aan ・ 第 1 聲')).toBeVisible();
-    expect(screen.getByText('同音字（caan1）')).toBeVisible();
-    expect(screen.getByText('喰')).toBeVisible();
+    expect(screen.getByText('聲母：s ・ 韻母：aan ・ 第 1 聲')).toBeVisible();
+    expect(screen.getByText('同音字（saan1）')).toBeVisible();
+    expect(screen.getByText('刪')).toBeVisible();
+    expect(screen.queryByText('喰')).not.toBeInTheDocument();
     expect(screen.getByText('同音唔同調')).toBeVisible();
     expect(screen.getByText('易撈亂對比')).toBeVisible();
-    expect(screen.getByText('親')).toBeVisible();
+    expect(screen.getByText('三')).toBeVisible();
     expect(
       screen.getByRole('link', { name: '讀音有錯？話我哋知' }),
     ).toBeVisible();
