@@ -148,4 +148,143 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should meet 4.5:1 contrast on green, yellow, and grey tiles and keys in light and dark mode', async ({
+    page,
+    problems,
+  }) => {
+    await skipFirstVisits(page);
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({
+        json: {
+          餐: ['caan1'],
+          散: ['saan2'],
+          殘: ['caan4'],
+        },
+      }),
+    );
+
+    const measureContrasts = () =>
+      page.evaluate(() => {
+        const parseRgba = (
+          colour: string,
+        ): [number, number, number, number] => {
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.fillStyle = colour;
+          // Resolve any CSS color (including oklch) to sRGB via 1x1 canvas
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+          return [r!, g!, b!, a! / 255];
+        };
+
+        const composite = (
+          fg: [number, number, number, number],
+          bg: [number, number, number, number],
+        ): [number, number, number] => {
+          const a = fg[3];
+          return [
+            fg[0] * a + bg[0] * (1 - a),
+            fg[1] * a + bg[1] * (1 - a),
+            fg[2] * a + bg[2] * (1 - a),
+          ];
+        };
+
+        const luminance = ([r, g, b]: [number, number, number]) => {
+          const channel = (v: number) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return (
+            0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+          );
+        };
+
+        const contrast = (fgCss: string, bgCss: string) => {
+          const bg = parseRgba(bgCss);
+          const fg = composite(parseRgba(fgCss), bg);
+          const l1 = luminance(fg);
+          const l2 = luminance([bg[0], bg[1], bg[2]]);
+          const [bright, dark] = l1 > l2 ? [l1, l2] : [l2, l1];
+          return (bright + 0.05) / (dark + 0.05);
+        };
+
+        const results: Array<{ name: string; ratio: number }> = [];
+        // Submitted tiles (s=absent, a=correct, 2=present with 陰 mark, 4=absent with 陽 mark)
+        const tiles = document.querySelectorAll<HTMLElement>(
+          '[aria-label*="粵拼Wordle 拼字格"] [aria-label]',
+        );
+        for (const tile of tiles) {
+          const style = getComputedStyle(tile);
+          const label = tile.getAttribute('aria-label') ?? '';
+          results.push({
+            name: `tile:${label}`,
+            ratio: contrast(style.color, style.backgroundColor),
+          });
+          // Small 陰／陽 mark inside tone tile
+          for (const span of tile.querySelectorAll('span')) {
+            if (span.textContent === '陰' || span.textContent === '陽') {
+              const markStyle = getComputedStyle(span);
+              results.push({
+                name: `mark:${label}`,
+                ratio: contrast(markStyle.color, style.backgroundColor),
+              });
+            }
+          }
+        }
+        // Coloured keyboard keys (letter + tone small character)
+        const keys = document.querySelectorAll<HTMLElement>(
+          '[aria-label="粵拼鍵盤"] button',
+        );
+        for (const key of keys) {
+          const label = key.getAttribute('aria-label') ?? '';
+          if (
+            !/(正確|存在|唔喺入面|聲調正確|同組聲調|唔係呢組聲調)/.test(label)
+          ) {
+            continue;
+          }
+          const style = getComputedStyle(key);
+          results.push({
+            name: `key:${label}`,
+            ratio: contrast(style.color, style.backgroundColor),
+          });
+          const smallChar = key.querySelectorAll('span')[1];
+          if (smallChar) {
+            const subStyle = getComputedStyle(smallChar);
+            results.push({
+              name: `key-sub:${label}`,
+              ratio: contrast(subStyle.color, style.backgroundColor),
+            });
+          }
+        }
+        return results;
+      });
+
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({
+        colorScheme: scheme,
+        reducedMotion: 'reduce',
+      });
+      await open(page, addresses.jyutpingWordle.path);
+      // Submit saan2 (grey s, green a/a/n, yellow 2 陰) and caan4 (grey 4 陽)
+      if (scheme === 'light') {
+        await page.keyboard.type('saan2');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('caan4');
+        await page.keyboard.press('Enter');
+      }
+      // Wait for transition-colors to settle before reading computed styles
+      await page.waitForTimeout(200);
+      const ratios = await measureContrasts();
+      expect(ratios.length).toBeGreaterThan(10);
+      const failing = ratios.filter(({ ratio }) => ratio < 4.5);
+      expect(failing, `${scheme} mode contrast failures`).toEqual([]);
+    }
+
+    expect(problems).toEqual([]);
+  });
 });
