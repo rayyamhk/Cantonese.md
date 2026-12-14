@@ -2,8 +2,7 @@
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
-import type { LadderSyllables } from './ladderMap';
-import type { SyllableDictionary } from './syllables';
+import type { ShownCharacters, SyllableDictionary } from './syllables';
 import type { WordleTarget } from './wordleSchedule';
 
 export const WORDLE_MAX_GUESSES = 6;
@@ -63,7 +62,7 @@ export type WordleDictionary = {
   // Valid tones (sorted 1..6) for a given letter base, such as caan → ['1','2','3','4','6']
   byLetters: Map<string, string[]>;
   // Each syllable's shown character (or null when rare)
-  shownCharacters: LadderSyllables;
+  shownCharacters: ShownCharacters;
 };
 
 const isCjkBasic = (character: string) => {
@@ -111,7 +110,7 @@ export const buildWordleDictionary = (
 ): WordleDictionary => {
   const validSyllables = new Set<string>();
   const syllableCharacters = new Map<string, string[]>();
-  const shownCharacters: LadderSyllables = {};
+  const shownCharacters: ShownCharacters = {};
 
   for (const [syllable, { shown, characters }] of Object.entries(syllables)) {
     validSyllables.add(syllable);

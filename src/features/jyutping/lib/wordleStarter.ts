@@ -1,7 +1,7 @@
 // High-information everyday starter words for 粵拼Wordle, grouped by syllable
 // length. Always guaranteed never to match today's target.
 
-import { getShownCharacter, type LadderSyllables } from './ladderMap';
+import { getShownCharacter, type ShownCharacters } from './syllables';
 import type { WordleTarget } from './wordleSchedule';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
@@ -13,7 +13,7 @@ export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
 
 export const pickStarterWord = (
   targetSyllable: string,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
 ): WordleTarget | undefined => {
   const length = targetSyllable.length;
   const curated = STARTER_CANDIDATES[length] ?? [];
@@ -22,7 +22,7 @@ export const pickStarterWord = (
     if (syllable === targetSyllable) {
       continue;
     }
-    const character = getShownCharacter(syllable, table);
+    const character = getShownCharacter(syllable, shownCharacters);
     if (character) {
       return { character, syllable };
     }

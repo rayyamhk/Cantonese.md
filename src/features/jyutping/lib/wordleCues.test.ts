@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildWordleDictionary } from './jyutpingWordle';
-import type { LadderSyllables } from './ladderMap';
-import { buildSyllableDictionary } from './syllables';
+import { buildSyllableDictionary, type ShownCharacters } from './syllables';
 import {
   getDigraphPositions,
   getDigraphSpans,
@@ -21,7 +20,7 @@ const readings = {
   壓: ['aat3'],
 };
 
-const table: LadderSyllables = {
+const shownCharacters: ShownCharacters = {
   caan1: '餐',
   caan2: '產',
   caan4: '殘',
@@ -31,21 +30,25 @@ const table: LadderSyllables = {
   aat6: null,
 };
 
-const dict = buildWordleDictionary(buildSyllableDictionary(readings, table));
+const dict = buildWordleDictionary(
+  buildSyllableDictionary(readings, shownCharacters),
+);
 
 describe('getPreviewCharacter and getLivePreview', () => {
   it('should prefer shown characters and fall back to accepted characters when null', () => {
-    expect(getPreviewCharacter('caan1', dict, table)).toBe('餐');
-    // caan6 is null in table → falls back to accepted characters ('棧')
-    expect(getPreviewCharacter('caan6', dict, table)).toBe('棧');
-    // aat6 is null in table → falls back to Extension-A char if only one exists
-    expect(getPreviewCharacter('aat6', dict, table)).toBe('䦪');
-    expect(getPreviewCharacter('caan5', dict, table)).toBeUndefined();
+    expect(getPreviewCharacter('caan1', dict, shownCharacters)).toBe('餐');
+    // caan6 is null in shownCharacters → falls back to accepted characters ('棧')
+    expect(getPreviewCharacter('caan6', dict, shownCharacters)).toBe('棧');
+    // aat6 is null in shownCharacters → falls back to Extension-A char if only one exists
+    expect(getPreviewCharacter('aat6', dict, shownCharacters)).toBe('䦪');
+    expect(getPreviewCharacter('caan5', dict, shownCharacters)).toBeUndefined();
   });
 
   it('should return stage-1 tone options when all letter slots are filled', () => {
-    expect(getLivePreview('caa', 5, dict, table)).toEqual({ stage: 'none' });
-    expect(getLivePreview('caan', 5, dict, table)).toEqual({
+    expect(getLivePreview('caa', 5, dict, shownCharacters)).toEqual({
+      stage: 'none',
+    });
+    expect(getLivePreview('caan', 5, dict, shownCharacters)).toEqual({
       stage: 'tones',
       letters: 'caan',
       options: [
@@ -58,17 +61,19 @@ describe('getPreviewCharacter and getLivePreview', () => {
   });
 
   it('should return stage-2 single character preview when full syllable is entered', () => {
-    expect(getLivePreview('caan1', 5, dict, table)).toEqual({
+    expect(getLivePreview('caan1', 5, dict, shownCharacters)).toEqual({
       stage: 'syllable',
       syllable: 'caan1',
       character: '餐',
     });
-    expect(getLivePreview('caan6', 5, dict, table)).toEqual({
+    expect(getLivePreview('caan6', 5, dict, shownCharacters)).toEqual({
       stage: 'syllable',
       syllable: 'caan6',
       character: '棧',
     });
-    expect(getLivePreview('caan5', 5, dict, table)).toEqual({ stage: 'none' });
+    expect(getLivePreview('caan5', 5, dict, shownCharacters)).toEqual({
+      stage: 'none',
+    });
   });
 });
 

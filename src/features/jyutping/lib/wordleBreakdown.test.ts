@@ -5,7 +5,7 @@ import {
   createWordle,
   submitGuess,
 } from './jyutpingWordle';
-import type { LadderSyllables } from './ladderMap';
+import type { ShownCharacters } from './syllables';
 import {
   getCloseGuessNotes,
   getToneFamily,
@@ -15,7 +15,7 @@ import {
   getWordleShareText,
 } from './wordleBreakdown';
 
-const sampleTable: LadderSyllables = {
+const sampleShownCharacters: ShownCharacters = {
   caan1: '餐',
   caan2: '產',
   caan4: '殘',
@@ -51,12 +51,12 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
   it('should find same-letters tone contrasts and prioritized minimal pairs for caan1', () => {
     const target = { character: '餐', syllable: 'caan1' };
 
-    const tones = getToneFamily(target, sampleTable);
+    const tones = getToneFamily(target, sampleShownCharacters);
     expect(tones.map((t) => t.syllable)).toContain('caan2');
     expect(tones.map((t) => t.syllable)).toContain('caan4');
     expect(tones.every((t) => t.syllable !== 'caan1')).toBe(true);
 
-    const pairs = getWordleMinimalPairs(target, sampleTable);
+    const pairs = getWordleMinimalPairs(target, sampleShownCharacters);
     // Vowel-length minimal pair caan1 餐 vs can1 親 comes first!
     expect(pairs[0]).toEqual({
       character: '親',
@@ -72,7 +72,7 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
         character: '姜',
         syllable: 'goeng1',
       },
-      sampleTable,
+      sampleShownCharacters,
     );
     expect(goengPairs).toContainEqual({
       character: '江',
@@ -87,7 +87,7 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
         character: '山',
         syllable: 'saan1',
       },
-      sampleTable,
+      sampleShownCharacters,
     );
     expect(saanPairs).toContainEqual({
       character: '身',
@@ -108,7 +108,7 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
         character: '蘇',
         syllable: 'sou1',
       },
-      sampleTable,
+      sampleShownCharacters,
     );
     expect(souPairs).toContainEqual(
       expect.objectContaining({
@@ -123,7 +123,7 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
         character: '象',
         syllable: 'zoeng6',
       },
-      sampleTable,
+      sampleShownCharacters,
     );
     expect(zoengPairs).toContainEqual({
       character: '撞',

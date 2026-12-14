@@ -3,7 +3,6 @@
 // that accepted reading as one code-point string.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import type { LadderSyllables } from './ladderMap';
 
 export type SyllableEntry = {
   shown: string | null;
@@ -12,13 +11,25 @@ export type SyllableEntry = {
 
 export type SyllableDictionary = Record<string, SyllableEntry>;
 
+// Each syllable with its shown character, or null for a rare syllable
+export type ShownCharacters = Record<string, string | null>;
+
+// The character shown for a syllable, or undefined when rare (null) or absent
+export const getShownCharacter = (
+  syllable: string,
+  shownCharacters: ShownCharacters,
+): string | undefined =>
+  Object.hasOwn(shownCharacters, syllable)
+    ? (shownCharacters[syllable] ?? undefined)
+    : undefined;
+
 // Builds the syllable dictionary in sorted syllable order from accepted
 // readings and each syllable's shown character (or null for a new/rare
 // syllable). Keeps each syllable's characters in the order of the accepted
 // readings object, and omits syllables that no character reads.
 export const buildSyllableDictionary = (
   readings: AcceptedReadings,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
 ): SyllableDictionary => {
   const bySyllable = new Map<string, string[]>();
   for (const [character, own] of Object.entries(readings)) {
@@ -34,8 +45,8 @@ export const buildSyllableDictionary = (
 
   const dictionary: SyllableDictionary = {};
   for (const syllable of [...bySyllable.keys()].sort()) {
-    const shown = Object.hasOwn(table, syllable)
-      ? (table[syllable] ?? null)
+    const shown = Object.hasOwn(shownCharacters, syllable)
+      ? (shownCharacters[syllable] ?? null)
       : null;
     dictionary[syllable] = {
       shown,
@@ -50,9 +61,9 @@ export const buildSyllableDictionary = (
 // each character's accepted readings, and each syllable's shown character.
 export const indexSyllables = (
   dictionary: SyllableDictionary,
-): { readings: AcceptedReadings; shownCharacters: LadderSyllables } => {
+): { readings: AcceptedReadings; shownCharacters: ShownCharacters } => {
   const readings: AcceptedReadings = {};
-  const shownCharacters: LadderSyllables = {};
+  const shownCharacters: ShownCharacters = {};
 
   for (const [syllable, { shown, characters }] of Object.entries(dictionary)) {
     shownCharacters[syllable] = shown;

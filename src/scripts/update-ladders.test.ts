@@ -207,7 +207,7 @@ describe('findScheduleProblems', () => {
     ).toEqual(['2026-12-11: 九 does not read gau2']);
   });
 
-  it('should still take a character that the table no longer shows', () => {
+  it('should still take a character that is no longer shown', () => {
     const withAnother = { ...readings, 狗: ['gau2'] };
 
     expect(
@@ -280,10 +280,13 @@ describe('main', () => {
   const write = (name: string, data: unknown) =>
     fs.writeFileSync(path.join(directory, name), JSON.stringify(data));
   const run = (
-    table: Record<string, string | null> = gridSyllables,
+    shownCharacters: Record<string, string | null> = gridSyllables,
     sourceReadings = gridReadings,
   ) => {
-    write('syllables.json', buildSyllableDictionary(sourceReadings, table));
+    write(
+      'syllables.json',
+      buildSyllableDictionary(sourceReadings, shownCharacters),
+    );
     return main({
       syllablesPath: path.join(directory, 'syllables.json'),
       outputPath: path.join(directory, 'schedule.json'),

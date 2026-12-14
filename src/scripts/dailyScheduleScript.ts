@@ -10,9 +10,9 @@ import {
   countDays,
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
-import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import {
   indexSyllables,
+  type ShownCharacters,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 
@@ -110,7 +110,7 @@ type RunScheduleUpdateOptions<T, Context> = {
   today: string;
   prepare: (
     readings: AcceptedReadings,
-    shownCharacters: LadderSyllables,
+    shownCharacters: ShownCharacters,
   ) => Context;
   refresh: (schedule: Record<string, T>, context: Context) => Record<string, T>;
   getTodaysEntry: (

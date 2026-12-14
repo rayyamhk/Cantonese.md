@@ -123,7 +123,7 @@ describe('acceptedReadings', () => {
 });
 
 describe('mergeShownReadings', () => {
-  it('should add each reading of the table that the list leaves out, and say why it did', () => {
+  it('should add each shown reading that the list leaves out, and say why it did', () => {
     const list = characterList(
       '啊,aa3,預設,,,',
       '位,wai2,罕見,變調,,',
@@ -131,22 +131,22 @@ describe('mergeShownReadings', () => {
       '鎳,nip1,預設,,,',
       '鎳,nip6,罕見,,,',
     );
-    const table = { aa4: '啊', wai2: '位', nip6: '鎳' };
+    const shownCharacters = { aa4: '啊', wai2: '位', nip6: '鎳' };
 
-    expect(mergeShownReadings(list, acceptedReadings(list, []), table)).toEqual(
-      {
-        readings: {
-          啊: ['aa3', 'aa4'],
-          位: ['wai6', 'wai2'],
-          鎳: ['nip1', 'nip6'],
-        },
-        merged: [
-          { character: '啊', reading: 'aa4', reason: 'not in the list' },
-          { character: '位', reading: 'wai2', reason: '罕見、變調' },
-          { character: '鎳', reading: 'nip6', reason: '罕見' },
-        ],
+    expect(
+      mergeShownReadings(list, acceptedReadings(list, []), shownCharacters),
+    ).toEqual({
+      readings: {
+        啊: ['aa3', 'aa4'],
+        位: ['wai6', 'wai2'],
+        鎳: ['nip1', 'nip6'],
       },
-    );
+      merged: [
+        { character: '啊', reading: 'aa4', reason: 'not in the list' },
+        { character: '位', reading: 'wai2', reason: '罕見、變調' },
+        { character: '鎳', reading: 'nip6', reason: '罕見' },
+      ],
+    });
   });
 
   it('should add a character that the list gives no accepted reading', () => {
@@ -167,14 +167,14 @@ describe('mergeShownReadings', () => {
     ).toEqual({ readings, merged: [] });
   });
 
-  it('should refuse a row of the table that is not one character and its syllable', () => {
+  it('should refuse a shown entry that is not one character and its syllable', () => {
     const list = characterList('你,nei5,預設,,,');
 
     expect(() => mergeShownReadings(list, {}, { nei: '你' })).toThrow(
-      'The table of syllables has a row that is not one character and its syllable: nei 你',
+      'The syllable dictionary has an entry that is not one character and its syllable: nei 你',
     );
     expect(() => mergeShownReadings(list, {}, { nei5: '你哋' })).toThrow(
-      'The table of syllables has a row that is not one character and its syllable: nei5 你哋',
+      'The syllable dictionary has an entry that is not one character and its syllable: nei5 你哋',
     );
   });
 });

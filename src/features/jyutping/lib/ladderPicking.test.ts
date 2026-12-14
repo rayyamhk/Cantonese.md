@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from './acceptedReadings';
 import type { Ladder } from './jyutpingLadder';
-import { createLadderMap, type LadderSyllables } from './ladderMap';
+import { createLadderMap } from './ladderMap';
 import { pickLadder } from './ladderPicking';
+import type { ShownCharacters } from './syllables';
 
 describe('pickLadder', () => {
   // A row of syllables, each one part from the next and two from any other:
@@ -16,7 +17,7 @@ describe('pickLadder', () => {
     就: ['zau6'],
     天: ['tin1'],
   };
-  const rowSyllables: LadderSyllables = {
+  const rowShownCharacters: ShownCharacters = {
     maau1: '貓',
     gaau1: '交',
     gaau2: '搞',
@@ -25,12 +26,12 @@ describe('pickLadder', () => {
     zau6: '就',
     tin1: '天',
   };
-  const rowMap = createLadderMap(rowReadings, rowSyllables);
+  const rowMap = createLadderMap(rowReadings, rowShownCharacters);
   const ends = (ladder: Ladder | undefined) =>
     ladder && [ladder.start.syllable, ladder.target.syllable].sort();
 
   it.each([3, 4, 5] as const)(
-    'should pick a start and target %i steps apart, from the table',
+    'should pick a start and target %i steps apart, from the shown characters',
     (difficulty) => {
       for (const value of [0, 0.3, 0.6, 0.99]) {
         const ladder = pickLadder(rowMap, difficulty, () => value);
@@ -44,8 +45,8 @@ describe('pickLadder', () => {
           state: 'climbing',
         });
         const { start, target } = ladder!;
-        expect(rowSyllables[start.syllable]).toBe(start.character);
-        expect(rowSyllables[target.syllable]).toBe(target.character);
+        expect(rowShownCharacters[start.syllable]).toBe(start.character);
+        expect(rowShownCharacters[target.syllable]).toBe(target.character);
       }
     },
   );
@@ -125,7 +126,7 @@ describe('pickLadder', () => {
     });
 
     // 貓 to 狗 is neither 3 steps, which shows no route that short, nor 4,
-    // which a reader could beat. Other ladders of the table are fair.
+    // which a reader could beat. Other ladders in the map are fair.
     for (const difficulty of [3, 4] as const) {
       for (const value of [0, 0.3, 0.6, 0.99]) {
         expect(ends(pickLadder(rareMap, difficulty, () => value))).not.toEqual([

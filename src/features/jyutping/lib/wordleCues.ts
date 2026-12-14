@@ -9,7 +9,7 @@ import type {
   WordleDictionary,
   WordleGuess,
 } from './jyutpingWordle';
-import { getShownCharacter, type LadderSyllables } from './ladderMap';
+import { getShownCharacter, type ShownCharacters } from './syllables';
 
 export type PreviewToneOption = {
   tone: string;
@@ -28,9 +28,9 @@ export type LivePreview =
 export const getPreviewCharacter = (
   syllable: string,
   dictionary: WordleDictionary,
-  table: LadderSyllables = dictionary.shownCharacters,
+  shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): string | undefined =>
-  getShownCharacter(syllable, table) ??
+  getShownCharacter(syllable, shownCharacters) ??
   dictionary.syllableCharacters.get(syllable)?.[0];
 
 // Two-stage live preview strictly derived from what the player has typed:
@@ -40,7 +40,7 @@ export const getLivePreview = (
   draft: string,
   targetLength: number,
   dictionary: WordleDictionary,
-  table: LadderSyllables = dictionary.shownCharacters,
+  shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): LivePreview => {
   const lower = draft.toLowerCase();
   const letterSlots = targetLength - 1;
@@ -50,7 +50,11 @@ export const getLivePreview = (
     const options = tones
       .map((tone) => {
         const syllable = `${lower}${tone}`;
-        const character = getPreviewCharacter(syllable, dictionary, table);
+        const character = getPreviewCharacter(
+          syllable,
+          dictionary,
+          shownCharacters,
+        );
         return character ? { tone, syllable, character } : undefined;
       })
       .filter((option): option is PreviewToneOption => Boolean(option));
@@ -60,7 +64,7 @@ export const getLivePreview = (
   }
 
   if (lower.length === targetLength && /^[a-z]+[1-6]$/.test(lower)) {
-    const character = getPreviewCharacter(lower, dictionary, table);
+    const character = getPreviewCharacter(lower, dictionary, shownCharacters);
     return character
       ? { stage: 'syllable', syllable: lower, character }
       : { stage: 'none' };

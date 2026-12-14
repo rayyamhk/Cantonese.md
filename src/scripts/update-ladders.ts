@@ -198,9 +198,9 @@ export const main = ({
     syllablesPath,
     outputPath,
     today,
-    prepare: (readings, table) => ({
+    prepare: (readings, shownCharacters) => ({
       readings,
-      map: createLadderMap(readings, table),
+      map: createLadderMap(readings, shownCharacters),
     }),
     refresh: (schedule, { readings, map }) =>
       refreshSchedule(schedule, readings, map, random, today),

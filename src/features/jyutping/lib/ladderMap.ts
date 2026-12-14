@@ -3,42 +3,31 @@
 
 import type { AcceptedReadings } from './acceptedReadings';
 import { joinParts, PARTS, splitSyllable } from './syllableParts';
+import type { ShownCharacters } from './syllables';
 
 // A character with one of its readings: the start, the target, or a step of
 // a route
 export type Rung = { character: string; syllable: string };
 
-// Each syllable with the one character the game shows for it, or null for a
-// rare syllable, which no ladder or route goes through
-export type LadderSyllables = Record<string, string | null>;
-
-// The character shown for a syllable in the table, or undefined when rare
-// (null) or absent
-export const getShownCharacter = (
-  syllable: string,
-  table: LadderSyllables,
-): string | undefined =>
-  Object.hasOwn(table, syllable) ? (table[syllable] ?? undefined) : undefined;
-
 // Every syllable that some character reads, the syllables one part from each,
 // and the common ones with their characters
 export type LadderMap = {
   neighbours: Map<string, string[]>;
-  // Where ladders start and end, and what routes go through, in the table's
-  // order
+  // Where ladders start and end, and what routes go through, in the syllable
+  // dictionary's order
   characters: Map<string, string>;
 };
 
-// Made once, when the readings have loaded. A character of the table counts
-// only where the readings say it reads its syllable, so a stale row drops out
+// Made once, when the readings have loaded. A shown character counts only
+// where the readings say it reads its syllable, so a stale entry drops out
 // rather than show a wrong reading.
 export const createLadderMap = (
   readings: AcceptedReadings,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
 ): LadderMap => {
   const syllables = [...new Set(Object.values(readings).flat())];
   const characters = new Map(
-    Object.entries(table).flatMap(([syllable, character]) =>
+    Object.entries(shownCharacters).flatMap(([syllable, character]) =>
       character &&
       Object.hasOwn(readings, character) &&
       readings[character]?.includes(syllable)

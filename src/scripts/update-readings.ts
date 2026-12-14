@@ -15,9 +15,9 @@ import {
   type ReadingAddition,
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
-import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import {
   buildSyllableDictionary,
+  type ShownCharacters,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
@@ -51,7 +51,7 @@ const download = async (
 // Reads each syllable's `shown` character from the checked-in dictionary.
 // Throws a clear message if the file is missing, unreadable, or has an invalid
 // syllable key or `shown` value.
-const readShownCharacters = (filePath: string): LadderSyllables => {
+const readShownCharacters = (filePath: string): ShownCharacters => {
   if (!fs.existsSync(filePath)) {
     throw new Error(`The syllable dictionary is missing: ${filePath}`);
   }
@@ -69,7 +69,7 @@ const readShownCharacters = (filePath: string): LadderSyllables => {
     );
   }
 
-  const table: LadderSyllables = {};
+  const shownCharacters: ShownCharacters = {};
   for (const [syllable, entry] of Object.entries(parsed)) {
     if (!SYLLABLE.test(syllable)) {
       throw new Error(
@@ -90,10 +90,10 @@ const readShownCharacters = (filePath: string): LadderSyllables => {
         `The syllable dictionary has an invalid shown character for ${syllable}: ${JSON.stringify(shown)}`,
       );
     }
-    table[syllable] = shown;
+    shownCharacters[syllable] = shown;
   }
 
-  return table;
+  return shownCharacters;
 };
 
 // One syllable to a line, so that a change to one shows as one line of the diff
@@ -119,9 +119,9 @@ export const main = async ({
     return 1;
   }
 
-  let table: LadderSyllables;
+  let shownCharacters: ShownCharacters;
   try {
-    table = readShownCharacters(outputPath);
+    shownCharacters = readShownCharacters(outputPath);
   } catch (error) {
     console.error(`❌ ${(error as Error).message}`);
     return 1;
@@ -147,13 +147,17 @@ export const main = async ({
   let readings: AcceptedReadings;
   let merged: MergedReading[];
   try {
-    ({ readings, merged } = mergeShownReadings(downloaded.list, listed, table));
+    ({ readings, merged } = mergeShownReadings(
+      downloaded.list,
+      listed,
+      shownCharacters,
+    ));
   } catch (error) {
     console.error(`❌ ${(error as Error).message}`);
     return 1;
   }
 
-  const syllables = buildSyllableDictionary(readings, table);
+  const syllables = buildSyllableDictionary(readings, shownCharacters);
 
   fs.writeFileSync(outputPath, formatSyllables(syllables), 'utf8');
   console.log(

@@ -1,10 +1,12 @@
-import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
-import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
+import {
+  buildSyllableDictionary,
+  type ShownCharacters,
+} from '@/features/jyutping/lib/syllables';
 
 // A small syllable dictionary in place of the real one, in which 貓 maau1 is 3
 // steps from 狗 gau2.
-const shownCharacters: LadderSyllables = {
+const shownCharacters: ShownCharacters = {
   maau1: '貓',
   gaau1: '交',
   gaau2: '搞',

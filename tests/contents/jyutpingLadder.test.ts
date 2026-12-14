@@ -23,7 +23,7 @@ describe('the syllables of 粵拼Ladder', () => {
       ),
     ) as SyllableDictionary,
   );
-  const tableSyllables = Object.keys(shownCharacters);
+  const dictionarySyllables = Object.keys(shownCharacters);
 
   it('should list each syllable that the readings reach, and no other', () => {
     const readSyllables = new Set(Object.values(readings).flat());
@@ -35,12 +35,12 @@ describe('the syllables of 粵拼Ladder', () => {
       ),
     ).toEqual([]);
     expect(
-      tableSyllables.filter((syllable) => !readSyllables.has(syllable)),
+      dictionarySyllables.filter((syllable) => !readSyllables.has(syllable)),
     ).toEqual([]);
   });
 
   it('should list the syllables in order, for a person to find one', () => {
-    expect(tableSyllables).toEqual(tableSyllables.toSorted());
+    expect(dictionarySyllables).toEqual(dictionarySyllables.toSorted());
   });
 
   it('should show each syllable with a character that reads it', () => {

@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
-import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
+import {
+  buildSyllableDictionary,
+  type ShownCharacters,
+} from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
   findWordleScheduleProblems,
@@ -111,8 +113,8 @@ describe('getWordleRunningLow', () => {
 });
 
 describe('refreshWordleSchedule and main', () => {
-  const makeTableAndReadings = (count: number) => {
-    const table: LadderSyllables = {};
+  const makeShownAndReadings = (count: number) => {
+    const shownCharacters: ShownCharacters = {};
     const readings: AcceptedReadings = {};
     const initials = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k'];
     const finals = ['aa', 'ai', 'au', 'am', 'an', 'ang', 'ei', 'ou'];
@@ -123,19 +125,19 @@ describe('refreshWordleSchedule and main', () => {
           if (i >= count) break;
           const syllable = `${initial}${final}${tone}`;
           const character = String.fromCodePoint(0x4e00 + i);
-          table[syllable] = character;
+          shownCharacters[syllable] = character;
           readings[character] = [syllable];
           i++;
         }
       }
     }
-    return { table, readings };
+    return { shownCharacters, readings };
   };
 
   it('should preserve a valid target for today and schedule a full year', () => {
-    const { table, readings } = makeTableAndReadings(400);
-    const todayChar = Object.values(table)[0]!;
-    const todaySyl = Object.keys(table)[0]!;
+    const { shownCharacters, readings } = makeShownAndReadings(400);
+    const todayChar = Object.values(shownCharacters)[0]!;
+    const todaySyl = Object.keys(shownCharacters)[0]!;
     const existing: WordleSchedule = {
       '2026-12-14': `${todayChar} ${todaySyl}`,
     };
@@ -143,7 +145,7 @@ describe('refreshWordleSchedule and main', () => {
     const refreshed = refreshWordleSchedule(
       existing,
       readings,
-      table,
+      shownCharacters,
       () => 0,
       '2026-12-14',
     );
@@ -156,12 +158,12 @@ describe('refreshWordleSchedule and main', () => {
   it('should write a schedule file through main', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wordle-schedule-'));
     tempDirs.push(dir);
-    const { table, readings } = makeTableAndReadings(400);
+    const { shownCharacters, readings } = makeShownAndReadings(400);
     const syllablesPath = path.join(dir, 'syllables.json');
     const outputPath = path.join(dir, 'wordle-schedule.json');
     fs.writeFileSync(
       syllablesPath,
-      JSON.stringify(buildSyllableDictionary(readings, table)),
+      JSON.stringify(buildSyllableDictionary(readings, shownCharacters)),
       'utf8',
     );
     vi.spyOn(console, 'log').mockImplementation(() => {});

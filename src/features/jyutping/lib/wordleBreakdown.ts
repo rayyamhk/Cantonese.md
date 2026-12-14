@@ -21,8 +21,8 @@ import {
   type WordleGuess,
   type WordleState,
 } from './jyutpingWordle';
-import { getShownCharacter, type LadderSyllables } from './ladderMap';
 import { joinParts, splitSyllable } from './syllableParts';
+import { getShownCharacter, type ShownCharacters } from './syllables';
 import type { WordleTarget } from './wordleSchedule';
 
 export type MinimalPair = {
@@ -118,7 +118,7 @@ export const getWordleHomophones = (
 // Same initial + final across other tones (1–6), drawn from shown characters
 export const getToneFamily = (
   target: WordleTarget,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
 ): WordleTarget[] => {
   const parts = splitSyllable(target.syllable);
   const family: WordleTarget[] = [];
@@ -127,7 +127,7 @@ export const getToneFamily = (
       continue;
     }
     const syllable = joinParts({ ...parts, tone });
-    const character = getShownCharacter(syllable, table);
+    const character = getShownCharacter(syllable, shownCharacters);
     if (character) {
       family.push({ character, syllable });
     }
@@ -212,7 +212,7 @@ const findMinimalPairReason = (
 // and n/l initials.
 export const getWordleMinimalPairs = (
   target: WordleTarget,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
   limit = 4,
 ): MinimalPair[] => {
   const parts = splitSyllable(target.syllable);
@@ -271,7 +271,7 @@ export const getWordleMinimalPairs = (
     if (pairs.length >= limit || seen.has(syllable)) {
       continue;
     }
-    const character = getShownCharacter(syllable, table);
+    const character = getShownCharacter(syllable, shownCharacters);
     if (character) {
       seen.add(syllable);
       const reason = findMinimalPairReason(target.syllable, syllable);

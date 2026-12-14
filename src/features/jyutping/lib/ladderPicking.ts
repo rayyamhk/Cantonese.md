@@ -42,8 +42,8 @@ const getTargets = (map: LadderMap, start: string) => {
   return targets;
 };
 
-// A new ladder whose par is the difficulty, with a start and a target from the
-// table, counted through common syllables. No route through rare syllables is
+// A new ladder whose par is the difficulty, with a common start and target,
+// counted through common syllables. No route through rare syllables is
 // shorter, so no reader can beat par. Only ends that are allowed are picked,
 // so there may be no ladder left.
 export const pickLadder = (

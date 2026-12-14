@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { buildSyllableDictionary, indexSyllables } from './syllables';
+import { mapSyllables } from '@/testing/mocks/ladderMap';
+import {
+  buildSyllableDictionary,
+  getShownCharacter,
+  indexSyllables,
+} from './syllables';
 
 describe('buildSyllableDictionary and indexSyllables', () => {
-  it('should build entries in table order and keep each syllable’s characters in readings order', () => {
+  it('should build entries in syllable order and keep each syllable’s characters in readings order', () => {
     const readings = {
       人: ['jan4', 'jan2'],
       仁: ['jan4'],
       𡁻: ['ziu6'],
     };
-    const table = {
+    const shownCharacters = {
       jan2: null,
       jan4: '人',
       ziu6: '𡁻',
     };
 
-    const dictionary = buildSyllableDictionary(readings, table);
+    const dictionary = buildSyllableDictionary(readings, shownCharacters);
     expect(Object.keys(dictionary)).toEqual(['jan2', 'jan4', 'ziu6']);
     expect(dictionary).toEqual({
       jan2: { shown: null, characters: '人' },
@@ -39,5 +44,14 @@ describe('buildSyllableDictionary and indexSyllables', () => {
       人: ['jan4'],
       仁: ['jan4'],
     });
+  });
+});
+
+describe('getShownCharacter', () => {
+  it('should return the shown character for common syllables and undefined for null, absent, or prototype keys', () => {
+    expect(getShownCharacter('maau1', mapSyllables)).toBe('貓');
+    expect(getShownCharacter('maau3', mapSyllables)).toBeUndefined();
+    expect(getShownCharacter('missing1', mapSyllables)).toBeUndefined();
+    expect(getShownCharacter('toString', mapSyllables)).toBeUndefined();
   });
 });

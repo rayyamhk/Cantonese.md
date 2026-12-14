@@ -3,7 +3,7 @@
 // from today, so every reader gets the same target on the same day.
 
 import { getScheduledEntry } from './dailySchedule';
-import type { LadderSyllables } from './ladderMap';
+import type { ShownCharacters } from './syllables';
 
 export const WORDLE_MIN_LENGTH = 3;
 export const WORDLE_MAX_LENGTH = 6;
@@ -28,8 +28,10 @@ export const isEligibleWordleLength = (syllable: string) =>
   syllable.length >= WORDLE_MIN_LENGTH && syllable.length <= WORDLE_MAX_LENGTH;
 
 // Every common syllable of length 3–6 with its shown character
-export const getEligibleTargets = (table: LadderSyllables): WordleTarget[] =>
-  Object.entries(table)
+export const getEligibleTargets = (
+  shownCharacters: ShownCharacters,
+): WordleTarget[] =>
+  Object.entries(shownCharacters)
     .filter(
       (entry): entry is [string, string] =>
         entry[1] !== null && isEligibleWordleLength(entry[0]),

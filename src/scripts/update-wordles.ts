@@ -11,7 +11,7 @@ import {
   getDay,
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
-import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import {
   formatTarget,
   getEligibleTargets,
@@ -123,11 +123,11 @@ const getTodaysTarget = (
 export const refreshWordleSchedule = (
   schedule: WordleSchedule,
   readings: AcceptedReadings,
-  table: LadderSyllables,
+  shownCharacters: ShownCharacters,
   random: () => number,
   today: string,
 ): WordleSchedule => {
-  const eligible = getEligibleTargets(table);
+  const eligible = getEligibleTargets(shownCharacters);
   return buildYearSchedule({
     schedule,
     today,
@@ -163,9 +163,9 @@ export const main = ({
     syllablesPath,
     outputPath,
     today,
-    prepare: (readings, table) => ({ readings, table }),
-    refresh: (schedule, { readings, table }) =>
-      refreshWordleSchedule(schedule, readings, table, random, today),
+    prepare: (readings, shownCharacters) => ({ readings, shownCharacters }),
+    refresh: (schedule, { readings, shownCharacters }) =>
+      refreshWordleSchedule(schedule, readings, shownCharacters, random, today),
     getTodaysEntry: (schedule, { readings }) =>
       getTodaysTarget(schedule, readings, today),
     formatEntry: (entry: string) => JSON.stringify(entry),

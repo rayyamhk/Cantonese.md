@@ -134,19 +134,19 @@ export type MergedReading = {
 export const mergeShownReadings = (
   list: string,
   readings: AcceptedReadings,
-  table: Record<string, string | null>,
+  shownCharacters: Record<string, string | null>,
 ): { readings: AcceptedReadings; merged: MergedReading[] } => {
   const rows = parseRows(list);
   const all = { ...readings };
   const merged: MergedReading[] = [];
 
-  for (const [reading, character] of Object.entries(table)) {
+  for (const [reading, character] of Object.entries(shownCharacters)) {
     if (character === null) {
       continue;
     }
     if (!SYLLABLE.test(reading) || [...character].length !== 1) {
       throw new Error(
-        `The table of syllables has a row that is not one character and its syllable: ${reading} ${character}`,
+        `The syllable dictionary has an entry that is not one character and its syllable: ${reading} ${character}`,
       );
     }
     const own = all[character] ?? [];

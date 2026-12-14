@@ -16,7 +16,8 @@ import {
   takeStep,
   undoStep,
 } from './jyutpingLadder';
-import { createLadderMap, type LadderSyllables } from './ladderMap';
+import { createLadderMap } from './ladderMap';
+import type { ShownCharacters } from './syllables';
 
 // The accepted readings of the characters in the spec's examples, as
 // rime-cantonese's list and the site's additions give them
@@ -591,7 +592,7 @@ describe('getResult', () => {
     ]);
   });
 
-  it('should route through a rare syllable once the table shows it', () => {
+  it('should route through a rare syllable once it has a shown character', () => {
     const shownMap = createLadderMap(mapReadings, {
       ...mapSyllables,
       maau2: '㐀',
@@ -690,7 +691,7 @@ describe('getRoute', () => {
 
 describe('createLadder', () => {
   const readings = { ...exampleReadings, 㐀: ['gaau2'] };
-  const syllables: LadderSyllables = {
+  const shownCharacters: ShownCharacters = {
     maau1: '貓',
     gaau1: '交',
     gaau2: '搞',
@@ -698,12 +699,12 @@ describe('createLadder', () => {
     tin1: '天',
   };
   const start = { character: '貓', syllable: 'maau1' };
-  // Not the character the table shows for gau2
+  // Not the shown character for gau2
   const target = { character: '九', syllable: 'gau2' };
 
   it('should count the par between two ends, keeping their characters', () => {
     expect(
-      createLadder(createLadderMap(readings, syllables), start, target),
+      createLadder(createLadderMap(readings, shownCharacters), start, target),
     ).toEqual({
       start,
       target,
@@ -717,11 +718,14 @@ describe('createLadder', () => {
   });
 
   it('should give nothing where the shortest route needs a rare syllable, or there is none', () => {
-    const rareMap = createLadderMap(readings, { ...syllables, gaau2: null });
+    const rareMap = createLadderMap(readings, {
+      ...shownCharacters,
+      gaau2: null,
+    });
 
     expect(createLadder(rareMap, start, target)).toBeUndefined();
     expect(
-      createLadder(createLadderMap(readings, syllables), start, {
+      createLadder(createLadderMap(readings, shownCharacters), start, {
         character: '天',
         syllable: 'tin1',
       }),
