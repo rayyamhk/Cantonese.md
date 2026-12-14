@@ -14,15 +14,11 @@ import {
   appendKey,
   getKeyboardStatuses,
   submitGuess,
-  type TileEvaluation,
-  type TileStatus,
-  TONE_GROUP_LABELS,
   WORDLE_MAX_GUESSES,
   type WordleDictionary,
   type WordleState,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import {
-  type DigraphPosition,
   getDigraphPositions,
   getLivePreview,
 } from '@/features/jyutping/lib/wordleCues';
@@ -34,6 +30,7 @@ import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
 import { cn } from '@/lib/utils';
 import { WordleEnd } from './WordleEnd';
 import { WordleKeyboard } from './WordleKeyboard';
+import { getBoardTileSize, WordleTile } from './WordleTile';
 
 type WordleBoardProps = {
   day: string;
@@ -42,42 +39,6 @@ type WordleBoardProps = {
   onStateChange: (state: WordleState) => void;
   onAnnounce: (message: string) => void;
   next: ReactNode;
-};
-
-const tileStatusClassNames: Record<TileStatus, string> = {
-  correct:
-    'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-700 dark:bg-emerald-700',
-  present:
-    'border-amber-500 bg-amber-500 text-white dark:border-amber-600 dark:bg-amber-600',
-  absent:
-    'border-zinc-500 bg-zinc-500 text-white dark:border-zinc-700 dark:bg-zinc-700',
-};
-
-const tileSizeClass = (targetLength: number) =>
-  targetLength >= 6
-    ? 'size-9 text-base min-[375px]:size-10 sm:size-12 sm:text-xl'
-    : targetLength === 5
-      ? 'size-10 text-lg min-[375px]:size-11 sm:size-12 sm:text-xl'
-      : 'size-11 text-lg sm:size-12 sm:text-xl';
-
-const tileStatusWords: Record<TileStatus, string> = {
-  correct: '啱位',
-  present: '喺入面但錯位',
-  absent: '唔喺入面',
-};
-
-const toneStatusWords: Record<TileStatus, string> = {
-  correct: '聲調啱',
-  present: '同組聲調',
-  absent: '唔係呢組聲調',
-};
-
-const describeTileAriaLabel = (tile: TileEvaluation) => {
-  if (tile.isTone && tile.toneGroup) {
-    const groupName = tile.toneGroup === 'yin' ? '陰調' : '陽調';
-    return `第 ${tile.char} 聲（${groupName}），${toneStatusWords[tile.status]}`;
-  }
-  return `${tile.char}，${tileStatusWords[tile.status]}`;
 };
 
 const isInteractiveTarget = (target: EventTarget | null) => {
@@ -263,7 +224,7 @@ export const WordleBoard = ({
             : isActive
               ? activeDigraphs
               : {};
-          const sizeClass = tileSizeClass(targetLength);
+          const tileSize = getBoardTileSize(targetLength);
 
           return (
             <div
@@ -279,23 +240,27 @@ export const WordleBoard = ({
                 if (submitted) {
                   const tile = submitted.tiles[colIndex]!;
                   return (
-                    <SubmittedTile
+                    <WordleTile
                       key={colIndex}
-                      tile={tile}
-                      sizeClass={sizeClass}
+                      char={tile.char}
+                      status={tile.status}
+                      isTone={tile.isTone}
+                      toneGroup={tile.toneGroup}
+                      size={tileSize}
                       digraph={digraph}
                     />
                   );
                 }
                 const char = isActive ? (draft[colIndex] ?? '') : '';
                 return (
-                  <DraftTile
+                  <WordleTile
                     key={colIndex}
                     char={char}
-                    sizeClass={sizeClass}
-                    isToneSlot={isToneSlot}
+                    isTone={isToneSlot}
                     isActive={isActive && colIndex === draft.length}
-                    digraph={char ? digraph : undefined}
+                    animatePop
+                    size={tileSize}
+                    digraph={digraph}
                   />
                 );
               })}
@@ -386,96 +351,3 @@ export const WordleBoard = ({
     </Card>
   );
 };
-
-const DigraphBar = ({
-  position,
-  tone,
-}: {
-  position: DigraphPosition;
-  tone: 'light' | 'muted';
-}) => (
-  <span
-    aria-hidden
-    data-digraph={position}
-    className={cn(
-      'pointer-events-none absolute bottom-1 h-0.5',
-      tone === 'light' ? 'bg-white/60' : 'bg-foreground/35',
-      position === 'start'
-        ? 'right-[-5px] left-2 rounded-l-full sm:right-[-6px]'
-        : 'right-2 left-[-5px] rounded-r-full sm:left-[-6px]',
-    )}
-  />
-);
-
-const SubmittedTile = ({
-  tile,
-  sizeClass,
-  digraph,
-}: {
-  tile: TileEvaluation;
-  sizeClass: string;
-  digraph?: DigraphPosition;
-}) => {
-  const toneLabel = tile.toneGroup ? TONE_GROUP_LABELS[tile.toneGroup] : '';
-  return (
-    <div
-      aria-label={describeTileAriaLabel(tile)}
-      className={cn(
-        'relative flex items-center justify-center rounded-xl border-2 font-mono font-bold transition-colors select-none',
-        sizeClass,
-        tileStatusClassNames[tile.status],
-      )}
-    >
-      <span>{tile.char}</span>
-      {digraph && <DigraphBar position={digraph} tone="light" />}
-      {tile.isTone && toneLabel && (
-        <span
-          aria-hidden
-          className="absolute right-0.5 bottom-0.5 font-sans text-[8px] leading-none font-medium text-white/85 sm:right-1 sm:text-[9px]"
-        >
-          {toneLabel}
-        </span>
-      )}
-    </div>
-  );
-};
-
-type DraftTileProps = {
-  char: string;
-  sizeClass: string;
-  isToneSlot: boolean;
-  isActive: boolean;
-  digraph?: DigraphPosition;
-};
-
-const DraftTile = ({
-  char,
-  sizeClass,
-  isToneSlot,
-  isActive,
-  digraph,
-}: DraftTileProps) => (
-  <div
-    className={cn(
-      'relative flex items-center justify-center rounded-xl border-2 font-mono font-bold transition-colors select-none',
-      sizeClass,
-      char
-        ? 'border-foreground/50 bg-background text-foreground motion-safe:animate-pop'
-        : isToneSlot
-          ? 'border-border bg-muted/40 border-dashed'
-          : 'border-border bg-muted/20',
-      isActive && 'ring-ring/60 ring-2',
-    )}
-  >
-    {char ||
-      (isToneSlot && (
-        <span
-          aria-hidden
-          className="text-muted-foreground/50 font-sans text-[11px] font-normal"
-        >
-          調
-        </span>
-      ))}
-    {digraph && <DigraphBar position={digraph} tone="muted" />}
-  </div>
-);

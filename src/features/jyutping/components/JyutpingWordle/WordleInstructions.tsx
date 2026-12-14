@@ -13,24 +13,13 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
-import {
-  evaluateGuess,
-  type TileStatus,
-  TONE_GROUP_LABELS,
-} from '@/features/jyutping/lib/jyutpingWordle';
+import { evaluateGuess } from '@/features/jyutping/lib/jyutpingWordle';
 import { getDigraphPositions } from '@/features/jyutping/lib/wordleCues';
 import { cn } from '@/lib/utils';
+import { wordleStatusColours } from './wordleColours';
+import { WordleTile } from './WordleTile';
 
 const SEEN_KEY = 'jyutping-wordle:instructions-seen';
-
-const statusClasses: Record<TileStatus, string> = {
-  correct:
-    'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-700 dark:bg-emerald-700',
-  present:
-    'border-amber-500 bg-amber-500 text-white dark:border-amber-600 dark:bg-amber-600',
-  absent:
-    'border-zinc-500 bg-zinc-500 text-white dark:border-zinc-700 dark:bg-zinc-700',
-};
 
 // Step 1 example: guessing "saan2" when target is "caan1"
 const EXAMPLE_TILES = evaluateGuess('saan2', 'caan1');
@@ -89,41 +78,19 @@ export const WordleInstructions = () => {
             <>
               <div className="bg-muted/40 flex flex-col items-center gap-3 rounded-2xl p-4">
                 <div className="flex items-center gap-1.5">
-                  {EXAMPLE_TILES.map((tile, index) => {
-                    const digraph = tile.isTone
-                      ? undefined
-                      : EXAMPLE_DIGRAPHS[index];
-                    return (
-                      <div
-                        key={index}
-                        className={cn(
-                          'relative flex size-10 items-center justify-center rounded-lg border-2 font-mono text-base font-bold',
-                          statusClasses[tile.status],
-                        )}
-                      >
-                        <span>{tile.char}</span>
-                        {digraph && (
-                          <span
-                            aria-hidden
-                            className={cn(
-                              'absolute bottom-1 h-0.5 bg-white/65',
-                              digraph === 'start'
-                                ? 'right-[-4px] left-1.5 rounded-l-full'
-                                : 'right-1.5 left-[-4px] rounded-r-full',
-                            )}
-                          />
-                        )}
-                        {tile.isTone && tile.toneGroup && (
-                          <span
-                            aria-hidden
-                            className="absolute right-0.5 bottom-0.5 font-sans text-[8px] leading-none text-white/85"
-                          >
-                            {TONE_GROUP_LABELS[tile.toneGroup]}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {EXAMPLE_TILES.map((tile, index) => (
+                    <WordleTile
+                      key={index}
+                      char={tile.char}
+                      status={tile.status}
+                      isTone={tile.isTone}
+                      toneGroup={tile.toneGroup}
+                      size="sm"
+                      digraph={
+                        tile.isTone ? undefined : EXAMPLE_DIGRAPHS[index]
+                      }
+                    />
+                  ))}
                 </div>
                 <Typography variant="caption" className="text-muted-foreground">
                   例子：估 <span className="font-mono">saan2</span>
@@ -133,13 +100,23 @@ export const WordleInstructions = () => {
 
               <ul className="flex flex-col gap-2 text-sm">
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-1 inline-block size-3 shrink-0 rounded-xs bg-emerald-600" />
+                  <span
+                    className={cn(
+                      'mt-1 inline-block size-3 shrink-0 rounded-xs',
+                      wordleStatusColours.correct.swatch,
+                    )}
+                  />
                   <span>
                     <strong>綠色</strong>：字母或者聲調完全啱位。
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-1 inline-block size-3 shrink-0 rounded-xs bg-amber-500" />
+                  <span
+                    className={cn(
+                      'mt-1 inline-block size-3 shrink-0 rounded-xs',
+                      wordleStatusColours.present.swatch,
+                    )}
+                  />
                   <span>
                     <strong>黃色</strong>：字母喺入面但錯位；放喺聲調格代表
                     <strong>同組聲調</strong>（陰調 1–3 詩史試 ／ 陽調 4–6
@@ -147,7 +124,12 @@ export const WordleInstructions = () => {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-1 inline-block size-3 shrink-0 rounded-xs bg-zinc-500" />
+                  <span
+                    className={cn(
+                      'mt-1 inline-block size-3 shrink-0 rounded-xs',
+                      wordleStatusColours.absent.swatch,
+                    )}
+                  />
                   <span>
                     <strong>灰色</strong>
                     ：字母唔喺入面；放喺聲調格代表屬於另一組聲調。
@@ -170,41 +152,16 @@ export const WordleInstructions = () => {
                 {['c', 'a', 'a', 'n', triedTone ?? ''].map((char, index) => {
                   const tile = practiceTiles?.[index];
                   const isTone = index === 4;
-                  const digraph = isTone ? undefined : EXAMPLE_DIGRAPHS[index];
                   return (
-                    <div
+                    <WordleTile
                       key={index}
-                      className={cn(
-                        'relative flex size-11 items-center justify-center rounded-xl border-2 font-mono text-lg font-bold transition-colors',
-                        tile
-                          ? statusClasses[tile.status]
-                          : isTone
-                            ? 'border-border bg-muted/40 border-dashed'
-                            : 'border-foreground/50 bg-background',
-                      )}
-                    >
-                      <span>{char || (isTone ? '調' : '')}</span>
-                      {digraph && (
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'absolute bottom-1 h-0.5',
-                            tile ? 'bg-white/65' : 'bg-foreground/35',
-                            digraph === 'start'
-                              ? 'right-[-4px] left-1.5 rounded-l-full'
-                              : 'right-1.5 left-[-4px] rounded-r-full',
-                          )}
-                        />
-                      )}
-                      {tile?.isTone && tile.toneGroup && (
-                        <span
-                          aria-hidden
-                          className="absolute right-1 bottom-0.5 font-sans text-[9px] leading-none text-white/85"
-                        >
-                          {TONE_GROUP_LABELS[tile.toneGroup]}
-                        </span>
-                      )}
-                    </div>
+                      char={char}
+                      status={tile?.status}
+                      isTone={isTone}
+                      toneGroup={tile?.toneGroup}
+                      size="md"
+                      digraph={isTone ? undefined : EXAMPLE_DIGRAPHS[index]}
+                    />
                   );
                 })}
               </div>

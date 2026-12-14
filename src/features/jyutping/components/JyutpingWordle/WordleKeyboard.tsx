@@ -5,6 +5,7 @@ import {
   UNUSED_LETTERS,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import { cn } from '@/lib/utils';
+import { wordleStatusColours } from './wordleColours';
 
 type WordleKeyboardProps = {
   statuses: Record<string, TileStatus>;
@@ -17,15 +18,6 @@ type WordleKeyboardProps = {
 const ROW_1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
 const ROW_2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
 const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
-
-const statusClassNames: Record<TileStatus, string> = {
-  correct:
-    'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600',
-  present:
-    'bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500',
-  absent:
-    'bg-zinc-500 text-white hover:bg-zinc-600 dark:bg-zinc-700 dark:hover:bg-zinc-600',
-};
 
 const defaultKeyClassName =
   'bg-secondary text-secondary-foreground hover:bg-secondary/80';
@@ -72,14 +64,16 @@ export const WordleKeyboard = ({
         onClick={() => onKey(tone)}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
-          status ? statusClassNames[status] : defaultKeyClassName,
+          status ? wordleStatusColours[status].key : defaultKeyClassName,
         )}
       >
         <span className="text-sm">{tone}</span>
         <span
           className={cn(
             'mt-0.5 text-[10px] font-normal',
-            status ? 'text-white/85' : 'text-muted-foreground',
+            status
+              ? wordleStatusColours[status].subtext
+              : 'text-muted-foreground',
           )}
         >
           {character}
@@ -109,7 +103,7 @@ export const WordleKeyboard = ({
           isUnused
             ? 'bg-muted/50 text-muted-foreground/40 cursor-not-allowed'
             : status
-              ? statusClassNames[status]
+              ? wordleStatusColours[status].key
               : defaultKeyClassName,
           disabled && !isUnused && 'opacity-50',
         )}
