@@ -5,7 +5,7 @@ import {
   createWordle,
   submitGuess,
 } from '@/features/jyutping/lib/jyutpingWordle';
-import { render, screen } from '@/testing/test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 import { WordleEnd } from './WordleEnd';
 
 describe('WordleEnd', () => {
@@ -92,11 +92,14 @@ describe('WordleEnd', () => {
       />,
     );
 
+    const closeSection = screen.getByText('你估過嘅近音').parentElement!;
     expect(screen.getByText('你估過嘅近音')).toBeVisible();
-    expect(screen.getByText('lei5、lei2')).toBeVisible();
-    expect(screen.getByText(/好多人將 n 讀成 l。/)).toBeVisible();
-    expect(screen.getByText(/2 升到高（史），5 升到中（市）。/)).toBeVisible();
-    expect(screen.queryByText(/hou2/)).not.toBeInTheDocument();
+    expect(within(closeSection).getByText('lei5、lei2')).toBeVisible();
+    expect(within(closeSection).getByText(/好多人將 n 讀成 l。/)).toBeVisible();
+    expect(
+      within(closeSection).getByText(/2 升到高（史），5 升到中（市）。/),
+    ).toBeVisible();
+    expect(within(closeSection).queryByText(/hou2/)).not.toBeInTheDocument();
 
     // Appears above homophones in document order
     const text = container.textContent ?? '';
@@ -125,5 +128,53 @@ describe('WordleEnd', () => {
     expect(container.querySelector('.bg-muted\\/35')).not.toBeNull();
     expect(screen.getByText('你估過嘅近音')).toBeVisible();
     expect(screen.getByText(/d 唔噴氣，t 噴氣。/)).toBeVisible();
+  });
+
+  it('should show commonMistakes reason instead of label for similar sounds, and keep label when none applies', () => {
+    const dict = buildWordleDictionary({
+      山: ['saan1'],
+      象: ['zoeng6'],
+    });
+
+    const saanWon = submitGuess(
+      createWordle({ character: '山', syllable: 'saan1' }),
+      'saan1',
+      dict,
+    ).state;
+    const { unmount } = render(
+      <WordleEnd
+        day="2026-12-14"
+        state={saanWon}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(screen.getByText('aa 長（三），a 短（心）。')).toBeVisible();
+    expect(
+      screen.getByText('收 m 要合埋嘴（三），收 n 唔使（山）。'),
+    ).toBeVisible();
+    expect(screen.queryByText('長短元音')).not.toBeInTheDocument();
+    expect(screen.queryByText('韻尾對比')).not.toBeInTheDocument();
+    unmount();
+
+    const zoengWon = submitGuess(
+      createWordle({ character: '象', syllable: 'zoeng6' }),
+      'zoeng6',
+      dict,
+    ).state;
+    render(
+      <WordleEnd
+        day="2026-12-15"
+        state={zoengWon}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    const zongItem = screen.getByText('zong6').closest('li')!;
+    expect(within(zongItem).getByText('韻母對比')).toBeVisible();
   });
 });

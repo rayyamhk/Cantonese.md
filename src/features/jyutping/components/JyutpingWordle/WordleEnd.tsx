@@ -153,20 +153,24 @@ export const WordleEnd = ({
               >
                 易撈亂對比
               </Typography>
-              <div className="flex flex-wrap gap-1.5">
-                {minimalPairs.map(({ character, syllable, label }) => (
-                  <span
+              <ul className="flex flex-col gap-1.5 text-xs leading-relaxed">
+                {minimalPairs.map(({ character, syllable, label, reason }) => (
+                  <li
                     key={syllable}
-                    className="bg-background border-border inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs"
+                    className="bg-background border-border flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 rounded-md border px-2.5 py-1.5"
                   >
-                    <span className="text-muted-foreground">{label}</span>
-                    <span className="text-sm font-medium">{character}</span>
-                    <span className="text-muted-foreground font-mono">
-                      {syllable}
+                    <span className="inline-flex shrink-0 items-baseline gap-1">
+                      <span className="text-sm font-medium">{character}</span>
+                      <span className="text-muted-foreground font-mono">
+                        {syllable}
+                      </span>
                     </span>
-                  </span>
+                    <span className="text-muted-foreground wrap-break-word">
+                      {reason ?? label}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>

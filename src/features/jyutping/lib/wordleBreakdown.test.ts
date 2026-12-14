@@ -51,6 +51,7 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
       character: '親',
       syllable: 'can1',
       label: '長短元音',
+      reason: 'aa 長（三），a 短（心）。',
     });
     expect(pairs.length).toBeLessThanOrEqual(4);
 
@@ -62,6 +63,48 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
     expect(goengPairs).toContainEqual({
       character: '江',
       syllable: 'gong1',
+      label: '韻母對比',
+    });
+  });
+
+  it('should attach commonMistakes reasons in either direction and omit reason when none applies', () => {
+    const saanPairs = getWordleMinimalPairs({
+      character: '山',
+      syllable: 'saan1',
+    });
+    expect(saanPairs).toContainEqual({
+      character: '身',
+      syllable: 'san1',
+      label: '長短元音',
+      reason: 'aa 長（三），a 短（心）。',
+    });
+    expect(saanPairs).toContainEqual({
+      character: '三',
+      syllable: 'saam1',
+      label: '韻尾對比',
+      reason: '收 m 要合埋嘴（三），收 n 唔使（山）。',
+    });
+
+    // Reverse direction: sou1 → sau1 gets au/ou explanation from commonMistakes
+    const souPairs = getWordleMinimalPairs({
+      character: '蘇',
+      syllable: 'sou1',
+    });
+    expect(souPairs).toContainEqual(
+      expect.objectContaining({
+        syllable: 'sau1',
+        reason: '「口」嗰個音寫 au，「好」寫 ou。',
+      }),
+    );
+
+    // No commonMistakes rule for zoeng6 ↔ zong6 → keeps label only
+    const zoengPairs = getWordleMinimalPairs({
+      character: '象',
+      syllable: 'zoeng6',
+    });
+    expect(zoengPairs).toContainEqual({
+      character: '撞',
+      syllable: 'zong6',
       label: '韻母對比',
     });
   });

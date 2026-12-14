@@ -6,6 +6,7 @@ import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
 import {
   explainCloseSyllable,
+  findMistakes,
   SOUND_CONTRASTS,
   swapVowelLength,
 } from './commonMistakes';
@@ -26,6 +27,7 @@ export type MinimalPair = {
   character: string;
   syllable: string;
   label: string;
+  reason?: string;
 };
 
 export type CloseGuessNote = {
@@ -180,6 +182,13 @@ const swapFinalCoda = (final: string, from: string, to: string) => {
     : undefined;
 };
 
+const findMinimalPairReason = (
+  targetSyllable: string,
+  pairSyllable: string,
+): string | undefined =>
+  findMistakes(pairSyllable, targetSyllable)[0]?.explanation ??
+  findMistakes(targetSyllable, pairSyllable)[0]?.explanation;
+
 // Everyday minimal pairs from ladderSyllables, prioritizing pedagogical
 // contrasts: vowel length (aa↔a), coda (-n/-ng, -t/-k, -m/-n), aspiration,
 // and n/l initials.
@@ -247,7 +256,12 @@ export const getWordleMinimalPairs = (
     const character = getShownCharacter(syllable, table);
     if (character) {
       seen.add(syllable);
-      pairs.push({ character, syllable, label });
+      const reason = findMinimalPairReason(target.syllable, syllable);
+      pairs.push(
+        reason
+          ? { character, syllable, label, reason }
+          : { character, syllable, label },
+      );
     }
   }
 

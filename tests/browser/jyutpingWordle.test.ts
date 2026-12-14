@@ -673,4 +673,32 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should show full similar-sound reasons without overflow at 320px', async ({
+    page,
+    problems,
+  }) => {
+    await skipFirstVisits(page);
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '山 saan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({ json: { 山: ['saan1'] } }),
+    );
+
+    await open(page, addresses.jyutpingWordle.path);
+    await page.keyboard.type('saan1');
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('易撈亂對比')).toBeVisible();
+    await expect(page.getByText('aa 長（三），a 短（心）。')).toBeVisible();
+    await expect(
+      page.getByText('收 m 要合埋嘴（三），收 n 唔使（山）。'),
+    ).toBeVisible();
+    await expect(page.getByText('長短元音')).toHaveCount(0);
+    expect(await getOverflows(page)).toEqual([]);
+
+    expect(problems).toEqual([]);
+  });
 });
