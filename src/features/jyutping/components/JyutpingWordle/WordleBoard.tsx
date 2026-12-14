@@ -15,6 +15,11 @@ import {
   type WordleDictionary,
   type WordleState,
 } from '@/features/jyutping/lib/jyutpingWordle';
+import {
+  type DigraphPosition,
+  getDigraphPositions,
+  getLivePreview,
+} from '@/features/jyutping/lib/wordleCues';
 import { cn } from '@/lib/utils';
 import { WordleKeyboard } from './WordleKeyboard';
 
@@ -101,6 +106,10 @@ export const WordleBoard = ({
   const letterSlots = targetLength - 1;
   const isOver = state.status !== 'playing';
   const keyboardStatuses = getKeyboardStatuses(state.guesses);
+  const preview = isOver
+    ? ({ stage: 'none' } as const)
+    : getLivePreview(draft, targetLength, dictionary);
+  const activeDigraphs = getDigraphPositions(draft.slice(0, letterSlots));
 
   const reportError = (text: string) => {
     if (!text) {
@@ -212,36 +221,83 @@ export const WordleBoard = ({
         aria-label={`粵拼Wordle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
         className="flex flex-col gap-1.5 sm:gap-2"
       >
-        {rows.map(({ rowIndex, submitted, isActive }) => (
-          <div
-            key={isActive ? `active-${shakeCount}` : rowIndex}
-            className={cn(
-              'flex items-center justify-center gap-1.5 sm:gap-2',
-              isActive && shakeCount > 0 && 'motion-safe:animate-shake',
-            )}
-          >
-            {Array.from({ length: targetLength }, (_, colIndex) => {
-              const isToneSlot = colIndex === targetLength - 1;
-              if (submitted) {
-                const tile = submitted.tiles[colIndex]!;
-                return <SubmittedTile key={colIndex} tile={tile} />;
-              }
-              const char = isActive ? (draft[colIndex] ?? '') : '';
-              return (
-                <DraftTile
-                  key={colIndex}
-                  char={char}
-                  isToneSlot={isToneSlot}
-                  isActive={isActive && colIndex === draft.length}
-                />
-              );
-            })}
-          </div>
-        ))}
+        {rows.map(({ rowIndex, submitted, isActive }) => {
+          const rowDigraphs = submitted
+            ? getDigraphPositions(submitted.syllable.slice(0, letterSlots))
+            : isActive
+              ? activeDigraphs
+              : {};
+
+          return (
+            <div
+              key={isActive ? `active-${shakeCount}` : rowIndex}
+              className={cn(
+                'flex items-center justify-center gap-1.5 sm:gap-2',
+                isActive && shakeCount > 0 && 'motion-safe:animate-shake',
+              )}
+            >
+              {Array.from({ length: targetLength }, (_, colIndex) => {
+                const isToneSlot = colIndex === targetLength - 1;
+                const digraph = isToneSlot ? undefined : rowDigraphs[colIndex];
+                if (submitted) {
+                  const tile = submitted.tiles[colIndex]!;
+                  return (
+                    <SubmittedTile
+                      key={colIndex}
+                      tile={tile}
+                      digraph={digraph}
+                    />
+                  );
+                }
+                const char = isActive ? (draft[colIndex] ?? '') : '';
+                return (
+                  <DraftTile
+                    key={colIndex}
+                    char={char}
+                    isToneSlot={isToneSlot}
+                    isActive={isActive && colIndex === draft.length}
+                    digraph={char ? digraph : undefined}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Inline feedback / error nudge area */}
-      <div className="min-h-6 text-center">
+      {/* Live character preview + inline feedback / error nudge area */}
+      <div className="flex min-h-9 w-full flex-col items-center justify-center gap-1 text-center">
+        {preview.stage === 'tones' && (
+          <div
+            role="group"
+            aria-label="聲調對應字預覽"
+            className="flex flex-wrap items-center justify-center gap-1.5"
+          >
+            {preview.options.map(({ tone, character }) => (
+              <button
+                key={tone}
+                type="button"
+                onClick={() => handleKey(tone)}
+                aria-label={`選第 ${tone} 聲：${character}`}
+                className="bg-secondary/80 hover:bg-secondary text-foreground focus-visible:ring-ring inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <span className="text-muted-foreground font-mono">{tone}</span>
+                <span className="font-medium">{character}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {preview.stage === 'syllable' && (
+          <div
+            aria-label={`拼字預覽：${preview.character} ${preview.syllable}`}
+            className="bg-secondary/70 inline-flex items-baseline gap-1.5 rounded-full px-3 py-0.5 text-sm"
+          >
+            <span className="font-semibold">{preview.character}</span>
+            <span className="text-muted-foreground font-mono text-xs">
+              {preview.syllable}
+            </span>
+          </div>
+        )}
         {message && (
           <Typography
             variant="caption"
@@ -286,7 +342,33 @@ export const WordleBoard = ({
   );
 };
 
-const SubmittedTile = ({ tile }: { tile: TileEvaluation }) => {
+const DigraphBar = ({
+  position,
+  tone,
+}: {
+  position: DigraphPosition;
+  tone: 'light' | 'muted';
+}) => (
+  <span
+    aria-hidden
+    data-digraph={position}
+    className={cn(
+      'pointer-events-none absolute bottom-1 h-0.5',
+      tone === 'light' ? 'bg-white/60' : 'bg-foreground/35',
+      position === 'start'
+        ? 'right-[-5px] left-2 rounded-l-full sm:right-[-6px]'
+        : 'right-2 left-[-5px] rounded-r-full sm:left-[-6px]',
+    )}
+  />
+);
+
+const SubmittedTile = ({
+  tile,
+  digraph,
+}: {
+  tile: TileEvaluation;
+  digraph?: DigraphPosition;
+}) => {
   const toneLabel = tile.toneGroup ? TONE_GROUP_LABELS[tile.toneGroup] : '';
   return (
     <div
@@ -296,6 +378,7 @@ const SubmittedTile = ({ tile }: { tile: TileEvaluation }) => {
       )}
     >
       <span>{tile.char}</span>
+      {digraph && <DigraphBar position={digraph} tone="light" />}
       {tile.isTone && toneLabel && (
         <span
           aria-hidden
@@ -312,9 +395,10 @@ type DraftTileProps = {
   char: string;
   isToneSlot: boolean;
   isActive: boolean;
+  digraph?: DigraphPosition;
 };
 
-const DraftTile = ({ char, isToneSlot, isActive }: DraftTileProps) => (
+const DraftTile = ({ char, isToneSlot, isActive, digraph }: DraftTileProps) => (
   <div
     className={cn(
       'relative flex size-11 items-center justify-center rounded-xl border-2 font-mono text-lg font-bold transition-colors select-none sm:size-12 sm:text-xl',
@@ -335,5 +419,6 @@ const DraftTile = ({ char, isToneSlot, isActive }: DraftTileProps) => (
           調
         </span>
       ))}
+    {digraph && <DigraphBar position={digraph} tone="muted" />}
   </div>
 );

@@ -128,4 +128,24 @@ describe('JyutpingWordle', () => {
     expect(screen.getByText('估中咗！用咗 2 / 6 次')).toBeVisible();
     expect(screen.getByText('餐')).toBeVisible();
   });
+
+  it('should show two-stage live character preview and digraph underlines while typing', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+
+    // No digraph underlines on empty board
+    expect(container.querySelectorAll('[data-digraph]')).toHaveLength(0);
+
+    // Typing caan shows live digraph underline for 'aa' and stage-1 tone preview chips
+    await user.keyboard('caan');
+    expect(container.querySelectorAll('[data-digraph]')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: '選第 1 聲：餐' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '選第 4 聲：殘' })).toBeVisible();
+
+    // Tapping a preview tone chip enters that tone and switches to stage-2 preview
+    await user.click(screen.getByRole('button', { name: '選第 4 聲：殘' }));
+    expect(screen.getByLabelText('拼字預覽：殘 caan4')).toBeVisible();
+  });
 });

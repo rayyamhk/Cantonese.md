@@ -1,0 +1,114 @@
+// Micro-learning cues shown directly on the 粵拼Wordle board:
+// 1. Two-stage live character preview (always prioritizing ladderSyllables,
+//    falling back to accepted-readings.json when null)
+// 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
+
+import type { WordleDictionary } from './jyutpingWordle';
+import type { LadderSyllables } from './ladderMap';
+import { ladderSyllables } from './ladderSyllables';
+
+export type PreviewToneOption = {
+  tone: string;
+  syllable: string;
+  character: string;
+};
+
+export type LivePreview =
+  | { stage: 'none' }
+  | { stage: 'tones'; letters: string; options: PreviewToneOption[] }
+  | { stage: 'syllable'; syllable: string; character: string };
+
+// Representative character for a syllable: always prefer ladderSyllables'
+// curated everyday character, falling back to accepted-readings.json (CJK
+// Basic block first) when ladderSyllables has null or no entry.
+export const getPreviewCharacter = (
+  syllable: string,
+  dictionary: WordleDictionary,
+  table: LadderSyllables = ladderSyllables,
+): string | undefined => {
+  const curated = Object.hasOwn(table, syllable) ? table[syllable] : undefined;
+  if (curated) {
+    return curated;
+  }
+  return dictionary.syllableCharacters.get(syllable)?.[0];
+};
+
+// Two-stage live preview strictly derived from what the player has typed:
+// - Stage 1 (all letter slots filled, before tone): valid tones + characters
+// - Stage 2 (full syllable entered): matching character for that syllable
+export const getLivePreview = (
+  draft: string,
+  targetLength: number,
+  dictionary: WordleDictionary,
+  table: LadderSyllables = ladderSyllables,
+): LivePreview => {
+  const lower = draft.toLowerCase();
+  const letterSlots = targetLength - 1;
+
+  if (lower.length === letterSlots && /^[a-z]+$/.test(lower)) {
+    const tones = dictionary.byLetters.get(lower) ?? [];
+    const options = tones
+      .map((tone) => {
+        const syllable = `${lower}${tone}`;
+        const character = getPreviewCharacter(syllable, dictionary, table);
+        return character ? { tone, syllable, character } : undefined;
+      })
+      .filter((option): option is PreviewToneOption => Boolean(option));
+    return options.length > 0
+      ? { stage: 'tones', letters: lower, options }
+      : { stage: 'none' };
+  }
+
+  if (lower.length === targetLength && /^[a-z]+[1-6]$/.test(lower)) {
+    const character = getPreviewCharacter(lower, dictionary, table);
+    return character
+      ? { stage: 'syllable', syllable: lower, character }
+      : { stage: 'none' };
+  }
+
+  return { stage: 'none' };
+};
+
+export type DigraphSpan = [start: number, end: number];
+export type DigraphPosition = 'start' | 'end';
+
+const INITIAL_DIGRAPHS = ['gw', 'kw', 'ng'];
+const FINAL_DIGRAPHS = ['aa', 'oe', 'eo', 'yu', 'ng'];
+
+// Finds non-overlapping 2-letter Jyutping digraph spans in a letter string
+// (without the tone digit), keeping adjacent digraphs (such as aa + ng in
+// gaang) as separate spans.
+export const getDigraphSpans = (letters: string): DigraphSpan[] => {
+  const lower = letters.toLowerCase();
+  const spans: DigraphSpan[] = [];
+  let index = 0;
+
+  if (INITIAL_DIGRAPHS.some((digraph) => lower.startsWith(digraph))) {
+    spans.push([0, 1]);
+    index = 2;
+  }
+
+  while (index < lower.length - 1) {
+    const pair = lower.slice(index, index + 2);
+    if (FINAL_DIGRAPHS.includes(pair)) {
+      spans.push([index, index + 1]);
+      index += 2;
+    } else {
+      index += 1;
+    }
+  }
+
+  return spans;
+};
+
+// Maps each letter index in a row to whether it starts or ends a digraph
+export const getDigraphPositions = (
+  letters: string,
+): Record<number, DigraphPosition> => {
+  const map: Record<number, DigraphPosition> = {};
+  for (const [start, end] of getDigraphSpans(letters)) {
+    map[start] = 'start';
+    map[end] = 'end';
+  }
+  return map;
+};
