@@ -73,6 +73,7 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
       </Typography>
       <WordleBoard
         key={day}
+        day={day}
         initialState={state}
         dictionary={dictionary}
         onStateChange={(updated) => saveWordle(day, updated)}

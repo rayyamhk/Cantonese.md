@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { addresses } from '@/lib/addresses';
+import {
+  buildWordleDictionary,
+  createWordle,
+  submitGuess,
+} from './jyutpingWordle';
+import {
+  getToneFamily,
+  getWordleHomophones,
+  getWordleMinimalPairs,
+  getWordleReportUrl,
+  getWordleShareText,
+} from './wordleBreakdown';
+
+describe('getWordleHomophones', () => {
+  it('should place the featured character first and prefer CJK Basic homophones', () => {
+    const dict = buildWordleDictionary({
+      㺗: ['caan1'],
+      喰: ['caan1'],
+      餐: ['caan1'],
+      湌: ['caan1'],
+    });
+
+    expect(
+      getWordleHomophones({ character: '餐', syllable: 'caan1' }, dict),
+    ).toEqual(['餐', '喰', '湌', '㺗']);
+  });
+});
+
+describe('getToneFamily and getWordleMinimalPairs', () => {
+  it('should find same-letters tone contrasts and prioritized minimal pairs for caan1', () => {
+    const target = { character: '餐', syllable: 'caan1' };
+
+    const tones = getToneFamily(target);
+    expect(tones.map((t) => t.syllable)).toContain('caan2');
+    expect(tones.map((t) => t.syllable)).toContain('caan4');
+    expect(tones.every((t) => t.syllable !== 'caan1')).toBe(true);
+
+    const pairs = getWordleMinimalPairs(target);
+    // Vowel-length minimal pair caan1 餐 vs can1 親 comes first!
+    expect(pairs[0]).toEqual({
+      character: '親',
+      syllable: 'can1',
+      label: '長短元音',
+    });
+    expect(pairs.length).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('getWordleShareText and getWordleReportUrl', () => {
+  const dict = buildWordleDictionary({
+    餐: ['caan1'],
+    山: ['saan1'],
+    殘: ['caan4'],
+  });
+
+  it('should format a spoiler-free emoji grid share text', () => {
+    const target = { character: '餐', syllable: 'caan1' };
+    const r1 = submitGuess(createWordle(target), 'saan1', dict);
+    const r2 = submitGuess(r1.state, 'caan1', dict);
+
+    const text = getWordleShareText('2026-12-14', r2.state);
+    expect(text).toBe(
+      [
+        '粵拼Wordle | Cantonese.md',
+        '第 348 題・2026年12月14日・2/6',
+        '⬜🟩🟩🟩🟩',
+        '🟩🟩🟩🟩🟩',
+        addresses.jyutpingWordle.shareUrl,
+      ].join('\n'),
+    );
+    expect(text).not.toContain('餐');
+    expect(text).not.toContain('caan1');
+  });
+
+  it('should create a prefilled error report link for 粵拼Wordle', () => {
+    const url = getWordleReportUrl({ character: '餐', syllable: 'caan1' });
+    expect(url).toContain('template=jyutping_error.md');
+    expect(decodeURIComponent(url)).toContain('出處：粵拼Wordle');
+  });
+});

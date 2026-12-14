@@ -1,4 +1,10 @@
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { IconSparkles } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -26,9 +32,11 @@ import {
 } from '@/features/jyutping/lib/wordleNudges';
 import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
 import { cn } from '@/lib/utils';
+import { WordleEnd } from './WordleEnd';
 import { WordleKeyboard } from './WordleKeyboard';
 
 type WordleBoardProps = {
+  day: string;
   initialState: WordleState;
   dictionary: WordleDictionary;
   onStateChange: (state: WordleState) => void;
@@ -60,6 +68,7 @@ const isInteractiveTarget = (target: EventTarget | null) => {
 };
 
 export const WordleBoard = ({
+  day,
   initialState,
   dictionary,
   onStateChange,
@@ -70,6 +79,8 @@ export const WordleBoard = ({
   const [draft, setDraft] = useState('');
   const [message, setMessage] = useState('');
   const [shakeCount, setShakeCount] = useState(0);
+  const endTitleRef = useRef<HTMLParagraphElement | null>(null);
+  const wasOver = useRef(initialState.status !== 'playing');
 
   const targetLength = state.target.syllable.length;
   const letterSlots = targetLength - 1;
@@ -196,6 +207,13 @@ export const WordleBoard = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (isOver && !wasOver.current) {
+      endTitleRef.current?.focus();
+    }
+    wasOver.current = isOver;
+  }, [isOver]);
+
   const rows = Array.from({ length: WORDLE_MAX_GUESSES }, (_, rowIndex) => {
     const submitted = state.guesses[rowIndex];
     const isActive = !isOver && rowIndex === state.guesses.length;
@@ -320,20 +338,14 @@ export const WordleBoard = ({
           onSubmit={handleSubmit}
         />
       ) : (
-        <div className="flex w-full flex-col items-center gap-4 border-t pt-4 text-center">
-          <Typography variant="h4">
-            {state.status === 'won'
-              ? `估中咗！用咗 ${state.guesses.length} / ${WORDLE_MAX_GUESSES} 次`
-              : '差少少，聽日再挑戰！'}
-          </Typography>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold">{state.target.character}</span>
-            <span className="text-muted-foreground font-mono text-lg">
-              {state.target.syllable}
-            </span>
-          </div>
-          {next}
-        </div>
+        <WordleEnd
+          day={day}
+          state={state}
+          dictionary={dictionary}
+          titleRef={endTitleRef}
+          onAnnounce={onAnnounce}
+          next={next}
+        />
       )}
 
       {process.env.NODE_ENV === 'development' && (
