@@ -38,15 +38,28 @@ describe('Hong Kong daily calendar helpers', () => {
     expect(isDay(text)).toBe(expected);
   });
 
-  it('should add and count days accurately', () => {
-    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+  it.each([
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-02-28', 1, '2028-02-29'],
+    ['2027-02-28', 1, '2027-03-01'],
+    ['2027-01-01', -1, '2026-12-31'],
+  ])('should move %s by %i days to %s', (day, count, moved) => {
+    expect(addDays(day, count)).toBe(moved);
+  });
+
+  it('should count days between two dates', () => {
     expect(countDays('2026-12-11', '2026-12-14')).toBe(3);
   });
 
-  it('should count day numbers from 1 January', () => {
-    expect(getDayNumber('2026-01-01')).toBe(1);
-    expect(getDayNumber('2026-12-11')).toBe(345);
-    expect(getDayNumber('2028-12-31')).toBe(366);
+  it.each([
+    ['2026-01-01', 1],
+    ['2026-12-11', 345],
+    ['2026-12-31', 365],
+    ['2027-01-01', 1],
+    ['2028-02-29', 60],
+    ['2028-12-31', 366],
+  ])('should count %s from the first day of its year, as %i', (day, count) => {
+    expect(getDayNumber(day)).toBe(count);
   });
 });
 
@@ -95,8 +108,14 @@ describe('describeDate and describeCountdown', () => {
     expect(describeDate('2026-12-11')).toBe('第 345 題・2026年12月11日');
   });
 
-  it('should round partial seconds up in countdown', () => {
-    expect(describeCountdown(1)).toBe('下一條題目會喺00:00:01後出現');
-    expect(describeCountdown(3661_000)).toBe('下一條題目會喺01:01:01後出現');
+  it.each([
+    [24 * 3600 * 1000, '下一條題目會喺24:00:00後出現'],
+    [3_723_000, '下一條題目會喺01:02:03後出現'],
+    [3_661_000, '下一條題目會喺01:01:01後出現'],
+    // A second under way counts
+    [999, '下一條題目會喺00:00:01後出現'],
+    [1, '下一條題目會喺00:00:01後出現'],
+  ])('should count down %i ms as %s', (time, shown) => {
+    expect(describeCountdown(time)).toBe(shown);
   });
 });

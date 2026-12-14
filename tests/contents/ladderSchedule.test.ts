@@ -4,12 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
-import {
-  countDays,
-  getDay,
-  type LadderSchedule,
-} from '@/features/jyutping/lib/ladderSchedule';
+import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { findScheduleProblems, getRunningLow } from '@/scripts/update-ladders';
 

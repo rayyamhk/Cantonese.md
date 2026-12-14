@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import { getFirstDay } from '@/features/jyutping/lib/dailySchedule';
+import { getDay, getFirstDay } from '@/features/jyutping/lib/dailySchedule';
 import {
   getFinished,
   saveFinished,
@@ -16,7 +16,6 @@ import {
 } from '@/features/jyutping/lib/ladderMessages';
 import {
   type DailyClimb,
-  getDay,
   getScheduledEnds,
   type LadderSchedule,
 } from '@/features/jyutping/lib/ladderSchedule';

@@ -4,12 +4,10 @@
 
 import { githubAddresses } from '@/lib/addresses';
 import { findMistakes } from './commonMistakes';
-import { describeCountdown, describeDate } from './dailySchedule';
+import { describeDate } from './dailySchedule';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
 import type { Change, Part } from './syllableParts';
-
-export { describeCountdown, describeDate };
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',

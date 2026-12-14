@@ -4,8 +4,9 @@
 
 import { addresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
+import { describeDate } from './dailySchedule';
 import type { LadderResult } from './jyutpingLadder';
-import { describeDate, describeTime } from './ladderMessages';
+import { describeTime } from './ladderMessages';
 import type { FinishedClimb } from './ladderSchedule';
 import type { Part } from './syllableParts';
 

@@ -3,19 +3,9 @@
 // from today, so every reader gets the same ladder on the same day. A day is
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
-import {
-  addDays,
-  countDays,
-  getDay,
-  getDayEnd,
-  getDayNumber,
-  getScheduledEntry,
-  isDay,
-} from './dailySchedule';
+import { getScheduledEntry } from './dailySchedule';
 import type { Ladder } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
-
-export { addDays, countDays, getDay, getDayEnd, getDayNumber, isDay };
 
 // Each day's start and target, as a character and its syllable: 貓 maau1. The
 // syllable says which reading is meant, and keeps the day as it is when the
