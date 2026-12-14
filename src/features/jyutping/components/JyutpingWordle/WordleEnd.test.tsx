@@ -200,4 +200,60 @@ describe('WordleEnd', () => {
     const zongItem = screen.getByText('zong6').closest('li')!;
     expect(within(zongItem).getByText('韻母對比')).toBeVisible();
   });
+
+  it('should name the answer character in wrong-tone explanations and avoid comparing a character with itself', () => {
+    const dict = buildWordleDictionary({
+      椅: ['ji2'],
+      二: ['ji6'],
+      兒: ['ji4'],
+      時: ['si4'],
+      詩: ['si1'],
+    });
+
+    let jiState = createWordle({ character: '椅', syllable: 'ji2' });
+    jiState = submitGuess(jiState, 'ji6', dict).state;
+    jiState = submitGuess(jiState, 'ji4', dict).state;
+    jiState = submitGuess(jiState, 'ji2', dict).state;
+
+    const { unmount } = render(
+      <WordleEnd
+        day="2026-12-14"
+        state={jiState}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'LI' &&
+          element.textContent === 'ji6、ji4：「椅」同「史」一樣，係第 2 聲。',
+      ),
+    ).toBeVisible();
+    unmount();
+
+    let siState = createWordle({ character: '時', syllable: 'si4' });
+    siState = submitGuess(siState, 'si1', dict).state;
+    siState = submitGuess(siState, 'si4', dict).state;
+
+    render(
+      <WordleEnd
+        day="2027-05-31"
+        state={siState}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'LI' &&
+          element.textContent === 'si1：「時」係第 4 聲。',
+      ),
+    ).toBeVisible();
+  });
 });

@@ -461,7 +461,7 @@ const letterRules: Rule[] = [
 ];
 
 // Each tone with a character that everyone knows, all read si
-const TONES: Record<string, string> = {
+export const TONE_EXAMPLES: Readonly<Record<string, string>> = {
   1: '詩',
   2: '史',
   3: '試',
@@ -484,6 +484,16 @@ const STOPPED_CODA = /[ptk]$/;
 const STOPPED_TONES = ['1', '3', '6'];
 const STOPPED_TONE_EXPLANATION = '收 p、t、k，通常係 1、3、6 聲。';
 
+const isStoppedToneParts = (right: Parts, to: string) =>
+  STOPPED_CODA.test(right.final) &&
+  STOPPED_TONES.includes(right.tone) &&
+  !STOPPED_TONES.includes(to);
+
+// Whether a wrong tone is explained by the stopped-coda rule rather than by
+// naming the answer's tone
+export const isStoppedToneMistake = (right: string, to: string): boolean =>
+  isStoppedToneParts(splitSyllable(right), to);
+
 // Why a tone is wrong. The first that fits explains it, so every wrong tone has
 // just one explanation.
 const describeWrongTone = (right: Parts, to: string): Mistake => {
@@ -491,14 +501,14 @@ const describeWrongTone = (right: Parts, to: string): Mistake => {
   // A syllable that ends in -p, -t or -k takes 1, 3 or 6, unless changed to 2
   const isStopped = STOPPED_CODA.test(right.final);
   const fitsStop = (tone: string) => STOPPED_TONES.includes(tone);
-  if (isStopped && fitsStop(from) && !fitsStop(to)) {
+  if (isStoppedToneParts(right, to)) {
     return { kind: 'tone', from, to, explanation: STOPPED_TONE_EXPLANATION };
   }
   const close = findCloseTones(from, to);
   if (close && (!isStopped || (fitsStop(from) && fitsStop(to)))) {
     return { kind: 'closeTone', from, to, explanation: close.explanation };
   }
-  const explanation = `同「${TONES[from]}」一樣，係第 ${from} 聲。`;
+  const explanation = `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`;
   return { kind: 'tone', from, to, explanation };
 };
 
@@ -513,7 +523,7 @@ const makeWrongLetters = (right: Parts, rules = letterRules): MadeWrong[] =>
   );
 
 const makeWrongTones = (right: Parts): MadeWrong[] =>
-  Object.keys(TONES)
+  Object.keys(TONE_EXAMPLES)
     .filter((tone) => tone !== right.tone)
     .map((tone) => ({
       parts: { tone },

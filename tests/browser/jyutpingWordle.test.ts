@@ -635,7 +635,7 @@ test.describe('jyutping wordle', () => {
       page.getByText('lei5、lei2：好多人將 n 讀成 l。'),
     ).toBeVisible();
     await expect(
-      page.getByText('nei1、nei3：同「市」一樣，係第 5 聲。'),
+      page.getByText('nei1、nei3：「你」同「市」一樣，係第 5 聲。'),
     ).toBeVisible();
     await expect(
       page.getByText('nei2、lei2：2 升到高（史），5 升到中（市）。'),

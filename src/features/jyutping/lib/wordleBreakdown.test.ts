@@ -177,7 +177,10 @@ describe('getCloseGuessNotes', () => {
 
   it('should explain close letter and tone guesses for nei5 and skip unrelated guesses', () => {
     expect(
-      getCloseGuessNotes([guess('lei5'), guess('nei2'), guess('hou2')], 'nei5'),
+      getCloseGuessNotes([guess('lei5'), guess('nei2'), guess('hou2')], {
+        character: '你',
+        syllable: 'nei5',
+      }),
     ).toEqual([
       { guesses: ['lei5'], explanation: '好多人將 n 讀成 l。' },
       { guesses: ['nei2'], explanation: '2 升到高（史），5 升到中（市）。' },
@@ -185,7 +188,12 @@ describe('getCloseGuessNotes', () => {
   });
 
   it('should give lei2 both letter and tone explanations for nei5', () => {
-    expect(getCloseGuessNotes([guess('lei2')], 'nei5')).toEqual([
+    expect(
+      getCloseGuessNotes([guess('lei2')], {
+        character: '你',
+        syllable: 'nei5',
+      }),
+    ).toEqual([
       { guesses: ['lei2'], explanation: '好多人將 n 讀成 l。' },
       { guesses: ['lei2'], explanation: '2 升到高（史），5 升到中（市）。' },
     ]);
@@ -193,12 +201,46 @@ describe('getCloseGuessNotes', () => {
 
   it('should group guesses sharing an explanation once in guessed order and ignore the answer itself', () => {
     expect(
-      getCloseGuessNotes([guess('hou4'), guess('hou2'), guess('hou3')], 'hou3'),
+      getCloseGuessNotes([guess('hou4'), guess('hou2'), guess('hou3')], {
+        character: '好',
+        syllable: 'hou3',
+      }),
     ).toEqual([
       {
         guesses: ['hou4', 'hou2'],
-        explanation: '同「試」一樣，係第 3 聲。',
+        explanation: '「好」同「試」一樣，係第 3 聲。',
       },
+    ]);
+  });
+
+  it('should name the answer character for wrong tones, avoid comparing with itself, and keep stopped-coda rules unchanged', () => {
+    expect(
+      getCloseGuessNotes([guess('ji6'), guess('ji4')], {
+        character: '椅',
+        syllable: 'ji2',
+      }),
+    ).toEqual([
+      {
+        guesses: ['ji6', 'ji4'],
+        explanation: '「椅」同「史」一樣，係第 2 聲。',
+      },
+    ]);
+
+    expect(
+      getCloseGuessNotes([guess('si1')], { character: '時', syllable: 'si4' }),
+    ).toEqual([{ guesses: ['si1'], explanation: '「時」係第 4 聲。' }]);
+
+    expect(
+      getCloseGuessNotes([guess('si1')], { character: '市', syllable: 'si5' }),
+    ).toEqual([{ guesses: ['si1'], explanation: '「市」係第 5 聲。' }]);
+
+    expect(
+      getCloseGuessNotes([guess('zoek2')], {
+        character: '着',
+        syllable: 'zoek6',
+      }),
+    ).toEqual([
+      { guesses: ['zoek2'], explanation: '收 p、t、k，通常係 1、3、6 聲。' },
     ]);
   });
 });

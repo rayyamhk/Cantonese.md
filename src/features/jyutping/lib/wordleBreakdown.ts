@@ -7,8 +7,11 @@ import { siteName } from '@/lib/pageSeo';
 import {
   explainCloseSyllable,
   findMistakes,
+  isStoppedToneMistake,
+  type Mistake,
   SOUND_CONTRASTS,
   swapVowelLength,
+  TONE_EXAMPLES,
 } from './commonMistakes';
 import { describeDate } from './dailySchedule';
 import {
@@ -34,17 +37,33 @@ export type CloseGuessNote = {
   explanation: string;
 };
 
+const formatCloseGuessExplanation = (
+  mistake: Mistake,
+  target: WordleTarget,
+): string => {
+  if (
+    mistake.kind !== 'tone' ||
+    isStoppedToneMistake(target.syllable, mistake.to)
+  ) {
+    return mistake.explanation;
+  }
+  if (TONE_EXAMPLES[mistake.from] === target.character) {
+    return `「${target.character}」係第 ${mistake.from} 聲。`;
+  }
+  return `「${target.character}」${mistake.explanation}`;
+};
+
 // Explains each close guess the player made (same letters, or letters explained
 // by common mistakes), grouping guesses that share an explanation in guessed
 // order, like 粵拼練習 does.
 export const getCloseGuessNotes = (
   guesses: readonly WordleGuess[],
-  targetSyllable: string,
+  target: WordleTarget,
 ): CloseGuessNote[] => {
   const entries = guesses.flatMap(({ syllable }) =>
-    explainCloseSyllable(syllable, targetSyllable).map(({ explanation }) => ({
+    explainCloseSyllable(syllable, target.syllable).map((mistake) => ({
       syllable,
-      explanation,
+      explanation: formatCloseGuessExplanation(mistake, target),
     })),
   );
   return [...Map.groupBy(entries, ({ explanation }) => explanation)].map(
