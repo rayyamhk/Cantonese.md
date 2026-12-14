@@ -2,9 +2,9 @@
 // character list of rime-cantonese by `pnpm update:readings`, which writes
 // them to public/api/accepted-readings.json. The list labels every reading by
 // how common it is, and leaves out 懶音 forms such as lei5 for 你, so the
-// ladder takes only what it marks 預設 or 常用, as one syllable and not a
-// changed tone, plus the site's own additions and the characters that the
-// table of syllables shows.
+// ladder takes only what it marks 預設 or 常用, as one syllable, plus the
+// site's own additions and the characters that the table of syllables shows. A
+// changed tone counts like any other reading, such as 話 waa2 in 廣東話.
 
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;
@@ -86,10 +86,8 @@ const parseRows = (list: string): Row[] => {
   });
 };
 
-const isAccepted = ({ reading, rank, toneVariation }: Row) =>
-  (rank === '預設' || rank === '常用') &&
-  toneVariation !== '變調' &&
-  SYLLABLE.test(reading);
+const isAccepted = ({ reading, rank }: Row) =>
+  (rank === '預設' || rank === '常用') && SYLLABLE.test(reading);
 
 // Throws when the list can't be read, or an addition isn't a 罕見 reading in
 // it, so that a typo can't invent a reading
@@ -126,7 +124,7 @@ export const acceptedReadings = (
 export type MergedReading = {
   character: string;
   reading: string;
-  reason: string; // Such as 罕見, 變調 or "not in the list"
+  reason: string; // Such as 罕見, 罕見、變調 or "not in the list"
 };
 
 // Adds each character that the table of syllables shows, read as the syllable

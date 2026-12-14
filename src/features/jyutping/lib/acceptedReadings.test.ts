@@ -30,10 +30,18 @@ describe('acceptedReadings', () => {
     expect(acceptedReadings(list, [])).toEqual({ 日: ['jat6'] });
   });
 
-  it('should leave out a changed tone, even when it is common', () => {
-    const list = characterList('人,jan2,常用,變調,,', '人,jan4,預設,本調,,');
+  it('should keep a changed tone only when it is common', () => {
+    const list = characterList(
+      '人,jan2,常用,變調,,',
+      '人,jan4,預設,本調,,',
+      '位,wai2,罕見,變調,,',
+      '位,wai6,預設,,,',
+    );
 
-    expect(acceptedReadings(list, [])).toEqual({ 人: ['jan4'] });
+    expect(acceptedReadings(list, [])).toEqual({
+      人: ['jan2', 'jan4'],
+      位: ['wai6'],
+    });
   });
 
   it('should keep a literary or colloquial reading like any other', () => {
@@ -118,23 +126,23 @@ describe('mergeShownReadings', () => {
   it('should add each reading of the table that the list leaves out, and say why it did', () => {
     const list = characterList(
       '啊,aa3,預設,,,',
-      '樓,lau2,常用,變調,,',
-      '樓,lau4,預設,本調,,',
+      '位,wai2,罕見,變調,,',
+      '位,wai6,預設,,,',
       '鎳,nip1,預設,,,',
       '鎳,nip6,罕見,,,',
     );
-    const table = { aa4: '啊', lau2: '樓', nip6: '鎳' };
+    const table = { aa4: '啊', wai2: '位', nip6: '鎳' };
 
     expect(mergeShownReadings(list, acceptedReadings(list, []), table)).toEqual(
       {
         readings: {
           啊: ['aa3', 'aa4'],
-          樓: ['lau4', 'lau2'],
+          位: ['wai6', 'wai2'],
           鎳: ['nip1', 'nip6'],
         },
         merged: [
           { character: '啊', reading: 'aa4', reason: 'not in the list' },
-          { character: '樓', reading: 'lau2', reason: '變調' },
+          { character: '位', reading: 'wai2', reason: '罕見、變調' },
           { character: '鎳', reading: 'nip6', reason: '罕見' },
         ],
       },

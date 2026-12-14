@@ -69,20 +69,20 @@ describe('main', () => {
   });
 
   it('should merge the readings of the table of syllables, and list them to review', async () => {
-    serveList(createList('樓,lau2,常用,變調,,', '樓,lau4,預設,本調,,'));
+    serveList(createList('位,wai2,罕見,變調,,', '位,wai6,預設,,,'));
 
     await main({
       args: [COMMIT],
       outputPath,
       additions: [],
-      table: { lau2: '樓', lau4: '樓' },
+      table: { wai2: '位', wai6: '位' },
     });
 
     expect(JSON.parse(fs.readFileSync(outputPath, 'utf8'))).toEqual({
-      樓: ['lau4', 'lau2'],
+      位: ['wai6', 'wai2'],
     });
     expect(console.log).toHaveBeenCalledWith(
-      'Merged from ladderSyllables.ts, as the list does not accept them. Check each for typos:\n  樓 lau2 (變調)',
+      'Merged from ladderSyllables.ts, as the list does not accept them. Check each for typos:\n  位 wai2 (罕見、變調)',
     );
   });
 

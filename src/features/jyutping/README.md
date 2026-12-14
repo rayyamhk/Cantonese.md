@@ -21,7 +21,7 @@ The game needs three things, and all are checked in. No build makes any of them.
 | The **accepted readings** | `public/api/accepted-readings.json` | Each character mapped to the readings the game counts      |
 | The table of syllables    | `lib/ladderSyllables.ts`            | Each syllable mapped to its **shown character**, or `null` |
 
-**Accepted readings** come from rime-cantonese's character list (`char.csv`), at the commit that the [README](../../../README.md) names. Only readings marked 預設 or 常用 count, and not 變調 ones, plus two kinds the site adds:
+**Accepted readings** come from rime-cantonese's character list (`char.csv`), at the commit that the [README](../../../README.md) names. Only readings marked 預設 or 常用 count, changed tones (變調) among them, such as 話 waa2, plus two kinds the site adds:
 
 - the additions in `readingAdditions` (聽 ting1, 拎 ning1)
 - each shown character in `ladderSyllables.ts` with its syllable, where the list doesn't accept it, such as 啊 aa4
@@ -72,7 +72,7 @@ Besides [how it picks](#how-a-ladder-is-made), the script follows these rules. I
 - A character that starts or ends a ladder does not do so again within 30 days.
 - The weekday sets the steps: 3 on Monday and Tuesday, 4 from Wednesday to Saturday, 5 on Sunday.
 
-Pairs 5 steps apart are rare: 116 when the schedule began, enough for one year of Sundays. In a year straight after another, some Sundays find none left, 3 to 16 of them when tried. They get a ladder of 4 steps, and the script lists them. Showing more rare syllables helps: the most there could be is 760, with a character for every one.
+Pairs 5 steps apart are rare: 116 when the schedule began, enough for one year of Sundays. In a year straight after another, some Sundays find none left, 3 to 16 of them when tried. They get a ladder of 4 steps, and the script lists them. Showing more rare syllables helps: the most there could be is 742, with a character for every one.
 
 ### Days edited by hand
 

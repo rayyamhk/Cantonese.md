@@ -35,13 +35,21 @@ describe('the readings that 粵拼Ladder accepts', () => {
     }
   });
 
-  it('should leave out 懶音, changed tones and rare readings', () => {
+  it('should leave out 懶音, rare changed tones and other rare readings', () => {
     expect(readings).toMatchObject({
       你: ['nei5'],
       我: ['ngo5'],
       愛: ['oi3'],
       日: ['jat6'],
       行: ['haang4', 'hang4', 'hang6', 'hong4'],
+    });
+  });
+
+  it('should give the common changed tones', () => {
+    expect(readings).toMatchObject({
+      人: ['jan2', 'jan4'],
+      女: ['neoi2', 'neoi5'],
+      話: ['waa2', 'waa6'],
     });
   });
 

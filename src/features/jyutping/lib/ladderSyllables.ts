@@ -28,6 +28,7 @@ export const ladderSyllables: Record<string, string | null> = {
   aak3: null, // 軶 鈪
   aan3: null, // 晏 䳡 妟 姲 洝 騴 鴳 鷃 𠹵 暥 …（共 14 個）（建議：晏）
   aang1: '罌', // 甇 甖 罃 罌 䓨
+  aap2: null, // 鴨（建議：鴨）
   aap3: '鴨',
   aat3: '壓',
   aat6: null, // 䦪
@@ -373,6 +374,7 @@ export const ladderSyllables: Record<string, string | null> = {
   ding2: '頂',
   ding3: '訂', // 訂 reads deng6 first. Others: 錠 懘 椗 矴 碇 碠 蔕 顁 …（共 10 個）
   ding6: '定',
+  dip2: null, // 碟（建議：碟）
   dip3: null, // 笘 聑 跕 㑙 䪓
   dip6: '疊',
   dit1: null, // 尐
@@ -508,6 +510,7 @@ export const ladderSyllables: Record<string, string | null> = {
   gaan3: '間', // 間 reads gaan1 first. Others: 澗 諫 㵎 橺 瞯 瞷 磵 襇 …（共 16 個）
   gaang1: '更',
   gaang3: null, // 挭 浭 筻 𨁈
+  gaap2: null, // 鴿（建議：鴿）
   gaap3: '甲',
   gaat3: null, // 呷 戛 嘠 尜 恝 揳 擖 釓 匄 戞 …（共 11 個）
   gaat6: '曱', // 曱（建議：曱）
@@ -727,6 +730,7 @@ export const ladderSyllables: Record<string, string | null> = {
   hang5: null, // 涬
   hang6: '幸',
   hap1: '恰',
+  hap2: null, // 盒（建議：盒）
   hap6: '合',
   hat1: '乞',
   hat6: '瞎',
@@ -943,6 +947,7 @@ export const ladderSyllables: Record<string, string | null> = {
   kam2: '冚', // 冚 妗 搇 𠹸 𢫏（建議：冚）
   kam4: '琴',
   kam5: null, // 妗
+  kan2: null, // 芹（建議：芹）
   kan4: '勤',
   kan5: '近', // 近 reads gan6 first
   kang2: null, // 骾 鯁
@@ -1101,6 +1106,7 @@ export const ladderSyllables: Record<string, string | null> = {
   lek6: null, // 壢 癧 𠠝
   lem2: null, // 𦧷
   leng1: '𡃁', // 僆 𡃁（建議：𡃁）
+  leng2: null, // 領（建議：領）
   leng3: '靚',
   leng5: '領',
   leoi1: null, // 𨀤 𨂐 𧒽
@@ -1252,6 +1258,7 @@ export const ladderSyllables: Record<string, string | null> = {
   meu1: null, // 喵（建議：喵）
   mi1: null, // 眯
   mik6: '覓',
+  min2: null, // 面（建議：面）
   min4: '棉',
   min5: '免',
   min6: '面',
@@ -1355,6 +1362,7 @@ export const ladderSyllables: Record<string, string | null> = {
   nei6: '膩',
   neng2: null, // 𠽒
   neoi1: null, // 囡
+  neoi2: null, // 女（建議：女）
   neoi4: null, // 蒘 䋈
   neoi5: '女',
   neoi6: null, // 錗 㨅 㵖 呐
@@ -1409,6 +1417,7 @@ export const ladderSyllables: Record<string, string | null> = {
   nge4: null, // 𡃀
   nge6: null, // 㖡
   ngit6: null, // 嚙 囓 齧 噛 䥹
+  ngo2: null, // 鵝（建議：鵝）
   ngo4: '鵝',
   ngo5: '我',
   ngo6: '餓',
@@ -2038,6 +2047,7 @@ export const ladderSyllables: Record<string, string | null> = {
   zo3: '佐', // 佐 詛 袏 謯 㟇 䐍 䐢（建議：佐）
   zo6: '助',
   zoe1: null, // 朘 脧
+  zoek2: null, // 雀（建議：雀）
   zoek3: '嚼',
   zoek6: '着', // 着 reads zoek3 first. Others: 著 爝 皭 鐯 𤏲
   zoeng1: '張',
