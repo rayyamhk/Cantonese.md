@@ -59,13 +59,11 @@ test.describe('jyutping practice', () => {
   // a moment. The phrase's row scrolls sideways to the character typed, and
   // its heading is read out but not shown.
   const getOverflows = (page: Page) =>
-    getBoard(page).evaluate(async (board) => {
-      // An animation cut short, such as a fade that restarts, has moved too
-      await Promise.all(
-        board
-          .getAnimations({ subtree: true })
-          .map(({ finished }) => finished.catch(() => undefined)),
-      );
+    getBoard(page).evaluate((board) => {
+      // To their end at once, as waiting for them takes most of a round
+      board
+        .getAnimations({ subtree: true })
+        .forEach((animation) => animation.finish());
       return [board, ...board.querySelectorAll(':not(h2)')]
         .filter(
           (part) =>
