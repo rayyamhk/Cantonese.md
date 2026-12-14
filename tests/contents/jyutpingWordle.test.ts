@@ -178,6 +178,33 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
       );
     }
   });
+
+  it('should not leave a stray hyphen in missing-stop or multi-letter hints such as bu1', () => {
+    expect(explainWordleSubmitRejection('invalid', 'bu1', 3, dict)).toBe(
+      '收尾有個短促嘅 k 或者 t，要寫埋。',
+    );
+
+    const strayHyphens: string[] = [];
+    for (const right of dict.validSyllables) {
+      for (const { form } of findMistakenForms(right, ['spelling'])) {
+        const letters = form.slice(0, -1);
+        if (dict.byLetters.has(letters)) {
+          continue;
+        }
+        const hint = explainWordleSubmitRejection(
+          'invalid',
+          form,
+          form.length,
+          dict,
+        );
+        if (hint.includes('或者') && hint.includes('-')) {
+          strayHyphens.push(`${form}: ${hint}`);
+        }
+      }
+    }
+
+    expect(strayHyphens).toEqual([]);
+  });
 });
 
 describe('粵拼Wordle everyday homophones against checked-in readings', () => {

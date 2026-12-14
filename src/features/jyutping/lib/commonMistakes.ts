@@ -412,7 +412,7 @@ const letterRules: Rule[] = [
           }))
         : [];
     },
-    explain: (from) => `收尾有個短促嘅 ${from.slice(1)}，要寫埋。`,
+    explain: (from) => `收尾有個短促嘅 ${from.replaceAll('-', '')}，要寫埋。`,
   },
   // 懶音, as To, McLeod and Cheung (2015) found speakers in Hong Kong say it.
   // Those who can't tell n from l also write n for l.
