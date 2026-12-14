@@ -193,7 +193,7 @@ export const useWordlePlay = ({
     }
   };
 
-  const useStarter = () => {
+  const fillStarter = () => {
     if (!starter || isOver) {
       return;
     }
@@ -263,6 +263,6 @@ export const useWordlePlay = ({
     pressKey,
     backspace,
     submit,
-    useStarter,
+    fillStarter,
   };
 };

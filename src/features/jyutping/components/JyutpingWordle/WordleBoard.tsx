@@ -54,7 +54,7 @@ export const WordleBoard = ({
     pressKey,
     backspace,
     submit,
-    useStarter,
+    fillStarter,
   } = useWordlePlay({
     initialState,
     dictionary,
@@ -195,7 +195,7 @@ export const WordleBoard = ({
             type="button"
             variant="ghost"
             size="sm"
-            onClick={useStarter}
+            onClick={fillStarter}
             className="text-muted-foreground hover:text-foreground h-7 text-xs"
           >
             <IconSparkles className="size-3.5" aria-hidden />
