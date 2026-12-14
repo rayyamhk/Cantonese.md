@@ -216,7 +216,7 @@ test.describe('jyutping wordle', () => {
         const results: Array<{ name: string; ratio: number }> = [];
         // Submitted tiles (s=absent, a=correct, 2=present with 陰 mark, 4=absent with 陽 mark)
         const tiles = document.querySelectorAll<HTMLElement>(
-          '[aria-label*="粵拼Wordle 拼字格"] [aria-label]',
+          '[aria-label*="粵拼Wordle 拼字格"] [role="img"][aria-label]',
         );
         for (const tile of tiles) {
           const style = getComputedStyle(tile);
