@@ -89,10 +89,10 @@ describe('JyutpingWordle', () => {
       '記得最後加聲調（1–6）。',
     );
 
-    // Submit invalid syllable caan5
+    // Submit invalid syllable caan5 → smart nudge explains caan has no tone 5
     await user.keyboard('5{Enter}');
     expect(screen.getByRole('status')).toHaveTextContent(
-      '搵唔到對應嘅中文字，檢查下拼法。',
+      '「caan」冇第 5 聲，試下其他聲調。',
     );
 
     // Backspace and submit valid wrong guess caan4

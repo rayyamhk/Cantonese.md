@@ -5,8 +5,6 @@ import { Confetti } from '@/features/games/components/Confetti';
 import {
   appendKey,
   getKeyboardStatuses,
-  type GuessRejection,
-  type InputRejection,
   submitGuess,
   type TileEvaluation,
   type TileStatus,
@@ -20,6 +18,10 @@ import {
   getDigraphPositions,
   getLivePreview,
 } from '@/features/jyutping/lib/wordleCues';
+import {
+  explainWordleInputRejection,
+  explainWordleSubmitRejection,
+} from '@/features/jyutping/lib/wordleNudges';
 import { cn } from '@/lib/utils';
 import { WordleKeyboard } from './WordleKeyboard';
 
@@ -38,42 +40,6 @@ const tileStatusClassNames: Record<TileStatus, string> = {
     'border-amber-500 bg-amber-500 text-white dark:border-amber-600 dark:bg-amber-600',
   absent:
     'border-zinc-500 bg-zinc-500 text-white dark:border-zinc-700 dark:bg-zinc-700',
-};
-
-const explainInputRejection = (
-  reason: InputRejection,
-  key: string,
-  letterSlots: number,
-) => {
-  switch (reason) {
-    case 'unusedLetter':
-      return `粵拼唔會用到 ${key}。`;
-    case 'needTone':
-      return '最後一格要入聲調（1–6）。';
-    case 'needLettersFirst':
-      return `要打齊 ${letterSlots} 個字母先入聲調。`;
-    case 'full':
-      return '';
-  }
-};
-
-const explainSubmitRejection = (
-  reason: GuessRejection,
-  draftLength: number,
-  targetLength: number,
-) => {
-  switch (reason) {
-    case 'missingTone':
-      return '記得最後加聲調（1–6）。';
-    case 'incomplete':
-      return `未打完，仲差 ${targetLength - draftLength} 格。`;
-    case 'duplicate':
-      return '你已經估過呢個音喇。';
-    case 'invalid':
-      return '搵唔到對應嘅中文字，檢查下拼法。';
-    case 'gameOver':
-      return '';
-  }
 };
 
 const isInteractiveTarget = (target: EventTarget | null) => {
@@ -129,7 +95,9 @@ export const WordleBoard = ({
       setDraft(result.draft);
       setMessage('');
     } else {
-      reportError(explainInputRejection(result.reason, key, letterSlots));
+      reportError(
+        explainWordleInputRejection(result.reason, key, draft, letterSlots),
+      );
     }
   };
 
@@ -148,7 +116,12 @@ export const WordleBoard = ({
     const result = submitGuess(state, draft, dictionary);
     if (!result.accepted) {
       reportError(
-        explainSubmitRejection(result.reason, draft.length, targetLength),
+        explainWordleSubmitRejection(
+          result.reason,
+          draft,
+          targetLength,
+          dictionary,
+        ),
       );
       return;
     }
