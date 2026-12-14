@@ -160,8 +160,12 @@ _Avoid_: Pronunciation, valid reading
 A reading of a character in an entry that no source gives, and that a person has checked, such as 輕 heng1 in 口輕輕. The check of the entries' 粵拼 lets it pass, in every entry. It isn't an accepted reading, so the Jyutping ladder and the Jyutping wordle do not count it.
 _Avoid_: Exception
 
+**Syllable dictionary**:
+The checked-in file at `public/api/syllables.json` shared by the Jyutping practice, the Jyutping ladder and the Jyutping wordle. Each syllable holds its **shown character** (`shown`, or `null` when rare) and every character with that **accepted reading** (`characters`). A person edits `shown`, and `pnpm update:readings` keeps it while rewriting `characters`.
+_Avoid_: Reading table, syllable table
+
 **Shown character**:
-The one character the Jyutping ladder shows a common syllable with, as a start, a target or a rung of a route, chosen by a person in the ladder's table of syllables. A step the reader types keeps its own character.
+The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and the Jyutping wordle (targets, previews, starter words and breakdowns). A step the reader types in a ladder keeps its own character.
 _Avoid_: Representative, default character
 
 **Common syllable**:

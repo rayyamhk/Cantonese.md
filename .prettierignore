@@ -1,7 +1,6 @@
 package-lock.yaml
 pnpm-lock.yaml
 # Written by `pnpm update:readings`, in its own layout
-public/api/accepted-readings.json
 public/api/syllables.json
 # Written by `pnpm update:ladders`, one day to a line
 public/api/ladder-schedule.json

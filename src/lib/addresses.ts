@@ -69,8 +69,6 @@ const DATA_DIRECTORY = '/api';
 export const dataAddresses = {
   directory: DATA_DIRECTORY,
   idiomSummaries: `${DATA_DIRECTORY}/idioms.json`,
-  // The readings of each character, from rime-cantonese under CC BY 4.0
-  acceptedReadings: `${DATA_DIRECTORY}/accepted-readings.json`,
   // Each syllable's shown character and accepted characters, from rime-cantonese under CC BY 4.0
   syllables: `${DATA_DIRECTORY}/syllables.json`,
   // The start and target 粵拼Ladder gives each day

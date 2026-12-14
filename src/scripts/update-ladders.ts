@@ -5,8 +5,8 @@
 //
 // It replaces the whole schedule but for today's ladder, which readers may be
 // climbing. So the same command adds days before the old ones run out, brings
-// in a change to the readings, the table of syllables or the rules here, and
-// replaces ladders that stopped working.
+// in a change to the syllable dictionary or the rules here, and replaces
+// ladders that stopped working.
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -90,9 +90,8 @@ export const pickEnds = (
   return undefined;
 };
 
-// What is wrong with each day's ladder, if anything, by today's readings and
-// table of syllables. Days gone by count too, as a day past the end takes
-// theirs.
+// What is wrong with each day's ladder, if anything, by today's syllable
+// dictionary. Days gone by count too, as a day past the end takes theirs.
 export const findScheduleProblems = (
   schedule: LadderSchedule,
   readings: AcceptedReadings,

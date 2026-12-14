@@ -1,6 +1,6 @@
 # How the daily 粵拼 games work
 
-This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[粵拼Wordle](#粵拼wordle)** (`/jyutping/wordle`). They share Hong Kong daily scheduling (`lib/dailySchedule.ts`), the accepted-readings and syllable tables, `NextDay`, `ShareButton`, and yearly schedule tooling (`src/scripts/dailyScheduleScript.ts`).
+This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[粵拼Wordle](#粵拼wordle)** (`/jyutping/wordle`). They share Hong Kong daily scheduling (`lib/dailySchedule.ts`), the **syllable dictionary** (`public/api/syllables.json`), `NextDay`, `ShareButton`, and yearly schedule tooling (`src/scripts/dailyScheduleScript.ts`).
 
 ## 粵拼Ladder
 
@@ -17,27 +17,24 @@ The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md). This
 
 ### Where the data comes from
 
-The game needs three things, and all are checked in. No build makes any of them. [Changing it](#changing-it) says how to update each.
+The game needs two files, and both are checked in. No build makes either. [Changing it](#changing-it) says how to update each.
 
-| Data                      | File                                | What it holds                                              |
-| :------------------------ | :---------------------------------- | :--------------------------------------------------------- |
-| The **ladder schedule**   | `public/api/ladder-schedule.json`   | Each day mapped to its start and target                    |
-| The **accepted readings** | `public/api/accepted-readings.json` | Each character mapped to the readings the game counts      |
-| The table of syllables    | `lib/ladderSyllables.ts`            | Each syllable mapped to its **shown character**, or `null` |
+| Data                        | File                              | What it holds                                                                                          |
+| :-------------------------- | :-------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| The **ladder schedule**     | `public/api/ladder-schedule.json` | Each day mapped to its start and target                                                                |
+| The **syllable dictionary** | `public/api/syllables.json`       | Each syllable mapped to its **shown character** (`shown`, or `null`) and its characters (`characters`) |
 
-**Accepted readings** come from rime-cantonese's character list (`char.csv`), at the commit that the [README](../../../README.md) names. Only readings marked 預設 or 常用 count, changed tones (變調) among them, such as 話 waa2, plus two kinds the site adds:
+Each field of `public/api/syllables.json` has one owner:
 
-- the additions in `readingAdditions` (聽 ting1, 拎 ning1)
-- each shown character in `ladderSyllables.ts` with its syllable, where the list doesn't accept it, such as 啊 aa4
-
-**The table of syllables** has a row for every syllable that some accepted reading reaches. A row with a character makes a **common syllable**: ladders start, end and route through it. A row with `null` makes a **rare syllable**: the reader may step onto it, but the game never shows it.
+- A person edits **`shown`**. A character makes a **common syllable** (ladders start, end and route through it); `null` makes a **rare syllable** (the reader may step onto it, but the game never shows it).
+- `pnpm update:readings <commit>` keeps `shown` and writes **`characters`** from rime-cantonese's character list (`char.csv`), at the commit that the [README](../../../README.md) names. Only **accepted readings** count: readings marked 預設 or 常用 (changed tones 變調 among them, such as 話 waa2), plus the site's additions in `readingAdditions` (聽 ting1, 拎 ning1) and any `shown` character whose syllable the list doesn't accept, such as 啊 aa4.
 
 **The ladder schedule** is written by a script. See [The daily schedule](#the-daily-schedule).
 
 ### How a ladder is made
 
 ```text
-readings + table of syllables
+syllable dictionary
   → createLadderMap        links the syllables one part apart
   → pickLadder             picks a start and a target, in pnpm update:ladders
   → ladder-schedule.json   holds them for each day
@@ -65,7 +62,7 @@ A day begins at 00:00 in Hong Kong, wherever the reader is. Past the last day in
 `pnpm update:ladders` replaces the whole schedule with one year from today. Only today's ladder stays, as readers may be climbing it. Run it:
 
 - **before the days run out.** `pnpm check` prints a warning once fewer than 60 are left, but does not fail.
-- **after changing the table, the readings or the rules below**, to bring the change into the ladders to come.
+- **after changing the syllable dictionary or the rules below**, to bring the change into the ladders to come.
 - **when a ladder stops working.** See [What can break a scheduled ladder](#what-can-break-a-scheduled-ladder).
 
 Then review the diff, put back any [days edited by hand](#days-edited-by-hand), commit it and **deploy it the same day**. The site shows the old schedule until then. So if it goes out on a later day, that day's ladder changes partway through: readers get different ladders, and one who finished the old ladder starts over. If it cannot go out the same day, run the script again on the day it does.
@@ -90,14 +87,14 @@ A person can give a day another ladder in the JSON. These days were:
 
 #### What can break a scheduled ladder
 
-The schedule is made once, but the page plays it with the table and the readings as they are on the day. So a later change to either can break a ladder that was fine when it was picked.
+The schedule is made once, but the page plays it with the syllable dictionary as it is on the day. So a later change to it can break a ladder that was fine when it was picked.
 
-| Change                                                      | Effect on the days already scheduled                                                                                                           |
-| :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| Giving a rare syllable a character, in `ladderSyllables.ts` | **Safe.** The steps stay the same. 提示 and 最短路線 may go through the new character.                                                         |
-| Showing a common syllable with another character            | **Safe.** A start or target keeps the character in the schedule. Other rungs of a route show the new one.                                      |
-| Turning a character back to `null`                          | **Can break a ladder.** If the target or every shortest route needs that syllable, no answer is as short as possible, or there is none.        |
-| `pnpm update:readings`, or a change to `readingAdditions`   | **Can break a ladder.** A new reading can open a shortcut. A reading taken away can leave a start or target that no longer reads its syllable. |
+| Change                                                         | Effect on the days already scheduled                                                                                                           |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giving a rare syllable a `shown` character in `syllables.json` | **Safe.** The steps stay the same. 提示 and 最短路線 may go through the new character.                                                         |
+| Showing a common syllable with another character               | **Safe.** A start or target keeps the character in the schedule. Other rungs of a route show the new one.                                      |
+| Turning a `shown` character back to `null`                     | **Can break a ladder.** If the target or every shortest route needs that syllable, no answer is as short as possible, or there is none.        |
+| `pnpm update:readings`, or a change to `readingAdditions`      | **Can break a ladder.** A new reading can open a shortcut. A reading taken away can leave a start or target that no longer reads its syllable. |
 
 `pnpm test:contents`, which is part of `pnpm check`, tests every day in the file, days gone by too, since a later year can repeat them. It names each broken day and says why:
 
@@ -145,12 +142,12 @@ Most files are named after what they hold. These are the ones to know first:
 
 Run `pnpm test:contents` after any of these. If it names a day of the schedule, see [What can break a scheduled ladder](#what-can-break-a-scheduled-ladder).
 
-- **To show a rare syllable**, replace its `null` in `ladderSyllables.ts` with a character that reads it. The comment's 建議 is a good first choice. More common syllables give more ladders to schedule.
-- **To show a different character for a syllable**, change its row.
-- **To show a character for a reading the list doesn't accept**, put it in the syllable's row, then run `pnpm update:readings` with the commit the README names. Until then `pnpm test:contents` fails. Taking the character out of the row, then running the script again, takes the reading away too.
-- **To hide a syllable again**, turn its character back to `null`. This can break scheduled ladders.
+- **To show a rare syllable**, replace its `null` `shown` value in `public/api/syllables.json` with a character from its `characters` string. More common syllables give more ladders to schedule.
+- **To show a different character for a syllable**, change its `shown` value in `public/api/syllables.json`.
+- **To show a character for a reading the list doesn't accept**, put it in the syllable's `shown` field in `public/api/syllables.json`, then run `pnpm update:readings` with the commit the README names. Until then `pnpm test:contents` fails. Taking the character out of `shown`, then running the script again, takes the reading away too.
+- **To hide a syllable again**, turn its `shown` value back to `null`. This can break scheduled ladders.
 - **To get a new year of ladders**, run `pnpm update:ladders`. See [Refreshing the schedule](#refreshing-the-schedule).
-- **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of the JSON, and name the commit in the README. The script prints each reading that came only from the table. Check those, as a typo in the table becomes a reading. This can break scheduled ladders.
+- **To update the readings**, run `pnpm update:readings <full commit>`, review the diff of `public/api/syllables.json`, and name the commit in the README. The script keeps each syllable's `shown` character, rewrites `characters`, and prints each reading that came only from `shown`. Check those, as a typo in `shown` becomes a reading. This can break scheduled ladders.
 - **To accept a reading the list marks 罕見**, without showing that character, add it to `readingAdditions` with an example word, then rerun the script.
 
 ## 粵拼Wordle
@@ -159,7 +156,7 @@ Run `pnpm test:contents` after any of these. If it names a day of the schedule, 
 
 ### Where the data comes from
 
-It shares `public/api/accepted-readings.json` and `lib/ladderSyllables.ts` with 粵拼Ladder, and has its own **wordle schedule** at `public/api/wordle-schedule.json`, mapping each day to `"字 syllable"` (such as `"2026-12-14": "餐 caan1"`).
+It shares the **syllable dictionary** (`public/api/syllables.json`) with 粵拼Ladder, and has its own **wordle schedule** at `public/api/wordle-schedule.json`, mapping each day to `"字 syllable"` (such as `"2026-12-14": "餐 caan1"`).
 
 ### Refreshing the schedule
 
@@ -169,7 +166,7 @@ It shares `public/api/accepted-readings.json` and `lib/ladderSyllables.ts` with 
 
 - **Variable grid with mandatory tone:** The grid matches the exact syllable length (`zou2` has 4 slots, `caan1` has 5), teaching vowel length (`aa` vs `a`), codas and tone numbers together. Tone tiles mark 陰 (1–3) and 陽 (4–6) groups when a guess is in the same group but wrong tone.
 - **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order-independent hints from `commonMistakes.ts` (using the typed tone to pick a mistake that leads to a real syllable, while naming every letter that mistake could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`).
-- **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer `ladderSyllables.ts` and fall back to `accepted-readings.json` only when a syllable is `null` or absent.
+- **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer each syllable's `shown` character and fall back to its `characters` list only when `shown` is `null` or absent.
 - **End-of-game breakdown:** Shows everyday homophones filtered to Big5's first level (5,401 common characters, keeping the day's character first), same-syllable tone siblings, and minimal pairs built from `commonMistakes.ts`'s shared sound contrasts.
 - **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutping-wordle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 

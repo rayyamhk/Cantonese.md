@@ -4,7 +4,7 @@ import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 
 // A small syllable dictionary in place of the real one, in which 貓 maau1 is 3
 // steps from 狗 gau2.
-const ladderSyllables: LadderSyllables = {
+const shownCharacters: LadderSyllables = {
   maau1: '貓',
   gaau1: '交',
   gaau2: '搞',
@@ -43,6 +43,6 @@ const schedule: LadderSchedule = {
 };
 
 export const ladderFiles: Record<string, unknown> = {
-  '/api/syllables.json': buildSyllableDictionary(readings, ladderSyllables),
+  '/api/syllables.json': buildSyllableDictionary(readings, shownCharacters),
   '/api/ladder-schedule.json': schedule,
 };

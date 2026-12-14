@@ -1,6 +1,6 @@
 // Micro-learning cues shown directly on the 粵拼Wordle board:
-// 1. Two-stage live character preview (always prioritizing ladderSyllables,
-//    falling back to accepted-readings.json when null)
+// 1. Two-stage live character preview (always prioritizing shown characters,
+//    falling back to accepted characters when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
 import type {

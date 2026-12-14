@@ -9,7 +9,7 @@ import type { Rung } from './ladderMap';
 
 // Each day's start and target, as a character and its syllable: 貓 maau1. The
 // syllable says which reading is meant, and keeps the day as it is when the
-// table of syllables shows another character for it later.
+// syllable dictionary shows another character for it later.
 export type LadderSchedule = Record<string, [start: string, target: string]>;
 
 // A day's ladder as the reader climbs it

@@ -1,10 +1,10 @@
 // The readings of each character that 粵拼Ladder and 粵拼Wordle accept, made
 // from the character list of rime-cantonese by `pnpm update:readings`, which
-// writes them to public/api/accepted-readings.json. The list labels every
-// reading by how common it is, and leaves out 懶音 forms such as lei5 for 你,
-// so the games take only what it marks 預設 or 常用, as one syllable, plus the
-// site's own additions and the characters that the table of syllables shows. A
-// changed tone counts like any other reading, such as 話 waa2 in 廣東話.
+// writes them into public/api/syllables.json. The list labels every reading by
+// how common it is, and leaves out 懶音 forms such as lei5 for 你, so the games
+// take only what it marks 預設 or 常用, as one syllable, plus the site's own
+// additions and each syllable's shown character. A changed tone counts like any
+// other reading, such as 話 waa2 in 廣東話.
 
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;
@@ -120,17 +120,17 @@ export const acceptedReadings = (
   return readings;
 };
 
-// A reading that only the table of syllables gives, and why the list does not
+// A reading that only a shown character gives, and why the list does not
 export type MergedReading = {
   character: string;
   reading: string;
   reason: string; // Such as 罕見, 罕見、變調 or "not in the list"
 };
 
-// Adds each character that the table of syllables shows, read as the syllable
-// it stands for, where the list does not accept that reading. The table wins
-// over the list, so a typo in it makes a reading: whoever runs this reviews
-// what it merged.
+// Adds each shown character from the syllable dictionary, read as the syllable
+// it stands for, where the list does not accept that reading. The shown
+// character wins over the list, so a typo makes a reading: whoever runs this
+// reviews what it merged.
 export const mergeShownReadings = (
   list: string,
   readings: AcceptedReadings,

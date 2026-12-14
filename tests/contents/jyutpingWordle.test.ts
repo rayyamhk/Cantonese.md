@@ -35,7 +35,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
     expect(withoutTone).toBe(`${withTone} 記得最後加聲調（1–6）。`);
   });
 
-  it('should not depend on the order of keys in accepted-readings.json', () => {
+  it('should not depend on the order of keys in syllables.json', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
     const reversedDict = buildWordleDictionaryFromSyllables(reversed);
 

@@ -4,8 +4,8 @@ import { ladderFiles } from './mocks/ladderPage';
 import { act, screen, within } from './test-utils';
 
 // What the tests of the 粵拼Ladder page share. Each of their files renders the
-// whole page, calls setUpLadderPage, and mocks the table of syllables itself,
-// as vi.mock works only in the test's own file.
+// whole page and calls setUpLadderPage, which mocks the syllable dictionary
+// and schedule responses.
 
 type Reply = 'loaded' | 'failed' | 'loading';
 

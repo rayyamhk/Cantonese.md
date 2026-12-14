@@ -12,10 +12,10 @@ export type SyllableEntry = {
 
 export type SyllableDictionary = Record<string, SyllableEntry>;
 
-// Builds the syllable dictionary from accepted readings and the table of shown
-// characters. Keeps the table's syllable order (plus any syllable only in the
-// readings, sorted), and each syllable's characters in the order of the
-// accepted readings object.
+// Builds the syllable dictionary in sorted syllable order from accepted
+// readings and each syllable's shown character (or null for a new/rare
+// syllable). Keeps each syllable's characters in the order of the accepted
+// readings object, and omits syllables that no character reads.
 export const buildSyllableDictionary = (
   readings: AcceptedReadings,
   table: LadderSyllables,
@@ -33,20 +33,12 @@ export const buildSyllableDictionary = (
   }
 
   const dictionary: SyllableDictionary = {};
-  for (const [syllable, shown] of Object.entries(table)) {
-    const characters = bySyllable.get(syllable);
-    if (!characters || characters.length === 0) {
-      continue;
-    }
-    dictionary[syllable] = { shown, characters: characters.join('') };
-  }
-
-  const extra = [...bySyllable.keys()]
-    .filter((syllable) => !Object.hasOwn(dictionary, syllable))
-    .sort();
-  for (const syllable of extra) {
+  for (const syllable of [...bySyllable.keys()].sort()) {
+    const shown = Object.hasOwn(table, syllable)
+      ? (table[syllable] ?? null)
+      : null;
     dictionary[syllable] = {
-      shown: null,
+      shown,
       characters: bySyllable.get(syllable)!.join(''),
     };
   }

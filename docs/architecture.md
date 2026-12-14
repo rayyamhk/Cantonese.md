@@ -59,7 +59,7 @@ Every idiom at `src/contents/idioms/<fileName>.md` gets a page at `/idioms/<file
 
 Three files in `public/api/` are checked in. A person updates each with a script and reviews the change. [How the daily 粵拼 games work](../src/features/jyutping/README.md#where-the-data-comes-from) says how.
 
-- **`accepted-readings.json`** has the readings of each character. 粵拼Ladder and 粵拼Wordle need it. 粵拼練習 uses it only to tell another reading of a character from a mistake, and never waits for it. It comes from rime-cantonese under CC BY 4.0, not CC0, so keep it apart from the entries, and keep its credit in the README and on 關於我哋.
+- **`syllables.json`** is the syllable dictionary: for each syllable, its shown character (or `null` when rare) and every character with that accepted reading. 粵拼Ladder and 粵拼Wordle need it. 粵拼練習 uses it only to tell another reading of a character from a mistake, and never waits for it. It comes from rime-cantonese under CC BY 4.0, not CC0, so keep it apart from the entries, and keep its credit in the README and on 關於我哋.
 - **`ladder-schedule.json`** has the ladder of each day.
 - **`wordle-schedule.json`** has the daily target of 粵拼Wordle (`pnpm update:wordles`).
 

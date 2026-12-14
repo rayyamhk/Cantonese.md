@@ -1,9 +1,8 @@
-// Updates the readings that 粵拼Ladder and 粵拼Wordle accept, checked in at
-// public/api/accepted-readings.json, from the character list of
-// rime-cantonese at one commit, the site's own additions, and the characters
-// that the table of syllables shows. A person runs it by hand, with
-// `pnpm update:readings <commit>`, and reviews the change. Nothing else, such
-// as the build or CI, runs it.
+// Updates the syllable dictionary checked in at public/api/syllables.json from
+// the character list of rime-cantonese at one commit, the site's own additions,
+// and each syllable's `shown` character already in the checked-in dictionary.
+// A person edits `shown`, then runs `pnpm update:readings <commit>` by hand
+// and reviews the change. Nothing else, such as the build or CI, runs it.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +15,7 @@ import {
   type ReadingAddition,
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
+import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import {
   buildSyllableDictionary,
   type SyllableDictionary,
@@ -25,13 +24,12 @@ import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
-  outputPath?: string;
-  syllablesPath?: string;
+  outputPath?: string; // Path to syllables.json (read for `shown`, written back)
   additions?: ReadingAddition[]; // The site's readings that the list marks 罕見
-  table?: Record<string, string | null>; // Each syllable's shown character
 };
 
 const EXAMPLE_COMMIT = '4cb67a486312e5f0f13cc842433617104d75de87';
+const SYLLABLE = /^[a-z]+[1-6]$/;
 
 const getListUrl = (commit: string) =>
   `https://raw.githubusercontent.com/CanCLID/rime-cantonese-upstream/${commit}/char.csv`;
@@ -50,16 +48,55 @@ const download = async (
   }
 };
 
-// One character to a line, so that a change to one shows as a line of the diff
-const format = (readings: AcceptedReadings) =>
-  `{\n${Object.entries(readings)
-    .map(
-      ([character, own]) =>
-        `  ${JSON.stringify(character)}: [${own.map((syllable) => JSON.stringify(syllable)).join(', ')}]`,
-    )
-    .join(',\n')}\n}\n`;
+// Reads each syllable's `shown` character from the checked-in dictionary.
+// Throws a clear message if the file is missing, unreadable, or has an invalid
+// syllable key or `shown` value.
+const readShownCharacters = (filePath: string): LadderSyllables => {
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`The syllable dictionary is missing: ${filePath}`);
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (error) {
+    throw new Error(
+      `Cannot read the syllable dictionary at ${filePath}: ${(error as Error).message}`,
+    );
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(
+      `Cannot read the syllable dictionary at ${filePath}: expected a JSON object`,
+    );
+  }
 
-// One syllable to a line, so that a change to one shows as a line of the diff
+  const table: LadderSyllables = {};
+  for (const [syllable, entry] of Object.entries(parsed)) {
+    if (!SYLLABLE.test(syllable)) {
+      throw new Error(
+        `The syllable dictionary has a key that is not a syllable: ${syllable}`,
+      );
+    }
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new Error(
+        `The syllable dictionary entry for ${syllable} cannot be read`,
+      );
+    }
+    const { shown } = entry as { shown?: unknown };
+    if (
+      shown !== null &&
+      (typeof shown !== 'string' || [...shown].length !== 1)
+    ) {
+      throw new Error(
+        `The syllable dictionary has an invalid shown character for ${syllable}: ${JSON.stringify(shown)}`,
+      );
+    }
+    table[syllable] = shown;
+  }
+
+  return table;
+};
+
+// One syllable to a line, so that a change to one shows as one line of the diff
 const formatSyllables = (dictionary: SyllableDictionary) =>
   `{\n${Object.entries(dictionary)
     .map(
@@ -70,13 +107,8 @@ const formatSyllables = (dictionary: SyllableDictionary) =>
 
 export const main = async ({
   args = process.argv.slice(2),
-  outputPath = path.join('public', dataAddresses.acceptedReadings),
-  syllablesPath = path.join(
-    path.dirname(outputPath),
-    path.basename(dataAddresses.syllables),
-  ),
+  outputPath = path.join('public', dataAddresses.syllables),
   additions = readingAdditions,
-  table = ladderSyllables,
 }: Options = {}) => {
   const [commit = ''] = args;
   // A full commit, so that README.md can link to the list it came from
@@ -84,6 +116,14 @@ export const main = async ({
     console.error(
       `❌ Give the full commit of rime-cantonese-upstream to copy from, such as ${EXAMPLE_COMMIT}`,
     );
+    return 1;
+  }
+
+  let table: LadderSyllables;
+  try {
+    table = readShownCharacters(outputPath);
+  } catch (error) {
+    console.error(`❌ ${(error as Error).message}`);
     return 1;
   }
 
@@ -115,17 +155,13 @@ export const main = async ({
 
   const syllables = buildSyllableDictionary(readings, table);
 
-  fs.writeFileSync(outputPath, format(readings), 'utf8');
-  fs.writeFileSync(syllablesPath, formatSyllables(syllables), 'utf8');
+  fs.writeFileSync(outputPath, formatSyllables(syllables), 'utf8');
   console.log(
-    `✅ Wrote the readings of ${Object.keys(readings).length} characters to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
-  );
-  console.log(
-    `✅ Wrote ${Object.keys(syllables).length} syllables to ${syllablesPath}.`,
+    `✅ Wrote ${Object.keys(syllables).length} syllables (${Object.keys(readings).length} characters) to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
   );
   if (merged.length > 0) {
     console.log(
-      `Merged from ladderSyllables.ts, as the list does not accept them. Check each for typos:\n${merged
+      `Merged from shown characters in syllables.json, as the list does not accept them. Check each for typos:\n${merged
         .map(
           ({ character, reading, reason }) =>
             `  ${character} ${reading} (${reason})`,

@@ -40,7 +40,7 @@ const spelling = (tip: string, list: string): Lesson => ({
   surnames: surnames(list),
 });
 
-// Each reading is the only one of its character in accepted-readings.json.
+// Each reading is the only one of its character in the syllable dictionary.
 // Where a lesson has two answers, such as c and z, its surnames take turns, as
 // the first few are shown once one is answered.
 export const lessons = {

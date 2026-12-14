@@ -33,9 +33,9 @@ const table: LadderSyllables = {
 const dict = buildWordleDictionary(readings);
 
 describe('getPreviewCharacter and getLivePreview', () => {
-  it('should prefer ladderSyllables and fall back to accepted-readings when null', () => {
+  it('should prefer shown characters and fall back to accepted characters when null', () => {
     expect(getPreviewCharacter('caan1', dict, table)).toBe('餐');
-    // caan6 is null in table → falls back to accepted-readings.json ('棧')
+    // caan6 is null in table → falls back to accepted characters ('棧')
     expect(getPreviewCharacter('caan6', dict, table)).toBe('棧');
     // aat6 is null in table → falls back to Extension-A char if only one exists
     expect(getPreviewCharacter('aat6', dict, table)).toBe('䦪');

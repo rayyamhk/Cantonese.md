@@ -1,6 +1,6 @@
 // End-of-game Cantonese learning breakdown and spoiler-free share text for
-// 粵拼Wordle: homophones from accepted-readings.json, minimal pairs and tone
-// family from ladderSyllables, and emoji grid sharing.
+// 粵拼Wordle: homophones, minimal pairs and tone family from the syllable
+// dictionary, and emoji grid sharing.
 
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
@@ -188,7 +188,7 @@ const findMinimalPairReason = (
   findMistakes(pairSyllable, targetSyllable)[0]?.explanation ??
   findMistakes(targetSyllable, pairSyllable)[0]?.explanation;
 
-// Everyday minimal pairs from ladderSyllables, prioritizing pedagogical
+// Everyday minimal pairs from shown characters, prioritizing pedagogical
 // contrasts: vowel length (aa↔a), coda (-n/-ng, -t/-k, -m/-n), aspiration,
 // and n/l initials.
 export const getWordleMinimalPairs = (

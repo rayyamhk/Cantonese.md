@@ -67,15 +67,15 @@ Before you open a pull request, run `pnpm check`. It runs the same checks as CI,
 
 `pnpm dev` and `pnpm build` run `gen:api` themselves, and `pnpm build` runs `gen:staticFiles` too.
 
-| Command                         | Description                                                                                  |
-| :------------------------------ | :------------------------------------------------------------------------------------------- |
-| `pnpm gen:content <term>`       | Create the file of a new idiom                                                               |
-| `pnpm gen:api`                  | Write the idiom summaries to `public/api/`; fail if any entry has problems                   |
-| `pnpm gen:api --skip-invalid`   | Same, but report problems and leave those entries out                                        |
-| `pnpm gen:staticFiles`          | Write `sitemap.xml`, `_headers` and `_redirects` to `public/`                                |
-| `pnpm update:ladders`           | Replace 粵拼Ladder's schedule with a year from today, keeping today's ladder                 |
-| `pnpm update:wordles`           | Replace 粵拼Wordle's schedule with a year from today, keeping today's target                 |
-| `pnpm update:readings <commit>` | Write the accepted readings from rime-cantonese's list at that commit and the syllable table |
+| Command                         | Description                                                                                                      |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
+| `pnpm gen:content <term>`       | Create the file of a new idiom                                                                                   |
+| `pnpm gen:api`                  | Write the idiom summaries to `public/api/`; fail if any entry has problems                                       |
+| `pnpm gen:api --skip-invalid`   | Same, but report problems and leave those entries out                                                            |
+| `pnpm gen:staticFiles`          | Write `sitemap.xml`, `_headers` and `_redirects` to `public/`                                                    |
+| `pnpm update:ladders`           | Replace 粵拼Ladder's schedule with a year from today, keeping today's ladder                                     |
+| `pnpm update:wordles`           | Replace 粵拼Wordle's schedule with a year from today, keeping today's target                                     |
+| `pnpm update:readings <commit>` | Write the syllable dictionary from rime-cantonese's list at that commit, keeping each syllable's shown character |
 
 Read [How the daily 粵拼 games work](../src/features/jyutping/README.md) before running `update:ladders`, `update:wordles` or `update:readings`.
 
