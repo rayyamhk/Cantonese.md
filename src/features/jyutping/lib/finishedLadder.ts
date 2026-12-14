@@ -4,6 +4,7 @@
 // version of the game kept, counts as no ladder: the day's starts over, and
 // nothing has to be carried over.
 
+import { createKeptValue } from '@/lib/keptValue';
 import { giveUp, takeStep } from './jyutpingLadder';
 import {
   type DailyClimb,
@@ -12,7 +13,7 @@ import {
   parseRung,
 } from './ladderSchedule';
 
-const key = 'jyutping-ladder:finished';
+const kept = createKeptValue('jyutping-ladder:finished');
 
 // As kept, with its steps alone: they are climbed again by the rules, so how it
 // ended is worked out, not kept
@@ -41,19 +42,15 @@ export const saveFinished = ({ day, ladder, time }: FinishedClimb) => {
     time,
     hints: ladder.hintCount,
   };
-  try {
-    localStorage.setItem(key, JSON.stringify(finished));
-  } catch {
-    // Blocked storage, which keeps nothing
-  }
+  kept.write(JSON.stringify(finished));
 };
 
 const readFinished = () => {
   try {
-    const kept: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return isFinished(kept) ? kept : undefined;
+    const parsed: unknown = JSON.parse(kept.read() ?? 'null');
+    return isFinished(parsed) ? parsed : undefined;
   } catch {
-    return undefined; // Blocked storage, or not JSON
+    return undefined; // Not JSON
   }
 };
 

@@ -1,16 +1,16 @@
-// A value a game keeps in the reader's browser only, as text. Storage may be
-// blocked, and then there is no value.
+// A value kept in the reader's browser only, as text. Storage may be blocked,
+// and then read returns its fallback (none by default).
 
 // The key is where the browser keeps it
 export const createKeptValue = (key: string) => {
   // One for each value, so a write wakes only what shows it
   const change = `keptvaluechange:${key}`;
 
-  const read = (): string | null => {
+  const read = (whenBlocked: string | null = null): string | null => {
     try {
       return localStorage.getItem(key);
     } catch {
-      return null; // Blocked storage
+      return whenBlocked; // Blocked storage
     }
   };
 

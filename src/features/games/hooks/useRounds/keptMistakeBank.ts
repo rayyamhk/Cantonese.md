@@ -7,7 +7,7 @@ import {
   RIGHT_ANSWERS_TO_LEAVE,
   type MistakeBank,
 } from '@/features/games/lib/mistakeBank';
-import { createKeptValue } from './keptValue';
+import { createKeptValue } from '@/lib/keptValue';
 
 const isCount = (count: unknown): count is number =>
   Number.isInteger(count) &&

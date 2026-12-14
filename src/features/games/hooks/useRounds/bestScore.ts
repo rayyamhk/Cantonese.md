@@ -2,7 +2,7 @@
 // blocked or hold anything, and then there is no best score.
 
 import { ROUND_LENGTH } from '@/features/games/lib/round';
-import { createKeptValue } from './keptValue';
+import { createKeptValue } from '@/lib/keptValue';
 
 // The key is where the game keeps its best score in the browser
 export const createBestScore = (key: string) => {

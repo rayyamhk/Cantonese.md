@@ -17,6 +17,7 @@ const blockStorage = (method: 'getItem' | 'setItem') =>
 describe('createKeptValue', () => {
   it('should have none before one is written', () => {
     expect(kept.read()).toBeNull();
+    expect(kept.read('fallback')).toBeNull();
   });
 
   it('should keep what is written, under its key', () => {
@@ -26,11 +27,12 @@ describe('createKeptValue', () => {
     expect(localStorage.getItem(KEY)).toBe('7');
   });
 
-  it('should have none when the storage cannot be read', () => {
+  it('should return none or the given fallback when the storage cannot be read', () => {
     localStorage.setItem(KEY, '7');
     blockStorage('getItem');
 
     expect(kept.read()).toBeNull();
+    expect(kept.read('blocked')).toBe('blocked');
   });
 
   it('should say when the storage cannot be written, and tell no one', () => {
