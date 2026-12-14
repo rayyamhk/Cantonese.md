@@ -289,4 +289,66 @@ describe('JyutpingWordle', () => {
       reloaded.container.querySelector('[data-confetti="true"]'),
     ).toBeNull();
   });
+
+  it('should move focus to the board on physical typing or backspace, but not on modifier keys, inputs, or dialogs', async () => {
+    const user = userEvent.setup();
+    const onOutsideClick = vi.fn();
+    render(
+      <div>
+        <button type="button" onClick={onOutsideClick}>
+          外部按鈕
+        </button>
+        <input aria-label="搜尋" />
+        <div role="dialog">
+          <button type="button">對話框按鈕</button>
+        </div>
+        <JyutpingWordle />
+      </div>,
+    );
+
+    const board = await screen.findByRole('group', {
+      name: /粵拼Wordle 拼字格/,
+    });
+    const outsideButton = screen.getByRole('button', { name: '外部按鈕' });
+    const searchInput = screen.getByRole('textbox', { name: '搜尋' });
+    const dialogButton = screen.getByRole('button', { name: '對話框按鈕' });
+
+    // Modifier keys do not move focus away from a focused button
+    outsideButton.focus();
+    await user.keyboard('{Control>}c{/Control}');
+    await user.keyboard('{Alt>}a{/Alt}');
+    await user.keyboard('{Meta>}a{/Meta}');
+    expect(outsideButton).toHaveFocus();
+
+    // Typing inside a form field does not move focus
+    searchInput.focus();
+    await user.keyboard('ca');
+    expect(searchInput).toHaveFocus();
+
+    // Typing inside a dialog does not move focus
+    dialogButton.focus();
+    await user.keyboard('ca');
+    expect(dialogButton).toHaveFocus();
+
+    // Physical typing from a focused button moves focus to the board, so Enter submits
+    outsideButton.focus();
+    await user.keyboard('saan1');
+    expect(board).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onOutsideClick).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+    ).toBeVisible();
+
+    // With draft holding letters, Enter on a focused button still activates that button
+    await user.keyboard('ca');
+    outsideButton.focus();
+    await user.keyboard('{Enter}');
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
+
+    // Backspace from a focused button moves focus to the board
+    outsideButton.focus();
+    await user.keyboard('{Backspace}');
+    expect(board).toHaveFocus();
+  });
 });

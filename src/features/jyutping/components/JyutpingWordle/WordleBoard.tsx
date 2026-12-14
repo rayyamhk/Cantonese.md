@@ -62,7 +62,7 @@ export const WordleBoard = ({
     onFocus: (target) => {
       if (target === 'end') {
         endTitleRef.current?.focus();
-      } else {
+      } else if (document.activeElement !== boardRef.current) {
         boardRef.current?.focus();
       }
     },

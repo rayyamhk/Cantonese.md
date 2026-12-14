@@ -421,4 +421,128 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should submit on Enter after closing the first-visit tutorial, reopening 點樣玩, or typing from a focused header button', async ({
+    page,
+    problems,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({
+        json: {
+          餐: ['caan1'],
+          山: ['saan1'],
+          散: ['saan2'],
+        },
+      }),
+    );
+
+    const openFirstVisit = async () => {
+      await open(page, addresses.jyutpingWordle.path);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await expect(
+        page.getByRole('heading', { name: '玩法（1 / 2）' }),
+      ).toBeVisible();
+    };
+
+    const board = page.getByRole('group', { name: /粵拼Wordle 拼字格/ });
+    const dialogHeading = page.getByRole('heading', { name: /玩法|試玩一題/ });
+
+    // 1. First visit closed with 直接開始
+    await openFirstVisit();
+    await page.getByRole('button', { name: '直接開始' }).click();
+    await expect(dialogHeading).not.toBeVisible();
+    await expect(board).not.toBeFocused();
+    await page.keyboard.type('caan1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(dialogHeading).not.toBeVisible();
+
+    // 2. First visit closed with 開始今日挑戰
+    await openFirstVisit();
+    await page.getByRole('button', { name: '試玩一題' }).click();
+    await page.getByRole('button', { name: '1 餐' }).click();
+    await page.getByRole('button', { name: '開始今日挑戰' }).click();
+    await expect(dialogHeading).not.toBeVisible();
+    await expect(board).not.toBeFocused();
+    await page.keyboard.type('caan1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(dialogHeading).not.toBeVisible();
+
+    // 3. First visit closed with Escape
+    await openFirstVisit();
+    await page.keyboard.press('Escape');
+    await expect(dialogHeading).not.toBeVisible();
+    await expect(board).not.toBeFocused();
+    await page.keyboard.type('caan1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(dialogHeading).not.toBeVisible();
+
+    // Reset saved game (keeping tutorial seen) to test reopening 點樣玩 and header focus
+    await page.evaluate(() => localStorage.removeItem('jyutping-wordle:daily'));
+    await page.reload();
+    await expect(board).toBeVisible();
+    await expect(board).not.toBeFocused();
+
+    // 4. Opening 點樣玩 later and closing it, then typing and pressing Enter
+    await page.getByRole('button', { name: '點樣玩' }).click();
+    await expect(
+      page.getByRole('heading', { name: '玩法（1 / 2）' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: '直接開始' }).click();
+    await expect(dialogHeading).not.toBeVisible();
+    await expect(board).not.toBeFocused();
+    await page.keyboard.type('saan1');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+    ).toBeVisible();
+    await expect(dialogHeading).not.toBeVisible();
+
+    // 5. Header button has focus before player types
+    const headerButton = page.getByRole('banner').getByRole('button').first();
+    await headerButton.focus();
+    await expect(headerButton).toBeFocused();
+    await page.keyboard.type('saan2');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('button', { name: '第 2 聲（史，陰調，同組聲調）' }),
+    ).toBeVisible();
+
+    // 6. With draft already holding letters, Enter on focused 點樣玩, on-screen key, and header link still activates them
+    await page.keyboard.type('ca');
+    await page.getByRole('button', { name: '點樣玩' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: '玩法（1 / 2）' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialogHeading).not.toBeVisible();
+
+    // Focusing an on-screen key with draft already holding 'ca' lets Enter press that key
+    const keyA = page.getByRole('button', { name: 'a（正確）' });
+    await keyA.focus();
+    await page.keyboard.press('Enter');
+    // Backspace from a focused button deletes a slot and moves focus to the board
+    await page.getByRole('button', { name: '點樣玩' }).focus();
+    await page.keyboard.press('Backspace');
+    await expect(board).toBeFocused();
+
+    // Focusing header link 關於我哋 with draft already holding 'ca' still navigates on Enter
+    const aboutLink = page
+      .getByRole('banner')
+      .getByRole('link', { name: '關於我哋' });
+    await aboutLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(addresses.aboutUs.path);
+
+    expect(problems).toEqual([]);
+  });
 });

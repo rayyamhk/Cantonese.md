@@ -226,9 +226,11 @@ export const useWordlePlay = ({
       submit();
     } else if (event.key === 'Backspace') {
       event.preventDefault();
+      onFocus('board');
       backspace();
     } else if (/^[a-zA-Z1-6]$/.test(event.key)) {
       event.preventDefault();
+      onFocus('board');
       pressKey(event.key.toLowerCase());
     }
   });
