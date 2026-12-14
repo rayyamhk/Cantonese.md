@@ -4,12 +4,17 @@
 
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
-import { SOUND_CONTRASTS, swapVowelLength } from './commonMistakes';
+import {
+  explainCloseSyllable,
+  SOUND_CONTRASTS,
+  swapVowelLength,
+} from './commonMistakes';
 import { describeDate } from './dailySchedule';
 import {
   type TileStatus,
   WORDLE_MAX_GUESSES,
   type WordleDictionary,
+  type WordleGuess,
   type WordleState,
 } from './jyutpingWordle';
 import { getShownCharacter, type LadderSyllables } from './ladderMap';
@@ -21,6 +26,32 @@ export type MinimalPair = {
   character: string;
   syllable: string;
   label: string;
+};
+
+export type CloseGuessNote = {
+  guesses: string[];
+  explanation: string;
+};
+
+// Explains each close guess the player made (same letters, or letters explained
+// by common mistakes), grouping guesses that share an explanation in guessed
+// order, like 粵拼練習 does.
+export const getCloseGuessNotes = (
+  guesses: readonly WordleGuess[],
+  targetSyllable: string,
+): CloseGuessNote[] => {
+  const entries = guesses.flatMap(({ syllable }) =>
+    explainCloseSyllable(syllable, targetSyllable).map(({ explanation }) => ({
+      syllable,
+      explanation,
+    })),
+  );
+  return [...Map.groupBy(entries, ({ explanation }) => explanation)].map(
+    ([explanation, group]) => ({
+      guesses: [...new Set(group.map(({ syllable }) => syllable))],
+      explanation,
+    }),
+  );
 };
 
 let big5Level1Cache: Set<string> | undefined;

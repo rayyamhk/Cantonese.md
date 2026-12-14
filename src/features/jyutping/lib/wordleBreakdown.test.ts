@@ -6,6 +6,7 @@ import {
   submitGuess,
 } from './jyutpingWordle';
 import {
+  getCloseGuessNotes,
   getToneFamily,
   getWordleHomophones,
   getWordleMinimalPairs,
@@ -96,5 +97,36 @@ describe('getWordleShareText and getWordleReportUrl', () => {
     const url = getWordleReportUrl({ character: '餐', syllable: 'caan1' });
     expect(url).toContain('template=jyutping_error.md');
     expect(decodeURIComponent(url)).toContain('出處：粵拼Wordle');
+  });
+});
+
+describe('getCloseGuessNotes', () => {
+  const guess = (syllable: string) => ({ syllable, tiles: [] });
+
+  it('should explain close letter and tone guesses for nei5 and skip unrelated guesses', () => {
+    expect(
+      getCloseGuessNotes([guess('lei5'), guess('nei2'), guess('hou2')], 'nei5'),
+    ).toEqual([
+      { guesses: ['lei5'], explanation: '好多人將 n 讀成 l。' },
+      { guesses: ['nei2'], explanation: '2 升到高（史），5 升到中（市）。' },
+    ]);
+  });
+
+  it('should give lei2 both letter and tone explanations for nei5', () => {
+    expect(getCloseGuessNotes([guess('lei2')], 'nei5')).toEqual([
+      { guesses: ['lei2'], explanation: '好多人將 n 讀成 l。' },
+      { guesses: ['lei2'], explanation: '2 升到高（史），5 升到中（市）。' },
+    ]);
+  });
+
+  it('should group guesses sharing an explanation once in guessed order and ignore the answer itself', () => {
+    expect(
+      getCloseGuessNotes([guess('hou4'), guess('hou2'), guess('hou3')], 'hou3'),
+    ).toEqual([
+      {
+        guesses: ['hou4', 'hou2'],
+        explanation: '同「試」一樣，係第 3 聲。',
+      },
+    ]);
   });
 });

@@ -8,6 +8,7 @@ import {
 } from '@/features/jyutping/lib/jyutpingWordle';
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 import {
+  getCloseGuessNotes,
   getToneFamily,
   getWordleHomophones,
   getWordleMinimalPairs,
@@ -35,11 +36,15 @@ export const WordleEnd = ({
 }: WordleEndProps) => {
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
+  const closeGuesses = getCloseGuessNotes(guesses, target.syllable);
   const homophones = getWordleHomophones(target, dictionary);
   const toneFamily = getToneFamily(target);
   const minimalPairs = getWordleMinimalPairs(target);
   const hasBreakdown =
-    homophones.length > 1 || toneFamily.length > 0 || minimalPairs.length > 0;
+    closeGuesses.length > 0 ||
+    homophones.length > 1 ||
+    toneFamily.length > 0 ||
+    minimalPairs.length > 0;
   const shareText = getWordleShareText(day, state);
 
   return (
@@ -67,9 +72,30 @@ export const WordleEnd = ({
         </Typography>
       </div>
 
-      {/* Learning breakdown: homophones, tone family, minimal pairs */}
+      {/* Learning breakdown: close guesses, homophones, tone family, minimal pairs */}
       {hasBreakdown && (
         <div className="bg-muted/35 flex w-full flex-col gap-3 rounded-2xl p-3.5 text-left text-sm">
+          {closeGuesses.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <Typography
+                variant="caption"
+                className="text-muted-foreground font-medium"
+              >
+                你估過嘅近音
+              </Typography>
+              <ul className="flex flex-col gap-1 text-xs leading-relaxed">
+                {closeGuesses.map(({ guesses: matched, explanation }) => (
+                  <li key={explanation} className="wrap-break-word">
+                    <span className="font-mono font-medium">
+                      {matched.join('、')}
+                    </span>
+                    {`：${explanation}`}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {homophones.length > 1 && (
             <div className="flex flex-col gap-1">
               <Typography

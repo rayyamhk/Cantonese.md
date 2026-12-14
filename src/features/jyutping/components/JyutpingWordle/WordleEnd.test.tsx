@@ -63,4 +63,67 @@ describe('WordleEnd', () => {
 
     expect(container.querySelector('.bg-muted\\/35')).toBeNull();
   });
+
+  it('should show close-guess explanations above homophones on win and loss, and omit the heading when none exist', () => {
+    const dict = buildWordleDictionary({
+      你: ['nei5'],
+      餌: ['nei5'],
+      李: ['lei5'],
+      離: ['lei2'],
+      好: ['hou2'],
+      呢: ['nei1'],
+      泥: ['nei4'],
+      膩: ['nei6'],
+    });
+    const target = { character: '你', syllable: 'nei5' };
+    let state = createWordle(target);
+    state = submitGuess(state, 'lei5', dict).state;
+    state = submitGuess(state, 'lei2', dict).state;
+    state = submitGuess(state, 'hou2', dict).state;
+    state = submitGuess(state, 'nei5', dict).state;
+
+    const { container } = render(
+      <WordleEnd
+        day="2026-12-14"
+        state={state}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(screen.getByText('你估過嘅近音')).toBeVisible();
+    expect(screen.getByText('lei5、lei2')).toBeVisible();
+    expect(screen.getByText(/好多人將 n 讀成 l。/)).toBeVisible();
+    expect(screen.getByText(/2 升到高（史），5 升到中（市）。/)).toBeVisible();
+    expect(screen.queryByText(/hou2/)).not.toBeInTheDocument();
+
+    // Appears above homophones in document order
+    const text = container.textContent ?? '';
+    expect(text.indexOf('你估過嘅近音')).toBeLessThan(
+      text.indexOf('同音字（nei5）'),
+    );
+  });
+
+  it('should show the breakdown box when only close-guess explanations exist', () => {
+    const dict = buildWordleDictionary({ 啲: ['di1'], 梯: ['ti1'] });
+    const target = { character: '啲', syllable: 'di1' };
+    let state = createWordle(target);
+    state = submitGuess(state, 'ti1', dict).state;
+    state = submitGuess(state, 'di1', dict).state;
+
+    const { container } = render(
+      <WordleEnd
+        day="2027-02-08"
+        state={state}
+        dictionary={dict}
+        onAnnounce={vi.fn()}
+        next={<div>next-day</div>}
+      />,
+    );
+
+    expect(container.querySelector('.bg-muted\\/35')).not.toBeNull();
+    expect(screen.getByText('你估過嘅近音')).toBeVisible();
+    expect(screen.getByText(/d 唔噴氣，t 噴氣。/)).toBeVisible();
+  });
 });
