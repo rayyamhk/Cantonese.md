@@ -72,6 +72,51 @@ const swapEnding =
 const notInJyutping = (from: string, to: string) =>
   `粵拼冇 ${to}，寫 ${from}。`;
 
+// Initials spelt with letters outside Jyutping, used both by letterRules and
+// to advise on unfinished prefixes / unused letters without a second list.
+const NON_JYUTPING_INITIALS: Record<string, string[]> = {
+  z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
+  c: ['ch', 'ts', 'q', 'tsz'],
+  s: ['sh', 'x'],
+};
+
+const NON_JYUTPING_INITIAL_PREFIXES: Array<{
+  to: string;
+  froms: string[];
+  explain: (froms: string[]) => string;
+  matches: (letters: string) => boolean;
+}> = (() => {
+  const byWrong = new Map<string, Set<string>>();
+  for (const [from, wrongs] of Object.entries(NON_JYUTPING_INITIALS)) {
+    for (const to of wrongs) {
+      let set = byWrong.get(to);
+      if (!set) {
+        set = new Set();
+        byWrong.set(to, set);
+      }
+      set.add(from);
+    }
+  }
+  const entries = [...byWrong.entries()].map(([to, fromSet]) => {
+    const froms = [...fromSet].sort();
+    return {
+      to,
+      froms,
+      explain: (matched: string[]) =>
+        notInJyutping(matched.toSorted().join(' 或者 '), to),
+      matches: (letters: string) => letters.startsWith(to),
+    };
+  });
+  entries.push({
+    to: 'y',
+    froms: ['j'],
+    explain: () => '英文 y 嗰個音，粵拼寫 j。',
+    matches: (letters: string) => /^y(?!u)/.test(letters),
+  });
+  // Longest prefix first so tsz beats ts and ch beats c
+  return entries.sort((a, b) => b.to.length - a.to.length);
+})();
+
 const saidAs = (from: string, to: string) => `好多人將 ${from} 讀成 ${to}。`;
 
 // The initials with no puff of air, each with its partner that has one
@@ -142,11 +187,7 @@ const letterRules: Rule[] = [
   },
   {
     kind: 'spelling',
-    makeWrong: swapInitial({
-      z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
-      c: ['ch', 'ts', 'q', 'tsz'],
-      s: ['sh', 'x'],
-    }),
+    makeWrong: swapInitial(NON_JYUTPING_INITIALS),
     explain: notInJyutping,
   },
   {
@@ -384,16 +425,19 @@ const CLOSE_TONES = [
 const findCloseTones = (from: string, to: string) =>
   CLOSE_TONES.find(({ pair }) => pair.includes(from) && pair.includes(to));
 
+const STOPPED_CODA = /[ptk]$/;
+const STOPPED_TONES = ['1', '3', '6'];
+const STOPPED_TONE_EXPLANATION = '收 p、t、k，通常係 1、3、6 聲。';
+
 // Why a tone is wrong. The first that fits explains it, so every wrong tone has
 // just one explanation.
 const describeWrongTone = (right: Parts, to: string): Mistake => {
   const from = right.tone;
   // A syllable that ends in -p, -t or -k takes 1, 3 or 6, unless changed to 2
-  const isStopped = /[ptk]$/.test(right.final);
-  const fitsStop = (tone: string) => ['1', '3', '6'].includes(tone);
+  const isStopped = STOPPED_CODA.test(right.final);
+  const fitsStop = (tone: string) => STOPPED_TONES.includes(tone);
   if (isStopped && fitsStop(from) && !fitsStop(to)) {
-    const explanation = '收 p、t、k，通常係 1、3、6 聲。';
-    return { kind: 'tone', from, to, explanation };
+    return { kind: 'tone', from, to, explanation: STOPPED_TONE_EXPLANATION };
   }
   const close = findCloseTones(from, to);
   if (close && (!isStopped || (fitsStop(from) && fitsStop(to)))) {
@@ -492,4 +536,125 @@ export const findMistakes = (typed: string, right: string): Mistake[] => {
     ...explainLetters(letters, parts),
     ...(isToneWrong ? [describeWrongTone(parts, tone)] : []),
   ];
+};
+
+// Explains a non-Jyutping single letter (such as q or x) using commonMistakes
+export const explainUnusedLetter = (letter: string): string | undefined => {
+  const entry = NON_JYUTPING_INITIAL_PREFIXES.find(({ to }) => to === letter);
+  return entry ? entry.explain(entry.froms) : undefined;
+};
+
+// Explains a non-Jyutping prefix at the start of an unfinished spelling (such
+// as chaa when a player runs out of letter slots), without trailing period.
+export const explainNonJyutpingPrefix = (
+  letters: string,
+): string | undefined => {
+  const entry = NON_JYUTPING_INITIAL_PREFIXES.find(({ matches }) =>
+    matches(letters),
+  );
+  return entry ? entry.explain(entry.froms).replace(/。$/, '') : undefined;
+};
+
+// Explains a wrong tone on a valid stopped-coda (-p/-t/-k) letter base
+export const explainStoppedCodaTone = (
+  letters: string,
+  tone: string,
+  validTones: readonly string[],
+): string | undefined => {
+  if (
+    STOPPED_CODA.test(letters) &&
+    !STOPPED_TONES.includes(tone) &&
+    validTones.some((t) => STOPPED_TONES.includes(t))
+  ) {
+    return STOPPED_TONE_EXPLANATION;
+  }
+  return undefined;
+};
+
+type SpellingMatch = {
+  ruleIndex: number;
+  to: string;
+  from: string;
+  explanation: string;
+};
+
+const spellingRules = letterRules
+  .map((rule, ruleIndex) => ({ rule, ruleIndex }))
+  .filter(({ rule }) => rule.kind === 'spelling');
+
+// Builds an order-independent spelling hinter over valid Jyutping letter bases
+// (without tones), so a spelling gets the same advice with or without a tone,
+// multi-letter ambiguities (like ch → c 或者 z) name every candidate, and
+// two-mistake Hong Kong spellings (like cheung, sheung, shui, cha) get a hint.
+export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
+  const sortedBases = [...validBases].sort();
+  const byWrong = new Map<string, SpellingMatch[]>();
+  const finalWrongBases = new Set<string>();
+
+  for (const base of sortedBases) {
+    const parts = splitSyllable(`${base}1`);
+    for (const { rule, ruleIndex } of spellingRules) {
+      for (const wrong of rule.makeWrong(parts)) {
+        const wrongLetters = joinParts({ ...parts, ...wrong.parts, tone: '' });
+        if (validBases.has(wrongLetters)) {
+          continue;
+        }
+        let list = byWrong.get(wrongLetters);
+        if (!list) {
+          list = [];
+          byWrong.set(wrongLetters, list);
+        }
+        list.push({
+          ruleIndex,
+          to: wrong.to,
+          from: wrong.from,
+          explanation: rule.explain(wrong.from, wrong.to),
+        });
+        if (
+          wrong.parts.initial === undefined &&
+          wrong.parts.final !== undefined
+        ) {
+          finalWrongBases.add(wrongLetters);
+        }
+      }
+    }
+  }
+
+  const formatMatches = (matches: SpellingMatch[]): string => {
+    const bestRuleIndex = Math.min(...matches.map((m) => m.ruleIndex));
+    const best = matches.filter((m) => m.ruleIndex === bestRuleIndex);
+    const { to, explanation } = best[0]!;
+    const froms = [...new Set(best.map((m) => m.from))].sort();
+    if (froms.length <= 1) {
+      return explanation;
+    }
+    const rule = letterRules[bestRuleIndex]!;
+    return rule.explain(froms.join(' 或者 '), to);
+  };
+
+  return (rawLetters: string): string | undefined => {
+    const letters = rawLetters.toLowerCase();
+    const direct = byWrong.get(letters);
+    if (direct && direct.length > 0) {
+      return formatMatches(direct);
+    }
+
+    // Two-mistake fallback: non-Jyutping initial + one final spelling mistake
+    // (e.g. cheung → coeng/zoeng, sheung → soeng, shui → seoi, cha → caa/zaa)
+    for (const prefix of NON_JYUTPING_INITIAL_PREFIXES) {
+      if (!prefix.matches(letters)) {
+        continue;
+      }
+      const rest = letters.slice(prefix.to.length);
+      const matchedFroms = prefix.froms.filter((from) => {
+        const candidate = `${from}${rest}`;
+        return validBases.has(candidate) || finalWrongBases.has(candidate);
+      });
+      if (matchedFroms.length > 0) {
+        return prefix.explain(matchedFroms);
+      }
+    }
+
+    return undefined;
+  };
 };

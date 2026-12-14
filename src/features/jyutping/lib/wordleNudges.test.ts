@@ -31,7 +31,7 @@ describe('explainWordleInputRejection', () => {
       '要打齊 4 個字母先入聲調。',
     );
     expect(explainWordleInputRejection('needTone', 'n', 'chaa', 4)).toBe(
-      '粵拼冇 ch，寫 c；最後一格要入聲調（1–6）。',
+      '粵拼冇 ch，寫 c 或者 z；最後一格要入聲調（1–6）。',
     );
     expect(explainWordleInputRejection('needTone', 'n', 'caan', 4)).toBe(
       '最後一格要入聲調（1–6）。',

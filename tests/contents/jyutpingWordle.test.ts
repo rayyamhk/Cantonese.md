@@ -1,0 +1,75 @@
+// @vitest-environment node
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
+import { explainWordleSubmitRejection } from '@/features/jyutping/lib/wordleNudges';
+
+const readings = JSON.parse(
+  fs.readFileSync(
+    path.join(process.cwd(), 'public/api/accepted-readings.json'),
+    'utf8',
+  ),
+) as AcceptedReadings;
+
+const dict = buildWordleDictionary(readings);
+
+describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', () => {
+  it('should name every possible right letter for chaan1 and give the same advice without tone', () => {
+    const withTone = explainWordleSubmitRejection('invalid', 'chaan1', 6, dict);
+    const withoutTone = explainWordleSubmitRejection(
+      'missingTone',
+      'chaan',
+      6,
+      dict,
+    );
+
+    expect(withTone).toBe('粵拼冇 ch，寫 c 或者 z。');
+    expect(withoutTone).toBe(`${withTone} 記得最後加聲調（1–6）。`);
+  });
+
+  it('should not depend on the order of keys in accepted-readings.json', () => {
+    const reversed = Object.fromEntries(Object.entries(readings).reverse());
+    const reversedDict = buildWordleDictionary(reversed);
+
+    for (const typed of ['chaan1', 'tsou2', 'chan1', 'cheung4', 'cha4']) {
+      expect(
+        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+      ).toBe(
+        explainWordleSubmitRejection(
+          'invalid',
+          typed,
+          typed.length,
+          reversedDict,
+        ),
+      );
+    }
+  });
+
+  it.each([
+    ['cheung4', '粵拼冇 ch，寫 c 或者 z。'],
+    ['sheung5', '粵拼冇 sh，寫 s。'],
+    ['shui2', '粵拼冇 sh，寫 s。'],
+    ['cha4', '粵拼冇 ch，寫 c 或者 z。'],
+  ])(
+    'should give a targeted hint for two-mistake Hong Kong spelling %s',
+    (typed, expected) => {
+      expect(
+        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+      ).toBe(expected);
+    },
+  );
+
+  it.each([
+    ['yau2', '英文 y 嗰個音，粵拼寫 j。'],
+    ['foong1', '粵拼冇 oo，寫 u。'],
+    ['see1', '粵拼冇 ee，寫 ei 或者 i。'],
+    ['bat4', '收 p、t、k，通常係 1、3、6 聲。'],
+  ])('should keep accurate existing hints for %s', (typed, expected) => {
+    expect(
+      explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+    ).toBe(expected);
+  });
+});
