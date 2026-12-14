@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import type { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
-import { useDataFile } from '@/features/jyutping/hooks/useDataFile';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
 import {
@@ -22,6 +21,7 @@ import {
 } from '@/features/jyutping/lib/messages';
 import type { Teaching } from '@/features/jyutping/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
+import { useDataFile } from '@/lib/dataFile';
 import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
