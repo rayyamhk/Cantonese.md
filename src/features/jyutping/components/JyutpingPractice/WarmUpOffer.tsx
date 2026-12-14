@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import {
   Dialog,
@@ -9,16 +8,12 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
-import { useHasSeen } from '@/features/jyutping/hooks/useHasSeen';
-import { createSeenDialog } from '@/features/jyutping/lib/seenDialog';
+import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
 import { storageKeys } from './storageKeys';
 
 // A score or a mistake kept is from before the offer, or from a reader who has
 // answered it
-const offer = createSeenDialog(storageKeys.warmUpOffered, [
-  storageKeys.bestScore,
-  storageKeys.mistakes,
-]);
+const earlierKeys = [storageKeys.bestScore, storageKeys.mistakes];
 
 type WarmUpOfferProps = {
   startWarmUp: () => void;
@@ -31,19 +26,19 @@ export const WarmUpOffer = ({
   startWarmUp,
   startPractice,
 }: WarmUpOfferProps) => {
-  const hasSeen = useHasSeen(offer);
-  // Even where the browser could not keep that it was
-  const [isAnswered, setIsAnswered] = useState(false);
+  const { open, onOpenChange } = useFirstVisitDialog(
+    storageKeys.warmUpOffered,
+    earlierKeys,
+  );
 
   const answer = (start: () => void) => {
-    setIsAnswered(true);
-    offer.markSeen();
+    onOpenChange(false);
     start();
   };
 
   return (
     <Dialog
-      open={!hasSeen && !isAnswered}
+      open={open}
       // Closed any other way, such as with Escape
       onOpenChange={(isOpen) => !isOpen && answer(startPractice)}
     >

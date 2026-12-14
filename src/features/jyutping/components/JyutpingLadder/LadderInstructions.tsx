@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { IconHelpCircle, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import {
@@ -12,10 +12,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
-import { useHasSeen } from '@/features/jyutping/hooks/useHasSeen';
+import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { partNames } from '@/features/jyutping/lib/ladderMessages';
-import { createSeenDialog } from '@/features/jyutping/lib/seenDialog';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
@@ -25,7 +24,7 @@ import {
   SyllableParts,
 } from './SyllableParts';
 
-const instructions = createSeenDialog('jyutping-ladder:instructions-seen');
+const seenKey = 'jyutping-ladder:instructions-seen';
 
 type Example = {
   part: Part | null; // The part it changes, or none for one too far
@@ -72,22 +71,11 @@ export const EXAMPLES: Example[] = [
 // shows them. It opens by itself on a first visit, and the 點樣玩 button opens
 // it again.
 export const LadderInstructions = () => {
-  const hasSeen = useHasSeen(instructions);
-  // Until the reader opens or closes them. Once closed they stay so, even where
-  // the browser could not keep that they were seen.
-  const [isOpen, setIsOpen] = useState<boolean | null>(null);
+  const { open, onOpenChange } = useFirstVisitDialog(seenKey);
   const examplesId = useId();
 
-  // Closed any way, they count as seen
-  const onOpenChange = (open: boolean) => {
-    setIsOpen(open);
-    if (!open) {
-      instructions.markSeen();
-    }
-  };
-
   return (
-    <Dialog open={isOpen ?? !hasSeen} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <IconHelpCircle data-icon="inline-start" aria-hidden />
         點樣玩
