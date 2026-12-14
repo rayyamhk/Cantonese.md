@@ -593,8 +593,13 @@ export const findMistakes = (typed: string, right: string): Mistake[] => {
   ];
 };
 
-// Explains a non-Jyutping single letter (such as q or x) using commonMistakes
+// Explains a non-Jyutping single letter (such as q or x) using commonMistakes.
+// Pressing q alone could be starting Pinyin q- (c) or English qu- (kw/k), so
+// suggest both c and k.
 export const explainUnusedLetter = (letter: string): string | undefined => {
+  if (letter === 'q') {
+    return '粵拼冇 q，試下用 c 或者 k。';
+  }
   const entry = NON_JYUTPING_INITIAL_PREFIXES.find(({ to }) => to === letter);
   return entry ? entry.explain(entry.froms) : undefined;
 };

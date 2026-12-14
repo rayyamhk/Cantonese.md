@@ -37,6 +37,12 @@ describe('explainWordleInputRejection', () => {
       '最後一格要入聲調（1–6）。',
     );
   });
+
+  it('should suggest both c and k when pressing unused letter q', () => {
+    expect(explainWordleInputRejection('unusedLetter', 'q', '', 4)).toBe(
+      '粵拼冇 q，試下用 c 或者 k。',
+    );
+  });
 });
 
 describe('explainWordleSubmitRejection', () => {
