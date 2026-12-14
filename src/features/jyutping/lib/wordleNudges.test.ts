@@ -87,4 +87,26 @@ describe('explainWordleSubmitRejection', () => {
       '你已經估過呢個音喇。',
     );
   });
+
+  it('should prefer a rule leading to a shown syllable with the typed tone, then any accepted reading with that tone', () => {
+    const toneDict = buildWordleDictionary({
+      讚: ['zaan3'],
+      人: ['jan4'],
+      餐: ['caan1'],
+      盞: ['zaan2'],
+    });
+
+    // jaan4: zaan4 does not exist, jan4 (人) has a shown character → aa vs a
+    expect(explainWordleSubmitRejection('invalid', 'jaan4', 5, toneDict)).toBe(
+      'aa 長（三），a 短（心）。',
+    );
+    // Without tone, falls back to rule order (z → j before a → aa)
+    expect(
+      explainWordleSubmitRejection('missingTone', 'jaan', 5, toneDict),
+    ).toBe('英文 j 嗰個音，粵拼寫 z。 記得最後加聲調（1–6）。');
+    // chaan1: tone picks the ch rule via caan1, and still names both c and z
+    expect(explainWordleSubmitRejection('invalid', 'chaan1', 6, toneDict)).toBe(
+      '粵拼冇 ch，寫 c 或者 z。',
+    );
+  });
 });

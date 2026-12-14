@@ -13,8 +13,15 @@ import type {
   InputRejection,
   WordleDictionary,
 } from './jyutpingWordle';
+import { ladderSyllables } from './ladderSyllables';
 
-type SpellingHinter = (letters: string) => string | undefined;
+type SpellingHinter = (letters: string, tone?: string) => string | undefined;
+
+const shownSyllables = new Set(
+  Object.entries(ladderSyllables).flatMap(([syllable, character]) =>
+    character ? [syllable] : [],
+  ),
+);
 
 const hinterCache = new WeakMap<WordleDictionary, SpellingHinter>();
 
@@ -24,7 +31,10 @@ const getSpellingHinter = (dictionary: WordleDictionary): SpellingHinter => {
     return cached;
   }
   const validBases = new Set(dictionary.byLetters.keys());
-  const hinter = createSpellingHinter(validBases);
+  const hinter = createSpellingHinter(validBases, {
+    validSyllables: dictionary.validSyllables,
+    shownSyllables,
+  });
   hinterCache.set(dictionary, hinter);
   return hinter;
 };
@@ -85,7 +95,7 @@ export const explainWordleSubmitRejection = (
         );
       }
 
-      const spellingHint = getSpellingHinter(dictionary)(letters);
+      const spellingHint = getSpellingHinter(dictionary)(letters, tone);
       if (spellingHint) {
         return spellingHint;
       }

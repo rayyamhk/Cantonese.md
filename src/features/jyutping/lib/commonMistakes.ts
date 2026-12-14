@@ -628,20 +628,31 @@ export const explainStoppedCodaTone = (
 
 type SpellingMatch = {
   ruleIndex: number;
+  base: string;
   to: string;
   from: string;
   explanation: string;
+};
+
+type SpellingHinterOptions = {
+  validSyllables?: ReadonlySet<string>;
+  shownSyllables?: ReadonlySet<string>;
 };
 
 const spellingRules = letterRules
   .map((rule, ruleIndex) => ({ rule, ruleIndex }))
   .filter(({ rule }) => rule.kind === 'spelling');
 
-// Builds an order-independent spelling hinter over valid Jyutping letter bases
-// (without tones), so a spelling gets the same advice with or without a tone,
-// multi-letter ambiguities (like ch → c 或者 z) name every candidate, and
-// two-mistake Hong Kong spellings (like cheung, sheung, shui, cha) get a hint.
-export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
+// Builds an order-independent spelling hinter over valid Jyutping letter bases.
+// When a tone is given, it prefers the first rule leading to a syllable with
+// that tone that has a shown character, then any accepted reading with that
+// tone, before falling back to all bases; once a rule is chosen, every letter
+// that mistake could stand for is still named regardless of tone.
+export const createSpellingHinter = (
+  validBases: ReadonlySet<string>,
+  options: SpellingHinterOptions = {},
+) => {
+  const { validSyllables, shownSyllables } = options;
   const sortedBases = [...validBases].sort();
   const byWrong = new Map<string, SpellingMatch[]>();
   const finalWrongBases = new Set<string>();
@@ -661,6 +672,7 @@ export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
         }
         list.push({
           ruleIndex,
+          base,
           to: wrong.to,
           from: wrong.from,
           explanation: rule.explain(wrong.from, wrong.to),
@@ -675,8 +687,29 @@ export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
     }
   }
 
-  const formatMatches = (matches: SpellingMatch[]): string => {
-    const bestRuleIndex = Math.min(...matches.map((m) => m.ruleIndex));
+  const chooseRuleIndex = (matches: SpellingMatch[], tone?: string): number => {
+    if (tone && validSyllables) {
+      if (shownSyllables) {
+        const shown = matches.filter((m) => {
+          const syllable = `${m.base}${tone}`;
+          return validSyllables.has(syllable) && shownSyllables.has(syllable);
+        });
+        if (shown.length > 0) {
+          return Math.min(...shown.map((m) => m.ruleIndex));
+        }
+      }
+      const accepted = matches.filter((m) =>
+        validSyllables.has(`${m.base}${tone}`),
+      );
+      if (accepted.length > 0) {
+        return Math.min(...accepted.map((m) => m.ruleIndex));
+      }
+    }
+    return Math.min(...matches.map((m) => m.ruleIndex));
+  };
+
+  const formatMatches = (matches: SpellingMatch[], tone?: string): string => {
+    const bestRuleIndex = chooseRuleIndex(matches, tone);
     const best = matches.filter((m) => m.ruleIndex === bestRuleIndex);
     const { to, explanation } = best[0]!;
     const froms = [...new Set(best.map((m) => m.from))].sort();
@@ -687,11 +720,11 @@ export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
     return rule.explain(froms.join(' 或者 '), to);
   };
 
-  return (rawLetters: string): string | undefined => {
+  return (rawLetters: string, tone?: string): string | undefined => {
     const letters = rawLetters.toLowerCase();
     const direct = byWrong.get(letters);
     if (direct && direct.length > 0) {
-      return formatMatches(direct);
+      return formatMatches(direct, tone);
     }
 
     // Two-mistake fallback: non-Jyutping initial + one final spelling mistake
