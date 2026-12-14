@@ -10,11 +10,19 @@ import { WordleEnd } from './WordleEnd';
 
 describe('WordleEnd', () => {
   it('should render featured character, homophones, tone family, minimal pairs, share button, and report link', async () => {
-    const dict = buildWordleDictionary({
-      山: ['saan1'],
-      刪: ['saan1'],
-      喰: ['saan1'],
-    });
+    const dict = buildWordleDictionary(
+      {
+        山: ['saan1'],
+        刪: ['saan1'],
+        喰: ['saan1'],
+      },
+      {
+        saan1: '山',
+        saan2: '散',
+        saam1: '三',
+        san1: '身',
+      },
+    );
     const target = { character: '山', syllable: 'saan1' };
     const won = submitGuess(createWordle(target), 'saan1', dict).state;
     const onAnnounce = vi.fn();
@@ -65,16 +73,22 @@ describe('WordleEnd', () => {
   });
 
   it('should show close-guess explanations above homophones on win and loss, and omit the heading when none exist', () => {
-    const dict = buildWordleDictionary({
-      你: ['nei5'],
-      餌: ['nei5'],
-      李: ['lei5'],
-      離: ['lei2'],
-      好: ['hou2'],
-      呢: ['nei1'],
-      泥: ['nei4'],
-      膩: ['nei6'],
-    });
+    const dict = buildWordleDictionary(
+      {
+        你: ['nei5'],
+        餌: ['nei5'],
+        李: ['lei5'],
+        離: ['lei2'],
+        好: ['hou2'],
+        呢: ['nei1'],
+        泥: ['nei4'],
+        膩: ['nei6'],
+      },
+      {
+        nei5: '你',
+        lei5: '李',
+      },
+    );
     const target = { character: '你', syllable: 'nei5' };
     let state = createWordle(target);
     state = submitGuess(state, 'lei5', dict).state;
@@ -131,10 +145,19 @@ describe('WordleEnd', () => {
   });
 
   it('should show commonMistakes reason instead of label for similar sounds, and keep label when none applies', () => {
-    const dict = buildWordleDictionary({
-      山: ['saan1'],
-      象: ['zoeng6'],
-    });
+    const dict = buildWordleDictionary(
+      {
+        山: ['saan1'],
+        象: ['zoeng6'],
+      },
+      {
+        saan1: '山',
+        san1: '身',
+        saam1: '三',
+        zoeng6: '象',
+        zong6: '撞',
+      },
+    );
 
     const saanWon = submitGuess(
       createWordle({ character: '山', syllable: 'saan1' }),

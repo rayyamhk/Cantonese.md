@@ -1,12 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { setReply, setUpLadderPage, user } from '@/testing/ladderPage';
 import { render, screen } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
-
-vi.mock(
-  '@/features/jyutping/lib/ladderSyllables',
-  () => import('@/testing/mocks/ladderPage'),
-);
 
 setUpLadderPage();
 
@@ -20,7 +15,7 @@ describe('JyutpingLadder', () => {
   });
 
   it.each([
-    ['readings', '/api/accepted-readings.json'],
+    ['readings', '/api/syllables.json'],
     ['schedule', '/api/ladder-schedule.json'],
   ])(
     'should say so when the %s fail to load, and load them on 再試',

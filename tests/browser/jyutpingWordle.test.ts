@@ -20,20 +20,20 @@ test.describe('jyutping wordle', () => {
         },
       }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          薑: ['goeng1'],
-          姜: ['goeng1'],
-          香: ['hoeng1'],
-          響: ['hoeng2'],
-          向: ['hoeng3'],
-          餐: ['caan1'],
-          產: ['caan2'],
-          殘: ['caan4'],
-          親: ['can1'],
-          山: ['saan1'],
-          風: ['fung1'],
+          goeng1: { shown: '姜', characters: '薑姜' },
+          gong1: { shown: '江', characters: '江' },
+          hoeng1: { shown: '香', characters: '香' },
+          hoeng2: { shown: '響', characters: '響' },
+          hoeng3: { shown: '向', characters: '向' },
+          caan1: { shown: '餐', characters: '餐' },
+          caan2: { shown: '產', characters: '產' },
+          caan4: { shown: '殘', characters: '殘' },
+          can1: { shown: '親', characters: '親' },
+          saan1: { shown: '山', characters: '山' },
+          fung1: { shown: '風', characters: '風' },
         },
       }),
     );
@@ -158,12 +158,12 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          餐: ['caan1'],
-          散: ['saan2'],
-          殘: ['caan4'],
+          caan1: { shown: '餐', characters: '餐' },
+          saan2: { shown: '散', characters: '散' },
+          caan4: { shown: '殘', characters: '殘' },
         },
       }),
     );
@@ -297,11 +297,11 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          餐: ['caan1'],
-          山: ['saan1'],
+          caan1: { shown: '餐', characters: '餐' },
+          saan1: { shown: '山', characters: '山' },
         },
       }),
     );
@@ -374,16 +374,16 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          餐: ['caan1'],
-          產: ['caan2'],
-          燦: ['caan3'],
-          殘: ['caan4'],
-          棧: ['caan6'],
-          山: ['saan1'],
-          散: ['saan2'],
+          caan1: { shown: '餐', characters: '餐' },
+          caan2: { shown: '產', characters: '產' },
+          caan3: { shown: '燦', characters: '燦' },
+          caan4: { shown: '殘', characters: '殘' },
+          caan6: { shown: null, characters: '棧' },
+          saan1: { shown: '山', characters: '山' },
+          saan2: { shown: '散', characters: '散' },
         },
       }),
     );
@@ -431,12 +431,12 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          餐: ['caan1'],
-          山: ['saan1'],
-          散: ['saan2'],
+          caan1: { shown: '餐', characters: '餐' },
+          saan1: { shown: '山', characters: '山' },
+          saan2: { shown: '散', characters: '散' },
         },
       }),
     );
@@ -555,11 +555,11 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          餐: ['caan1'],
-          山: ['saan1'],
+          caan1: { shown: '餐', characters: '餐' },
+          saan1: { shown: '山', characters: '山' },
         },
       }),
     );
@@ -593,19 +593,18 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '你 nei5' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          你: ['nei5'],
-          餌: ['nei5'],
-          李: ['lei5'],
-          理: ['lei2'],
-          呢: ['nei1'],
-          膩: ['nei2'],
-          泥: ['nei4'],
-          擬: ['nei3'],
-          離: ['lei4'],
-          好: ['hou2'],
+          nei5: { shown: '你', characters: '你餌' },
+          lei5: { shown: '李', characters: '李' },
+          lei2: { shown: '理', characters: '理' },
+          nei1: { shown: '呢', characters: '呢' },
+          nei2: { shown: null, characters: '膩' },
+          nei4: { shown: '泥', characters: '泥' },
+          nei3: { shown: '擬', characters: '擬' },
+          lei4: { shown: '離', characters: '離' },
+          hou2: { shown: '好', characters: '好' },
         },
       }),
     );
@@ -683,8 +682,14 @@ test.describe('jyutping wordle', () => {
     await page.route('**/api/wordle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '山 saan1' } }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
-      route.fulfill({ json: { 山: ['saan1'] } }),
+    await page.route('**/api/syllables.json', (route) =>
+      route.fulfill({
+        json: {
+          saan1: { shown: '山', characters: '山' },
+          san1: { shown: '身', characters: '身' },
+          saam1: { shown: '三', characters: '三' },
+        },
+      }),
     );
 
     await open(page, addresses.jyutpingWordle.path);

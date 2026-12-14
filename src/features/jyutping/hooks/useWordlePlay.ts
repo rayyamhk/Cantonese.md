@@ -98,7 +98,7 @@ export const useWordlePlay = ({
   const isOver = state.status !== 'playing';
   const starter =
     !isOver && state.guesses.length === 0
-      ? pickStarterWord(state.target.syllable)
+      ? pickStarterWord(state.target.syllable, dictionary.shownCharacters)
       : undefined;
 
   // Every move goes through here so none forgets to clear a previous message,

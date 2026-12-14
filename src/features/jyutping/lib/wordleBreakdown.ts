@@ -19,7 +19,6 @@ import {
   type WordleState,
 } from './jyutpingWordle';
 import { getShownCharacter, type LadderSyllables } from './ladderMap';
-import { ladderSyllables } from './ladderSyllables';
 import { joinParts, splitSyllable } from './syllableParts';
 import type { WordleTarget } from './wordleSchedule';
 
@@ -97,10 +96,10 @@ export const getWordleHomophones = (
   return [target.character, ...others].slice(0, limit);
 };
 
-// Same initial + final across other tones (1–6), drawn from ladderSyllables
+// Same initial + final across other tones (1–6), drawn from shown characters
 export const getToneFamily = (
   target: WordleTarget,
-  table: LadderSyllables = ladderSyllables,
+  table: LadderSyllables,
 ): WordleTarget[] => {
   const parts = splitSyllable(target.syllable);
   const family: WordleTarget[] = [];
@@ -194,7 +193,7 @@ const findMinimalPairReason = (
 // and n/l initials.
 export const getWordleMinimalPairs = (
   target: WordleTarget,
-  table: LadderSyllables = ladderSyllables,
+  table: LadderSyllables,
   limit = 4,
 ): MinimalPair[] => {
   const parts = splitSyllable(target.syllable);

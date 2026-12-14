@@ -80,9 +80,12 @@ const serveFiles = (replies: {
 }) => {
   const files: Record<string, { reply: string; data: unknown }> = {
     [dataAddresses.idiomSummaries]: { reply: replies.idioms, data: summaries },
-    [dataAddresses.acceptedReadings]: {
+    [dataAddresses.syllables]: {
       reply: replies.readings,
-      data: { 謎: ['mai4', 'mai6'] },
+      data: {
+        mai4: { shown: '謎', characters: '謎' },
+        mai6: { shown: null, characters: '謎' },
+      },
     },
   };
   const fetchMock = vi.fn<typeof fetch>().mockImplementation((input) => {
@@ -505,7 +508,7 @@ describe('JyutpingPractice', () => {
     await waitFor(() =>
       expect(getRequests()).toEqual([
         dataAddresses.idiomSummaries,
-        dataAddresses.acceptedReadings,
+        dataAddresses.syllables,
       ]),
     );
   });
@@ -517,7 +520,7 @@ describe('JyutpingPractice', () => {
       render(<JyutpingPractice />);
       const phrase = await findPhrase();
       await waitFor(() =>
-        expect(getRequests()).toContain(dataAddresses.acceptedReadings),
+        expect(getRequests()).toContain(dataAddresses.syllables),
       );
       await user.click(getField(0));
       await user.keyboard(readings.get(phrase)!.replace('mai4', 'mai6'));

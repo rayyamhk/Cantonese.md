@@ -3,19 +3,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readingAdditions } from '@/features/jyutping/lib/acceptedReadings';
 import {
-  type AcceptedReadings,
-  readingAdditions,
-} from '@/features/jyutping/lib/acceptedReadings';
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 
 // The readings that `pnpm update:readings` checked in
 describe('the readings that 粵拼Ladder accepts', () => {
-  const readings = JSON.parse(
-    fs.readFileSync(
-      path.join(process.cwd(), 'public/api/accepted-readings.json'),
-      'utf8',
-    ),
-  ) as AcceptedReadings;
+  const { readings } = indexSyllables(
+    JSON.parse(
+      fs.readFileSync(
+        path.join(process.cwd(), 'public/api/syllables.json'),
+        'utf8',
+      ),
+    ) as SyllableDictionary,
+  );
 
   it('should give each character one syllable or more', () => {
     expect(
@@ -54,6 +57,6 @@ describe('the readings that 粵拼Ladder accepts', () => {
   });
 
   it('should give 聽 its reading in 聽日', () => {
-    expect(readings['聽']).toEqual(['teng1', 'ting3', 'ting1']);
+    expect(readings['聽']).toEqual(['teng1', 'ting1', 'ting3']);
   });
 });

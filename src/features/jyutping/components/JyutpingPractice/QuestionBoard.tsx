@@ -1,9 +1,8 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import type { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
 import {
   moveOn,
@@ -19,6 +18,10 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import type { Teaching } from '@/features/jyutping/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
@@ -53,8 +56,15 @@ export const QuestionBoard = ({
   const problemId = useId();
   const tipId = useId();
   // Only for explaining an answer, so the game goes on without them
-  const { state: accepted } = useDataFile<AcceptedReadings>(
-    dataAddresses.acceptedReadings,
+  const { state: syllables } = useDataFile<SyllableDictionary>(
+    dataAddresses.syllables,
+  );
+  const readings = useMemo(
+    () =>
+      syllables.status === 'ready'
+        ? indexSyllables(syllables.data).readings
+        : undefined,
+    [syllables],
   );
 
   // Moves on, to the next phrase or to the score
@@ -82,7 +92,6 @@ export const QuestionBoard = ({
   const characters = [...phrase.text];
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
-  const readings = accepted.status === 'ready' ? accepted.data : undefined;
   const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;

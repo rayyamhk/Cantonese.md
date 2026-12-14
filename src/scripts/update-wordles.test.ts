@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
+import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
   findWordleScheduleProblems,
@@ -156,15 +157,18 @@ describe('refreshWordleSchedule and main', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wordle-schedule-'));
     tempDirs.push(dir);
     const { table, readings } = makeTableAndReadings(400);
-    const readingsPath = path.join(dir, 'accepted-readings.json');
+    const syllablesPath = path.join(dir, 'syllables.json');
     const outputPath = path.join(dir, 'wordle-schedule.json');
-    fs.writeFileSync(readingsPath, JSON.stringify(readings), 'utf8');
+    fs.writeFileSync(
+      syllablesPath,
+      JSON.stringify(buildSyllableDictionary(readings, table)),
+      'utf8',
+    );
     vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const exitCode = main({
-      readingsPath,
+      syllablesPath,
       outputPath,
-      table,
       today: '2026-12-14',
       random: () => 0,
     });

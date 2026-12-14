@@ -62,10 +62,17 @@ export const indexSyllables = (
   const readings: AcceptedReadings = {};
   const shownCharacters: LadderSyllables = {};
 
-  for (const [syllable, { shown, characters }] of Object.entries(dictionary)) {
-    shownCharacters[syllable] = shown;
+  if (!dictionary || Array.isArray(dictionary)) {
+    return { readings, shownCharacters };
+  }
+
+  for (const [syllable, entry] of Object.entries(dictionary)) {
+    if (!entry || typeof entry.characters !== 'string') {
+      continue;
+    }
+    shownCharacters[syllable] = entry.shown ?? null;
     // Iterate by code point so surrogate-pair characters (e.g. CJK Extension B) stay whole
-    for (const character of characters) {
+    for (const character of entry.characters) {
       (readings[character] ??= []).push(syllable);
     }
   }

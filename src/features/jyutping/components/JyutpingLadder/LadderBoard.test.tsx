@@ -16,11 +16,6 @@ import {
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
-vi.mock(
-  '@/features/jyutping/lib/ladderSyllables',
-  () => import('@/testing/mocks/ladderPage'),
-);
-
 setUpLadderPage();
 
 // What only screen readers hear, besides what the page shows

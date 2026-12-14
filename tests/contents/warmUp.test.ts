@@ -3,12 +3,17 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import { lessons } from '@/features/jyutping/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 
-const accepted: AcceptedReadings = JSON.parse(
-  readFileSync(path.join('public', dataAddresses.acceptedReadings), 'utf8'),
+const { readings: accepted } = indexSyllables(
+  JSON.parse(
+    readFileSync(path.join('public', dataAddresses.syllables), 'utf8'),
+  ) as SyllableDictionary,
 );
 
 describe('the surnames of the warm-up', () => {

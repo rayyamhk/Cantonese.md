@@ -3,11 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import { findScheduleProblems, getRunningLow } from '@/scripts/update-ladders';
 
 const read = (name: string) =>
@@ -15,16 +17,18 @@ const read = (name: string) =>
     fs.readFileSync(path.join(process.cwd(), 'public/api', name), 'utf8'),
   ) as unknown;
 
-// The days that `pnpm update:ladders` checked in, against the readings and the
-// table of syllables as they are now
+// The days that `pnpm update:ladders` checked in, against the syllable
+// dictionary as it is now
 describe('the schedule of 粵拼Ladder', () => {
   const schedule = read('ladder-schedule.json') as LadderSchedule;
-  const readings = read('accepted-readings.json') as AcceptedReadings;
+  const { readings, shownCharacters } = indexSyllables(
+    read('syllables.json') as SyllableDictionary,
+  );
 
   // To fix the days this names, run `pnpm update:ladders`.
   // See "The daily schedule" in src/features/jyutping/README.md.
   it('should give every day a ladder that still works', () => {
-    const map = createLadderMap(readings, ladderSyllables);
+    const map = createLadderMap(readings, shownCharacters);
 
     expect(findScheduleProblems(schedule, readings, map)).toEqual([]);
   });

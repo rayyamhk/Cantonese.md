@@ -2,7 +2,6 @@
 // length. Always guaranteed never to match today's target.
 
 import { getShownCharacter, type LadderSyllables } from './ladderMap';
-import { ladderSyllables } from './ladderSyllables';
 import type { WordleTarget } from './wordleSchedule';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
@@ -14,7 +13,7 @@ export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
 
 export const pickStarterWord = (
   targetSyllable: string,
-  table: LadderSyllables = ladderSyllables,
+  table: LadderSyllables,
 ): WordleTarget | undefined => {
   const length = targetSyllable.length;
   const curated = STARTER_CANDIDATES[length] ?? [];

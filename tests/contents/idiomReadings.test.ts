@@ -9,13 +9,16 @@ import {
   getIdiomFilePath,
   idiomEntries,
 } from '@/features/idioms/lib/idiomEntries';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { approvedReadings } from '@/features/jyutping/lib/approvedReadings';
 import {
   describeUnknownReading,
   findUnknownReadings,
   findUnusedApprovals,
 } from '@/features/jyutping/lib/readingCheck';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 
 const approvalsPath = 'src/features/jyutping/lib/approvedReadings.ts';
 
@@ -24,12 +27,14 @@ Look each reading up. If it is wrong, correct the entry.
 If it is right, approve it in ${approvalsPath}.`;
 
 describe("the idioms' 粵拼", () => {
-  const acceptedReadings = JSON.parse(
-    fs.readFileSync(
-      path.join(process.cwd(), 'public/api/accepted-readings.json'),
-      'utf8',
-    ),
-  ) as AcceptedReadings;
+  const { readings: acceptedReadings } = indexSyllables(
+    JSON.parse(
+      fs.readFileSync(
+        path.join(process.cwd(), 'public/api/syllables.json'),
+        'utf8',
+      ),
+    ) as SyllableDictionary,
+  );
   const sources = { acceptedReadings, converter: ToJyutping };
 
   // Only valid idioms, as idioms.test.ts reports the others

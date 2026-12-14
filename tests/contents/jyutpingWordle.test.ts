@@ -3,23 +3,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   findMistakenForms,
   type Mistake,
 } from '@/features/jyutping/lib/commonMistakes';
-import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
+import { buildWordleDictionaryFromSyllables } from '@/features/jyutping/lib/jyutpingWordle';
+import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { getWordleHomophones } from '@/features/jyutping/lib/wordleBreakdown';
 import { explainWordleSubmitRejection } from '@/features/jyutping/lib/wordleNudges';
 
-const readings = JSON.parse(
+const syllables = JSON.parse(
   fs.readFileSync(
-    path.join(process.cwd(), 'public/api/accepted-readings.json'),
+    path.join(process.cwd(), 'public/api/syllables.json'),
     'utf8',
   ),
-) as AcceptedReadings;
+) as SyllableDictionary;
 
-const dict = buildWordleDictionary(readings);
+const dict = buildWordleDictionaryFromSyllables(syllables);
 
 describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', () => {
   it('should name every possible right letter for chaan1 and give the same advice without tone', () => {
@@ -36,8 +36,8 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
   });
 
   it('should not depend on the order of keys in accepted-readings.json', () => {
-    const reversed = Object.fromEntries(Object.entries(readings).reverse());
-    const reversedDict = buildWordleDictionary(reversed);
+    const reversed = Object.fromEntries(Object.entries(syllables).reverse());
+    const reversedDict = buildWordleDictionaryFromSyllables(reversed);
 
     for (const typed of ['chaan1', 'tsou2', 'chan1', 'cheung4', 'cha4']) {
       expect(
@@ -157,8 +157,8 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
   });
 
   it('should keep hints without a tone unchanged and independent of readings order', () => {
-    const reversed = Object.fromEntries(Object.entries(readings).reverse());
-    const reversedDict = buildWordleDictionary(reversed);
+    const reversed = Object.fromEntries(Object.entries(syllables).reverse());
+    const reversedDict = buildWordleDictionaryFromSyllables(reversed);
 
     // Without a tone, jaan has no tone to disambiguate z -> j vs a -> aa
     expect(explainWordleSubmitRejection('missingTone', 'jaan', 5, dict)).toBe(

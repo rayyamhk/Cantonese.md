@@ -5,6 +5,7 @@ import {
   createWordle,
   submitGuess,
 } from './jyutpingWordle';
+import type { LadderSyllables } from './ladderMap';
 import {
   getCloseGuessNotes,
   getToneFamily,
@@ -13,6 +14,22 @@ import {
   getWordleReportUrl,
   getWordleShareText,
 } from './wordleBreakdown';
+
+const sampleTable: LadderSyllables = {
+  caan1: '餐',
+  caan2: '產',
+  caan4: '殘',
+  can1: '親',
+  goeng1: '姜',
+  gong1: '江',
+  saan1: '山',
+  san1: '身',
+  saam1: '三',
+  sou1: '蘇',
+  sau1: '收',
+  zoeng6: '象',
+  zong6: '撞',
+};
 
 describe('getWordleHomophones', () => {
   it('should place the featured character first and keep only Big5 first-level homophones', () => {
@@ -40,12 +57,12 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
   it('should find same-letters tone contrasts and prioritized minimal pairs for caan1', () => {
     const target = { character: '餐', syllable: 'caan1' };
 
-    const tones = getToneFamily(target);
+    const tones = getToneFamily(target, sampleTable);
     expect(tones.map((t) => t.syllable)).toContain('caan2');
     expect(tones.map((t) => t.syllable)).toContain('caan4');
     expect(tones.every((t) => t.syllable !== 'caan1')).toBe(true);
 
-    const pairs = getWordleMinimalPairs(target);
+    const pairs = getWordleMinimalPairs(target, sampleTable);
     // Vowel-length minimal pair caan1 餐 vs can1 親 comes first!
     expect(pairs[0]).toEqual({
       character: '親',
@@ -56,10 +73,13 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
     expect(pairs.length).toBeLessThanOrEqual(4);
 
     // Confusable final contrast: goeng1 姜 vs gong1 江
-    const goengPairs = getWordleMinimalPairs({
-      character: '姜',
-      syllable: 'goeng1',
-    });
+    const goengPairs = getWordleMinimalPairs(
+      {
+        character: '姜',
+        syllable: 'goeng1',
+      },
+      sampleTable,
+    );
     expect(goengPairs).toContainEqual({
       character: '江',
       syllable: 'gong1',
@@ -68,10 +88,13 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
   });
 
   it('should attach commonMistakes reasons in either direction and omit reason when none applies', () => {
-    const saanPairs = getWordleMinimalPairs({
-      character: '山',
-      syllable: 'saan1',
-    });
+    const saanPairs = getWordleMinimalPairs(
+      {
+        character: '山',
+        syllable: 'saan1',
+      },
+      sampleTable,
+    );
     expect(saanPairs).toContainEqual({
       character: '身',
       syllable: 'san1',
@@ -86,10 +109,13 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
     });
 
     // Reverse direction: sou1 → sau1 gets au/ou explanation from commonMistakes
-    const souPairs = getWordleMinimalPairs({
-      character: '蘇',
-      syllable: 'sou1',
-    });
+    const souPairs = getWordleMinimalPairs(
+      {
+        character: '蘇',
+        syllable: 'sou1',
+      },
+      sampleTable,
+    );
     expect(souPairs).toContainEqual(
       expect.objectContaining({
         syllable: 'sau1',
@@ -98,10 +124,13 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
     );
 
     // No commonMistakes rule for zoeng6 ↔ zong6 → keeps label only
-    const zoengPairs = getWordleMinimalPairs({
-      character: '象',
-      syllable: 'zoeng6',
-    });
+    const zoengPairs = getWordleMinimalPairs(
+      {
+        character: '象',
+        syllable: 'zoeng6',
+      },
+      sampleTable,
+    );
     expect(zoengPairs).toContainEqual({
       character: '撞',
       syllable: 'zong6',

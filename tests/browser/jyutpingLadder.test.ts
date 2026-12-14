@@ -21,16 +21,16 @@ test.describe('jyutping ladder', () => {
         },
       }),
     );
-    await page.route('**/api/accepted-readings.json', (route) =>
+    await page.route('**/api/syllables.json', (route) =>
       route.fulfill({
         json: {
-          貓: ['maau1'],
-          交: ['gaau1'],
-          搞: ['gaau2'],
-          狗: ['gau2'],
-          天: ['tin1'],
+          maau1: { shown: '貓', characters: '貓' },
+          gaau1: { shown: '交', characters: '交' },
+          gaau2: { shown: '搞', characters: '搞㐂' },
           // Two readings one tone from gaau1
-          㐂: ['gaau2', 'gaau3'],
+          gaau3: { shown: null, characters: '㐂' },
+          gau2: { shown: '狗', characters: '狗' },
+          tin1: { shown: '天', characters: '天' },
         },
       }),
     );

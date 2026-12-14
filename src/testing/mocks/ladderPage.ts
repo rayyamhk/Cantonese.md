@@ -1,9 +1,10 @@
 import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
+import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 
-// A small table in place of the real one, in which 貓 maau1 is 3 steps from 狗
-// gau2. It has the real one's name, so that this file can stand in for it.
-export const ladderSyllables: LadderSyllables = {
+// A small syllable dictionary in place of the real one, in which 貓 maau1 is 3
+// steps from 狗 gau2.
+const ladderSyllables: LadderSyllables = {
   maau1: '貓',
   gaau1: '交',
   gaau2: '搞',
@@ -42,6 +43,6 @@ const schedule: LadderSchedule = {
 };
 
 export const ladderFiles: Record<string, unknown> = {
-  '/api/accepted-readings.json': readings,
+  '/api/syllables.json': buildSyllableDictionary(readings, ladderSyllables),
   '/api/ladder-schedule.json': schedule,
 };

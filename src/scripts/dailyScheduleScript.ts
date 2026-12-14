@@ -10,6 +10,11 @@ import {
   countDays,
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
+import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 
 export const FEW_DAYS = 60;
 
@@ -100,10 +105,13 @@ export const formatSchedule = <T>(
     .join(',\n')}\n}\n`;
 
 type RunScheduleUpdateOptions<T, Context> = {
-  readingsPath: string;
+  syllablesPath: string;
   outputPath: string;
   today: string;
-  prepare: (readings: AcceptedReadings) => Context;
+  prepare: (
+    readings: AcceptedReadings,
+    shownCharacters: LadderSyllables,
+  ) => Context;
   refresh: (schedule: Record<string, T>, context: Context) => Record<string, T>;
   getTodaysEntry: (
     schedule: Record<string, T>,
@@ -124,7 +132,7 @@ type RunScheduleUpdateOptions<T, Context> = {
 };
 
 export const runScheduleUpdate = <T, Context>({
-  readingsPath,
+  syllablesPath,
   outputPath,
   today,
   prepare,
@@ -135,13 +143,13 @@ export const runScheduleUpdate = <T, Context>({
   afterWrite,
   formatSuccess,
 }: RunScheduleUpdateOptions<T, Context>): number => {
-  const readings = JSON.parse(
-    fs.readFileSync(readingsPath, 'utf8'),
-  ) as AcceptedReadings;
+  const { readings, shownCharacters } = indexSyllables(
+    JSON.parse(fs.readFileSync(syllablesPath, 'utf8')) as SyllableDictionary,
+  );
   const schedule = fs.existsSync(outputPath)
     ? (JSON.parse(fs.readFileSync(outputPath, 'utf8')) as Record<string, T>)
     : {};
-  const context = prepare(readings);
+  const context = prepare(readings, shownCharacters);
 
   let refreshed: Record<string, T>;
   try {

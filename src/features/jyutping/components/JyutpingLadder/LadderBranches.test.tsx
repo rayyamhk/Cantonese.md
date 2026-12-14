@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   add,
   getAnnouncement,
@@ -10,11 +10,6 @@ import {
 } from '@/testing/ladderPage';
 import { render, screen } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
-
-vi.mock(
-  '@/features/jyutping/lib/ladderSyllables',
-  () => import('@/testing/mocks/ladderPage'),
-);
 
 setUpLadderPage();
 

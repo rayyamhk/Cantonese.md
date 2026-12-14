@@ -125,8 +125,8 @@ describe('formatSchedule and runScheduleUpdate', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     directory = createTemporaryDirectory();
     fs.writeFileSync(
-      path.join(directory, 'readings.json'),
-      JSON.stringify({ 早: ['zou2'] }),
+      path.join(directory, 'syllables.json'),
+      JSON.stringify({ zou2: { shown: '早', characters: '早' } }),
       'utf8',
     );
   });
@@ -153,7 +153,7 @@ describe('formatSchedule and runScheduleUpdate', () => {
     const afterWrite = vi.fn();
 
     const code = runScheduleUpdate<string, number>({
-      readingsPath: path.join(directory, 'readings.json'),
+      syllablesPath: path.join(directory, 'syllables.json'),
       outputPath,
       today: '2026-12-11',
       prepare: (readings) => Object.keys(readings).length,
@@ -186,7 +186,7 @@ describe('formatSchedule and runScheduleUpdate', () => {
     fs.writeFileSync(outputPath, '{"2026-12-11":"old"}\n', 'utf8');
 
     const code = runScheduleUpdate<string, null>({
-      readingsPath: path.join(directory, 'readings.json'),
+      syllablesPath: path.join(directory, 'syllables.json'),
       outputPath,
       today: '2026-12-11',
       prepare: () => null,

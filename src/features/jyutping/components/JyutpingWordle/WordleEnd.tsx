@@ -38,8 +38,11 @@ export const WordleEnd = ({
   const parts = splitSyllable(target.syllable);
   const closeGuesses = getCloseGuessNotes(guesses, target.syllable);
   const homophones = getWordleHomophones(target, dictionary);
-  const toneFamily = getToneFamily(target);
-  const minimalPairs = getWordleMinimalPairs(target);
+  const toneFamily = getToneFamily(target, dictionary.shownCharacters);
+  const minimalPairs = getWordleMinimalPairs(
+    target,
+    dictionary.shownCharacters,
+  );
   const hasBreakdown =
     closeGuesses.length > 0 ||
     homophones.length > 1 ||

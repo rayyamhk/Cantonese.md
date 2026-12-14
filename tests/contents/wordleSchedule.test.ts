@@ -3,8 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
   findWordleScheduleProblems,
@@ -18,7 +21,9 @@ const read = (name: string) =>
 
 describe('the schedule of 粵拼Wordle', () => {
   const schedule = read('wordle-schedule.json') as WordleSchedule;
-  const readings = read('accepted-readings.json') as AcceptedReadings;
+  const { readings } = indexSyllables(
+    read('syllables.json') as SyllableDictionary,
+  );
 
   it('should give every day a valid target of length 3–6', () => {
     expect(Object.keys(schedule).length).toBeGreaterThan(0);

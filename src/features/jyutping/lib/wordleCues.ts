@@ -10,7 +10,6 @@ import type {
   WordleGuess,
 } from './jyutpingWordle';
 import { getShownCharacter, type LadderSyllables } from './ladderMap';
-import { ladderSyllables } from './ladderSyllables';
 
 export type PreviewToneOption = {
   tone: string;
@@ -23,13 +22,13 @@ export type LivePreview =
   | { stage: 'tones'; letters: string; options: PreviewToneOption[] }
   | { stage: 'syllable'; syllable: string; character: string };
 
-// Representative character for a syllable: always prefer ladderSyllables'
-// curated everyday character, falling back to accepted-readings.json (CJK
-// Basic block first) when ladderSyllables has null or no entry.
+// Representative character for a syllable: always prefer the syllable's
+// shown character, falling back to its accepted characters (CJK Basic block
+// first) when rare or absent.
 export const getPreviewCharacter = (
   syllable: string,
   dictionary: WordleDictionary,
-  table: LadderSyllables = ladderSyllables,
+  table: LadderSyllables = dictionary.shownCharacters,
 ): string | undefined =>
   getShownCharacter(syllable, table) ??
   dictionary.syllableCharacters.get(syllable)?.[0];
@@ -41,7 +40,7 @@ export const getLivePreview = (
   draft: string,
   targetLength: number,
   dictionary: WordleDictionary,
-  table: LadderSyllables = ladderSyllables,
+  table: LadderSyllables = dictionary.shownCharacters,
 ): LivePreview => {
   const lower = draft.toLowerCase();
   const letterSlots = targetLength - 1;

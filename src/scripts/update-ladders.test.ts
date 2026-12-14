@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
+import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
 import {
   findScheduleProblems,
@@ -278,13 +279,17 @@ describe('main', () => {
   let directory: string;
   const write = (name: string, data: unknown) =>
     fs.writeFileSync(path.join(directory, name), JSON.stringify(data));
-  const run = (table: Record<string, string> = gridSyllables) =>
-    main({
-      readingsPath: path.join(directory, 'readings.json'),
+  const run = (
+    table: Record<string, string | null> = gridSyllables,
+    sourceReadings = gridReadings,
+  ) => {
+    write('syllables.json', buildSyllableDictionary(sourceReadings, table));
+    return main({
+      syllablesPath: path.join(directory, 'syllables.json'),
       outputPath: path.join(directory, 'schedule.json'),
-      table,
       today: '2026-12-11', // A Friday
     });
+  };
   const read = () =>
     fs.readFileSync(path.join(directory, 'schedule.json'), 'utf8');
 
@@ -292,7 +297,6 @@ describe('main', () => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     directory = createTemporaryDirectory();
-    write('readings.json', gridReadings);
   });
 
   afterEach(() => {
@@ -346,11 +350,10 @@ describe('main', () => {
   });
 
   it('should report a year it cannot fill, and leave the file as it was', () => {
-    write('readings.json', readings);
     write('schedule.json', { '2026-12-11': ['貓 maau1', '走 zau2'] });
     const before = read();
 
-    expect(run(syllables)).toBe(1);
+    expect(run(syllables, readings)).toBe(1);
 
     expect(read()).toBe(before);
     expect(console.error).toHaveBeenCalledWith(

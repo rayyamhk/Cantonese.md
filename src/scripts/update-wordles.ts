@@ -12,7 +12,6 @@ import {
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
 import type { LadderSyllables } from '@/features/jyutping/lib/ladderMap';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import {
   formatTarget,
   getEligibleTargets,
@@ -148,28 +147,26 @@ export const getWordleRunningLow = (schedule: WordleSchedule, today: string) =>
   });
 
 type Options = {
-  readingsPath?: string;
+  syllablesPath?: string;
   outputPath?: string;
-  table?: LadderSyllables;
   today?: string;
   random?: () => number;
 };
 
 export const main = ({
-  readingsPath = path.join('public', dataAddresses.acceptedReadings),
+  syllablesPath = path.join('public', dataAddresses.syllables),
   outputPath = path.join('public', dataAddresses.wordleSchedule),
-  table = ladderSyllables,
   today = getDay(Date.now()),
   random = Math.random,
 }: Options = {}) =>
   runScheduleUpdate({
-    readingsPath,
+    syllablesPath,
     outputPath,
     today,
-    prepare: (readings) => readings,
-    refresh: (schedule, readings) =>
+    prepare: (readings, table) => ({ readings, table }),
+    refresh: (schedule, { readings, table }) =>
       refreshWordleSchedule(schedule, readings, table, random, today),
-    getTodaysEntry: (schedule, readings) =>
+    getTodaysEntry: (schedule, { readings }) =>
       getTodaysTarget(schedule, readings, today),
     formatEntry: (entry: string) => JSON.stringify(entry),
     todayReplacedWarning:

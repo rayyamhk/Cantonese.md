@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingWordle } from './JyutpingWordle';
 
-const sampleReadings: AcceptedReadings = {
-  餐: ['caan1'],
-  山: ['saan1'],
-  散: ['saan2'],
-  殘: ['caan4'],
-  早: ['zou2'],
+const sampleSyllables: SyllableDictionary = {
+  caan1: { shown: '餐', characters: '餐' },
+  saan1: { shown: '山', characters: '山' },
+  saan2: { shown: '散', characters: '散' },
+  caan4: { shown: '殘', characters: '殘' },
+  zou2: { shown: '早', characters: '早' },
 };
 
 const today = getDay(Date.now());
@@ -30,9 +30,9 @@ const mockFetchData = (
     if (overrides?.[url]) {
       return overrides[url]();
     }
-    if (url === dataAddresses.acceptedReadings) {
+    if (url === dataAddresses.syllables) {
       return Promise.resolve(
-        new Response(JSON.stringify(sampleReadings), { status: 200 }),
+        new Response(JSON.stringify(sampleSyllables), { status: 200 }),
       );
     }
     if (url === dataAddresses.wordleSchedule) {

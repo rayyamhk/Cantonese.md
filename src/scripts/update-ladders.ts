@@ -20,7 +20,6 @@ import {
   createLadderMap,
   findPar,
   type LadderMap,
-  type LadderSyllables,
   type Rung,
 } from '@/features/jyutping/lib/ladderMap';
 import {
@@ -34,7 +33,6 @@ import {
   type LadderSchedule,
   parseRung,
 } from '@/features/jyutping/lib/ladderSchedule';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { dataAddresses } from '@/lib/addresses';
 import {
   buildYearSchedule,
@@ -185,25 +183,23 @@ const formatEnds = ([start, target]: LadderSchedule[string]) =>
   `[${JSON.stringify(start)}, ${JSON.stringify(target)}]`;
 
 type Options = {
-  readingsPath?: string;
+  syllablesPath?: string;
   outputPath?: string;
-  table?: LadderSyllables;
   today?: string; // Where the schedule begins
   random?: () => number;
 };
 
 export const main = ({
-  readingsPath = path.join('public', dataAddresses.acceptedReadings),
+  syllablesPath = path.join('public', dataAddresses.syllables),
   outputPath = path.join('public', dataAddresses.ladderSchedule),
-  table = ladderSyllables,
   today = getDay(Date.now()),
   random = Math.random,
 }: Options = {}) =>
   runScheduleUpdate({
-    readingsPath,
+    syllablesPath,
     outputPath,
     today,
-    prepare: (readings) => ({
+    prepare: (readings, table) => ({
       readings,
       map: createLadderMap(readings, table),
     }),

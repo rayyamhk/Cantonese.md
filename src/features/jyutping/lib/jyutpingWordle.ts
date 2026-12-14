@@ -3,6 +3,8 @@
 // only — no React, no DOM, no storage.
 
 import type { AcceptedReadings } from './acceptedReadings';
+import type { LadderSyllables } from './ladderMap';
+import type { SyllableDictionary } from './syllables';
 import type { WordleTarget } from './wordleSchedule';
 
 export const WORDLE_MAX_GUESSES = 6;
@@ -61,6 +63,8 @@ export type WordleDictionary = {
   syllableCharacters: Map<string, string[]>;
   // Valid tones (sorted 1..6) for a given letter base, such as caan → ['1','2','3','4','6']
   byLetters: Map<string, string[]>;
+  // Each syllable's shown character (or null when rare)
+  shownCharacters: LadderSyllables;
 };
 
 const isCjkBasic = (character: string) => {
@@ -68,12 +72,45 @@ const isCjkBasic = (character: string) => {
   return code >= 0x4e00 && code <= 0x9fff;
 };
 
+// Prefer CJK Unified Ideographs (U+4E00–U+9FFF) ahead of Extension A/B blocks
+const orderCjkBasicFirst = (characters: Iterable<string>): string[] => {
+  const basic: string[] = [];
+  const extended: string[] = [];
+  for (const ch of characters) {
+    if (isCjkBasic(ch)) {
+      basic.push(ch);
+    } else {
+      extended.push(ch);
+    }
+  }
+  return [...basic, ...extended];
+};
+
+const buildByLetters = (validSyllables: Iterable<string>) => {
+  const byLettersSet = new Map<string, Set<string>>();
+  for (const syllable of validSyllables) {
+    const letters = syllable.slice(0, -1);
+    const tone = syllable.slice(-1);
+    let tones = byLettersSet.get(letters);
+    if (!tones) {
+      tones = new Set<string>();
+      byLettersSet.set(letters, tones);
+    }
+    tones.add(tone);
+  }
+  const byLetters = new Map<string, string[]>();
+  for (const [letters, tones] of byLettersSet) {
+    byLetters.set(letters, [...tones].sort());
+  }
+  return byLetters;
+};
+
 export const buildWordleDictionary = (
   readings: AcceptedReadings,
+  shownCharacters: LadderSyllables = {},
 ): WordleDictionary => {
   const validSyllables = new Set<string>();
   const rawChars = new Map<string, string[]>();
-  const byLettersSet = new Map<string, Set<string>>();
 
   for (const [character, syllables] of Object.entries(readings)) {
     for (const syllable of syllables) {
@@ -84,39 +121,43 @@ export const buildWordleDictionary = (
         rawChars.set(syllable, list);
       }
       list.push(character);
-
-      const letters = syllable.slice(0, -1);
-      const tone = syllable.slice(-1);
-      let tones = byLettersSet.get(letters);
-      if (!tones) {
-        tones = new Set<string>();
-        byLettersSet.set(letters, tones);
-      }
-      tones.add(tone);
     }
   }
 
-  // Prefer CJK Unified Ideographs (U+4E00–U+9FFF) ahead of Extension A/B blocks
   const syllableCharacters = new Map<string, string[]>();
   for (const [syllable, chars] of rawChars) {
-    const basic: string[] = [];
-    const extended: string[] = [];
-    for (const ch of chars) {
-      if (isCjkBasic(ch)) {
-        basic.push(ch);
-      } else {
-        extended.push(ch);
-      }
-    }
-    syllableCharacters.set(syllable, [...basic, ...extended]);
+    syllableCharacters.set(syllable, orderCjkBasicFirst(chars));
   }
 
-  const byLetters = new Map<string, string[]>();
-  for (const [letters, tones] of byLettersSet) {
-    byLetters.set(letters, [...tones].sort());
+  return {
+    validSyllables,
+    syllableCharacters,
+    byLetters: buildByLetters(validSyllables),
+    shownCharacters,
+  };
+};
+
+// Builds the dictionary directly from syllables.json, preserving each
+// syllable's character order (CJK Basic block first) and its shown characters.
+export const buildWordleDictionaryFromSyllables = (
+  syllables: SyllableDictionary,
+): WordleDictionary => {
+  const validSyllables = new Set<string>();
+  const syllableCharacters = new Map<string, string[]>();
+  const shownCharacters: LadderSyllables = {};
+
+  for (const [syllable, { shown, characters }] of Object.entries(syllables)) {
+    validSyllables.add(syllable);
+    shownCharacters[syllable] = shown;
+    syllableCharacters.set(syllable, orderCjkBasicFirst(characters));
   }
 
-  return { validSyllables, syllableCharacters, byLetters };
+  return {
+    validSyllables,
+    syllableCharacters,
+    byLetters: buildByLetters(validSyllables),
+    shownCharacters,
+  };
 };
 
 export const getToneGroup = (tone: string): ToneGroup =>

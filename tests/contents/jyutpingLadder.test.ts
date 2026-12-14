@@ -3,23 +3,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
 import {
   DIFFICULTIES,
   pickLadder,
 } from '@/features/jyutping/lib/ladderPicking';
-import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 
-// The table of 粵拼Ladder against the checked-in readings, as the page uses it
+// The syllable dictionary against the rules of 粵拼Ladder, as the page uses it
 describe('the syllables of 粵拼Ladder', () => {
-  const readings = JSON.parse(
-    fs.readFileSync(
-      path.join(process.cwd(), 'public/api/accepted-readings.json'),
-      'utf8',
-    ),
-  ) as AcceptedReadings;
-  const tableSyllables = Object.keys(ladderSyllables);
+  const { readings, shownCharacters } = indexSyllables(
+    JSON.parse(
+      fs.readFileSync(
+        path.join(process.cwd(), 'public/api/syllables.json'),
+        'utf8',
+      ),
+    ) as SyllableDictionary,
+  );
+  const tableSyllables = Object.keys(shownCharacters);
 
   it('should list each syllable that the readings reach, and no other', () => {
     const readSyllables = new Set(Object.values(readings).flat());
@@ -27,7 +31,7 @@ describe('the syllables of 粵拼Ladder', () => {
     // A new syllable waits for a person to add it, shown or rare
     expect(
       [...readSyllables].filter(
-        (syllable) => !Object.hasOwn(ladderSyllables, syllable),
+        (syllable) => !Object.hasOwn(shownCharacters, syllable),
       ),
     ).toEqual([]);
     expect(
@@ -41,7 +45,7 @@ describe('the syllables of 粵拼Ladder', () => {
 
   it('should show each syllable with a character that reads it', () => {
     expect(
-      Object.entries(ladderSyllables).filter(
+      Object.entries(shownCharacters).filter(
         ([syllable, character]) =>
           character !== null && !readings[character]?.includes(syllable),
       ),
@@ -51,7 +55,7 @@ describe('the syllables of 粵拼Ladder', () => {
   it.each(DIFFICULTIES)(
     'should still pick ladders of %i steps',
     (difficulty) => {
-      const map = createLadderMap(readings, ladderSyllables);
+      const map = createLadderMap(readings, shownCharacters);
 
       expect(pickLadder(map, difficulty, () => 0.5)).toMatchObject({
         par: difficulty,
