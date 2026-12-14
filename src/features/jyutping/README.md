@@ -171,11 +171,11 @@ It shares `public/api/accepted-readings.json` and `lib/ladderSyllables.ts` with 
 - **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order-independent hints from `commonMistakes.ts` (using the typed tone to pick a mistake that leads to a real syllable, while naming every letter that mistake could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`).
 - **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer `ladderSyllables.ts` and fall back to `accepted-readings.json` only when a syllable is `null` or absent.
 - **End-of-game breakdown:** Shows everyday homophones filtered to Big5's first level (5,401 common characters, keeping the day's character first), same-syllable tone siblings, and minimal pairs built from `commonMistakes.ts`'s shared sound contrasts.
-- **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutping-wordle:saved` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
+- **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutping-wordle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 
 ### Testing it by hand
 
-In `pnpm dev` only, `?date=2028-02-29` opens that day's puzzle and the answer is shown under the board (`開發模式・答案：...`). To replay today, delete `jyutping-wordle:saved` from `localStorage`. To see the first-visit 玩法 dialog again, delete `jyutping-wordle:instructions-seen`.
+In `pnpm dev` only, `?date=2028-02-29` opens that day's puzzle and the answer is shown under the board (`開發模式・答案：...`). To replay today, delete `jyutping-wordle:daily` from `localStorage`. To see the first-visit 玩法 dialog again, delete `jyutping-wordle:instructions-seen`.
 
 ### Where the main pieces are
 
