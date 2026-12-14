@@ -45,6 +45,17 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
       label: '長短元音',
     });
     expect(pairs.length).toBeLessThanOrEqual(4);
+
+    // Confusable final contrast: goeng1 姜 vs gong1 江
+    const goengPairs = getWordleMinimalPairs({
+      character: '姜',
+      syllable: 'goeng1',
+    });
+    expect(goengPairs).toContainEqual({
+      character: '江',
+      syllable: 'gong1',
+      label: '韻母對比',
+    });
   });
 });
 

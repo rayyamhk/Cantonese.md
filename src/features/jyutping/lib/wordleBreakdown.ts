@@ -87,6 +87,26 @@ const NL_PARTNERS: Record<string, string> = {
   l: 'n',
 };
 
+// Confusable Cantonese finals (mirroring commonMistakes.ts)
+const FINAL_CONTRASTS: Record<string, readonly string[]> = {
+  oeng: ['ong', 'ung', 'eng'],
+  oek: ['ok', 'ek'],
+  ung: ['ong'],
+  ong: ['ung', 'oeng'],
+  ing: ['eng'],
+  eng: ['ing', 'oeng'],
+  ik: ['ek'],
+  ek: ['ik', 'oek'],
+  eoi: ['ui'],
+  ui: ['eoi'],
+  eon: ['un'],
+  un: ['eon'],
+  eot: ['ut'],
+  ut: ['eot'],
+  au: ['ou'],
+  ou: ['au'],
+};
+
 const swapFinalCoda = (final: string, from: string, to: string) => {
   if (from === 'n' && final.endsWith('ng')) {
     return undefined;
@@ -152,6 +172,14 @@ export const getWordleMinimalPairs = (
     candidates.push({
       syllable: joinParts({ ...parts, initial: nlPartner }),
       label: 'n／l 對比',
+    });
+  }
+
+  // 5. Confusable final contrast (e.g. oeng↔ong, ung↔ong, eoi↔ui, au↔ou)
+  for (const contrastFinal of FINAL_CONTRASTS[parts.final] ?? []) {
+    candidates.push({
+      syllable: joinParts({ ...parts, final: contrastFinal }),
+      label: '韻母對比',
     });
   }
 
