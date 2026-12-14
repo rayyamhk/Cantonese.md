@@ -32,6 +32,7 @@ describe('addresses', () => {
     [addresses.jyutpingPractice, 'practice'],
     [addresses.jyutpingConverter, 'converter'],
     [addresses.jyutpingLadder, 'ladder'],
+    [addresses.jyutpingWordle, 'wordle'],
   ])('should put %o under /jyutping', (address, name) => {
     expect(address.path).toBe(`/jyutping/${name}`);
     expect(address.canonicalUrl).toBe(`https://cantonese.md/jyutping/${name}`);

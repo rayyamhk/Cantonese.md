@@ -1,0 +1,310 @@
+// Rules of 粵拼Wordle: syllable dictionary, letter + Yin/Yang tone evaluation,
+// slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
+// only — no React, no DOM, no storage.
+
+import type { AcceptedReadings } from './acceptedReadings';
+import type { WordleTarget } from './wordleSchedule';
+
+export const WORDLE_MAX_GUESSES = 6;
+
+// The four English letters that never appear in LSHK Jyutping
+export const UNUSED_LETTERS = new Set(['q', 'r', 'v', 'x']);
+
+export type ToneGroup = 'yin' | 'yang';
+
+export type ToneAnchor = {
+  tone: string;
+  character: string;
+  group: ToneGroup;
+};
+
+// Classic 詩史試時市事 pitch anchors: 陰調 1–3, 陽調 4–6
+export const TONE_ANCHORS: readonly ToneAnchor[] = [
+  { tone: '1', character: '詩', group: 'yin' },
+  { tone: '2', character: '史', group: 'yin' },
+  { tone: '3', character: '試', group: 'yin' },
+  { tone: '4', character: '時', group: 'yang' },
+  { tone: '5', character: '市', group: 'yang' },
+  { tone: '6', character: '事', group: 'yang' },
+];
+
+export const TONE_GROUP_LABELS: Record<ToneGroup, string> = {
+  yin: '陰',
+  yang: '陽',
+};
+
+export type TileStatus = 'correct' | 'present' | 'absent';
+
+export type TileEvaluation = {
+  char: string;
+  status: TileStatus;
+  isTone: boolean;
+  toneGroup?: ToneGroup;
+};
+
+export type WordleGuess = {
+  syllable: string;
+  tiles: TileEvaluation[];
+};
+
+export type WordleStatus = 'playing' | 'won' | 'lost';
+
+export type WordleState = {
+  target: WordleTarget;
+  guesses: WordleGuess[];
+  status: WordleStatus;
+};
+
+export type WordleDictionary = {
+  validSyllables: Set<string>;
+  // Every character that reads a syllable, CJK Basic block first
+  syllableCharacters: Map<string, string[]>;
+  // Valid tones (sorted 1..6) for a given letter base, such as caan → ['1','2','3','4','6']
+  byLetters: Map<string, string[]>;
+};
+
+const isCjkBasic = (character: string) => {
+  const code = character.codePointAt(0) ?? 0;
+  return code >= 0x4e00 && code <= 0x9fff;
+};
+
+export const buildWordleDictionary = (
+  readings: AcceptedReadings,
+): WordleDictionary => {
+  const validSyllables = new Set<string>();
+  const rawChars = new Map<string, string[]>();
+  const byLettersSet = new Map<string, Set<string>>();
+
+  for (const [character, syllables] of Object.entries(readings)) {
+    for (const syllable of syllables) {
+      validSyllables.add(syllable);
+      let list = rawChars.get(syllable);
+      if (!list) {
+        list = [];
+        rawChars.set(syllable, list);
+      }
+      list.push(character);
+
+      const letters = syllable.slice(0, -1);
+      const tone = syllable.slice(-1);
+      let tones = byLettersSet.get(letters);
+      if (!tones) {
+        tones = new Set<string>();
+        byLettersSet.set(letters, tones);
+      }
+      tones.add(tone);
+    }
+  }
+
+  // Prefer CJK Unified Ideographs (U+4E00–U+9FFF) ahead of Extension A/B blocks
+  const syllableCharacters = new Map<string, string[]>();
+  for (const [syllable, chars] of rawChars) {
+    const basic: string[] = [];
+    const extended: string[] = [];
+    for (const ch of chars) {
+      if (isCjkBasic(ch)) {
+        basic.push(ch);
+      } else {
+        extended.push(ch);
+      }
+    }
+    syllableCharacters.set(syllable, [...basic, ...extended]);
+  }
+
+  const byLetters = new Map<string, string[]>();
+  for (const [letters, tones] of byLettersSet) {
+    byLetters.set(letters, [...tones].sort());
+  }
+
+  return { validSyllables, syllableCharacters, byLetters };
+};
+
+export const getToneGroup = (tone: string): ToneGroup =>
+  tone === '1' || tone === '2' || tone === '3' ? 'yin' : 'yang';
+
+// Evaluates a same-length guess against the target:
+// - Letter slots (0..N-2): standard Wordle green/yellow/gray with duplicate counts
+// - Tone slot (N-1): green exact, yellow same Yin/Yang register (1–3 vs 4–6),
+//   gray opposite register
+export const evaluateGuess = (
+  guess: string,
+  target: string,
+): TileEvaluation[] => {
+  const letterCount = target.length - 1;
+  const guessLetters = guess.slice(0, letterCount);
+  const targetLetters = target.slice(0, letterCount);
+
+  const statuses: TileStatus[] = Array.from(
+    { length: letterCount },
+    () => 'absent',
+  );
+  const remaining = new Map<string, number>();
+
+  // Pass 1: exact letter matches
+  for (let i = 0; i < letterCount; i++) {
+    const g = guessLetters[i]!;
+    const t = targetLetters[i]!;
+    if (g === t) {
+      statuses[i] = 'correct';
+    } else {
+      remaining.set(t, (remaining.get(t) ?? 0) + 1);
+    }
+  }
+
+  // Pass 2: misplaced letters respecting duplicate counts
+  for (let i = 0; i < letterCount; i++) {
+    if (statuses[i] === 'correct') {
+      continue;
+    }
+    const g = guessLetters[i]!;
+    const left = remaining.get(g) ?? 0;
+    if (left > 0) {
+      statuses[i] = 'present';
+      remaining.set(g, left - 1);
+    }
+  }
+
+  const letterTiles: TileEvaluation[] = statuses.map((status, i) => ({
+    char: guessLetters[i]!,
+    status,
+    isTone: false,
+  }));
+
+  const guessTone = guess.slice(-1);
+  const targetTone = target.slice(-1);
+  const guessGroup = getToneGroup(guessTone);
+  const targetGroup = getToneGroup(targetTone);
+  const toneStatus: TileStatus =
+    guessTone === targetTone
+      ? 'correct'
+      : guessGroup === targetGroup
+        ? 'present'
+        : 'absent';
+
+  return [
+    ...letterTiles,
+    {
+      char: guessTone,
+      status: toneStatus,
+      isTone: true,
+      toneGroup: guessGroup,
+    },
+  ];
+};
+
+export const createWordle = (target: WordleTarget): WordleState => ({
+  target,
+  guesses: [],
+  status: 'playing',
+});
+
+export type GuessRejection =
+  'gameOver' | 'incomplete' | 'missingTone' | 'duplicate' | 'invalid';
+
+export type SubmitResult =
+  | { accepted: true; state: WordleState; guess: WordleGuess }
+  | { accepted: false; state: WordleState; reason: GuessRejection };
+
+export const submitGuess = (
+  state: WordleState,
+  rawGuess: string,
+  dictionary: WordleDictionary,
+): SubmitResult => {
+  if (state.status !== 'playing') {
+    return { accepted: false, state, reason: 'gameOver' };
+  }
+
+  const guess = rawGuess.toLowerCase();
+  const expectedLength = state.target.syllable.length;
+
+  if (guess.length === expectedLength - 1 && /^[a-z]+$/.test(guess)) {
+    return { accepted: false, state, reason: 'missingTone' };
+  }
+  if (guess.length < expectedLength) {
+    return { accepted: false, state, reason: 'incomplete' };
+  }
+  if (state.guesses.some((entry) => entry.syllable === guess)) {
+    return { accepted: false, state, reason: 'duplicate' };
+  }
+  if (!dictionary.validSyllables.has(guess)) {
+    return { accepted: false, state, reason: 'invalid' };
+  }
+
+  const evaluated: WordleGuess = {
+    syllable: guess,
+    tiles: evaluateGuess(guess, state.target.syllable),
+  };
+  const guesses = [...state.guesses, evaluated];
+  const status: WordleStatus =
+    guess === state.target.syllable
+      ? 'won'
+      : guesses.length >= WORDLE_MAX_GUESSES
+        ? 'lost'
+        : 'playing';
+
+  return {
+    accepted: true,
+    state: { ...state, guesses, status },
+    guess: evaluated,
+  };
+};
+
+const STATUS_PRIORITY: Record<TileStatus, number> = {
+  absent: 1,
+  present: 2,
+  correct: 3,
+};
+
+// Keyboard colors: only keys actually guessed get a status, upgrading
+// absent → present → correct. Untried tones are never auto-dimmed.
+export const getKeyboardStatuses = (
+  guesses: WordleGuess[],
+): Record<string, TileStatus> => {
+  const map: Record<string, TileStatus> = {};
+  for (const { tiles } of guesses) {
+    for (const { char, status } of tiles) {
+      const prev = map[char];
+      if (!prev || STATUS_PRIORITY[status] > STATUS_PRIORITY[prev]) {
+        map[char] = status;
+      }
+    }
+  }
+  return map;
+};
+
+export type InputRejection =
+  'unusedLetter' | 'needLettersFirst' | 'needTone' | 'full';
+
+export type AppendKeyResult =
+  | { ok: true; draft: string }
+  | { ok: false; draft: string; reason: InputRejection; key: string };
+
+// Slot-aware input: slots 0..N-2 take Jyutping letters, slot N-1 takes tone 1–6
+export const appendKey = (
+  draft: string,
+  rawKey: string,
+  targetLength: number,
+): AppendKeyResult => {
+  const key = rawKey.toLowerCase();
+  if (draft.length >= targetLength) {
+    return { ok: false, draft, reason: 'full', key };
+  }
+
+  const isLetter = /^[a-z]$/.test(key);
+  const isTone = /^[1-6]$/.test(key);
+  const onToneSlot = draft.length === targetLength - 1;
+
+  if (isLetter && UNUSED_LETTERS.has(key)) {
+    return { ok: false, draft, reason: 'unusedLetter', key };
+  }
+  if (onToneSlot) {
+    if (isTone) {
+      return { ok: true, draft: draft + key };
+    }
+    return { ok: false, draft, reason: 'needTone', key };
+  }
+  if (isLetter) {
+    return { ok: true, draft: draft + key };
+  }
+  return { ok: false, draft, reason: 'needLettersFirst', key };
+};

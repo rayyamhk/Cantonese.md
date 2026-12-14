@@ -1,0 +1,1 @@
+export { JyutpingWordle } from './JyutpingWordle';
