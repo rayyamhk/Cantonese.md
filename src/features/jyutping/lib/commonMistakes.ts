@@ -593,6 +593,20 @@ export const findMistakes = (typed: string, right: string): Mistake[] => {
   ];
 };
 
+// Explains how a close syllable differs from the right one: its letters are the
+// same, or common mistakes explain how they differ. A tone alone explains
+// nothing when the letters differ in a way no rule explains.
+export const explainCloseSyllable = (
+  typed: string,
+  right: string,
+): Mistake[] => {
+  const mistakes = findMistakes(typed, right);
+  const isClose =
+    typed.slice(0, -1) === right.slice(0, -1) ||
+    mistakes.some(({ kind }) => kind === 'spelling' || kind === 'sound');
+  return isClose ? mistakes : [];
+};
+
 // Explains a non-Jyutping single letter (such as q or x) using commonMistakes.
 // Pressing q alone could be starting Pinyin q- (c) or English qu- (kw/k), so
 // suggest both c and k.

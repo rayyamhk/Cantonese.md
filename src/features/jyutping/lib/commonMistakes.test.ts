@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  explainCloseSyllable,
   findMistakenForms,
   findMisreadForms,
   findMistakes,
@@ -283,6 +284,24 @@ describe('findMistakes', () => {
       expect(findMistakes(typed, 'jau5')).toEqual([]);
     },
   );
+});
+
+describe('explainCloseSyllable', () => {
+  const explain = (typed: string, right: string) =>
+    explainCloseSyllable(typed, right).map(({ explanation }) => explanation);
+
+  it('should explain a syllable whose letters match or differ by common mistakes, and drop tone-only matches when letters are unrelated', () => {
+    expect(explain('lei5', 'nei5')).toEqual(['好多人將 n 讀成 l。']);
+    expect(explain('nei2', 'nei5')).toEqual([
+      '2 升到高（史），5 升到中（市）。',
+    ]);
+    expect(explain('lei2', 'nei5')).toEqual([
+      '好多人將 n 讀成 l。',
+      '2 升到高（史），5 升到中（市）。',
+    ]);
+    expect(explain('hou2', 'nei5')).toEqual([]);
+    expect(explain('nei5', 'nei5')).toEqual([]);
+  });
 });
 
 describe('findMistakenForms', () => {
