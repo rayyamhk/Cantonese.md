@@ -39,10 +39,13 @@ test.describe('jyutping wordle', () => {
     );
   };
 
+  // What is pushed out sideways, which nothing may be on a phone. Text only
+  // for screen readers is clipped to a pixel on purpose, and confetti flies
+  // inside a box that clips it on purpose.
   const getOverflows = (page: Page) =>
     page.getByRole('main').evaluate((main) =>
       [main, ...main.querySelectorAll('*')]
-        .filter((part) => !part.matches('.sr-only'))
+        .filter((part) => !part.matches('.sr-only, [data-confetti]'))
         .filter((part) => part.scrollWidth > part.clientWidth + 1)
         .filter((part) => getComputedStyle(part).overflowX !== 'visible')
         .map((part) => part.outerHTML.slice(0, 200)),
