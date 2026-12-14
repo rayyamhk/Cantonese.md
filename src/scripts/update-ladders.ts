@@ -8,10 +8,14 @@
 // in a change to the readings, the table of syllables or the rules here, and
 // replaces ladders that stopped working.
 
-import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import {
+  countDays,
+  getDay,
+  isDay,
+} from '@/features/jyutping/lib/dailySchedule';
 import {
   createLadderMap,
   findPar,
@@ -25,21 +29,21 @@ import {
   pickLadder,
 } from '@/features/jyutping/lib/ladderPicking';
 import {
-  addDays,
-  countDays,
   formatRung,
-  getDay,
   getScheduledEnds,
-  isDay,
   type LadderSchedule,
   parseRung,
 } from '@/features/jyutping/lib/ladderSchedule';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
 import { dataAddresses } from '@/lib/addresses';
+import {
+  buildYearSchedule,
+  getScheduleRunningLow,
+  runScheduleUpdate,
+} from './dailyScheduleScript';
 
 // A character that starts or ends a ladder rests for this many days
 const REST_DAYS = 30;
-const FEW_DAYS = 60;
 
 // Sunday first, as Date counts them: ladders get longer through the week. Few
 // pairs are 5 steps apart, 116 when the schedule began, so only Sunday asks
@@ -87,17 +91,6 @@ export const pickEnds = (
   }
   return undefined;
 };
-
-// The same date a year on, or 28 February after a 29 February
-const addYear = (day: string) => {
-  const sameDate = `${Number(day.slice(0, 4)) + 1}${day.slice(4)}`;
-  return isDay(sameDate) ? sameDate : addDays(day, 365);
-};
-
-const listDays = (first: string, last: string) =>
-  Array.from({ length: countDays(first, last) + 1 }, (_, index) =>
-    addDays(first, index),
-  );
 
 // What is wrong with each day's ladder, if anything, by today's readings and
 // table of syllables. Days gone by count too, as a day past the end takes
@@ -167,48 +160,29 @@ export const refreshSchedule = (
   map: LadderMap,
   random: () => number,
   today: string,
-): LadderSchedule => {
-  const used = Object.fromEntries(
-    Object.entries(schedule).filter(([day]) => day < today),
-  );
-  const refreshed: LadderSchedule = {};
-  for (const day of listDays(today, addYear(addDays(today, -1)))) {
-    const ends =
-      (day === today && getTodaysEnds(schedule, readings, map, today)) ||
-      pickEnds({ ...used, ...refreshed }, day, map, random);
-    if (!ends) {
-      throw new Error(
-        `No ladder left for ${day} that repeats no pair, and no character within ${REST_DAYS} days`,
-      );
-    }
-    refreshed[day] = ends;
-  }
-  return refreshed;
-};
+): LadderSchedule =>
+  buildYearSchedule({
+    schedule,
+    today,
+    getTodaysEntry: (current, day) =>
+      getTodaysEnds(current, readings, map, day),
+    pickEntry: (usedAndRefreshed, day) =>
+      pickEnds(usedAndRefreshed, day, map, random),
+    formatMissingError: (day) =>
+      `No ladder left for ${day} that repeats no pair, and no character within ${REST_DAYS} days`,
+  });
 
 // A warning once few days are left, today not counted. `pnpm check` prints it
 // rather than failing, as the page goes on without a new year.
-export const getRunningLow = (schedule: LadderSchedule, today: string) => {
-  const last = Object.keys(schedule).sort().at(-1) ?? today;
-  const daysLeft = countDays(today, last);
-  if (daysLeft >= FEW_DAYS) {
-    return undefined;
-  }
-  const state =
-    daysLeft < 0
-      ? `ran out of ladders on ${last}, and repeats those of earlier years`
-      : `has ladders for ${daysLeft} more ${daysLeft === 1 ? 'day' : 'days'}, until ${last}`;
-  return `⚠️ 粵拼Ladder ${state}. Run \`pnpm update:ladders\` to schedule a year from today.`;
-};
+export const getRunningLow = (schedule: LadderSchedule, today: string) =>
+  getScheduleRunningLow(schedule, today, {
+    gameName: '粵拼Ladder',
+    itemNoun: 'ladders',
+    command: 'pnpm update:ladders',
+  });
 
-// One day to a line, so that a person can review a year
-const format = (schedule: LadderSchedule) =>
-  `{\n${Object.entries(schedule)
-    .map(
-      ([day, [start, target]]) =>
-        `  ${JSON.stringify(day)}: [${JSON.stringify(start)}, ${JSON.stringify(target)}]`,
-    )
-    .join(',\n')}\n}\n`;
+const formatEnds = ([start, target]: LadderSchedule[string]) =>
+  `[${JSON.stringify(start)}, ${JSON.stringify(target)}]`;
 
 type Options = {
   readingsPath?: string;
@@ -224,48 +198,39 @@ export const main = ({
   table = ladderSyllables,
   today = getDay(Date.now()),
   random = Math.random,
-}: Options = {}) => {
-  const readings = JSON.parse(
-    fs.readFileSync(readingsPath, 'utf8'),
-  ) as AcceptedReadings;
-  const schedule = fs.existsSync(outputPath)
-    ? (JSON.parse(fs.readFileSync(outputPath, 'utf8')) as LadderSchedule)
-    : {};
-  const map = createLadderMap(readings, table);
-
-  let refreshed: LadderSchedule;
-  try {
-    refreshed = refreshSchedule(schedule, readings, map, random, today);
-  } catch (error) {
-    console.error(`❌ ${(error as Error).message}. Wrote nothing.`);
-    return 1;
-  }
-  fs.writeFileSync(outputPath, format(refreshed), 'utf8');
-
-  const todaysEnds = getTodaysEnds(schedule, readings, map, today);
-  if (Object.keys(schedule).length > 0 && !todaysEnds) {
-    console.log(
+}: Options = {}) =>
+  runScheduleUpdate({
+    readingsPath,
+    outputPath,
+    today,
+    prepare: (readings) => ({
+      readings,
+      map: createLadderMap(readings, table),
+    }),
+    refresh: (schedule, { readings, map }) =>
+      refreshSchedule(schedule, readings, map, random, today),
+    getTodaysEntry: (schedule, { readings, map }) =>
+      getTodaysEnds(schedule, readings, map, today),
+    formatEntry: formatEnds,
+    todayReplacedWarning:
       "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
-    );
-  }
-  const days = Object.keys(refreshed);
-  const shorter = days.filter((day) => {
-    const [start, target] = refreshed[day]!.map(parseRung);
-    return (
-      !(day === today && todaysEnds) &&
-      findPar(map, start!.syllable, target!.syllable)! < getDifficulty(day)
-    );
+    afterWrite: ({ refreshed, context: { map }, todaysKept }) => {
+      const shorter = Object.keys(refreshed).filter((day) => {
+        const [start, target] = refreshed[day]!.map(parseRung);
+        return (
+          !(day === today && todaysKept) &&
+          findPar(map, start!.syllable, target!.syllable)! < getDifficulty(day)
+        );
+      });
+      if (shorter.length > 0) {
+        console.log(
+          `⚠️ No ladder as long as their weekday asks for was left for these days, which got a shorter one: ${shorter.join(', ')}`,
+        );
+      }
+    },
+    formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
+      `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
   });
-  if (shorter.length > 0) {
-    console.log(
-      `⚠️ No ladder as long as their weekday asks for was left for these days, which got a shorter one: ${shorter.join(', ')}`,
-    );
-  }
-  console.log(
-    `✅ Refreshed ${outputPath}, from today, ${today}, until ${days.at(-1)}. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
-  );
-  return 0;
-};
 
 const entryPointPath = process.argv[1];
 
