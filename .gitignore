@@ -56,6 +56,7 @@ skills-lock.json
 public/api/*
 # Checked in, and updated by hand with `pnpm update:readings`
 !public/api/accepted-readings.json
+!public/api/syllables.json
 # Checked in, and extended by hand with `pnpm update:ladders`
 !public/api/ladder-schedule.json
 # Checked in, and extended by hand with `pnpm update:wordles`

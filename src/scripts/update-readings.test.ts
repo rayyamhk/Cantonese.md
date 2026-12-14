@@ -151,4 +151,39 @@ describe('main', () => {
       `❌ ${LIST_URL}\n   Line 2 has a reading that is not Jyutping: nei`,
     );
   });
+
+  it('should write syllables.json one syllable to a line in table order, and write neither file on error', async () => {
+    const dir = path.dirname(outputPath);
+    const syllablesPath = path.join(dir, 'syllables.json');
+
+    // Error case: neither file is written
+    serveList('404: Not Found', 404);
+    expect(await main({ args: [COMMIT], outputPath, syllablesPath })).toBe(1);
+    expect(fs.existsSync(outputPath)).toBe(false);
+    expect(fs.existsSync(syllablesPath)).toBe(false);
+
+    // Success case: writes both files in exact one-entry-per-line layout
+    serveList(
+      createList('人,jan4,預設,,,', '仁,jan4,常用,,,', '𠱁,aak2,常用,,,'),
+    );
+    expect(
+      await main({
+        args: [COMMIT],
+        outputPath,
+        syllablesPath,
+        additions: [],
+        table: { aak2: null, jan4: '人' },
+      }),
+    ).toBe(0);
+
+    expect(fs.readFileSync(syllablesPath, 'utf8')).toBe(
+      [
+        '{',
+        '  "aak2": { "shown": null, "characters": "𠱁" },',
+        '  "jan4": { "shown": "人", "characters": "人仁" }',
+        '}',
+        '',
+      ].join('\n'),
+    );
+  });
 });

@@ -17,11 +17,16 @@ import {
   readingAdditions,
 } from '@/features/jyutping/lib/acceptedReadings';
 import { ladderSyllables } from '@/features/jyutping/lib/ladderSyllables';
+import {
+  buildSyllableDictionary,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 
 type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
   outputPath?: string;
+  syllablesPath?: string;
   additions?: ReadingAddition[]; // The site's readings that the list marks 罕見
   table?: Record<string, string | null>; // Each syllable's shown character
 };
@@ -54,9 +59,22 @@ const format = (readings: AcceptedReadings) =>
     )
     .join(',\n')}\n}\n`;
 
+// One syllable to a line, so that a change to one shows as a line of the diff
+const formatSyllables = (dictionary: SyllableDictionary) =>
+  `{\n${Object.entries(dictionary)
+    .map(
+      ([syllable, { shown, characters }]) =>
+        `  ${JSON.stringify(syllable)}: { "shown": ${JSON.stringify(shown)}, "characters": ${JSON.stringify(characters)} }`,
+    )
+    .join(',\n')}\n}\n`;
+
 export const main = async ({
   args = process.argv.slice(2),
   outputPath = path.join('public', dataAddresses.acceptedReadings),
+  syllablesPath = path.join(
+    path.dirname(outputPath),
+    path.basename(dataAddresses.syllables),
+  ),
   additions = readingAdditions,
   table = ladderSyllables,
 }: Options = {}) => {
@@ -95,9 +113,15 @@ export const main = async ({
     return 1;
   }
 
+  const syllables = buildSyllableDictionary(readings, table);
+
   fs.writeFileSync(outputPath, format(readings), 'utf8');
+  fs.writeFileSync(syllablesPath, formatSyllables(syllables), 'utf8');
   console.log(
     `✅ Wrote the readings of ${Object.keys(readings).length} characters to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
+  );
+  console.log(
+    `✅ Wrote ${Object.keys(syllables).length} syllables to ${syllablesPath}.`,
   );
   if (merged.length > 0) {
     console.log(
