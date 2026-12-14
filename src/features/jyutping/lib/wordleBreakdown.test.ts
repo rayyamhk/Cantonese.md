@@ -34,14 +34,8 @@ const sampleTable: LadderSyllables = {
 describe('getWordleHomophones', () => {
   it('should place the featured character first and keep only Big5 first-level homophones', () => {
     const dict = buildWordleDictionary({
-      㺗: ['fei1'],
-      妃: ['fei1'],
-      婓: ['fei1'],
-      非: ['fei1'],
-      飛: ['fei1'],
-      喰: ['caan1'],
-      湌: ['caan1'],
-      餐: ['caan1'],
+      fei1: { shown: '飛', characters: '㺗妃婓非飛' },
+      caan1: { shown: '餐', characters: '喰湌餐' },
     });
 
     expect(
@@ -141,9 +135,9 @@ describe('getToneFamily and getWordleMinimalPairs', () => {
 
 describe('getWordleShareText and getWordleReportUrl', () => {
   const dict = buildWordleDictionary({
-    餐: ['caan1'],
-    山: ['saan1'],
-    殘: ['caan4'],
+    caan1: { shown: '餐', characters: '餐' },
+    saan1: { shown: '山', characters: '山' },
+    caan4: { shown: '殘', characters: '殘' },
   });
 
   it('should format a spoiler-free emoji grid share text', () => {

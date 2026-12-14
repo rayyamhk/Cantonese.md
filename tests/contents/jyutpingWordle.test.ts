@@ -7,7 +7,7 @@ import {
   findMistakenForms,
   type Mistake,
 } from '@/features/jyutping/lib/commonMistakes';
-import { buildWordleDictionaryFromSyllables } from '@/features/jyutping/lib/jyutpingWordle';
+import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { getWordleHomophones } from '@/features/jyutping/lib/wordleBreakdown';
 import { explainWordleSubmitRejection } from '@/features/jyutping/lib/wordleNudges';
@@ -19,7 +19,7 @@ const syllables = JSON.parse(
   ),
 ) as SyllableDictionary;
 
-const dict = buildWordleDictionaryFromSyllables(syllables);
+const dict = buildWordleDictionary(syllables);
 
 describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', () => {
   it('should name every possible right letter for chaan1 and give the same advice without tone', () => {
@@ -37,7 +37,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
 
   it('should not depend on the order of keys in syllables.json', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
-    const reversedDict = buildWordleDictionaryFromSyllables(reversed);
+    const reversedDict = buildWordleDictionary(reversed);
 
     for (const typed of ['chaan1', 'tsou2', 'chan1', 'cheung4', 'cha4']) {
       expect(
@@ -158,7 +158,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
 
   it('should keep hints without a tone unchanged and independent of readings order', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
-    const reversedDict = buildWordleDictionaryFromSyllables(reversed);
+    const reversedDict = buildWordleDictionary(reversed);
 
     // Without a tone, jaan has no tone to disambiguate z -> j vs a -> aa
     expect(explainWordleSubmitRejection('missingTone', 'jaan', 5, dict)).toBe(

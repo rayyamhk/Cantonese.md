@@ -6,17 +6,17 @@ import {
 } from './wordleNudges';
 
 const dict = buildWordleDictionary({
-  餐: ['caan1'],
-  產: ['caan2'],
-  殘: ['caan4'],
-  親: ['can1'],
-  友: ['jau2'],
-  笑: ['siu3'],
-  早: ['zou2'],
-  風: ['fung1'],
-  詩: ['si1'],
-  不: ['bat1'],
-  拔: ['bat6'],
+  caan1: { shown: '餐', characters: '餐' },
+  caan2: { shown: '產', characters: '產' },
+  caan4: { shown: '殘', characters: '殘' },
+  can1: { shown: '親', characters: '親' },
+  jau2: { shown: '友', characters: '友' },
+  siu3: { shown: '笑', characters: '笑' },
+  zou2: { shown: '早', characters: '早' },
+  fung1: { shown: '風', characters: '風' },
+  si1: { shown: '詩', characters: '詩' },
+  bat1: { shown: '不', characters: '不' },
+  bat6: { shown: '拔', characters: '拔' },
 });
 
 describe('explainWordleInputRejection', () => {
@@ -96,10 +96,10 @@ describe('explainWordleSubmitRejection', () => {
 
   it('should prefer a rule leading to a shown syllable with the typed tone, then any accepted reading with that tone', () => {
     const toneDict = buildWordleDictionary({
-      讚: ['zaan3'],
-      人: ['jan4'],
-      餐: ['caan1'],
-      盞: ['zaan2'],
+      zaan3: { shown: '讚', characters: '讚' },
+      jan4: { shown: '人', characters: '人' },
+      caan1: { shown: '餐', characters: '餐' },
+      zaan2: { shown: '盞', characters: '盞' },
     });
 
     // jaan4: zaan4 does not exist, jan4 (人) has a shown character → aa vs a

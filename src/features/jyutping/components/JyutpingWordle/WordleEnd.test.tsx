@@ -10,19 +10,12 @@ import { WordleEnd } from './WordleEnd';
 
 describe('WordleEnd', () => {
   it('should render featured character, homophones, tone family, minimal pairs, share button, and report link', async () => {
-    const dict = buildWordleDictionary(
-      {
-        山: ['saan1'],
-        刪: ['saan1'],
-        喰: ['saan1'],
-      },
-      {
-        saan1: '山',
-        saan2: '散',
-        saam1: '三',
-        san1: '身',
-      },
-    );
+    const dict = buildWordleDictionary({
+      saan1: { shown: '山', characters: '山刪喰' },
+      saan2: { shown: '散', characters: '散' },
+      saam1: { shown: '三', characters: '三' },
+      san1: { shown: '身', characters: '身' },
+    });
     const target = { character: '山', syllable: 'saan1' };
     const won = submitGuess(createWordle(target), 'saan1', dict).state;
     const onAnnounce = vi.fn();
@@ -55,7 +48,9 @@ describe('WordleEnd', () => {
   });
 
   it('should omit the breakdown box when a target has no homophones, tone family, or minimal pairs', () => {
-    const dict = buildWordleDictionary({ 啲: ['di1'] });
+    const dict = buildWordleDictionary({
+      di1: { shown: '啲', characters: '啲' },
+    });
     const target = { character: '啲', syllable: 'di1' };
     const won = submitGuess(createWordle(target), 'di1', dict).state;
 
@@ -73,22 +68,15 @@ describe('WordleEnd', () => {
   });
 
   it('should show close-guess explanations above homophones on win and loss, and omit the heading when none exist', () => {
-    const dict = buildWordleDictionary(
-      {
-        你: ['nei5'],
-        餌: ['nei5'],
-        李: ['lei5'],
-        離: ['lei2'],
-        好: ['hou2'],
-        呢: ['nei1'],
-        泥: ['nei4'],
-        膩: ['nei6'],
-      },
-      {
-        nei5: '你',
-        lei5: '李',
-      },
-    );
+    const dict = buildWordleDictionary({
+      nei5: { shown: '你', characters: '你餌' },
+      lei5: { shown: '李', characters: '李' },
+      lei2: { shown: null, characters: '離' },
+      hou2: { shown: null, characters: '好' },
+      nei1: { shown: null, characters: '呢' },
+      nei4: { shown: null, characters: '泥' },
+      nei6: { shown: null, characters: '膩' },
+    });
     const target = { character: '你', syllable: 'nei5' };
     let state = createWordle(target);
     state = submitGuess(state, 'lei5', dict).state;
@@ -123,7 +111,10 @@ describe('WordleEnd', () => {
   });
 
   it('should show the breakdown box when only close-guess explanations exist', () => {
-    const dict = buildWordleDictionary({ 啲: ['di1'], 梯: ['ti1'] });
+    const dict = buildWordleDictionary({
+      di1: { shown: null, characters: '啲' },
+      ti1: { shown: null, characters: '梯' },
+    });
     const target = { character: '啲', syllable: 'di1' };
     let state = createWordle(target);
     state = submitGuess(state, 'ti1', dict).state;
@@ -145,19 +136,13 @@ describe('WordleEnd', () => {
   });
 
   it('should show commonMistakes reason instead of label for similar sounds, and keep label when none applies', () => {
-    const dict = buildWordleDictionary(
-      {
-        山: ['saan1'],
-        象: ['zoeng6'],
-      },
-      {
-        saan1: '山',
-        san1: '身',
-        saam1: '三',
-        zoeng6: '象',
-        zong6: '撞',
-      },
-    );
+    const dict = buildWordleDictionary({
+      saan1: { shown: '山', characters: '山' },
+      san1: { shown: '身', characters: '身' },
+      saam1: { shown: '三', characters: '三' },
+      zoeng6: { shown: '象', characters: '象' },
+      zong6: { shown: '撞', characters: '撞' },
+    });
 
     const saanWon = submitGuess(
       createWordle({ character: '山', syllable: 'saan1' }),
@@ -203,11 +188,11 @@ describe('WordleEnd', () => {
 
   it('should name the answer character in wrong-tone explanations and avoid comparing a character with itself', () => {
     const dict = buildWordleDictionary({
-      椅: ['ji2'],
-      二: ['ji6'],
-      兒: ['ji4'],
-      時: ['si4'],
-      詩: ['si1'],
+      ji2: { shown: '椅', characters: '椅' },
+      ji6: { shown: '二', characters: '二' },
+      ji4: { shown: '兒', characters: '兒' },
+      si4: { shown: '時', characters: '時' },
+      si1: { shown: '詩', characters: '詩' },
     });
 
     let jiState = createWordle({ character: '椅', syllable: 'ji2' });

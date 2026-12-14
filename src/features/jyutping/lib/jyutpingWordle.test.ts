@@ -8,6 +8,7 @@ import {
   getToneGroup,
   submitGuess,
 } from './jyutpingWordle';
+import { buildSyllableDictionary } from './syllables';
 
 const sampleReadings = {
   餐: ['caan1'],
@@ -28,7 +29,9 @@ const sampleReadings = {
 
 describe('buildWordleDictionary', () => {
   it('should collect valid syllables, sort CJK Basic chars first, and group tones by letters', () => {
-    const dict = buildWordleDictionary(sampleReadings);
+    const dict = buildWordleDictionary(
+      buildSyllableDictionary(sampleReadings, {}),
+    );
 
     expect(dict.validSyllables.has('caan1')).toBe(true);
     expect(dict.validSyllables.has('caan5')).toBe(false);
@@ -91,7 +94,9 @@ describe('evaluateGuess', () => {
 });
 
 describe('submitGuess and keyboard statuses', () => {
-  const dict = buildWordleDictionary(sampleReadings);
+  const dict = buildWordleDictionary(
+    buildSyllableDictionary(sampleReadings, {}),
+  );
   const target = { character: '餐', syllable: 'caan1' };
 
   it('should reject incomplete, missing tone, invalid, and duplicate guesses', () => {
@@ -125,16 +130,21 @@ describe('submitGuess and keyboard statuses', () => {
     expect(won.state.status).toBe('won');
 
     // Also test losing after 6 valid distinct wrong guesses
-    const extraDict = buildWordleDictionary({
-      ...sampleReadings,
-      山: ['saan1'],
-      散: ['saan2'],
-      汕: ['saan3'],
-      棧: ['caan6'],
-      殘: ['caan4'],
-      產: ['caan2'],
-      班: ['baan1'],
-    });
+    const extraDict = buildWordleDictionary(
+      buildSyllableDictionary(
+        {
+          ...sampleReadings,
+          山: ['saan1'],
+          散: ['saan2'],
+          汕: ['saan3'],
+          棧: ['caan6'],
+          殘: ['caan4'],
+          產: ['caan2'],
+          班: ['baan1'],
+        },
+        {},
+      ),
+    );
     let state = createWordle(target);
     for (const g of ['saan1', 'saan2', 'saan3', 'caan2', 'caan4', 'caan6']) {
       const res = submitGuess(state, g, extraDict);

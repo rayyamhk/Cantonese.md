@@ -3,7 +3,7 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { buildWordleDictionaryFromSyllables } from '@/features/jyutping/lib/jyutpingWordle';
+import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
@@ -20,7 +20,7 @@ export const JyutpingWordle = () => {
   const schedule =
     scheduled.state.status === 'ready' ? scheduled.state.data : undefined;
   const dictionary = useMemo(
-    () => syllables && buildWordleDictionaryFromSyllables(syllables),
+    () => syllables && buildWordleDictionary(syllables),
     [syllables],
   );
   const failures = [loaded.state, scheduled.state].filter(

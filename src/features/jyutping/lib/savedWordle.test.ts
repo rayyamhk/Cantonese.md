@@ -7,9 +7,9 @@ import {
 import { getSavedWordle, saveWordle } from './savedWordle';
 
 const dict = buildWordleDictionary({
-  餐: ['caan1'],
-  山: ['saan1'],
-  早: ['zou2'],
+  caan1: { shown: '餐', characters: '餐' },
+  saan1: { shown: '山', characters: '山' },
+  zou2: { shown: '早', characters: '早' },
 });
 const target = { character: '餐', syllable: 'caan1' };
 

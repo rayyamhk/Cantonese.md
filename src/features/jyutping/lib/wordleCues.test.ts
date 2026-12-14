@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildWordleDictionary } from './jyutpingWordle';
 import type { LadderSyllables } from './ladderMap';
+import { buildSyllableDictionary } from './syllables';
 import {
   getDigraphPositions,
   getDigraphSpans,
@@ -30,7 +31,7 @@ const table: LadderSyllables = {
   aat6: null,
 };
 
-const dict = buildWordleDictionary(readings);
+const dict = buildWordleDictionary(buildSyllableDictionary(readings, table));
 
 describe('getPreviewCharacter and getLivePreview', () => {
   it('should prefer shown characters and fall back to accepted characters when null', () => {

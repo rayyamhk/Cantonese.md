@@ -2,7 +2,6 @@
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
-import type { AcceptedReadings } from './acceptedReadings';
 import type { LadderSyllables } from './ladderMap';
 import type { SyllableDictionary } from './syllables';
 import type { WordleTarget } from './wordleSchedule';
@@ -105,41 +104,9 @@ const buildByLetters = (validSyllables: Iterable<string>) => {
   return byLetters;
 };
 
-export const buildWordleDictionary = (
-  readings: AcceptedReadings,
-  shownCharacters: LadderSyllables = {},
-): WordleDictionary => {
-  const validSyllables = new Set<string>();
-  const rawChars = new Map<string, string[]>();
-
-  for (const [character, syllables] of Object.entries(readings)) {
-    for (const syllable of syllables) {
-      validSyllables.add(syllable);
-      let list = rawChars.get(syllable);
-      if (!list) {
-        list = [];
-        rawChars.set(syllable, list);
-      }
-      list.push(character);
-    }
-  }
-
-  const syllableCharacters = new Map<string, string[]>();
-  for (const [syllable, chars] of rawChars) {
-    syllableCharacters.set(syllable, orderCjkBasicFirst(chars));
-  }
-
-  return {
-    validSyllables,
-    syllableCharacters,
-    byLetters: buildByLetters(validSyllables),
-    shownCharacters,
-  };
-};
-
 // Builds the dictionary directly from syllables.json, preserving each
 // syllable's character order (CJK Basic block first) and its shown characters.
-export const buildWordleDictionaryFromSyllables = (
+export const buildWordleDictionary = (
   syllables: SyllableDictionary,
 ): WordleDictionary => {
   const validSyllables = new Set<string>();
