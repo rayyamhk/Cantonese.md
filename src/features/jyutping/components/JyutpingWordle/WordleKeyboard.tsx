@@ -34,6 +34,10 @@ const toneStatusLabels: Record<TileStatus, string> = {
   absent: '唔係呢組聲調',
 };
 
+// On-screen keyboard for 粵拼Wordle. Keys stay plain <button> elements rather
+// than the shared Button component because 10-across QWERTY rows on a 320px
+// screen need min-w-0 flex-1 sizing, tight padding, and evaluation-colour fills
+// that Button's pill geometry and shrink-0 defaults work against.
 export const WordleKeyboard = ({
   statuses,
   onKey,

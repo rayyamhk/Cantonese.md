@@ -2,9 +2,11 @@ import {
   type TileStatus,
   TONE_GROUP_LABELS,
   type ToneGroup,
-  type WordleGuess,
 } from '@/features/jyutping/lib/jyutpingWordle';
-import type { DigraphPosition } from '@/features/jyutping/lib/wordleCues';
+import {
+  describeTileAriaLabel,
+  type DigraphPosition,
+} from '@/features/jyutping/lib/wordleCues';
 import { cn } from '@/lib/utils';
 import { wordleStatusColours } from './wordleColours';
 
@@ -20,40 +22,6 @@ const sizeClassNames: Record<WordleTileSize, string> = {
 
 export const getBoardTileSize = (targetLength: number): WordleTileSize =>
   targetLength >= 6 ? 'board-6' : targetLength === 5 ? 'board-5' : 'board-4';
-
-const tileStatusWords: Record<TileStatus, string> = {
-  correct: '啱位',
-  present: '喺入面但錯位',
-  absent: '唔喺入面',
-};
-
-const toneStatusWords: Record<TileStatus, string> = {
-  correct: '聲調啱',
-  present: '同組聲調',
-  absent: '唔係呢組聲調',
-};
-
-export const describeTileAriaLabel = (
-  char: string,
-  status: TileStatus,
-  isTone: boolean,
-  toneGroup?: ToneGroup,
-) => {
-  if (isTone && toneGroup) {
-    const groupName = toneGroup === 'yin' ? '陰調' : '陽調';
-    return `第 ${char} 聲（${groupName}），${toneStatusWords[status]}`;
-  }
-  return `${char}，${tileStatusWords[status]}`;
-};
-
-export const describeGuessAnnouncement = ({ syllable, tiles }: WordleGuess) => {
-  const details = tiles
-    .map(({ char, status, isTone, toneGroup }) =>
-      describeTileAriaLabel(char, status, isTone, toneGroup),
-    )
-    .join('；');
-  return `${syllable}：${details}。`;
-};
 
 type WordleTileProps = {
   char: string;

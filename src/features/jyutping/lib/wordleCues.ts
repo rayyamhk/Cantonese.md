@@ -3,7 +3,12 @@
 //    falling back to accepted-readings.json when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
-import type { WordleDictionary } from './jyutpingWordle';
+import type {
+  TileStatus,
+  ToneGroup,
+  WordleDictionary,
+  WordleGuess,
+} from './jyutpingWordle';
 import { getShownCharacter, type LadderSyllables } from './ladderMap';
 import { ladderSyllables } from './ladderSyllables';
 
@@ -107,4 +112,38 @@ export const getDigraphPositions = (
     map[end] = 'end';
   }
   return map;
+};
+
+const tileStatusWords: Record<TileStatus, string> = {
+  correct: '啱位',
+  present: '喺入面但錯位',
+  absent: '唔喺入面',
+};
+
+const toneStatusWords: Record<TileStatus, string> = {
+  correct: '聲調啱',
+  present: '同組聲調',
+  absent: '唔係呢組聲調',
+};
+
+export const describeTileAriaLabel = (
+  char: string,
+  status: TileStatus,
+  isTone: boolean,
+  toneGroup?: ToneGroup,
+) => {
+  if (isTone && toneGroup) {
+    const groupName = toneGroup === 'yin' ? '陰調' : '陽調';
+    return `第 ${char} 聲（${groupName}），${toneStatusWords[status]}`;
+  }
+  return `${char}，${tileStatusWords[status]}`;
+};
+
+export const describeGuessAnnouncement = ({ syllable, tiles }: WordleGuess) => {
+  const details = tiles
+    .map(({ char, status, isTone, toneGroup }) =>
+      describeTileAriaLabel(char, status, isTone, toneGroup),
+    )
+    .join('；');
+  return `${syllable}：${details}。`;
 };

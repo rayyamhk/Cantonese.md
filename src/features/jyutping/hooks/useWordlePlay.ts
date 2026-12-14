@@ -1,0 +1,266 @@
+import { useEffect, useEffectEvent, useState } from 'react';
+import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
+import {
+  appendKey,
+  getKeyboardStatuses,
+  submitGuess,
+  type WordleDictionary,
+  type WordleState,
+} from '@/features/jyutping/lib/jyutpingWordle';
+import {
+  describeGuessAnnouncement,
+  getDigraphPositions,
+  getLivePreview,
+} from '@/features/jyutping/lib/wordleCues';
+import {
+  explainWordleInputRejection,
+  explainWordleSubmitRejection,
+} from '@/features/jyutping/lib/wordleNudges';
+import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
+
+// Where focus moves when a day starts from 展開新一日 or when a game ends
+export type WordleFocusTarget = 'board' | 'end';
+
+type PlayState = {
+  state: WordleState;
+  draft: string;
+  message: string;
+  shakeCount: number;
+};
+
+// What a move changes. The game state and draft stay as they are unless given,
+// while any previous refusal message clears unless the move sets a new one.
+type Move = {
+  state?: WordleState;
+  draft?: string;
+  message?: string;
+  shake?: boolean;
+  announcement: string; // For a screen reader to say
+  focus?: WordleFocusTarget; // Stays where it is if omitted
+};
+
+type WordlePlayOptions = {
+  initialState: WordleState;
+  dictionary: WordleDictionary;
+  isFocused: boolean; // Whether the board takes focus as it opens
+  onFocus: (target: WordleFocusTarget) => void;
+  onStateChange: (state: WordleState) => void;
+  onAnnounce: (message: string) => void;
+};
+
+const isInteractiveTarget = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable ||
+    Boolean(target.closest('[role="dialog"]'))
+  );
+};
+
+const isActivatableTarget = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  Boolean(
+    target.closest(
+      'a[href], button, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]',
+    ),
+  );
+
+// One day of 粵拼Wordle as the reader plays it: guesses, draft, refusals,
+// announcements, physical keyboard input, and focus targets.
+export const useWordlePlay = ({
+  initialState,
+  dictionary,
+  isFocused,
+  onFocus,
+  onStateChange,
+  onAnnounce,
+}: WordlePlayOptions) => {
+  const [play, setPlay] = useState<PlayState>({
+    state: initialState,
+    draft: '',
+    message: '',
+    shakeCount: 0,
+  });
+  const wasOver = initialState.status !== 'playing';
+  const requestFocus = useFocusRequest<WordleFocusTarget>(
+    isFocused ? (wasOver ? 'end' : 'board') : null,
+    onFocus,
+  );
+
+  const { state, draft, message, shakeCount } = play;
+  const targetLength = state.target.syllable.length;
+  const letterSlots = targetLength - 1;
+  const isOver = state.status !== 'playing';
+  const starter =
+    !isOver && state.guesses.length === 0
+      ? pickStarterWord(state.target.syllable)
+      : undefined;
+
+  // Every move goes through here so none forgets to clear a previous message,
+  // persist an accepted guess, announce itself, or move focus.
+  const applyMove = ({
+    announcement,
+    focus,
+    shake = false,
+    ...changes
+  }: Move) => {
+    setPlay((current) => ({
+      state: changes.state ?? current.state,
+      draft: changes.draft ?? current.draft,
+      message: changes.message ?? '',
+      shakeCount: shake ? current.shakeCount + 1 : current.shakeCount,
+    }));
+    if (changes.state) {
+      onStateChange(changes.state);
+    }
+    onAnnounce(announcement);
+    if (focus) {
+      requestFocus(focus);
+    }
+  };
+
+  const refuse = (text: string) => {
+    if (!text) {
+      return;
+    }
+    applyMove({ message: text, shake: true, announcement: text });
+  };
+
+  const pressKey = (key: string) => {
+    if (isOver) {
+      return;
+    }
+    const result = appendKey(draft, key, targetLength);
+    if (result.ok) {
+      // Clear announcement so the same refusal twice is heard twice
+      applyMove({ draft: result.draft, announcement: '' });
+    } else {
+      refuse(
+        explainWordleInputRejection(result.reason, key, draft, letterSlots),
+      );
+    }
+  };
+
+  const backspace = () => {
+    if (isOver || draft.length === 0) {
+      return;
+    }
+    applyMove({ draft: draft.slice(0, -1), announcement: '' });
+  };
+
+  const submit = () => {
+    if (isOver) {
+      return;
+    }
+    const result = submitGuess(state, draft, dictionary);
+    if (!result.accepted) {
+      refuse(
+        explainWordleSubmitRejection(
+          result.reason,
+          draft,
+          targetLength,
+          dictionary,
+        ),
+      );
+      return;
+    }
+
+    if (result.state.status === 'won') {
+      applyMove({
+        state: result.state,
+        draft: '',
+        announcement: `估中咗！答案係${state.target.character} ${state.target.syllable}，用咗 ${result.state.guesses.length} 次。`,
+        focus: 'end',
+      });
+    } else if (result.state.status === 'lost') {
+      applyMove({
+        state: result.state,
+        draft: '',
+        announcement: `今次估唔中。答案係${state.target.character} ${state.target.syllable}。`,
+        focus: 'end',
+      });
+    } else {
+      applyMove({
+        state: result.state,
+        draft: '',
+        announcement: describeGuessAnnouncement(result.guess),
+      });
+    }
+  };
+
+  const useStarter = () => {
+    if (!starter || isOver) {
+      return;
+    }
+    applyMove({
+      draft: starter.syllable,
+      announcement: `已填入起手字：${starter.character} ${starter.syllable}，按提交就可以試估。`,
+    });
+  };
+
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      isOver ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.isComposing ||
+      isInteractiveTarget(event.target)
+    ) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      if (isActivatableTarget(event.target)) {
+        return;
+      }
+      event.preventDefault();
+      if (event.repeat) {
+        return;
+      }
+      submit();
+    } else if (event.key === 'Backspace') {
+      event.preventDefault();
+      backspace();
+    } else if (/^[a-zA-Z1-6]$/.test(event.key)) {
+      event.preventDefault();
+      pressKey(event.key.toLowerCase());
+    }
+  });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      handleKeyDown(event);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  return {
+    state,
+    wasOver,
+    isOver,
+    draft,
+    message,
+    shakeCount,
+    targetLength,
+    letterSlots,
+    keyboardStatuses: getKeyboardStatuses(state.guesses),
+    preview: isOver
+      ? ({ stage: 'none' } as const)
+      : getLivePreview(draft, targetLength, dictionary),
+    activeDigraphs: getDigraphPositions(draft.slice(0, letterSlots)),
+    starter,
+    pressKey,
+    backspace,
+    submit,
+    useStarter,
+  };
+};
