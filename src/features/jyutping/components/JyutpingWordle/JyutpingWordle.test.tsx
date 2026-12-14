@@ -148,4 +148,25 @@ describe('JyutpingWordle', () => {
     await user.click(screen.getByRole('button', { name: '選第 4 聲：殘' }));
     expect(screen.getByLabelText('拼字預覽：殘 caan4')).toBeVisible();
   });
+
+  it('should pre-fill a starter word before guess 1 and hide the button after submitting', async () => {
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+
+    const starterBtn = screen.getByRole('button', {
+      name: '唔知點開波？試個起手字',
+    });
+    await user.click(starterBtn);
+
+    // Pre-fills 'saan1' (山), never today's target 'caan1'
+    expect(screen.getByLabelText('拼字預覽：山 saan1')).toBeVisible();
+
+    // Submitting guess 1 hides the starter button
+    await user.keyboard('{Enter}');
+    expect(
+      screen.queryByRole('button', { name: '唔知點開波？試個起手字' }),
+    ).not.toBeInTheDocument();
+  });
 });

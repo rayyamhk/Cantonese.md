@@ -1,4 +1,6 @@
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import { IconSparkles } from '@tabler/icons-react';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
@@ -22,6 +24,7 @@ import {
   explainWordleInputRejection,
   explainWordleSubmitRejection,
 } from '@/features/jyutping/lib/wordleNudges';
+import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
 import { cn } from '@/lib/utils';
 import { WordleKeyboard } from './WordleKeyboard';
 
@@ -76,6 +79,21 @@ export const WordleBoard = ({
     ? ({ stage: 'none' } as const)
     : getLivePreview(draft, targetLength, dictionary);
   const activeDigraphs = getDigraphPositions(draft.slice(0, letterSlots));
+  const starter =
+    !isOver && state.guesses.length === 0
+      ? pickStarterWord(state.target.syllable)
+      : undefined;
+
+  const handleUseStarter = () => {
+    if (!starter || isOver) {
+      return;
+    }
+    setDraft(starter.syllable);
+    setMessage('');
+    onAnnounce(
+      `已填入起手字：${starter.character} ${starter.syllable}，按提交就可以試估。`,
+    );
+  };
 
   const reportError = (text: string) => {
     if (!text) {
@@ -278,6 +296,18 @@ export const WordleBoard = ({
           >
             {message}
           </Typography>
+        )}
+        {starter && draft.length === 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleUseStarter}
+            className="text-muted-foreground hover:text-foreground h-7 text-xs"
+          >
+            <IconSparkles className="size-3.5" aria-hidden />
+            唔知點開波？試個起手字
+          </Button>
         )}
       </div>
 
