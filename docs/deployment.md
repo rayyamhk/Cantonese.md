@@ -2,6 +2,8 @@
 
 > How a change reaches cantonese.md, and how to check that it did.
 
+**Cloudflare keeps the pages of cantonese.md for up to 7 days** (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)), and a deploy purges them twice. A request to cantonese.md between a deploy and its second purge can keep an old page online for days. Until that purge, request only `https://cantonese-md.pages.dev`, which always serves the latest production deploy and does not fill that cache.
+
 ## What a Push Does
 
 - **A pull request** gets its own preview on `pages.dev`. One from a fork does not, because GitHub gives it no secrets.
@@ -22,7 +24,7 @@ A pull request runs steps 1, 2 and 6. A newer push to the same branch cancels a 
 
 A failure in either check fails the run, but the new version stays online.
 
-**`pnpm test:deployment <url>`** requests a few pages, the public JSON, `robots.txt`, `sitemap.xml`, a script, an image, an unknown address and /jyutping, which redirects to 粵拼練習 ([ADR 0003](./adr/0003-send-jyutping-to-the-practice-for-now.md)), and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts), change them there too. It refuses `cantonese.md`, since a request there before the second purge could cache an old page (see below).
+**`pnpm test:deployment <url>`** requests a few pages and files, an unknown address and a redirect, and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in `generate-staticFiles.ts`, change them there too. It refuses `cantonese.md`, because of the cache.
 
 **`pnpm test:production <url>`** compares the build id of the home page, the list page and an entry page on cantonese.md with that of the deployment at `<url>`, and tries again for about a minute.
 
@@ -31,9 +33,7 @@ A failure in either check fails the run, but the new version stays online.
 
 ## Check Production by Hand
 
-Cloudflare keeps pages for up to 7 days (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)). A request to cantonese.md before the second purge can therefore keep an old page online for days.
-
-1. **Wait** until the step "Purge Cloudflare Cache via API" has finished. Until then, request only `https://cantonese-md.pages.dev`, which always serves the latest production deploy and does not fill that cache.
+1. **Wait** until the step "Purge Cloudflare Cache via API" has finished, which is after the second purge.
 2. **Read the new build id** from `pages.dev`:
 
    ```bash

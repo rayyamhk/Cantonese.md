@@ -6,12 +6,12 @@
 
 ## Component Development
 
-- **Primitive Components**: Always check for or add new primitives to `src/components/ui/` using Shadcn first.
+- **Primitives**: Look in `src/components/ui/` first. Add a missing one there with the Shadcn CLI.
 - **Buttons and Links**: Use `Button` for what acts on the page, and `ButtonLink` for what leads to another page and looks like a button. A `Button` rendered as a link is announced as a button.
 - **Text**: Use `Typography` for a paragraph or heading, not a bare `<p>` or `<h2>`, and pick the variant closest to it before adding classes. A `<span>` inside it, or a label in a row of a control, may stay plain.
 - **Naming**: Use PascalCase for components and camelCase for functions/variables.
-- **Styling**: Prefer Tailwind classes. Use `cn()` utility from `@/lib/utils` for conditional classes.
-- **Arrow Functions**: Always use arrow functions for component definitions and utility functions, except for Next.js pages. This includes components added from Shadcn, which often declare functions. _(lint)_
+- **Styling**: Prefer Tailwind classes, and join conditional ones with `cn()` from `@/lib/utils`.
+- **Arrow Functions**: Write every function as an arrow function, except in `src/pages/`. Shadcn often declares functions, so change those too. _(lint)_
 
 ## Import Conventions
 
@@ -20,8 +20,7 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 ## Addresses
 
 - Get every on-site page address from `@/lib/addresses`; never build one by hand. _(lint: an `href`, `router.push` or `router.replace` that starts with `/`, other than a file in `/assets/`)_
-- Get the address of a data file that the build writes, such as the idiom summaries, from `dataAddresses` in the same module.
-- Get an address on GitHub, such as the repository, an entry's Markdown file or a new issue, from `githubAddresses` in the same module.
+- The same module has `dataAddresses` for the files in `public/api/`, and `githubAddresses` for the repository, an entry's Markdown file or a new issue.
 
 ## Server and Browser
 
