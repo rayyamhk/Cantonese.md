@@ -175,8 +175,8 @@ const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
 // What names each box: the caption of its table, or the label of its list
 const titleClassName = 'text-muted-foreground mb-3 text-left text-sm';
 
-// 粵拼對照表, always open under the board of 粵拼練習 and 粵拼Ladder, so a
-// reader can look a part up mid-question. It shares nothing with the game.
+// 粵拼對照表, always open under the board of 粵拼練習, 粵拼Ladder and 粵拼Wordle,
+// so a reader can look a part up mid-question. It shares nothing with the game.
 // Boxes: the tones across the top, and below them the initials beside the
 // finals, in two columns as the finals have ten rows. Too narrow for both,
 // the three stack.

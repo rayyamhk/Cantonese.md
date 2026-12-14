@@ -1,6 +1,6 @@
 // Readings in the entries that no source gives, and that a person has checked.
 // The check of the entries fails on any other, and on one here that no entry
-// uses any more. 粵拼Ladder doesn't accept them.
+// uses any more. 粵拼Ladder and 粵拼Wordle don't accept them.
 
 export type ApprovedReading = {
   character: string;

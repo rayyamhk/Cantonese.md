@@ -1,4 +1,4 @@
-// Updates the readings that 粵拼Ladder accepts, checked in at
+// Updates the readings that 粵拼Ladder and 粵拼Wordle accept, checked in at
 // public/api/accepted-readings.json, from the character list of
 // rime-cantonese at one commit, the site's own additions, and the characters
 // that the table of syllables shows. A person runs it by hand, with

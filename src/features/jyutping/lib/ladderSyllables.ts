@@ -1,7 +1,7 @@
-// The syllables of 粵拼Ladder: every syllable that some character's accepted
-// readings reach, each with the one character the game shows for it. A
-// syllable with null is rare: a reader may step onto it, but no ladder or
-// route goes through it.
+// Everyday characters for each syllable that accepted readings reach, shared by
+// 粵拼Ladder (starts, targets and routes) and 粵拼Wordle (daily targets, live
+// previews, starter words and breakdowns). A syllable with null is rare: no
+// ladder route or Wordle target uses it.
 //
 // No script builds it. A person edits it, and a contents test checks it
 // against the readings. To show a rare syllable, put a character in place of

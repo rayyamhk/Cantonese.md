@@ -1,8 +1,8 @@
-// The readings of each character that 粵拼Ladder accepts, made from the
-// character list of rime-cantonese by `pnpm update:readings`, which writes
-// them to public/api/accepted-readings.json. The list labels every reading by
-// how common it is, and leaves out 懶音 forms such as lei5 for 你, so the
-// ladder takes only what it marks 預設 or 常用, as one syllable, plus the
+// The readings of each character that 粵拼Ladder and 粵拼Wordle accept, made
+// from the character list of rime-cantonese by `pnpm update:readings`, which
+// writes them to public/api/accepted-readings.json. The list labels every
+// reading by how common it is, and leaves out 懶音 forms such as lei5 for 你,
+// so the games take only what it marks 預設 or 常用, as one syllable, plus the
 // site's own additions and the characters that the table of syllables shows. A
 // changed tone counts like any other reading, such as 話 waa2 in 廣東話.
 

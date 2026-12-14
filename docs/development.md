@@ -75,9 +75,9 @@ Before you open a pull request, run `pnpm check`. It runs the same checks as CI,
 | `pnpm gen:staticFiles`          | Write `sitemap.xml`, `_headers` and `_redirects` to `public/`                                |
 | `pnpm update:ladders`           | Replace 粵拼Ladder's schedule with a year from today, keeping today's ladder                 |
 | `pnpm update:wordles`           | Replace 粵拼Wordle's schedule with a year from today, keeping today's target                 |
-| `pnpm update:readings <commit>` | Write 粵拼Ladder's readings from rime-cantonese's list at that commit and the syllable table |
+| `pnpm update:readings <commit>` | Write the accepted readings from rime-cantonese's list at that commit and the syllable table |
 
-Read [How 粵拼Ladder works](../src/features/jyutping/README.md) before running the last two.
+Read [How the daily 粵拼 games work](../src/features/jyutping/README.md) before running `update:ladders`, `update:wordles` or `update:readings`.
 
 ## Browser Tests
 

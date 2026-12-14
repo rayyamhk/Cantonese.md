@@ -77,11 +77,11 @@ The tool at its own page, 粵拼轉換器 at /jyutping/converter, which turns an
 _Avoid_: Jyutping lookup, transliterator
 
 **Jyutping reference**:
-The tables under the Jyutping practice and the Jyutping ladder, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
+The tables under the Jyutping practice, the Jyutping ladder and the Jyutping wordle, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
 _Avoid_: Cheat sheet, help
 
 **Round**:
-One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder has none.
+One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder and the Jyutping wordle have none.
 _Avoid_: Game, session, level
 
 **Warm-up**:
@@ -101,11 +101,11 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank and warm-ups do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder keeps none.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank and warm-ups do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder and the Jyutping wordle keep none.
 _Avoid_: High score
 
 **Mistake bank**:
-The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder has none.
+The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder and the Jyutping wordle have none.
 _Avoid_: Wrong-question bank, question bank
 
 **Common mistake**:
@@ -153,11 +153,11 @@ How long a ladder has taken (時間), from when it shows until it ends. Shown wh
 _Avoid_: Score, record time
 
 **Accepted reading**:
-A reading of a character that the Jyutping ladder counts: marked 預設 or 常用 in rime-cantonese's character list, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
+A reading of a character that the Jyutping ladder and the Jyutping wordle count: marked 預設 or 常用 in rime-cantonese's character list, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
 
 **Approved reading**:
-A reading of a character in an entry that no source gives, and that a person has checked, such as 輕 heng1 in 口輕輕. The check of the entries' 粵拼 lets it pass, in every entry. It isn't an accepted reading, so the Jyutping ladder does not count it.
+A reading of a character in an entry that no source gives, and that a person has checked, such as 輕 heng1 in 口輕輕. The check of the entries' 粵拼 lets it pass, in every entry. It isn't an accepted reading, so the Jyutping ladder and the Jyutping wordle do not count it.
 _Avoid_: Exception
 
 **Shown character**:
