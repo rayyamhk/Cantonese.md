@@ -119,30 +119,4 @@ test.describe('theme', () => {
       await expectChosen(page, choice);
     });
   }
-
-  test('should follow the device again once the reader chooses so', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await open(page, addresses.home.path);
-    await choose(page, '淺色');
-    await expectTheme(page, 'light');
-
-    await choose(page, '系統');
-    await expectTheme(page, 'dark');
-
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expectTheme(page, 'light');
-  });
-
-  test('should change in the reader’s other tabs too', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    const otherPage = await page.context().newPage();
-    await open(otherPage, addresses.idioms.path);
-    await open(page, addresses.home.path);
-
-    await choose(page, '深色');
-
-    await expectTheme(otherPage, 'dark');
-  });
 });

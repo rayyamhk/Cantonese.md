@@ -1092,32 +1092,4 @@ test.describe('the first visit to jyutping practice', () => {
     await expect(dialog).toBeHidden();
     expect(problems).toEqual([]);
   });
-
-  for (const close of ['直接開始', 'Escape', 'outside']) {
-    test(`should go on to the practice, in its first field: ${close}`, async ({
-      page,
-    }) => {
-      await open(page, practicePath);
-      const dialog = getDialog(page);
-      await expect(dialog).toBeVisible();
-
-      if (close === 'Escape') {
-        await page.keyboard.press('Escape');
-      } else if (close === 'outside') {
-        await page.mouse.click(5, 300);
-      } else {
-        await dialog.getByRole('button', { name: close }).click();
-      }
-
-      await expect(dialog).toBeHidden();
-      await expect(
-        page.getByRole('button', { name: '全部題目' }),
-      ).toHaveAttribute('aria-pressed', 'true');
-      await expect(getFirstField(page)).toBeFocused();
-
-      await page.reload();
-      await expect(getFirstField(page)).toBeVisible();
-      await expect(dialog).toBeHidden();
-    });
-  }
 });

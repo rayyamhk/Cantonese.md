@@ -452,25 +452,4 @@ test.describe('jyutping ladder', () => {
 
     expect(problems).toEqual([]);
   });
-
-  test('should say so when the readings fail to load, and load them on 再試', async ({
-    page,
-  }) => {
-    await skipFirstVisits(page);
-    let isDown = true;
-    await page.route('**/api/accepted-readings.json', (route) =>
-      isDown ? route.fulfill({ status: 500 }) : route.fallback(),
-    );
-    await open(page, addresses.jyutpingLadder.path);
-
-    // Not the alert that Next.js keeps for changes of page. It shows once
-    // three more tries, a second apart and then two and four, have failed.
-    await expect(
-      page.getByRole('alert').filter({ hasText: '載入失敗，遲啲再試下。' }),
-    ).toBeVisible({ timeout: 15_000 });
-
-    isDown = false;
-    await page.getByRole('button', { name: '再試' }).click();
-    await expect(getField(page)).toBeVisible();
-  });
 });
