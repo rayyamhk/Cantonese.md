@@ -163,6 +163,11 @@ export const WordleKeyboard = ({
         <button
           type="button"
           aria-label="提交"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && event.repeat) {
+              event.preventDefault();
+            }
+          }}
           onClick={(event) => handlePointerSafeClick(event, onSubmit)}
           className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-[1.5] items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none"
         >

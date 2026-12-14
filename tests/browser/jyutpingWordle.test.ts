@@ -545,4 +545,42 @@ test.describe('jyutping wordle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should submit once when holding Enter on the Tab-focused on-screen 提交 key', async ({
+    page,
+    problems,
+  }) => {
+    await skipFirstVisits(page);
+    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
+    await page.route('**/api/wordle-schedule.json', (route) =>
+      route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
+    );
+    await page.route('**/api/accepted-readings.json', (route) =>
+      route.fulfill({
+        json: {
+          餐: ['caan1'],
+          山: ['saan1'],
+        },
+      }),
+    );
+
+    await open(page, addresses.jyutpingWordle.path);
+    await page.keyboard.type('saan1');
+
+    const submitButton = page.getByRole('button', { name: '提交' });
+    await submitButton.focus();
+    await expect(submitButton).toBeFocused();
+
+    // Holding Enter sends a non-repeat keydown followed by repeat keydowns
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+
+    await expect(
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+    ).toBeVisible();
+    await expect(page.getByText(/未打完/)).toHaveCount(0);
+
+    expect(problems).toEqual([]);
+  });
 });
