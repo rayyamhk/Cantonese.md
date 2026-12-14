@@ -1,7 +1,4 @@
-import { type ReactNode, type RefObject, useState } from 'react';
-import { IconShare } from '@tabler/icons-react';
-import { CopyButton } from '@/components/CopyButton';
-import { Button } from '@/components/ui/Button';
+import type { ReactNode, RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import {
@@ -17,12 +14,7 @@ import {
   getWordleReportUrl,
   getWordleShareText,
 } from '@/features/jyutping/lib/wordleBreakdown';
-
-const hasShareMenu = () =>
-  typeof navigator !== 'undefined' &&
-  'share' in navigator &&
-  typeof matchMedia === 'function' &&
-  matchMedia('(pointer: coarse)').matches;
+import { ShareButton } from '../ShareButton';
 
 type WordleEndProps = {
   day: string;
@@ -41,7 +33,6 @@ export const WordleEnd = ({
   onAnnounce,
   next,
 }: WordleEndProps) => {
-  const [canShare, setCanShare] = useState(hasShareMenu);
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
   const homophones = getWordleHomophones(target, dictionary);
@@ -50,21 +41,6 @@ export const WordleEnd = ({
   const hasBreakdown =
     homophones.length > 1 || toneFamily.length > 0 || minimalPairs.length > 0;
   const shareText = getWordleShareText(day, state);
-
-  const share = async () => {
-    try {
-      await navigator.share({ text: shareText });
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        setCanShare(false);
-      }
-    }
-  };
-
-  const shareProps = {
-    size: 'lg',
-    className: 'w-full max-w-xs gap-2',
-  } as const;
 
   return (
     <div className="flex w-full flex-col items-center gap-4 border-t pt-4 text-center">
@@ -170,21 +146,7 @@ export const WordleEnd = ({
         </div>
       )}
 
-      {canShare ? (
-        <Button {...shareProps} onClick={share}>
-          <IconShare className="size-4" aria-hidden />
-          分享成績
-        </Button>
-      ) : (
-        <CopyButton
-          {...shareProps}
-          text={shareText}
-          icon={<IconShare className="size-4" aria-hidden />}
-          onAnnounce={onAnnounce}
-        >
-          分享成績
-        </CopyButton>
-      )}
+      <ShareButton text={shareText} onAnnounce={onAnnounce} />
 
       {next}
 

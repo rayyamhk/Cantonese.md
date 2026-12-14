@@ -6,8 +6,11 @@ import {
   getRows,
   giveUp,
   hasConfetti,
+  midnight,
+  moveTo,
   setUpLadderPage,
   user,
+  wait,
 } from '@/testing/ladderPage';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
@@ -152,5 +155,27 @@ describe('LadderEnd', () => {
     expect(getAnnouncement()).toHaveTextContent(
       '挑戰失敗。答案：㐁 maau3、冇 maau2、搞 gaau2、狗 gau2。',
     );
+  });
+
+  it('should copy the result to share, and say so', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '提示' }));
+    wait(83_000);
+    await finish();
+    // It is of the ladder's own day, however late
+    moveTo(midnight);
+
+    await user.click(screen.getByRole('button', { name: '分享成績' }));
+
+    const text = await navigator.clipboard.readText();
+    expect(text.split('\n').slice(1, 5)).toEqual([
+      '第 345 題・2026年12月11日',
+      '貓 → 狗',
+      '🟦🟨🟩',
+      '行咗 3 步（最少步數）・⏱️ 1:23・💡 1 次提示',
+    ]);
+    expect(screen.getByRole('button', { name: '已複製' })).toBeInTheDocument();
+    expect(getAnnouncement()).toHaveTextContent('已複製');
   });
 });

@@ -1,47 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  finish,
-  getAnnouncement,
-  giveUp,
-  midnight,
-  moveTo,
-  setUpLadderPage,
-  user,
-  wait,
-} from '@/testing/ladderPage';
+import userEvent from '@testing-library/user-event';
 import { render, screen } from '@/testing/test-utils';
-import { JyutpingLadder } from './JyutpingLadder';
+import { ShareButton } from './ShareButton';
 
-vi.mock(
-  '@/features/jyutping/lib/ladderSyllables',
-  () => import('@/testing/mocks/ladderPage'),
-);
-
-setUpLadderPage();
-
-describe('LadderShareButton', () => {
+describe('ShareButton', () => {
   const getShare = () => screen.getByRole('button', { name: '分享成績' });
 
   it('should copy the result to share, and say so', async () => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    await user.click(screen.getByRole('button', { name: '提示' }));
-    wait(83_000);
-    await finish();
-    // It is of the ladder's own day, however late
-    moveTo(midnight);
+    const user = userEvent.setup();
+    const onAnnounce = vi.fn();
 
+    render(<ShareButton text="測試成績" onAnnounce={onAnnounce} />);
     await user.click(getShare());
 
-    const text = await navigator.clipboard.readText();
-    expect(text.split('\n').slice(1, 5)).toEqual([
-      '第 345 題・2026年12月11日',
-      '貓 → 狗',
-      '🟦🟨🟩',
-      '行咗 3 步（最少步數）・⏱️ 1:23・💡 1 次提示',
-    ]);
+    expect(await navigator.clipboard.readText()).toBe('測試成績');
     expect(screen.getByRole('button', { name: '已複製' })).toBeInTheDocument();
-    expect(getAnnouncement()).toHaveTextContent('已複製');
+    expect(onAnnounce).toHaveBeenCalledWith('已複製');
   });
 
   describe('where the device has a menu for sharing', () => {
@@ -66,37 +40,32 @@ describe('LadderShareButton', () => {
       vi.unstubAllGlobals();
     });
 
-    const open = async () => {
-      render(<JyutpingLadder />);
-      await screen.findByRole('textbox');
-      await giveUp();
-    };
-
     it('should open it with the result on a phone', async () => {
-      await open();
+      const user = userEvent.setup();
+      render(<ShareButton text="挑戰失敗" onAnnounce={vi.fn()} />);
       const copy = vi.spyOn(navigator.clipboard, 'writeText');
 
       await user.click(getShare());
 
-      expect(share).toHaveBeenCalledExactlyOnceWith({
-        text: expect.stringContaining('🏳️ 挑戰失敗') as string,
-      });
+      expect(share).toHaveBeenCalledExactlyOnceWith({ text: '挑戰失敗' });
       expect(copy).not.toHaveBeenCalled();
     });
 
     it('should copy on a computer all the same', async () => {
+      const user = userEvent.setup();
       setPointer('fine');
-      await open();
+      render(<ShareButton text="挑戰失敗" onAnnounce={vi.fn()} />);
 
       await user.click(getShare());
 
       expect(share).not.toHaveBeenCalled();
-      expect(await navigator.clipboard.readText()).toContain('挑戰失敗');
+      expect(await navigator.clipboard.readText()).toBe('挑戰失敗');
     });
 
     it('should stay as it is once the reader closes it', async () => {
+      const user = userEvent.setup();
       share.mockRejectedValue(new DOMException('Closed', 'AbortError'));
-      await open();
+      render(<ShareButton text="挑戰失敗" onAnnounce={vi.fn()} />);
 
       await user.click(getShare());
       await user.click(getShare());
@@ -105,14 +74,15 @@ describe('LadderShareButton', () => {
     });
 
     it('should copy from then on where it fails', async () => {
+      const user = userEvent.setup();
       share.mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
-      await open();
+      render(<ShareButton text="挑戰失敗" onAnnounce={vi.fn()} />);
 
       await user.click(getShare());
       await user.click(getShare());
 
       expect(share).toHaveBeenCalledTimes(1);
-      expect(await navigator.clipboard.readText()).toContain('挑戰失敗');
+      expect(await navigator.clipboard.readText()).toBe('挑戰失敗');
     });
   });
 });

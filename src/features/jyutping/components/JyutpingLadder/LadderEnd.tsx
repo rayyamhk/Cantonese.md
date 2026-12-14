@@ -13,7 +13,7 @@ import {
 import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
 import { getShareText } from '@/features/jyutping/lib/ladderShare';
 import { addresses } from '@/lib/addresses';
-import { LadderShareButton } from './LadderShareButton';
+import { ShareButton } from '../ShareButton';
 
 type LadderEndProps = {
   climb: FinishedClimb;
@@ -88,10 +88,7 @@ export const LadderEnd = ({
           </ol>
         </div>
       )}
-      <LadderShareButton
-        text={getShareText(climb, result)}
-        onAnnounce={onAnnounce}
-      />
+      <ShareButton text={getShareText(climb, result)} onAnnounce={onAnnounce} />
       {next}
       {/* The ladder asks for no Jyutping, so this is where to learn it */}
       <ButtonLink href={addresses.jyutpingPractice.path} variant="link">

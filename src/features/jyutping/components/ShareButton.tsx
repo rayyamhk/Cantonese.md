@@ -6,17 +6,17 @@ import { Button } from '@/components/ui/Button';
 // Whether to open the device's own menu for sharing. Phones and tablets list
 // the reader's apps there. On a computer it has few, so copying serves better.
 const hasShareMenu = () =>
-  'share' in navigator && matchMedia('(pointer: coarse)').matches;
+  typeof navigator !== 'undefined' &&
+  'share' in navigator &&
+  typeof matchMedia === 'function' &&
+  matchMedia('(pointer: coarse)').matches;
 
-type LadderShareButtonProps = {
+type ShareButtonProps = {
   text: string;
   onAnnounce: (announcement: string) => void; // For a screen reader to say
 };
 
-export const LadderShareButton = ({
-  text,
-  onAnnounce,
-}: LadderShareButtonProps) => {
+export const ShareButton = ({ text, onAnnounce }: ShareButtonProps) => {
   const [canShare, setCanShare] = useState(hasShareMenu);
 
   const share = async () => {
@@ -34,14 +34,14 @@ export const LadderShareButton = ({
   const look = { size: 'xl', className: 'w-full max-w-xs gap-2' } as const;
   return canShare ? (
     <Button {...look} onClick={share}>
-      <IconShare className="size-5" />
+      <IconShare className="size-5" aria-hidden />
       分享成績
     </Button>
   ) : (
     <CopyButton
       {...look}
       text={text}
-      icon={<IconShare className="size-5" />}
+      icon={<IconShare className="size-5" aria-hidden />}
       onAnnounce={onAnnounce}
     >
       分享成績
