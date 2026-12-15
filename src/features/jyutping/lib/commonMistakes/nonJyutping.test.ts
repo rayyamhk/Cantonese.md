@@ -78,6 +78,10 @@ describe('explainUnusedLetter', () => {
     expect(explainUnusedLetter('r')).toBeUndefined();
     expect(explainUnusedLetter('v')).toBeUndefined();
   });
+
+  it('should explain y using the y initial rule', () => {
+    expect(explainUnusedLetter('y')).toBe('英文 y 嗰個音，粵拼寫 j。');
+  });
 });
 
 describe('explainNonJyutpingPrefix', () => {

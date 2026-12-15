@@ -2,7 +2,17 @@
 // forward `makeWrong` (used by commonMistakes when the target syllable is
 // known) with its direct `diagnoseRaw` / `diagnoseParts` (used by Jyutdle
 // directly on typed letters without knowing any target or inverting a
-// dictionary).
+// dictionary). Direct checks return only `{ from, to }`; the rule's own
+// `explain` produces the Cantonese sentence so both sides share one wording.
+//
+// List order in `nonJyutpingLetterRules` is Jyutdle's priority:
+// `diagnoseNonJyutping` runs every `diagnoseRaw` in list order first, then
+// splits off any legal initial and runs every `diagnoseParts` in list order,
+// returning the first match. Moving a rule can change what Jyutdle says — for
+// example, `gu`/`ku`/`qu` precedes lone `q`, `jyu` precedes `yu`, and `yu`
+// precedes the exact-final rule (so `guen` gets the `yu` nudge, not
+// `uen → eon`). Any rule Jyutdle should catch must provide `diagnoseRaw` or
+// `diagnoseParts`.
 
 import { splitSyllable } from '../syllableParts';
 import {
@@ -14,17 +24,21 @@ import {
 } from './ruleHelpers';
 import type { Rule } from './types';
 
+type DirectMatch = { from: string; to: string };
+
 type SchemeRule = Rule & {
   // Runs on raw lowercase letters before splitting a legal Jyutping initial
   // (for non-Jyutping initials like ch/y-/gu+vowel, and syllabic mm/hm).
-  diagnoseRaw?: (letters: string) => string | undefined;
+  diagnoseRaw?: (letters: string) => DirectMatch | undefined;
   // Runs after splitting off any legal Jyutping initial into { initial, final }.
-  diagnoseParts?: (initial: string, final: string) => string | undefined;
+  diagnoseParts?: (initial: string, final: string) => DirectMatch | undefined;
 };
 
 const notInJyutping = (from: string, to: string) =>
   `粵拼冇 ${to}，寫 ${from}。`;
 
+// Groups a "right → wrong spellings" table into "wrong spelling → right
+// options joined with 或者" so direct checks can pass it to `notInJyutping`.
 const groupWrongSpellings = (
   entries: ReadonlyArray<readonly [string, readonly string[]]>,
 ): Map<string, string> => {
@@ -42,7 +56,7 @@ const groupWrongSpellings = (
   return new Map(
     [...byWrong.entries()].map(([to, fromSet]) => [
       to,
-      notInJyutping([...fromSet].sort().join(' 或者 '), to),
+      [...fromSet].sort().join(' 或者 '),
     ]),
   );
 };
@@ -55,10 +69,10 @@ const NON_JYUTPING_INITIALS: Record<string, readonly string[]> = {
 };
 
 // Longest prefix first for direct matching so tsz beats ts.
-const nonJyutpingInitialPrefixes = [
+const nonJyutpingInitialPrefixes: readonly DirectMatch[] = [
   ...groupWrongSpellings(Object.entries(NON_JYUTPING_INITIALS)).entries(),
 ]
-  .map(([to, explanation]) => ({ to, explanation }))
+  .map(([to, from]) => ({ from, to }))
   .sort((a, b) => b.to.length - a.to.length);
 
 const GW_KW_U_INITIALS: Record<string, readonly string[]> = {
@@ -118,7 +132,6 @@ const STOPPED_CODA_WRONG_PATTERN = new RegExp(
 
 export const STOPPED_CODA = /[ptk]$/;
 export const STOPPED_TONES = new Set(['1', '3', '6']);
-const STOPPED_TONE_EXPLANATION = '收 p、t、k，通常係 1、3、6 聲。';
 
 export const isWrongStoppedCodaTone = (
   letters: string,
@@ -129,43 +142,57 @@ export const isWrongStoppedCodaTone = (
   !STOPPED_TONES.has(tone) &&
   validTones.some((t) => STOPPED_TONES.has(t));
 
+const yInitialRule: SchemeRule = {
+  kind: 'nonJyutping',
+  part: 'initial',
+  // The j of jyu goes with its yu, below
+  makeWrong: (right) =>
+    right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
+  explain: () => '英文 y 嗰個音，粵拼寫 j。',
+  diagnoseRaw: (letters) =>
+    /^y(?:[aeio]|u(?:k|ng)$)/.test(letters)
+      ? { from: 'j', to: 'y' }
+      : undefined,
+};
+
+const gwKwUInitialRule: SchemeRule = {
+  kind: 'nonJyutping',
+  part: 'initial',
+  // Placed before nonJyutpingInitialRule so qu+vowel (quong) beats lone q (qing).
+  // Skip gu/ku before bare i, where gu+i would spell the legal syllable gui.
+  makeWrong: (right) =>
+    right.final === 'i'
+      ? swapInitial({ gw: ['qu'], kw: ['qu'] })(right)
+      : swapInitial(GW_KW_U_INITIALS)(right),
+  explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
+  diagnoseRaw: (letters) =>
+    GW_KW_U_PATTERN.test(letters)
+      ? {
+          from: Object.keys(GW_KW_U_INITIALS).sort().join(' 或者 '),
+          to: letters.slice(0, 2),
+        }
+      : undefined,
+};
+
+const nonJyutpingInitialRule: SchemeRule = {
+  kind: 'nonJyutping',
+  part: 'initial',
+  makeWrong: swapInitial(NON_JYUTPING_INITIALS),
+  explain: notInJyutping,
+  diagnoseRaw: (letters) =>
+    nonJyutpingInitialPrefixes.find(({ to }) => letters.startsWith(to)),
+};
+
+// Initial-prefix rules whose raw checks fire on unfinished spellings before a
+// tone is entered (excludes whole-syllable raw checks like syllabic mm/hm).
+const nonJyutpingInitialPrefixRules: readonly SchemeRule[] = [
+  yInitialRule,
+  gwKwUInitialRule,
+  nonJyutpingInitialRule,
+];
+
 export const nonJyutpingLetterRules: readonly SchemeRule[] = [
-  {
-    kind: 'nonJyutping',
-    part: 'initial',
-    // The j of jyu goes with its yu, below
-    makeWrong: (right) =>
-      right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
-    explain: () => '英文 y 嗰個音，粵拼寫 j。',
-    diagnoseRaw: (letters) =>
-      /^y(?:[aeio]|u(?:k|ng)$)/.test(letters)
-        ? '英文 y 嗰個音，粵拼寫 j。'
-        : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'initial',
-    // Placed before NON_JYUTPING_INITIALS so qu+vowel (quong) beats lone q (qing).
-    // Skip gu/ku before bare i, where gu+i would spell the legal syllable gui.
-    makeWrong: (right) =>
-      right.final === 'i'
-        ? swapInitial({ gw: ['qu'], kw: ['qu'] })(right)
-        : swapInitial(GW_KW_U_INITIALS)(right),
-    explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
-    diagnoseRaw: (letters) =>
-      GW_KW_U_PATTERN.test(letters)
-        ? `${Object.keys(GW_KW_U_INITIALS).sort().join(' 或者 ')} 係一個聲母，寫 w，唔寫 u。`
-        : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'initial',
-    makeWrong: swapInitial(NON_JYUTPING_INITIALS),
-    explain: notInJyutping,
-    diagnoseRaw: (letters) =>
-      nonJyutpingInitialPrefixes.find(({ to }) => letters.startsWith(to))
-        ?.explanation,
-  },
+  ...nonJyutpingInitialPrefixRules,
   {
     kind: 'nonJyutping',
     part: 'initial',
@@ -176,7 +203,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     explain: () => '後面係 u，唔使加 w。',
     diagnoseParts: (initial, final) =>
       (initial === 'gw' || initial === 'kw') && GW_KW_BEFORE_U_FINALS.has(final)
-        ? '後面係 u，唔使加 w。'
+        ? { from: initial[0]!, to: initial }
         : undefined,
   },
   {
@@ -185,7 +212,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     makeWrong: swapInFinal(/^aa$/, BARE_AA_WRONGS),
     explain: () => '後面冇韻尾，一定寫 aa。',
     diagnoseParts: (_, final) =>
-      BARE_AA_WRONGS.includes(final) ? '後面冇韻尾，一定寫 aa。' : undefined,
+      BARE_AA_WRONGS.includes(final) ? { from: 'aa', to: final } : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -194,7 +221,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
     diagnoseParts: (_, final) => {
       const match = /^(oe|eu)[int]$/.exec(final);
-      return match ? `i、n、t 前面寫 eo，唔寫 ${match[1]}。` : undefined;
+      return match ? { from: 'eo', to: match[1]! } : undefined;
     },
   },
   {
@@ -202,8 +229,10 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     part: 'final',
     makeWrong: swapInFinal(/^oe(?=ng|k)/, OE_WRONGS),
     explain: () => 'ng、k 前面寫 oe。',
-    diagnoseParts: (_, final) =>
-      /^(?:eo|eu)(?:ng|k)$/.test(final) ? 'ng、k 前面寫 oe。' : undefined,
+    diagnoseParts: (_, final) => {
+      const match = /^(eo|eu)(?:ng|k)$/.exec(final);
+      return match ? { from: 'oe', to: match[1]! } : undefined;
+    },
   },
   {
     kind: 'nonJyutping',
@@ -211,7 +240,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     makeWrong: swapInFinal(/^oe$/, OE_WRONGS),
     explain: () => '後面冇韻尾，寫 oe。',
     diagnoseParts: (_, final) =>
-      OE_WRONGS.includes(final) ? '後面冇韻尾，寫 oe。' : undefined,
+      OE_WRONGS.includes(final) ? { from: 'oe', to: final } : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -229,7 +258,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     diagnoseParts: (initial, final) =>
       (initial === '' && /^(?:yu|y|yue)[nt]?$/.test(final)) ||
       (initial === 'j' && /^y[nt]?$/.test(final))
-        ? 'j 同 yu 都要寫：jyu。'
+        ? { from: 'jyu', to: initial + final }
         : undefined,
   },
   {
@@ -244,7 +273,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
       (final === 'y'
         ? BARE_YU_INITIALS.has(initial)
         : /^(?:ue|yue)[nt]?$|^y[nt]$/.test(final))
-        ? 'yu 係一個音，兩個字母都要寫。'
+        ? { from: 'yu', to: final }
         : undefined,
   },
   {
@@ -252,8 +281,6 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     part: 'final',
     makeWrong: swapInFinal(/^ei$/, ['ie']),
     explain: () => '「飛」嗰個音，寫 ei。',
-    diagnoseParts: (_, final) =>
-      final === 'ie' ? notInJyutping('ei 或者 i', 'ie') : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -267,8 +294,18 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     explain: () => '「詩」嗰個音，寫 i。',
     diagnoseParts: (initial, final) =>
       initial === 's' && S_I_WRONGS.includes(final)
-        ? '「詩」嗰個音，寫 i。'
+        ? { from: 'i', to: final }
         : undefined,
+  },
+  {
+    // Direct-only check for ie: practice uses the ei and i rules above, whose
+    // wordings depend on the target sound, so Jyutdle names both options here.
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: () => [],
+    explain: notInJyutping,
+    diagnoseParts: (_, final) =>
+      final === 'ie' ? { from: 'ei 或者 i', to: 'ie' } : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -291,11 +328,15 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     explain: notInJyutping,
     diagnoseRaw: (letters) =>
       SYLLABIC_M_WRONGS.includes(letters)
-        ? notInJyutping('m', letters)
+        ? { from: 'm', to: letters }
         : undefined,
-    diagnoseParts: (_, final) =>
-      exactNonJyutpingFinals.get(final) ??
-      (OO_PATTERN.test(final) ? notInJyutping('u', 'oo') : undefined),
+    diagnoseParts: (_, final) => {
+      const from = exactNonJyutpingFinals.get(final);
+      if (from) {
+        return { from, to: final };
+      }
+      return OO_PATTERN.test(final) ? { from: 'u', to: 'oo' } : undefined;
+    },
   },
   {
     kind: 'nonJyutping',
@@ -303,7 +344,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     makeWrong: swapInFinal(/^ai$/, ['y']),
     explain: () => '「米」嗰個音，寫 ai。',
     diagnoseParts: (_, final) =>
-      final === 'y' ? '「米」嗰個音，寫 ai。' : undefined,
+      final === 'y' ? { from: 'ai', to: 'y' } : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -313,7 +354,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
     diagnoseParts: (_, final) =>
       STOPPED_CODA_WRONG_PATTERN.test(final)
-        ? '粵拼收 p、t、k，唔寫 b、d、g。'
+        ? { from: '-p/-t/-k', to: `-${final.slice(-1)}` }
         : undefined,
   },
 ];
@@ -325,36 +366,45 @@ export const stoppedCodaToneRule: Rule = {
     wrongTonesMatching(right, (parts, to) =>
       isWrongStoppedCodaTone(parts.final, to, [parts.tone]),
     ),
-  explain: () => STOPPED_TONE_EXPLANATION,
+  explain: () => '收 p、t、k，通常係 1、3、6 聲。',
 };
 
-// Explains a non-Jyutping single letter (such as q or x). Pressing q alone
+const runDirectChecks = (
+  rules: readonly SchemeRule[],
+  matchOf: (rule: SchemeRule) => DirectMatch | undefined,
+): string | undefined => {
+  for (const rule of rules) {
+    const match = matchOf(rule);
+    if (match) {
+      return rule.explain(match.from, match.to);
+    }
+  }
+  return undefined;
+};
+
+// Explains a non-Jyutping single letter (such as q, x or y). Pressing q alone
 // could be starting Pinyin q- (c) or English qu- (kw/k), so suggest both.
 export const explainUnusedLetter = (letter: string): string | undefined => {
   if (letter === 'q') {
     return '粵拼冇 q，試下用 c 或者 k。';
   }
-  return nonJyutpingInitialPrefixes.find(({ to }) => to === letter)
-    ?.explanation;
+  if (letter === 'y') {
+    return yInitialRule.explain('j', 'y');
+  }
+  const match = nonJyutpingInitialPrefixes.find(({ to }) => to === letter);
+  return match
+    ? nonJyutpingInitialRule.explain(match.from, match.to)
+    : undefined;
 };
 
 // Explains a non-Jyutping initial prefix at the start of an unfinished spelling
-// (such as chaa or guaa when a player runs out of letter slots), without trailing period.
-export const explainNonJyutpingPrefix = (
-  letters: string,
-): string | undefined => {
-  const lower = letters.toLowerCase();
-  for (const rule of nonJyutpingLetterRules) {
-    if (rule.part !== 'initial') {
-      continue;
-    }
-    const hit = rule.diagnoseRaw?.(lower);
-    if (hit) {
-      return hit.replace(/。$/, '');
-    }
-  }
-  return undefined;
-};
+// (such as chaa or guaa when a player runs out of letter slots), without
+// trailing period. Uses only initial-prefix raw checks so whole-syllable raw
+// checks like syllabic mm/hm do not fire here.
+export const explainNonJyutpingPrefix = (letters: string): string | undefined =>
+  runDirectChecks(nonJyutpingInitialPrefixRules, (rule) =>
+    rule.diagnoseRaw?.(letters.toLowerCase()),
+  )?.replace(/。$/, '');
 
 // Explains a wrong tone on a valid stopped-coda (-p/-t/-k) letter base
 export const explainStoppedCodaTone = (
@@ -363,7 +413,7 @@ export const explainStoppedCodaTone = (
   validTones: readonly string[],
 ): string | undefined =>
   isWrongStoppedCodaTone(letters, tone, validTones)
-    ? STOPPED_TONE_EXPLANATION
+    ? stoppedCodaToneRule.explain('', tone)
     : undefined;
 
 // Diagnoses a typed toneless letter string directly against the shared LSHK
@@ -375,20 +425,15 @@ export const diagnoseNonJyutping = (rawLetters: string): string | undefined => {
     return undefined;
   }
 
-  for (const rule of nonJyutpingLetterRules) {
-    const hit = rule.diagnoseRaw?.(letters);
-    if (hit) {
-      return hit;
-    }
+  const rawHit = runDirectChecks(nonJyutpingLetterRules, (rule) =>
+    rule.diagnoseRaw?.(letters),
+  );
+  if (rawHit) {
+    return rawHit;
   }
 
   const { initial, final } = splitSyllable(`${letters}1`);
-  for (const rule of nonJyutpingLetterRules) {
-    const hit = rule.diagnoseParts?.(initial, final);
-    if (hit) {
-      return hit;
-    }
-  }
-
-  return undefined;
+  return runDirectChecks(nonJyutpingLetterRules, (rule) =>
+    rule.diagnoseParts?.(initial, final),
+  );
 };
