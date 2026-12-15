@@ -12,7 +12,7 @@ test.describe('jyutping wordle', () => {
       await skipFirstVisits(page);
     }
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({
         json: {
           '2026-12-14': '姜 goeng1',
@@ -156,7 +156,7 @@ test.describe('jyutping wordle', () => {
   }) => {
     await skipFirstVisits(page);
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
     await page.route('**/api/syllables.json', (route) =>
@@ -295,7 +295,7 @@ test.describe('jyutping wordle', () => {
   }) => {
     await skipFirstVisits(page);
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
     await page.route('**/api/syllables.json', (route) =>
@@ -372,7 +372,7 @@ test.describe('jyutping wordle', () => {
   }) => {
     await skipFirstVisits(page);
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
     await page.route('**/api/syllables.json', (route) =>
@@ -429,7 +429,7 @@ test.describe('jyutping wordle', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
     await page.route('**/api/syllables.json', (route) =>
@@ -553,7 +553,7 @@ test.describe('jyutping wordle', () => {
   }) => {
     await skipFirstVisits(page);
     await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
+    await page.route('**/api/jyutdle-schedule.json', (route) =>
       route.fulfill({ json: { '2026-12-14': '餐 caan1' } }),
     );
     await page.route('**/api/syllables.json', (route) =>

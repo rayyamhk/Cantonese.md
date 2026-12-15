@@ -1,6 +1,6 @@
-// Gives 粵拼Wordle a new year of days from today on, checked in at
-// public/api/wordle-schedule.json. A person runs it by hand, with
-// `pnpm update:wordles`, and reviews the change as a commit of its own.
+// Gives Jyutdle a new year of days from today on, checked in at
+// public/api/jyutdle-schedule.json. A person runs it by hand, with
+// `pnpm update:jyutdles`, and reviews the change as a commit of its own.
 // Nothing else, such as the build or CI, runs it.
 
 import path from 'node:path';
@@ -42,7 +42,7 @@ export const getPreferredLength = (day: string) =>
 // Picks one unused target for a day, preferring that weekday's length and
 // resting any recently used character. Falls back to any other eligible length
 // if the preferred length has no candidates left.
-export const pickWordleTarget = (
+export const pickJyutdleTarget = (
   schedule: WordleSchedule,
   day: string,
   eligible: WordleTarget[],
@@ -77,7 +77,7 @@ export const pickWordleTarget = (
 };
 
 // Checks every scheduled day against accepted readings and length rules.
-export const findWordleScheduleProblems = (
+export const findJyutdleScheduleProblems = (
   schedule: WordleSchedule,
   readings: AcceptedReadings,
 ) =>
@@ -114,13 +114,13 @@ const getTodaysTarget = (
     return undefined;
   }
   const entry = formatTarget(target);
-  return findWordleScheduleProblems({ [today]: entry }, readings).length === 0
+  return findJyutdleScheduleProblems({ [today]: entry }, readings).length === 0
     ? entry
     : undefined;
 };
 
 // A schedule for one year from today, preserving today's target if valid.
-export const refreshWordleSchedule = (
+export const refreshJyutdleSchedule = (
   schedule: WordleSchedule,
   readings: AcceptedReadings,
   shownCharacters: ShownCharacters,
@@ -133,17 +133,17 @@ export const refreshWordleSchedule = (
     today,
     getTodaysEntry: (current, day) => getTodaysTarget(current, readings, day),
     pickEntry: (usedAndRefreshed, day) =>
-      pickWordleTarget(usedAndRefreshed, day, eligible, random),
+      pickJyutdleTarget(usedAndRefreshed, day, eligible, random),
     formatMissingError: (day) =>
-      `No eligible Wordle target left for ${day} that repeats no syllable, and no character within ${REST_DAYS} days`,
+      `No eligible Jyutdle target left for ${day} that repeats no syllable, and no character within ${REST_DAYS} days`,
   });
 };
 
-export const getWordleRunningLow = (schedule: WordleSchedule, today: string) =>
+export const getJyutdleRunningLow = (schedule: WordleSchedule, today: string) =>
   getScheduleRunningLow(schedule, today, {
-    gameName: '粵拼Wordle',
+    gameName: 'Jyutdle',
     itemNoun: 'puzzles',
-    command: 'pnpm update:wordles',
+    command: 'pnpm update:jyutdles',
   });
 
 type Options = {
@@ -155,7 +155,7 @@ type Options = {
 
 export const main = ({
   syllablesPath = path.join('public', dataAddresses.syllables),
-  outputPath = path.join('public', dataAddresses.wordleSchedule),
+  outputPath = path.join('public', dataAddresses.jyutdleSchedule),
   today = getDay(Date.now()),
   random = Math.random,
 }: Options = {}) =>
@@ -165,12 +165,18 @@ export const main = ({
     today,
     prepare: (readings, shownCharacters) => ({ readings, shownCharacters }),
     refresh: (schedule, { readings, shownCharacters }) =>
-      refreshWordleSchedule(schedule, readings, shownCharacters, random, today),
+      refreshJyutdleSchedule(
+        schedule,
+        readings,
+        shownCharacters,
+        random,
+        today,
+      ),
     getTodaysEntry: (schedule, { readings }) =>
       getTodaysTarget(schedule, readings, today),
     formatEntry: (entry: string) => JSON.stringify(entry),
     todayReplacedWarning:
-      "⚠️ Today's Wordle target no longer works, so it got another. Readers who played it start over.",
+      "⚠️ Today's Jyutdle target no longer works, so it got another. Readers who played it start over.",
     formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
       `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today.`,
   });

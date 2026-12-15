@@ -37,7 +37,7 @@
     "gen:staticFiles": "tsx ./src/scripts/generate-staticFiles.ts",
     "gen:content": "tsx ./src/scripts/generate-content.ts",
     "update:ladders": "tsx ./src/scripts/update-ladders.ts",
-    "update:wordles": "tsx ./src/scripts/update-wordles.ts",
+    "update:jyutdles": "tsx ./src/scripts/update-jyutdles.ts",
     "update:readings": "tsx ./src/scripts/update-readings.ts"
   },
   "dependencies": {

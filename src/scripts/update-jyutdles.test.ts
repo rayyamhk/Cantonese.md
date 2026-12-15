@@ -11,13 +11,13 @@ import {
 } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
-  findWordleScheduleProblems,
+  findJyutdleScheduleProblems,
+  getJyutdleRunningLow,
   getPreferredLength,
-  getWordleRunningLow,
   main,
-  pickWordleTarget,
-  refreshWordleSchedule,
-} from './update-wordles';
+  pickJyutdleTarget,
+  refreshJyutdleSchedule,
+} from './update-jyutdles';
 
 const tempDirs: string[] = [];
 
@@ -28,7 +28,7 @@ afterEach(() => {
   }
 });
 
-describe('pickWordleTarget', () => {
+describe('pickJyutdleTarget', () => {
   const eligible = [
     { character: '詩', syllable: 'si1' },
     { character: '早', syllable: 'zou2' },
@@ -39,14 +39,14 @@ describe('pickWordleTarget', () => {
   it('should prefer the weekday length when available', () => {
     // 2026-12-14 is Monday → preferred length 3
     expect(getPreferredLength('2026-12-14')).toBe(3);
-    expect(pickWordleTarget({}, '2026-12-14', eligible, () => 0)).toBe(
+    expect(pickJyutdleTarget({}, '2026-12-14', eligible, () => 0)).toBe(
       '詩 si1',
     );
   });
 
   it('should fall back to another eligible length when preferred length is exhausted', () => {
     const schedule: WordleSchedule = { '2026-12-07': '詩 si1' };
-    expect(pickWordleTarget(schedule, '2026-12-14', eligible, () => 0)).toBe(
+    expect(pickJyutdleTarget(schedule, '2026-12-14', eligible, () => 0)).toBe(
       '早 zou2',
     );
   });
@@ -59,13 +59,13 @@ describe('pickWordleTarget', () => {
     ];
     const schedule: WordleSchedule = { '2026-12-10': '好 hou2' };
 
-    expect(pickWordleTarget(schedule, '2026-12-15', sameChar, () => 0)).toBe(
+    expect(pickJyutdleTarget(schedule, '2026-12-15', sameChar, () => 0)).toBe(
       '早 zou2',
     );
   });
 });
 
-describe('findWordleScheduleProblems', () => {
+describe('findJyutdleScheduleProblems', () => {
   const readings: AcceptedReadings = {
     餐: ['caan1'],
     唔: ['m4'],
@@ -73,7 +73,7 @@ describe('findWordleScheduleProblems', () => {
   };
 
   it('should report bad dates, bad format, disallowed lengths, and misreadings', () => {
-    const problems = findWordleScheduleProblems(
+    const problems = findJyutdleScheduleProblems(
       {
         'not-a-day': '餐 caan1',
         '2026-12-14': '餐',
@@ -95,24 +95,24 @@ describe('findWordleScheduleProblems', () => {
   });
 });
 
-describe('getWordleRunningLow', () => {
+describe('getJyutdleRunningLow', () => {
   it('should return nothing when at least 60 days remain', () => {
     expect(
-      getWordleRunningLow({ '2027-02-12': '餐 caan1' }, '2026-12-14'),
+      getJyutdleRunningLow({ '2027-02-12': '餐 caan1' }, '2026-12-14'),
     ).toBeUndefined();
   });
 
   it('should warn when fewer than 60 days remain or when expired', () => {
     expect(
-      getWordleRunningLow({ '2026-12-20': '餐 caan1' }, '2026-12-14'),
+      getJyutdleRunningLow({ '2026-12-20': '餐 caan1' }, '2026-12-14'),
     ).toContain('6 more days');
     expect(
-      getWordleRunningLow({ '2026-12-10': '餐 caan1' }, '2026-12-14'),
+      getJyutdleRunningLow({ '2026-12-10': '餐 caan1' }, '2026-12-14'),
     ).toContain('ran out of puzzles');
   });
 });
 
-describe('refreshWordleSchedule and main', () => {
+describe('refreshJyutdleSchedule and main', () => {
   const makeShownAndReadings = (count: number) => {
     const shownCharacters: ShownCharacters = {};
     const readings: AcceptedReadings = {};
@@ -142,7 +142,7 @@ describe('refreshWordleSchedule and main', () => {
       '2026-12-14': `${todayChar} ${todaySyl}`,
     };
 
-    const refreshed = refreshWordleSchedule(
+    const refreshed = refreshJyutdleSchedule(
       existing,
       readings,
       shownCharacters,
@@ -156,11 +156,11 @@ describe('refreshWordleSchedule and main', () => {
   });
 
   it('should write a schedule file through main', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wordle-schedule-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jyutdle-schedule-'));
     tempDirs.push(dir);
     const { shownCharacters, readings } = makeShownAndReadings(400);
     const syllablesPath = path.join(dir, 'syllables.json');
-    const outputPath = path.join(dir, 'wordle-schedule.json');
+    const outputPath = path.join(dir, 'jyutdle-schedule.json');
     fs.writeFileSync(
       syllablesPath,
       JSON.stringify(buildSyllableDictionary(readings, shownCharacters)),
@@ -180,6 +180,6 @@ describe('refreshWordleSchedule and main', () => {
       fs.readFileSync(outputPath, 'utf8'),
     ) as WordleSchedule;
     expect(Object.keys(written)).toHaveLength(365);
-    expect(findWordleScheduleProblems(written, readings)).toEqual([]);
+    expect(findJyutdleScheduleProblems(written, readings)).toEqual([]);
   });
 });

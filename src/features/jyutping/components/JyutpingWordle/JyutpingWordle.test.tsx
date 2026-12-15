@@ -35,7 +35,7 @@ const mockFetchData = (
         new Response(JSON.stringify(sampleSyllables), { status: 200 }),
       );
     }
-    if (url === dataAddresses.wordleSchedule) {
+    if (url === dataAddresses.jyutdleSchedule) {
       return Promise.resolve(
         new Response(JSON.stringify(sampleSchedule), { status: 200 }),
       );

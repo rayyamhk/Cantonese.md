@@ -14,7 +14,7 @@ import { DailyWordle } from './DailyWordle';
 // so the page's HTML only holds a placeholder.
 export const JyutpingWordle = () => {
   const loaded = useDataFile<SyllableDictionary>(dataAddresses.syllables);
-  const scheduled = useDataFile<WordleSchedule>(dataAddresses.wordleSchedule);
+  const scheduled = useDataFile<WordleSchedule>(dataAddresses.jyutdleSchedule);
   const syllables =
     loaded.state.status === 'ready' ? loaded.state.data : undefined;
   const schedule =

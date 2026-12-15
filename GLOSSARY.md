@@ -176,6 +176,6 @@ _Avoid_: Hidden syllable, unknown syllable
 The game at its own page, Jyutdle at /jyutping/jyutdle, in which a reader has six guesses to spell the full Jyutping syllable (letters plus mandatory tone 1–6) of one daily character on a variable-length grid (3–6 slots). Every guess must match an accepted reading.
 _Avoid_: Wordle clone, spelling puzzle
 
-**Wordle schedule**:
-The character and syllable 粵拼Wordle gives each day, checked in a year at a time. Like the ladder schedule, a day begins at midnight in Hong Kong, and one past the end repeats the same date from an earlier year.
+**Jyutdle schedule**:
+The character and syllable Jyutdle gives each day, checked in a year at a time. Like the ladder schedule, a day begins at midnight in Hong Kong, and one past the end repeats the same date from an earlier year.
 _Avoid_: Word list, answer bank

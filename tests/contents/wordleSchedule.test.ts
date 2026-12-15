@@ -10,24 +10,24 @@ import {
 } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
-  findWordleScheduleProblems,
-  getWordleRunningLow,
-} from '@/scripts/update-wordles';
+  findJyutdleScheduleProblems,
+  getJyutdleRunningLow,
+} from '@/scripts/update-jyutdles';
 
 const read = (name: string) =>
   JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'public/api', name), 'utf8'),
   ) as unknown;
 
-describe('the schedule of 粵拼Wordle', () => {
-  const schedule = read('wordle-schedule.json') as WordleSchedule;
+describe('the schedule of Jyutdle', () => {
+  const schedule = read('jyutdle-schedule.json') as WordleSchedule;
   const { readings } = indexSyllables(
     read('syllables.json') as SyllableDictionary,
   );
 
   it('should give every day a valid target of length 3–6', () => {
     expect(Object.keys(schedule).length).toBeGreaterThan(0);
-    expect(findWordleScheduleProblems(schedule, readings)).toEqual([]);
+    expect(findJyutdleScheduleProblems(schedule, readings)).toEqual([]);
   });
 
   it('should miss no day, list them in order, and repeat no syllable', () => {
@@ -45,7 +45,7 @@ describe('the schedule of 粵拼Wordle', () => {
   });
 
   it('should say when few days are left', () => {
-    const warning = getWordleRunningLow(schedule, getDay(Date.now()));
+    const warning = getJyutdleRunningLow(schedule, getDay(Date.now()));
     if (warning) {
       console.warn(warning);
     }
