@@ -128,6 +128,12 @@ test.describe('jyutdle', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.getByText('估中咗！用咗 2 次')).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: '第 1 次估' }).getByText('香'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: '第 2 次估' }).getByText('姜'),
+    ).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
 
     // Share produces spoiler-free emoji grid

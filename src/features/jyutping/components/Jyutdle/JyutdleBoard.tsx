@@ -10,7 +10,10 @@ import {
   type JyutdleDictionary,
   type JyutdleState,
 } from '@/features/jyutping/lib/jyutdle';
-import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
+import {
+  getDigraphPositions,
+  getPreviewCharacter,
+} from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { DevBar } from '../DevBar';
 import { JyutdleEnd } from './JyutdleEnd';
@@ -98,6 +101,9 @@ export const JyutdleBoard = ({
             : isActive
               ? activeDigraphs
               : {};
+          const guessCharacter = submitted
+            ? getPreviewCharacter(submitted.syllable, dictionary)
+            : undefined;
 
           return (
             <div
@@ -109,6 +115,8 @@ export const JyutdleBoard = ({
                 isActive && shakeCount > 0 && 'motion-safe:animate-shake',
               )}
             >
+              {/* Balances the character column on wider screens so the tiles stay centered */}
+              <span aria-hidden className="hidden sm:block sm:w-6" />
               {Array.from({ length: targetLength }, (_, colIndex) => {
                 const isToneSlot = colIndex === targetLength - 1;
                 const digraph = isToneSlot ? undefined : rowDigraphs[colIndex];
@@ -139,6 +147,16 @@ export const JyutdleBoard = ({
                   />
                 );
               })}
+              <span
+                className={cn(
+                  'text-muted-foreground flex w-5 shrink-0 items-center justify-center font-medium select-none sm:w-6',
+                  targetLength >= 6
+                    ? 'text-sm sm:text-base'
+                    : 'text-base sm:text-lg',
+                )}
+              >
+                {guessCharacter}
+              </span>
             </div>
           );
         })}

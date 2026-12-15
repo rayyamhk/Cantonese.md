@@ -17,7 +17,8 @@ const sizeClassNames: Record<JyutdleTileSize, string> = {
   md: 'size-11 text-lg',
   'board-4': 'size-11 text-lg sm:size-12 sm:text-xl',
   'board-5': 'size-10 text-lg min-[375px]:size-11 sm:size-12 sm:text-xl',
-  'board-6': 'size-9 text-base min-[375px]:size-10 sm:size-12 sm:text-xl',
+  'board-6':
+    'size-8 text-sm min-[375px]:size-10 min-[375px]:text-base sm:size-12 sm:text-xl',
 };
 
 export const getBoardTileSize = (targetLength: number): JyutdleTileSize =>

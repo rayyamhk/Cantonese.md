@@ -139,7 +139,13 @@ describe('Jyutdle', () => {
     // Guess exact target caan1 to win
     await user.keyboard('caan1{Enter}');
     expect(screen.getByText('估中咗！用咗 2 次')).toBeVisible();
-    expect(screen.getByText('餐')).toBeVisible();
+    expect(
+      within(screen.getByRole('group', { name: '第 1 次估' })).getByText('殘'),
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole('group', { name: '第 2 次估' })).getByText('餐'),
+    ).toBeVisible();
+    expect(screen.getAllByText('餐')).toHaveLength(2);
   });
 
   it('should show two-stage live character preview and digraph underlines while typing', async () => {
@@ -204,8 +210,9 @@ describe('Jyutdle', () => {
       'saan2：s，唔喺入面；a，啱位；a，啱位；n，啱位；第 2 聲（陰調），同組聲調。',
     );
 
-    // Rows can be told apart and each submitted tile is exposed by role and name
+    // Rows can be told apart and each submitted tile and guess character is exposed
     const row1 = screen.getByRole('group', { name: '第 1 次估' });
+    expect(within(row1).getByText('散')).toBeVisible();
     expect(
       within(row1).getByRole('img', { name: 's，唔喺入面' }),
     ).toBeVisible();
