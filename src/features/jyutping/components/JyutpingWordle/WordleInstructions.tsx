@@ -13,13 +13,13 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
-import { evaluateGuess } from '@/features/jyutping/lib/jyutpingWordle';
-import { getDigraphPositions } from '@/features/jyutping/lib/wordleCues';
+import { evaluateGuess } from '@/features/jyutping/lib/jyutdle';
+import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { wordleStatusColours } from './wordleColours';
 import { WordleTile } from './WordleTile';
 
-const SEEN_KEY = 'jyutping-wordle:instructions-seen';
+const SEEN_KEY = 'jyutdle:instructions-seen';
 
 // Step 1 example: guessing "saan2" when target is "caan1"
 const EXAMPLE_TILES = evaluateGuess('saan2', 'caan1');

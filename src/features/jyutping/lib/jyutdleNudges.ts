@@ -1,4 +1,4 @@
-// Targeted Cantonese error nudges for 粵拼Wordle, powered solely by
+// Targeted Cantonese error nudges for Jyutdle, powered solely by
 // commonMistakes.ts against the full dictionary of valid syllables. Never
 // receives or inspects today's target answer, so nudges can never leak it.
 
@@ -11,14 +11,14 @@ import {
 import type {
   GuessRejection,
   InputRejection,
-  WordleDictionary,
-} from './jyutpingWordle';
+  JyutdleDictionary,
+} from './jyutdle';
 
 type SpellingHinter = (letters: string, tone?: string) => string | undefined;
 
-const hinterCache = new WeakMap<WordleDictionary, SpellingHinter>();
+const hinterCache = new WeakMap<JyutdleDictionary, SpellingHinter>();
 
-const getSpellingHinter = (dictionary: WordleDictionary): SpellingHinter => {
+const getSpellingHinter = (dictionary: JyutdleDictionary): SpellingHinter => {
   const cached = hinterCache.get(dictionary);
   if (cached) {
     return cached;
@@ -37,7 +37,7 @@ const getSpellingHinter = (dictionary: WordleDictionary): SpellingHinter => {
   return hinter;
 };
 
-export const WORDLE_IME_NUDGE = '請先切換做英文輸入法。';
+export const JYUTDLE_IME_NUDGE = '請先切換做英文輸入法。';
 
 const INVALID_TONE_HINTS: Record<string, string> = {
   '7': '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。',
@@ -46,7 +46,7 @@ const INVALID_TONE_HINTS: Record<string, string> = {
   '0': '粵拼只有 1–6 聲，冇第 0 聲。',
 };
 
-export const explainWordleInputRejection = (
+export const explainJyutdleInputRejection = (
   reason: InputRejection,
   key: string,
   draft: string,
@@ -72,11 +72,11 @@ export const explainWordleInputRejection = (
   }
 };
 
-export const explainWordleSubmitRejection = (
+export const explainJyutdleSubmitRejection = (
   reason: GuessRejection,
   rawDraft: string,
   targetLength: number,
-  dictionary: WordleDictionary,
+  dictionary: JyutdleDictionary,
 ): string => {
   const draft = rawDraft.toLowerCase();
 

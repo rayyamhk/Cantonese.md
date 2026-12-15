@@ -3,12 +3,12 @@ import {
   formatTarget,
   getEligibleTargets,
   getScheduledTarget,
-  isEligibleWordleLength,
+  isEligibleJyutdleLength,
   parseTarget,
-  type WordleSchedule,
-} from './wordleSchedule';
+  type JyutdleSchedule,
+} from './jyutdleSchedule';
 
-describe('wordleSchedule helpers', () => {
+describe('jyutdleSchedule helpers', () => {
   it('should format and parse targets', () => {
     expect(formatTarget({ character: '餐', syllable: 'caan1' })).toBe(
       '餐 caan1',
@@ -20,12 +20,12 @@ describe('wordleSchedule helpers', () => {
   });
 
   it('should only accept lengths 3 through 6 as eligible targets', () => {
-    expect(isEligibleWordleLength('m4')).toBe(false);
-    expect(isEligibleWordleLength('si1')).toBe(true);
-    expect(isEligibleWordleLength('zou2')).toBe(true);
-    expect(isEligibleWordleLength('caan1')).toBe(true);
-    expect(isEligibleWordleLength('goeng1')).toBe(true);
-    expect(isEligibleWordleLength('ngaang6')).toBe(false);
+    expect(isEligibleJyutdleLength('m4')).toBe(false);
+    expect(isEligibleJyutdleLength('si1')).toBe(true);
+    expect(isEligibleJyutdleLength('zou2')).toBe(true);
+    expect(isEligibleJyutdleLength('caan1')).toBe(true);
+    expect(isEligibleJyutdleLength('goeng1')).toBe(true);
+    expect(isEligibleJyutdleLength('ngaang6')).toBe(false);
   });
 
   it('should filter eligible targets to non-null length 3–6 entries', () => {
@@ -46,7 +46,7 @@ describe('wordleSchedule helpers', () => {
   });
 
   it('should look up a scheduled target with fallback past the end', () => {
-    const schedule: WordleSchedule = {
+    const schedule: JyutdleSchedule = {
       '2026-12-14': '餐 caan1',
       '2027-01-01': '早 zou2',
     };

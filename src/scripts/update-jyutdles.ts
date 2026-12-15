@@ -11,18 +11,18 @@ import {
   getDay,
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
-import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import {
   formatTarget,
   getEligibleTargets,
   getScheduledTarget,
-  isEligibleWordleLength,
+  isEligibleJyutdleLength,
+  JYUTDLE_MAX_LENGTH,
+  JYUTDLE_MIN_LENGTH,
+  type JyutdleSchedule,
+  type JyutdleTarget,
   parseTarget,
-  WORDLE_MAX_LENGTH,
-  WORDLE_MIN_LENGTH,
-  type WordleSchedule,
-  type WordleTarget,
-} from '@/features/jyutping/lib/wordleSchedule';
+} from '@/features/jyutping/lib/jyutdleSchedule';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import {
   buildYearSchedule,
@@ -43,9 +43,9 @@ export const getPreferredLength = (day: string) =>
 // resting any recently used character. Falls back to any other eligible length
 // if the preferred length has no candidates left.
 export const pickJyutdleTarget = (
-  schedule: WordleSchedule,
+  schedule: JyutdleSchedule,
   day: string,
-  eligible: WordleTarget[],
+  eligible: JyutdleTarget[],
   random: () => number,
 ): string | undefined => {
   const usedSyllables = new Set<string>();
@@ -78,7 +78,7 @@ export const pickJyutdleTarget = (
 
 // Checks every scheduled day against accepted readings and length rules.
 export const findJyutdleScheduleProblems = (
-  schedule: WordleSchedule,
+  schedule: JyutdleSchedule,
   readings: AcceptedReadings,
 ) =>
   Object.entries(schedule).flatMap(([day, entry]) => {
@@ -90,9 +90,9 @@ export const findJyutdleScheduleProblems = (
       return name(`"${entry}" is not a character and its syllable`);
     }
     const { character, syllable } = parseTarget(entry);
-    if (!isEligibleWordleLength(syllable)) {
+    if (!isEligibleJyutdleLength(syllable)) {
       return name(
-        `${syllable} has length ${syllable.length}, not ${WORDLE_MIN_LENGTH} to ${WORDLE_MAX_LENGTH}`,
+        `${syllable} has length ${syllable.length}, not ${JYUTDLE_MIN_LENGTH} to ${JYUTDLE_MAX_LENGTH}`,
       );
     }
     if (
@@ -105,7 +105,7 @@ export const findJyutdleScheduleProblems = (
   });
 
 const getTodaysTarget = (
-  schedule: WordleSchedule,
+  schedule: JyutdleSchedule,
   readings: AcceptedReadings,
   today: string,
 ): string | undefined => {
@@ -121,12 +121,12 @@ const getTodaysTarget = (
 
 // A schedule for one year from today, preserving today's target if valid.
 export const refreshJyutdleSchedule = (
-  schedule: WordleSchedule,
+  schedule: JyutdleSchedule,
   readings: AcceptedReadings,
   shownCharacters: ShownCharacters,
   random: () => number,
   today: string,
-): WordleSchedule => {
+): JyutdleSchedule => {
   const eligible = getEligibleTargets(shownCharacters);
   return buildYearSchedule({
     schedule,
@@ -139,7 +139,10 @@ export const refreshJyutdleSchedule = (
   });
 };
 
-export const getJyutdleRunningLow = (schedule: WordleSchedule, today: string) =>
+export const getJyutdleRunningLow = (
+  schedule: JyutdleSchedule,
+  today: string,
+) =>
   getScheduleRunningLow(schedule, today, {
     gameName: 'Jyutdle',
     itemNoun: 'puzzles',

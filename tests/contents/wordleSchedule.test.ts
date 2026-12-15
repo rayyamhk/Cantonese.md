@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import {
   indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
-import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
   findJyutdleScheduleProblems,
   getJyutdleRunningLow,
@@ -20,7 +20,7 @@ const read = (name: string) =>
   ) as unknown;
 
 describe('the schedule of Jyutdle', () => {
-  const schedule = read('jyutdle-schedule.json') as WordleSchedule;
+  const schedule = read('jyutdle-schedule.json') as JyutdleSchedule;
   const { readings } = indexSyllables(
     read('syllables.json') as SyllableDictionary,
   );

@@ -1,14 +1,14 @@
-// Micro-learning cues shown directly on the 粵拼Wordle board:
+// Micro-learning cues shown directly on the Jyutdle board:
 // 1. Two-stage live character preview (always prioritizing shown characters,
 //    falling back to accepted characters when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
 import type {
+  JyutdleDictionary,
+  JyutdleGuess,
   TileStatus,
   ToneGroup,
-  WordleDictionary,
-  WordleGuess,
-} from './jyutpingWordle';
+} from './jyutdle';
 import { getShownCharacter, type ShownCharacters } from './syllables';
 
 export type PreviewToneOption = {
@@ -27,7 +27,7 @@ export type LivePreview =
 // first) when rare or absent.
 export const getPreviewCharacter = (
   syllable: string,
-  dictionary: WordleDictionary,
+  dictionary: JyutdleDictionary,
   shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): string | undefined =>
   getShownCharacter(syllable, shownCharacters) ??
@@ -39,7 +39,7 @@ export const getPreviewCharacter = (
 export const getLivePreview = (
   draft: string,
   targetLength: number,
-  dictionary: WordleDictionary,
+  dictionary: JyutdleDictionary,
   shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): LivePreview => {
   const lower = draft.toLowerCase();
@@ -142,7 +142,10 @@ export const describeTileAriaLabel = (
   return `${char}，${tileStatusWords[status]}`;
 };
 
-export const describeGuessAnnouncement = ({ syllable, tiles }: WordleGuess) => {
+export const describeGuessAnnouncement = ({
+  syllable,
+  tiles,
+}: JyutdleGuess) => {
   const details = tiles
     .map(({ char, status, isTone, toneGroup }) =>
       describeTileAriaLabel(char, status, isTone, toneGroup),

@@ -1,11 +1,11 @@
-// Rules of 粵拼Wordle: syllable dictionary, letter + Yin/Yang tone evaluation,
+// Rules of Jyutdle: syllable dictionary, letter + Yin/Yang tone evaluation,
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
+import type { JyutdleTarget } from './jyutdleSchedule';
 import type { ShownCharacters, SyllableDictionary } from './syllables';
-import type { WordleTarget } from './wordleSchedule';
 
-export const WORDLE_MAX_GUESSES = 6;
+export const JYUTDLE_MAX_GUESSES = 6;
 
 // The four English letters that never appear in LSHK Jyutping
 export const UNUSED_LETTERS = new Set(['q', 'r', 'v', 'x']);
@@ -42,20 +42,20 @@ export type TileEvaluation = {
   toneGroup?: ToneGroup;
 };
 
-export type WordleGuess = {
+export type JyutdleGuess = {
   syllable: string;
   tiles: TileEvaluation[];
 };
 
-export type WordleStatus = 'playing' | 'won' | 'lost';
+export type JyutdleStatus = 'playing' | 'won' | 'lost';
 
-export type WordleState = {
-  target: WordleTarget;
-  guesses: WordleGuess[];
-  status: WordleStatus;
+export type JyutdleState = {
+  target: JyutdleTarget;
+  guesses: JyutdleGuess[];
+  status: JyutdleStatus;
 };
 
-export type WordleDictionary = {
+export type JyutdleDictionary = {
   validSyllables: Set<string>;
   // Every character that reads a syllable, CJK Basic block first
   syllableCharacters: Map<string, string[]>;
@@ -105,9 +105,9 @@ const buildByLetters = (validSyllables: Iterable<string>) => {
 
 // Builds the dictionary directly from syllables.json, preserving each
 // syllable's character order (CJK Basic block first) and its shown characters.
-export const buildWordleDictionary = (
+export const buildJyutdleDictionary = (
   syllables: SyllableDictionary,
-): WordleDictionary => {
+): JyutdleDictionary => {
   const validSyllables = new Set<string>();
   const syllableCharacters = new Map<string, string[]>();
   const shownCharacters: ShownCharacters = {};
@@ -130,7 +130,7 @@ export const getToneGroup = (tone: string): ToneGroup =>
   tone === '1' || tone === '2' || tone === '3' ? 'yin' : 'yang';
 
 // Evaluates a same-length guess against the target:
-// - Letter slots (0..N-2): standard Wordle green/yellow/gray with duplicate counts
+// - Letter slots (0..N-2): green/yellow/gray with duplicate counts
 // - Tone slot (N-1): green exact, yellow same Yin/Yang register (1–3 vs 4–6),
 //   gray opposite register
 export const evaluateGuess = (
@@ -199,7 +199,7 @@ export const evaluateGuess = (
   ];
 };
 
-export const createWordle = (target: WordleTarget): WordleState => ({
+export const createJyutdle = (target: JyutdleTarget): JyutdleState => ({
   target,
   guesses: [],
   status: 'playing',
@@ -209,13 +209,13 @@ export type GuessRejection =
   'gameOver' | 'incomplete' | 'missingTone' | 'duplicate' | 'invalid';
 
 export type SubmitResult =
-  | { accepted: true; state: WordleState; guess: WordleGuess }
-  | { accepted: false; state: WordleState; reason: GuessRejection };
+  | { accepted: true; state: JyutdleState; guess: JyutdleGuess }
+  | { accepted: false; state: JyutdleState; reason: GuessRejection };
 
 export const submitGuess = (
-  state: WordleState,
+  state: JyutdleState,
   rawGuess: string,
-  dictionary: WordleDictionary,
+  dictionary: JyutdleDictionary,
 ): SubmitResult => {
   if (state.status !== 'playing') {
     return { accepted: false, state, reason: 'gameOver' };
@@ -237,15 +237,15 @@ export const submitGuess = (
     return { accepted: false, state, reason: 'invalid' };
   }
 
-  const evaluated: WordleGuess = {
+  const evaluated: JyutdleGuess = {
     syllable: guess,
     tiles: evaluateGuess(guess, state.target.syllable),
   };
   const guesses = [...state.guesses, evaluated];
-  const status: WordleStatus =
+  const status: JyutdleStatus =
     guess === state.target.syllable
       ? 'won'
-      : guesses.length >= WORDLE_MAX_GUESSES
+      : guesses.length >= JYUTDLE_MAX_GUESSES
         ? 'lost'
         : 'playing';
 
@@ -274,7 +274,7 @@ const oppositeToneGroup = (group: ToneGroup): ToneGroup =>
 // Once any guess reveals the target's Yin/Yang register, every tone in the
 // eliminated group is marked absent (while remaining clickable).
 export const getKeyboardStatuses = (
-  guesses: WordleGuess[],
+  guesses: JyutdleGuess[],
 ): Record<string, TileStatus> => {
   const map: Record<string, TileStatus> = {};
   for (const { tiles } of guesses) {

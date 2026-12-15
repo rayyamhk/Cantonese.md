@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
 import { JyutpingWordle } from './JyutpingWordle';
@@ -17,7 +17,7 @@ const sampleSyllables: SyllableDictionary = {
 
 const today = getDay(Date.now());
 const tomorrow = addDays(today, 1);
-const sampleSchedule: WordleSchedule = {
+const sampleSchedule: JyutdleSchedule = {
   [today]: '餐 caan1',
   [tomorrow]: '早 zou2',
 };
@@ -269,7 +269,7 @@ describe('JyutpingWordle', () => {
 
     // Pre-save tomorrow's puzzle as already won (e.g. played in another tab)
     localStorage.setItem(
-      'jyutping-wordle:daily',
+      'jyutdle:daily',
       JSON.stringify({ day: tomorrow, target: '早 zou2', guesses: ['zou2'] }),
     );
 
@@ -382,11 +382,11 @@ describe('JyutpingWordle', () => {
 
     await user.keyboard('caan1{Enter}');
     expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
-    expect(localStorage.getItem('jyutping-wordle:daily')).not.toBeNull();
+    expect(localStorage.getItem('jyutdle:daily')).not.toBeNull();
 
     await user.click(screen.getByRole('button', { name: '重玩' }));
 
-    expect(localStorage.getItem('jyutping-wordle:daily')).toBeNull();
+    expect(localStorage.getItem('jyutdle:daily')).toBeNull();
     expect(screen.queryByText('估中咗！用咗 1 次')).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: /Jyutdle 拼字格/ })).toHaveFocus();
 

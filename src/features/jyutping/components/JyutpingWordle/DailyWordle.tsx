@@ -4,29 +4,29 @@ import { Status } from '@/features/games/components/Status';
 import { useDailyPuzzle } from '@/features/jyutping/hooks/useDailyPuzzle';
 import { describeDate } from '@/features/jyutping/lib/dailySchedule';
 import {
-  createWordle,
-  type WordleDictionary,
-  type WordleState,
-} from '@/features/jyutping/lib/jyutpingWordle';
-import {
-  clearSavedWordle,
-  getSavedWordle,
-  saveWordle,
-} from '@/features/jyutping/lib/savedWordle';
+  createJyutdle,
+  type JyutdleDictionary,
+  type JyutdleState,
+} from '@/features/jyutping/lib/jyutdle';
 import {
   getScheduledTarget,
-  type WordleSchedule,
-} from '@/features/jyutping/lib/wordleSchedule';
+  type JyutdleSchedule,
+} from '@/features/jyutping/lib/jyutdleSchedule';
+import {
+  clearSavedJyutdle,
+  getSavedJyutdle,
+  saveJyutdle,
+} from '@/features/jyutping/lib/savedJyutdle';
 import { WordleBoard } from './WordleBoard';
 
 type DailyWordleProps = {
-  dictionary: WordleDictionary;
-  schedule: WordleSchedule;
+  dictionary: JyutdleDictionary;
+  schedule: JyutdleSchedule;
 };
 
 type OpenedDay = {
   day: string;
-  state: WordleState;
+  state: JyutdleState;
 };
 
 export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
@@ -45,10 +45,10 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
         return undefined;
       }
       const state =
-        getSavedWordle(day, target, dictionary) ?? createWordle(target);
+        getSavedJyutdle(day, target, dictionary) ?? createJyutdle(target);
       return { day, state };
     },
-    clearSaved: clearSavedWordle,
+    clearSaved: clearSavedJyutdle,
     announceNewDay: (next) =>
       next ? `新一日題目，共 ${next.state.target.syllable.length} 格。` : '',
   });
@@ -75,7 +75,7 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
         initialState={state}
         dictionary={dictionary}
         isFocused={isFocused}
-        onStateChange={(updated) => saveWordle(day, updated)}
+        onStateChange={(updated) => saveJyutdle(day, updated)}
         onAnnounce={setAnnouncement}
         onNewDay={startNewDay}
         onReplay={replay}

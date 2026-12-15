@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { pickStarterWord, STARTER_CANDIDATES } from './jyutdleStarter';
 import { indexSyllables, type SyllableDictionary } from './syllables';
-import { pickStarterWord, STARTER_CANDIDATES } from './wordleStarter';
 
 const { shownCharacters } = indexSyllables(
   JSON.parse(

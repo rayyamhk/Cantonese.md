@@ -3,9 +3,9 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
+import { buildJyutdleDictionary } from '@/features/jyutping/lib/jyutdle';
+import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
 import { DailyWordle } from './DailyWordle';
@@ -14,13 +14,13 @@ import { DailyWordle } from './DailyWordle';
 // so the page's HTML only holds a placeholder.
 export const JyutpingWordle = () => {
   const loaded = useDataFile<SyllableDictionary>(dataAddresses.syllables);
-  const scheduled = useDataFile<WordleSchedule>(dataAddresses.jyutdleSchedule);
+  const scheduled = useDataFile<JyutdleSchedule>(dataAddresses.jyutdleSchedule);
   const syllables =
     loaded.state.status === 'ready' ? loaded.state.data : undefined;
   const schedule =
     scheduled.state.status === 'ready' ? scheduled.state.data : undefined;
   const dictionary = useMemo(
-    () => syllables && buildWordleDictionary(syllables),
+    () => syllables && buildJyutdleDictionary(syllables),
     [syllables],
   );
   const failures = [loaded.state, scheduled.state].filter(

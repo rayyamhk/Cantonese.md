@@ -487,7 +487,7 @@ test.describe('jyutping wordle', () => {
     await expect(dialogHeading).not.toBeVisible();
 
     // Reset saved game (keeping tutorial seen) to test reopening 點樣玩 and header focus
-    await page.evaluate(() => localStorage.removeItem('jyutping-wordle:daily'));
+    await page.evaluate(() => localStorage.removeItem('jyutdle:daily'));
     await page.reload();
     await expect(board).toBeVisible();
     await expect(board).not.toBeFocused();

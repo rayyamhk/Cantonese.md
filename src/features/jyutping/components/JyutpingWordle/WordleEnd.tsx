@@ -1,18 +1,18 @@
 import type { RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import type { WordleState } from '@/features/jyutping/lib/jyutpingWordle';
-import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
+import type { JyutdleState } from '@/features/jyutping/lib/jyutdle';
 import {
-  getWordleReportUrl,
-  getWordleShareText,
-} from '@/features/jyutping/lib/wordleBreakdown';
+  getJyutdleReportUrl,
+  getJyutdleShareText,
+} from '@/features/jyutping/lib/jyutdleBreakdown';
+import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 import { NextDay } from '../NextDay';
 import { ShareButton } from '../ShareButton';
 
 type WordleEndProps = {
   day: string;
-  state: WordleState;
+  state: JyutdleState;
   titleRef?: RefObject<HTMLParagraphElement | null>;
   onAnnounce: (message: string) => void;
   onNewDay: () => void;
@@ -27,7 +27,7 @@ export const WordleEnd = ({
 }: WordleEndProps) => {
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
-  const shareText = getWordleShareText(day, state);
+  const shareText = getJyutdleShareText(day, state);
 
   return (
     <div className="flex w-full flex-col items-center gap-4 border-t pt-4 text-center">
@@ -63,7 +63,7 @@ export const WordleEnd = ({
       />
 
       <Link
-        href={getWordleReportUrl(target)}
+        href={getJyutdleReportUrl(target)}
         className="text-muted-foreground text-xs"
       >
         讀音有錯？話我哋知

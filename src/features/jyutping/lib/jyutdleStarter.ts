@@ -1,8 +1,8 @@
-// High-information everyday starter words for 粵拼Wordle, grouped by syllable
+// High-information everyday starter words for Jyutdle, grouped by syllable
 // length. Always guaranteed never to match today's target.
 
+import type { JyutdleTarget } from './jyutdleSchedule';
 import { getShownCharacter, type ShownCharacters } from './syllables';
-import type { WordleTarget } from './wordleSchedule';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
   3: ['si1', 'go1', 'ce1', 'ji1'],
@@ -14,7 +14,7 @@ export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
 export const pickStarterWord = (
   targetSyllable: string,
   shownCharacters: ShownCharacters,
-): WordleTarget | undefined => {
+): JyutdleTarget | undefined => {
   const length = targetSyllable.length;
   const curated = STARTER_CANDIDATES[length] ?? [];
 

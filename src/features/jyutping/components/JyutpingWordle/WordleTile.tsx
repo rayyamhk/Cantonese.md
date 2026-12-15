@@ -2,11 +2,11 @@ import {
   type TileStatus,
   TONE_GROUP_LABELS,
   type ToneGroup,
-} from '@/features/jyutping/lib/jyutpingWordle';
+} from '@/features/jyutping/lib/jyutdle';
 import {
   describeTileAriaLabel,
   type DigraphPosition,
-} from '@/features/jyutping/lib/wordleCues';
+} from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { wordleStatusColours } from './wordleColours';
 

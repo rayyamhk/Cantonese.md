@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildWordleDictionary } from './jyutpingWordle';
-import { buildSyllableDictionary, type ShownCharacters } from './syllables';
+import { buildJyutdleDictionary } from './jyutdle';
 import {
   getDigraphPositions,
   getDigraphSpans,
   getLivePreview,
   getPreviewCharacter,
-} from './wordleCues';
+} from './jyutdleCues';
+import { buildSyllableDictionary, type ShownCharacters } from './syllables';
 
 const readings = {
   餐: ['caan1'],
@@ -30,7 +30,7 @@ const shownCharacters: ShownCharacters = {
   aat6: null,
 };
 
-const dict = buildWordleDictionary(
+const dict = buildJyutdleDictionary(
   buildSyllableDictionary(readings, shownCharacters),
 );
 

@@ -1,9 +1,6 @@
 import type { MouseEvent } from 'react';
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
-import {
-  type TileStatus,
-  TONE_ANCHORS,
-} from '@/features/jyutping/lib/jyutpingWordle';
+import { type TileStatus, TONE_ANCHORS } from '@/features/jyutping/lib/jyutdle';
 import { cn } from '@/lib/utils';
 import { wordleStatusColours } from './wordleColours';
 

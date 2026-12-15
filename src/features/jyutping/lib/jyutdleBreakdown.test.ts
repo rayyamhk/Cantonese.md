@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addresses } from '@/lib/addresses';
-import {
-  buildWordleDictionary,
-  createWordle,
-  submitGuess,
-} from './jyutpingWordle';
-import { getWordleReportUrl, getWordleShareText } from './wordleBreakdown';
+import { buildJyutdleDictionary, createJyutdle, submitGuess } from './jyutdle';
+import { getJyutdleReportUrl, getJyutdleShareText } from './jyutdleBreakdown';
 
-describe('getWordleShareText and getWordleReportUrl', () => {
-  const dict = buildWordleDictionary({
+describe('getJyutdleShareText and getJyutdleReportUrl', () => {
+  const dict = buildJyutdleDictionary({
     caan1: { shown: '餐', characters: '餐' },
     saan1: { shown: '山', characters: '山' },
     caan4: { shown: '殘', characters: '殘' },
@@ -16,10 +12,10 @@ describe('getWordleShareText and getWordleReportUrl', () => {
 
   it('should format a spoiler-free emoji grid share text', () => {
     const target = { character: '餐', syllable: 'caan1' };
-    const r1 = submitGuess(createWordle(target), 'saan1', dict);
+    const r1 = submitGuess(createJyutdle(target), 'saan1', dict);
     const r2 = submitGuess(r1.state, 'caan1', dict);
 
-    const text = getWordleShareText('2026-12-14', r2.state);
+    const text = getJyutdleShareText('2026-12-14', r2.state);
     expect(text).toBe(
       [
         'Jyutdle | Cantonese.md',
@@ -33,8 +29,8 @@ describe('getWordleShareText and getWordleReportUrl', () => {
     expect(text).not.toContain('caan1');
   });
 
-  it('should create a prefilled error report link for 粵拼Wordle', () => {
-    const url = getWordleReportUrl({ character: '餐', syllable: 'caan1' });
+  it('should create a prefilled error report link for Jyutdle', () => {
+    const url = getJyutdleReportUrl({ character: '餐', syllable: 'caan1' });
     expect(url).toContain('template=jyutping_error.md');
     expect(decodeURIComponent(url)).toContain('出處：Jyutdle');
   });

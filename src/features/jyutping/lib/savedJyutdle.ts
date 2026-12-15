@@ -1,17 +1,17 @@
-// Today's 粵拼Wordle board (in-progress guesses and finished outcome), kept in
+// Today's Jyutdle board (in-progress guesses and finished outcome), kept in
 // the reader's browser only. Zero-migration design: anything that cannot be
 // read, or that belongs to another day or a replaced target, resets cleanly.
 
 import { createKeptValue } from '@/lib/keptValue';
 import {
-  createWordle,
+  createJyutdle,
+  type JyutdleDictionary,
+  type JyutdleState,
   submitGuess,
-  type WordleDictionary,
-  type WordleState,
-} from './jyutpingWordle';
-import { formatTarget, type WordleTarget } from './wordleSchedule';
+} from './jyutdle';
+import { formatTarget, type JyutdleTarget } from './jyutdleSchedule';
 
-const kept = createKeptValue('jyutping-wordle:daily');
+const kept = createKeptValue('jyutdle:daily');
 
 type Saved = {
   day: string;
@@ -29,7 +29,7 @@ const isSaved = (value: unknown): value is Saved => {
   );
 };
 
-export const saveWordle = (day: string, state: WordleState) => {
+export const saveJyutdle = (day: string, state: JyutdleState) => {
   const payload: Saved = {
     day,
     target: formatTarget(state.target),
@@ -38,7 +38,7 @@ export const saveWordle = (day: string, state: WordleState) => {
   kept.write(JSON.stringify(payload));
 };
 
-export const clearSavedWordle = () => {
+export const clearSavedJyutdle = () => {
   kept.remove();
 };
 
@@ -53,17 +53,17 @@ const readSaved = () => {
 
 // Replays today's saved guesses through the rules, or returns undefined if none
 // match today's day and target.
-export const getSavedWordle = (
+export const getSavedJyutdle = (
   day: string,
-  target: WordleTarget,
-  dictionary: WordleDictionary,
-): WordleState | undefined => {
+  target: JyutdleTarget,
+  dictionary: JyutdleDictionary,
+): JyutdleState | undefined => {
   const saved = readSaved();
   if (!saved || saved.day !== day || saved.target !== formatTarget(target)) {
     return undefined;
   }
 
-  let state = createWordle(target);
+  let state = createJyutdle(target);
   for (const guess of saved.guesses) {
     const result = submitGuess(state, guess, dictionary);
     if (!result.accepted) {

@@ -7,9 +7,9 @@ import {
   findMistakenForms,
   type Mistake,
 } from '@/features/jyutping/lib/commonMistakes';
-import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
+import { buildJyutdleDictionary } from '@/features/jyutping/lib/jyutdle';
+import { explainJyutdleSubmitRejection } from '@/features/jyutping/lib/jyutdleNudges';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import { explainWordleSubmitRejection } from '@/features/jyutping/lib/wordleNudges';
 
 const syllables = JSON.parse(
   fs.readFileSync(
@@ -18,12 +18,17 @@ const syllables = JSON.parse(
   ),
 ) as SyllableDictionary;
 
-const dict = buildWordleDictionary(syllables);
+const dict = buildJyutdleDictionary(syllables);
 
 describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', () => {
   it('should name every possible right letter for chaan1 and give the same advice without tone', () => {
-    const withTone = explainWordleSubmitRejection('invalid', 'chaan1', 6, dict);
-    const withoutTone = explainWordleSubmitRejection(
+    const withTone = explainJyutdleSubmitRejection(
+      'invalid',
+      'chaan1',
+      6,
+      dict,
+    );
+    const withoutTone = explainJyutdleSubmitRejection(
       'missingTone',
       'chaan',
       6,
@@ -36,13 +41,13 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
 
   it('should not depend on the order of keys in syllables.json', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
-    const reversedDict = buildWordleDictionary(reversed);
+    const reversedDict = buildJyutdleDictionary(reversed);
 
     for (const typed of ['chaan1', 'tsou2', 'chan1', 'cheung4', 'cha4']) {
       expect(
-        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+        explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
       ).toBe(
-        explainWordleSubmitRejection(
+        explainJyutdleSubmitRejection(
           'invalid',
           typed,
           typed.length,
@@ -61,7 +66,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
     'should give a targeted hint for two-mistake Hong Kong spelling %s',
     (typed, expected) => {
       expect(
-        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+        explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
       ).toBe(expected);
     },
   );
@@ -73,7 +78,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
     ['bat4', '收 p、t、k，通常係 1、3、6 聲。'],
   ])('should keep accurate existing hints for %s', (typed, expected) => {
     expect(
-      explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+      explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
     ).toBe(expected);
   });
 
@@ -87,7 +92,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
     'should choose a mistake that fits the typed tone for %s',
     (typed, expected) => {
       expect(
-        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+        explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
       ).toBe(expected);
     },
   );
@@ -140,7 +145,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
 
     const wrong: string[] = [];
     for (const [form, mistakes] of byForm) {
-      const hint = explainWordleSubmitRejection(
+      const hint = explainJyutdleSubmitRejection(
         'invalid',
         form,
         form.length,
@@ -157,18 +162,18 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
 
   it('should keep hints without a tone unchanged and independent of readings order', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
-    const reversedDict = buildWordleDictionary(reversed);
+    const reversedDict = buildJyutdleDictionary(reversed);
 
     // Without a tone, jaan has no tone to disambiguate z -> j vs a -> aa
-    expect(explainWordleSubmitRejection('missingTone', 'jaan', 5, dict)).toBe(
+    expect(explainJyutdleSubmitRejection('missingTone', 'jaan', 5, dict)).toBe(
       '英文 j 嗰個音，粵拼寫 z。 記得最後加聲調（1–6）。',
     );
 
     for (const typed of ['jaan4', 'jaat1', 'ju4', 'sut3', 'lun4']) {
       expect(
-        explainWordleSubmitRejection('invalid', typed, typed.length, dict),
+        explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
       ).toBe(
-        explainWordleSubmitRejection(
+        explainJyutdleSubmitRejection(
           'invalid',
           typed,
           typed.length,
@@ -179,7 +184,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
   });
 
   it('should not leave a stray hyphen in missing-stop or multi-letter hints such as bu1', () => {
-    expect(explainWordleSubmitRejection('invalid', 'bu1', 3, dict)).toBe(
+    expect(explainJyutdleSubmitRejection('invalid', 'bu1', 3, dict)).toBe(
       '收尾有個短促嘅 k 或者 t，要寫埋。',
     );
 
@@ -190,7 +195,7 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
         if (dict.byLetters.has(letters)) {
           continue;
         }
-        const hint = explainWordleSubmitRejection(
+        const hint = explainJyutdleSubmitRejection(
           'invalid',
           form,
           form.length,

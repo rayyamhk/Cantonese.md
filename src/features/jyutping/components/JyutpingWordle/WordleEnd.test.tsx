@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import {
-  buildWordleDictionary,
-  createWordle,
+  buildJyutdleDictionary,
+  createJyutdle,
   submitGuess,
-} from '@/features/jyutping/lib/jyutpingWordle';
+} from '@/features/jyutping/lib/jyutdle';
 import { render, screen } from '@/testing/test-utils';
 import { WordleEnd } from './WordleEnd';
 
 describe('WordleEnd', () => {
   it('should render win heading, answer parts, share button, and report link', async () => {
-    const dict = buildWordleDictionary({
+    const dict = buildJyutdleDictionary({
       saan1: { shown: '山', characters: '山' },
     });
     const target = { character: '山', syllable: 'saan1' };
-    const won = submitGuess(createWordle(target), 'saan1', dict).state;
+    const won = submitGuess(createJyutdle(target), 'saan1', dict).state;
     const onAnnounce = vi.fn();
     const user = userEvent.setup();
 

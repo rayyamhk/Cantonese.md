@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendKey,
-  buildWordleDictionary,
-  createWordle,
+  buildJyutdleDictionary,
+  createJyutdle,
   evaluateGuess,
   getKeyboardStatuses,
   getToneGroup,
   submitGuess,
-} from './jyutpingWordle';
+} from './jyutdle';
 import { buildSyllableDictionary } from './syllables';
 
 const sampleReadings = {
@@ -27,9 +27,9 @@ const sampleReadings = {
   班: ['baan1'],
 };
 
-describe('buildWordleDictionary', () => {
+describe('buildJyutdleDictionary', () => {
   it('should collect valid syllables, sort CJK Basic chars first, and group tones by letters', () => {
-    const dict = buildWordleDictionary(
+    const dict = buildJyutdleDictionary(
       buildSyllableDictionary(sampleReadings, {}),
     );
 
@@ -94,13 +94,13 @@ describe('evaluateGuess', () => {
 });
 
 describe('submitGuess and keyboard statuses', () => {
-  const dict = buildWordleDictionary(
+  const dict = buildJyutdleDictionary(
     buildSyllableDictionary(sampleReadings, {}),
   );
   const target = { character: '餐', syllable: 'caan1' };
 
   it('should reject incomplete, missing tone, invalid, and duplicate guesses', () => {
-    const initial = createWordle(target);
+    const initial = createJyutdle(target);
 
     expect(submitGuess(initial, 'ca', dict)).toMatchObject({
       accepted: false,
@@ -124,13 +124,13 @@ describe('submitGuess and keyboard statuses', () => {
   });
 
   it('should win on exact target syllable and lose after 6 wrong guesses', () => {
-    const initial = createWordle(target);
+    const initial = createJyutdle(target);
     const won = submitGuess(initial, 'caan1', dict);
     expect(won.accepted).toBe(true);
     expect(won.state.status).toBe('won');
 
     // Also test losing after 6 valid distinct wrong guesses
-    const extraDict = buildWordleDictionary(
+    const extraDict = buildJyutdleDictionary(
       buildSyllableDictionary(
         {
           ...sampleReadings,
@@ -145,7 +145,7 @@ describe('submitGuess and keyboard statuses', () => {
         {},
       ),
     );
-    let state = createWordle(target);
+    let state = createJyutdle(target);
     for (const g of ['saan1', 'saan2', 'saan3', 'caan2', 'caan4', 'caan6']) {
       const res = submitGuess(state, g, extraDict);
       expect(res.accepted).toBe(true);
@@ -159,7 +159,7 @@ describe('submitGuess and keyboard statuses', () => {
   });
 
   it('should upgrade keyboard statuses and grey out the eliminated tone group', () => {
-    const initial = createWordle(target);
+    const initial = createJyutdle(target);
     const r1 = submitGuess(initial, 'saan1', dict);
     const r2 = submitGuess(r1.state, 'caan4', dict);
     const r3 = submitGuess(r2.state, 'caan2', dict);
@@ -177,12 +177,12 @@ describe('submitGuess and keyboard statuses', () => {
     expect(statuses['3']).toBeUndefined();
 
     // Grey tone eliminates its own group (e.g. guessing yin 2 against yang target)
-    const yangDict = buildWordleDictionary({
+    const yangDict = buildJyutdleDictionary({
       waa2: { shown: '話', characters: '話' },
       waa4: { shown: '華', characters: '華' },
       waa6: { shown: '話', characters: '話' },
     });
-    const yangStart = createWordle({ character: '話', syllable: 'waa6' });
+    const yangStart = createJyutdle({ character: '話', syllable: 'waa6' });
     const afterYinMiss = submitGuess(yangStart, 'waa2', yangDict);
     expect(getKeyboardStatuses(afterYinMiss.state.guesses)).toMatchObject({
       '1': 'absent',

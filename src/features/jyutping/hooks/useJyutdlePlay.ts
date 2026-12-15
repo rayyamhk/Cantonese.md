@@ -3,27 +3,27 @@ import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import {
   appendKey,
   getKeyboardStatuses,
+  type JyutdleDictionary,
+  type JyutdleState,
   submitGuess,
-  type WordleDictionary,
-  type WordleState,
-} from '@/features/jyutping/lib/jyutpingWordle';
+} from '@/features/jyutping/lib/jyutdle';
 import {
   describeGuessAnnouncement,
   getDigraphPositions,
   getLivePreview,
-} from '@/features/jyutping/lib/wordleCues';
+} from '@/features/jyutping/lib/jyutdleCues';
 import {
-  explainWordleInputRejection,
-  explainWordleSubmitRejection,
-  WORDLE_IME_NUDGE,
-} from '@/features/jyutping/lib/wordleNudges';
-import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
+  explainJyutdleInputRejection,
+  explainJyutdleSubmitRejection,
+  JYUTDLE_IME_NUDGE,
+} from '@/features/jyutping/lib/jyutdleNudges';
+import { pickStarterWord } from '@/features/jyutping/lib/jyutdleStarter';
 
 // Where focus moves when a day starts from 展開新一日 or when a game ends
-export type WordleFocusTarget = 'board' | 'end';
+export type JyutdleFocusTarget = 'board' | 'end';
 
 type PlayState = {
-  state: WordleState;
+  state: JyutdleState;
   draft: string;
   message: string;
   shakeCount: number;
@@ -32,20 +32,20 @@ type PlayState = {
 // What a move changes. The game state and draft stay as they are unless given,
 // while any previous refusal message clears unless the move sets a new one.
 type Move = {
-  state?: WordleState;
+  state?: JyutdleState;
   draft?: string;
   message?: string;
   shake?: boolean;
   announcement: string; // For a screen reader to say
-  focus?: WordleFocusTarget; // Stays where it is if omitted
+  focus?: JyutdleFocusTarget; // Stays where it is if omitted
 };
 
-type WordlePlayOptions = {
-  initialState: WordleState;
-  dictionary: WordleDictionary;
+type JyutdlePlayOptions = {
+  initialState: JyutdleState;
+  dictionary: JyutdleDictionary;
   isFocused: boolean; // Whether the board takes focus as it opens
-  onFocus: (target: WordleFocusTarget) => void;
-  onStateChange: (state: WordleState) => void;
+  onFocus: (target: JyutdleFocusTarget) => void;
+  onStateChange: (state: JyutdleState) => void;
   onAnnounce: (message: string) => void;
 };
 
@@ -85,16 +85,16 @@ const isImeKey = (event: KeyboardEvent) =>
   event.key === 'Process' ||
   (event.isComposing && !NON_CHARACTER_KEYS.has(event.key));
 
-// One day of 粵拼Wordle as the reader plays it: guesses, draft, refusals,
+// One day of Jyutdle as the reader plays it: guesses, draft, refusals,
 // announcements, physical keyboard input, and focus targets.
-export const useWordlePlay = ({
+export const useJyutdlePlay = ({
   initialState,
   dictionary,
   isFocused,
   onFocus,
   onStateChange,
   onAnnounce,
-}: WordlePlayOptions) => {
+}: JyutdlePlayOptions) => {
   const [play, setPlay] = useState<PlayState>({
     state: initialState,
     draft: '',
@@ -102,7 +102,7 @@ export const useWordlePlay = ({
     shakeCount: 0,
   });
   const wasOver = initialState.status !== 'playing';
-  const requestFocus = useFocusRequest<WordleFocusTarget>(
+  const requestFocus = useFocusRequest<JyutdleFocusTarget>(
     isFocused ? (wasOver ? 'end' : 'board') : null,
     onFocus,
   );
@@ -156,7 +156,7 @@ export const useWordlePlay = ({
       applyMove({ draft: result.draft, announcement: '' });
     } else {
       refuse(
-        explainWordleInputRejection(result.reason, key, draft, letterSlots),
+        explainJyutdleInputRejection(result.reason, key, draft, letterSlots),
       );
     }
   };
@@ -175,7 +175,7 @@ export const useWordlePlay = ({
     const result = submitGuess(state, draft, dictionary);
     if (!result.accepted) {
       refuse(
-        explainWordleSubmitRejection(
+        explainJyutdleSubmitRejection(
           result.reason,
           draft,
           targetLength,
@@ -232,7 +232,7 @@ export const useWordlePlay = ({
     if (isImeKey(event)) {
       event.preventDefault();
       onFocus('board');
-      refuse(WORDLE_IME_NUDGE);
+      refuse(JYUTDLE_IME_NUDGE);
       return;
     }
 

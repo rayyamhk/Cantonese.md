@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import { useWordlePlay } from '@/features/jyutping/hooks/useWordlePlay';
+import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
 import {
-  WORDLE_MAX_GUESSES,
-  type WordleDictionary,
-  type WordleState,
-} from '@/features/jyutping/lib/jyutpingWordle';
-import { getDigraphPositions } from '@/features/jyutping/lib/wordleCues';
+  JYUTDLE_MAX_GUESSES,
+  type JyutdleDictionary,
+  type JyutdleState,
+} from '@/features/jyutping/lib/jyutdle';
+import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { DevBar } from '../DevBar';
 import { WordleEnd } from './WordleEnd';
@@ -19,10 +19,10 @@ import { getBoardTileSize, WordleTile } from './WordleTile';
 
 type WordleBoardProps = {
   day: string;
-  initialState: WordleState;
-  dictionary: WordleDictionary;
+  initialState: JyutdleState;
+  dictionary: JyutdleDictionary;
   isFocused?: boolean;
-  onStateChange: (state: WordleState) => void;
+  onStateChange: (state: JyutdleState) => void;
   onAnnounce: (message: string) => void;
   onNewDay: () => void;
   onReplay: () => void; // Development only: clears saved board and restarts
@@ -58,7 +58,7 @@ export const WordleBoard = ({
     backspace,
     submit,
     fillStarter,
-  } = useWordlePlay({
+  } = useJyutdlePlay({
     initialState,
     dictionary,
     isFocused,
@@ -74,7 +74,7 @@ export const WordleBoard = ({
   });
 
   const tileSize = getBoardTileSize(targetLength);
-  const rows = Array.from({ length: WORDLE_MAX_GUESSES }, (_, rowIndex) => {
+  const rows = Array.from({ length: JYUTDLE_MAX_GUESSES }, (_, rowIndex) => {
     const submitted = state.guesses[rowIndex];
     const isActive = !isOver && rowIndex === state.guesses.length;
     return { rowIndex, submitted, isActive };

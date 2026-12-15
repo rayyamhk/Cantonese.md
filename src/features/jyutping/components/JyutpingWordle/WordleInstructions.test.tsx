@@ -36,7 +36,7 @@ describe('WordleInstructions', () => {
   });
 
   it('should stay closed on repeat visits and reopen from 點樣玩', async () => {
-    localStorage.setItem('jyutping-wordle:instructions-seen', '1');
+    localStorage.setItem('jyutdle:instructions-seen', '1');
     const user = userEvent.setup();
     render(<WordleInstructions />);
 

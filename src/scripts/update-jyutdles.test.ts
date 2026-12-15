@@ -5,11 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import {
   buildSyllableDictionary,
   type ShownCharacters,
 } from '@/features/jyutping/lib/syllables';
-import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import {
   findJyutdleScheduleProblems,
   getJyutdleRunningLow,
@@ -45,7 +45,7 @@ describe('pickJyutdleTarget', () => {
   });
 
   it('should fall back to another eligible length when preferred length is exhausted', () => {
-    const schedule: WordleSchedule = { '2026-12-07': '詩 si1' };
+    const schedule: JyutdleSchedule = { '2026-12-07': '詩 si1' };
     expect(pickJyutdleTarget(schedule, '2026-12-14', eligible, () => 0)).toBe(
       '早 zou2',
     );
@@ -57,7 +57,7 @@ describe('pickJyutdleTarget', () => {
       { character: '好', syllable: 'hou3' },
       { character: '早', syllable: 'zou2' },
     ];
-    const schedule: WordleSchedule = { '2026-12-10': '好 hou2' };
+    const schedule: JyutdleSchedule = { '2026-12-10': '好 hou2' };
 
     expect(pickJyutdleTarget(schedule, '2026-12-15', sameChar, () => 0)).toBe(
       '早 zou2',
@@ -138,7 +138,7 @@ describe('refreshJyutdleSchedule and main', () => {
     const { shownCharacters, readings } = makeShownAndReadings(400);
     const todayChar = Object.values(shownCharacters)[0]!;
     const todaySyl = Object.keys(shownCharacters)[0]!;
-    const existing: WordleSchedule = {
+    const existing: JyutdleSchedule = {
       '2026-12-14': `${todayChar} ${todaySyl}`,
     };
 
@@ -178,7 +178,7 @@ describe('refreshJyutdleSchedule and main', () => {
     expect(exitCode).toBe(0);
     const written = JSON.parse(
       fs.readFileSync(outputPath, 'utf8'),
-    ) as WordleSchedule;
+    ) as JyutdleSchedule;
     expect(Object.keys(written)).toHaveLength(365);
     expect(findJyutdleScheduleProblems(written, readings)).toEqual([]);
   });

@@ -1,14 +1,14 @@
-// Spoiler-free share text and error-report link for 粵拼Wordle.
+// Spoiler-free share text and error-report link for Jyutdle.
 
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
 import { describeDate } from './dailySchedule';
 import {
+  JYUTDLE_MAX_GUESSES,
+  type JyutdleState,
   type TileStatus,
-  WORDLE_MAX_GUESSES,
-  type WordleState,
-} from './jyutpingWordle';
-import type { WordleTarget } from './wordleSchedule';
+} from './jyutdle';
+import type { JyutdleTarget } from './jyutdleSchedule';
 
 const SHARE_SQUARES: Record<TileStatus, string> = {
   correct: '🟩',
@@ -16,11 +16,11 @@ const SHARE_SQUARES: Record<TileStatus, string> = {
   absent: '⬜',
 };
 
-export const getWordleShareText = (day: string, state: WordleState) => {
+export const getJyutdleShareText = (day: string, state: JyutdleState) => {
   const score =
     state.status === 'won'
-      ? `${state.guesses.length}/${WORDLE_MAX_GUESSES}`
-      : `X/${WORDLE_MAX_GUESSES}`;
+      ? `${state.guesses.length}/${JYUTDLE_MAX_GUESSES}`
+      : `X/${JYUTDLE_MAX_GUESSES}`;
   const grid = state.guesses.map(({ tiles }) =>
     tiles.map(({ status }) => SHARE_SQUARES[status]).join(''),
   );
@@ -33,7 +33,7 @@ export const getWordleShareText = (day: string, state: WordleState) => {
   ].join('\n');
 };
 
-export const getWordleReportUrl = (target: WordleTarget) =>
+export const getJyutdleReportUrl = (target: JyutdleTarget) =>
   githubAddresses.newIssue({
     template: 'jyutping_error.md',
     title: `粵拼錯誤：${target.character} ${target.syllable}`,
