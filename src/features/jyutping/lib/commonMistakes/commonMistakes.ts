@@ -9,7 +9,7 @@
 
 import { joinParts, type Parts, splitSyllable } from '../syllableParts';
 import {
-  isStoppedToneParts,
+  isWrongStoppedCodaTone,
   nonJyutpingLetterRules,
   STOPPED_CODA,
   STOPPED_TONES,
@@ -17,17 +17,18 @@ import {
 } from './nonJyutping';
 import {
   isSyllabic,
-  type Mistake,
-  type MistakeKind,
-  type MistakenForm,
-  type Rule,
-  type RulePart,
   swapEnding,
   swapInFinal,
   swapInitial,
-  TONE_EXAMPLES,
-  type Wrong,
   wrongTonesMatching,
+} from './ruleHelpers';
+import type {
+  Mistake,
+  MistakeKind,
+  MistakenForm,
+  Rule,
+  RulePart,
+  Wrong,
 } from './types';
 
 const saidAs = (from: string, to: string) => `好多人將 ${from} 讀成 ${to}。`;
@@ -298,6 +299,16 @@ const targetLetterRules: readonly Rule[] = [
   },
 ];
 
+// Each tone with a character that everyone knows, all read si
+const TONE_EXAMPLES: Readonly<Record<string, string>> = {
+  1: '詩',
+  2: '史',
+  3: '試',
+  4: '時',
+  5: '市',
+  6: '事',
+};
+
 // Tone rules partition the 5 wrong tones of every syllable:
 // stopped-coda violation > close tone pair > any other wrong tone.
 const toneRules: readonly Rule[] = [
@@ -309,7 +320,8 @@ const toneRules: readonly Rule[] = [
       wrongTonesMatching(
         right,
         (parts, to) =>
-          !isStoppedToneParts(parts, to) && isCloseToneParts(parts, to),
+          !isWrongStoppedCodaTone(parts.final, to, [parts.tone]) &&
+          isCloseToneParts(parts, to),
       ),
     explain: (from, to) => findCloseTones(from, to)!.explanation,
   },
@@ -320,7 +332,8 @@ const toneRules: readonly Rule[] = [
       wrongTonesMatching(
         right,
         (parts, to) =>
-          !isStoppedToneParts(parts, to) && !isCloseToneParts(parts, to),
+          !isWrongStoppedCodaTone(parts.final, to, [parts.tone]) &&
+          !isCloseToneParts(parts, to),
       ),
     explain: (from) => `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`,
   },

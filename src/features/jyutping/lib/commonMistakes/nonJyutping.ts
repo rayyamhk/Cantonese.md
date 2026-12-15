@@ -4,15 +4,15 @@
 // directly on typed letters without knowing any target or inverting a
 // dictionary).
 
-import { type Parts, splitSyllable } from '../syllableParts';
+import { splitSyllable } from '../syllableParts';
 import {
   isSyllabic,
-  type Rule,
   swapEnding,
   swapInFinal,
   swapInitial,
   wrongTonesMatching,
-} from './types';
+} from './ruleHelpers';
+import type { Rule } from './types';
 
 type SchemeRule = Rule & {
   // Runs on raw lowercase letters before splitting a legal Jyutping initial
@@ -25,17 +25,11 @@ type SchemeRule = Rule & {
 const notInJyutping = (from: string, to: string) =>
   `粵拼冇 ${to}，寫 ${from}。`;
 
-// Initials spelt with letters outside Jyutping, longest prefix first for direct
-// matching so tsz beats ts and ch beats c.
-const NON_JYUTPING_INITIALS: Record<string, readonly string[]> = {
-  z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
-  c: ['ch', 'ts', 'q', 'tsz'],
-  s: ['sh', 'x'],
-};
-
-const nonJyutpingInitialPrefixes = (() => {
+const groupWrongSpellings = (
+  entries: ReadonlyArray<readonly [string, readonly string[]]>,
+): Map<string, string> => {
   const byWrong = new Map<string, Set<string>>();
-  for (const [from, wrongs] of Object.entries(NON_JYUTPING_INITIALS)) {
+  for (const [from, wrongs] of entries) {
     for (const to of wrongs) {
       let set = byWrong.get(to);
       if (!set) {
@@ -45,13 +39,27 @@ const nonJyutpingInitialPrefixes = (() => {
       set.add(from);
     }
   }
-  return [...byWrong.entries()]
-    .map(([to, fromSet]) => ({
+  return new Map(
+    [...byWrong.entries()].map(([to, fromSet]) => [
       to,
-      explanation: notInJyutping([...fromSet].sort().join(' 或者 '), to),
-    }))
-    .sort((a, b) => b.to.length - a.to.length);
-})();
+      notInJyutping([...fromSet].sort().join(' 或者 '), to),
+    ]),
+  );
+};
+
+// Initials spelt with letters outside Jyutping.
+const NON_JYUTPING_INITIALS: Record<string, readonly string[]> = {
+  z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
+  c: ['ch', 'ts', 'q', 'tsz'],
+  s: ['sh', 'x'],
+};
+
+// Longest prefix first for direct matching so tsz beats ts.
+const nonJyutpingInitialPrefixes = [
+  ...groupWrongSpellings(Object.entries(NON_JYUTPING_INITIALS)).entries(),
+]
+  .map(([to, explanation]) => ({ to, explanation }))
+  .sort((a, b) => b.to.length - a.to.length);
 
 const GW_KW_U_INITIALS: Record<string, readonly string[]> = {
   gw: ['gu', 'ku', 'qu'],
@@ -60,13 +68,13 @@ const GW_KW_U_INITIALS: Record<string, readonly string[]> = {
 const GW_KW_U_PATTERN = /^(?:(?:gu|ku)(?:[ao]|e(?![nt]$)|i.)|qu[aeiou])/;
 const GW_KW_BEFORE_U_FINALS = new Set(['u', 'ui', 'un', 'ut']);
 
-const BARE_AA_WRONGS = new Set(['a', 'ah', 'ar']);
-const EO_BEFORE_INT_WRONGS = ['oe', 'eu'] as const;
-const OE_WRONGS = new Set(['eo', 'eu']);
-const YU_WRONGS = ['ue', 'y', 'yue'] as const;
+const BARE_AA_WRONGS: readonly string[] = ['a', 'ah', 'ar'];
+const EO_BEFORE_INT_WRONGS: readonly string[] = ['oe', 'eu'];
+const OE_WRONGS: readonly string[] = ['eo', 'eu'];
+const YU_WRONGS: readonly string[] = ['ue', 'y', 'yue'];
 const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
-const JYU_WRONGS = ['yu', 'jy', 'y', 'yue'] as const;
-const S_I_WRONGS = new Set(['ze', 'z']);
+const JYU_WRONGS: readonly string[] = ['yu', 'jy', 'y', 'yue'];
+const S_I_WRONGS: readonly string[] = ['ze', 'z'];
 
 // Exact final → non-Jyutping spellings (e.g. ou → ow, oh).
 const EXACT_NON_JYUTPING_FINALS: ReadonlyArray<
@@ -94,27 +102,9 @@ const EXACT_NON_JYUTPING_FINALS: ReadonlyArray<
   ['o', ['uo']],
 ];
 
-const exactNonJyutpingFinals = (() => {
-  const byWrong = new Map<string, Set<string>>();
-  for (const [from, wrongs] of EXACT_NON_JYUTPING_FINALS) {
-    for (const to of wrongs) {
-      let set = byWrong.get(to);
-      if (!set) {
-        set = new Set();
-        byWrong.set(to, set);
-      }
-      set.add(from);
-    }
-  }
-  return new Map(
-    [...byWrong.entries()].map(([to, fromSet]) => [
-      to,
-      notInJyutping([...fromSet].sort().join(' 或者 '), to),
-    ]),
-  );
-})();
+const exactNonJyutpingFinals = groupWrongSpellings(EXACT_NON_JYUTPING_FINALS);
 
-const SYLLABIC_M_WRONGS = new Set(['mm', 'hm']);
+const SYLLABIC_M_WRONGS: readonly string[] = ['mm', 'hm'];
 const OO_PATTERN = /^oo(?:[intk]|ng)?$/;
 
 const STOPPED_CODA_WRONGS: ReadonlyArray<readonly [string, string]> = [
@@ -130,10 +120,14 @@ export const STOPPED_CODA = /[ptk]$/;
 export const STOPPED_TONES = new Set(['1', '3', '6']);
 const STOPPED_TONE_EXPLANATION = '收 p、t、k，通常係 1、3、6 聲。';
 
-export const isStoppedToneParts = (right: Parts, to: string) =>
-  STOPPED_CODA.test(right.final) &&
-  STOPPED_TONES.has(right.tone) &&
-  !STOPPED_TONES.has(to);
+export const isWrongStoppedCodaTone = (
+  letters: string,
+  tone: string,
+  validTones: readonly string[],
+): boolean =>
+  STOPPED_CODA.test(letters) &&
+  !STOPPED_TONES.has(tone) &&
+  validTones.some((t) => STOPPED_TONES.has(t));
 
 export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
@@ -188,10 +182,10 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^aa$/, [...BARE_AA_WRONGS]),
+    makeWrong: swapInFinal(/^aa$/, BARE_AA_WRONGS),
     explain: () => '後面冇韻尾，一定寫 aa。',
     diagnoseParts: (_, final) =>
-      BARE_AA_WRONGS.has(final) ? '後面冇韻尾，一定寫 aa。' : undefined,
+      BARE_AA_WRONGS.includes(final) ? '後面冇韻尾，一定寫 aa。' : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -206,7 +200,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^oe(?=ng|k)/, [...OE_WRONGS]),
+    makeWrong: swapInFinal(/^oe(?=ng|k)/, OE_WRONGS),
     explain: () => 'ng、k 前面寫 oe。',
     diagnoseParts: (_, final) =>
       /^(?:eo|eu)(?:ng|k)$/.test(final) ? 'ng、k 前面寫 oe。' : undefined,
@@ -214,10 +208,10 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^oe$/, [...OE_WRONGS]),
+    makeWrong: swapInFinal(/^oe$/, OE_WRONGS),
     explain: () => '後面冇韻尾，寫 oe。',
     diagnoseParts: (_, final) =>
-      OE_WRONGS.has(final) ? '後面冇韻尾，寫 oe。' : undefined,
+      OE_WRONGS.includes(final) ? '後面冇韻尾，寫 oe。' : undefined,
   },
   {
     kind: 'nonJyutping',
@@ -272,7 +266,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
       )(right),
     explain: () => '「詩」嗰個音，寫 i。',
     diagnoseParts: (initial, final) =>
-      initial === 's' && S_I_WRONGS.has(final)
+      initial === 's' && S_I_WRONGS.includes(final)
         ? '「詩」嗰個音，寫 i。'
         : undefined,
   },
@@ -287,7 +281,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
       ),
       ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
       ...(isSyllabic(right) && right.final === 'm'
-        ? [...SYLLABIC_M_WRONGS].map((to) => ({
+        ? SYLLABIC_M_WRONGS.map((to) => ({
             parts: { final: to },
             from: 'm',
             to,
@@ -296,7 +290,9 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     ],
     explain: notInJyutping,
     diagnoseRaw: (letters) =>
-      SYLLABIC_M_WRONGS.has(letters) ? notInJyutping('m', letters) : undefined,
+      SYLLABIC_M_WRONGS.includes(letters)
+        ? notInJyutping('m', letters)
+        : undefined,
     diagnoseParts: (_, final) =>
       exactNonJyutpingFinals.get(final) ??
       (OO_PATTERN.test(final) ? notInJyutping('u', 'oo') : undefined),
@@ -325,7 +321,10 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
 export const stoppedCodaToneRule: Rule = {
   kind: 'nonJyutping',
   part: 'tone',
-  makeWrong: (right) => wrongTonesMatching(right, isStoppedToneParts),
+  makeWrong: (right) =>
+    wrongTonesMatching(right, (parts, to) =>
+      isWrongStoppedCodaTone(parts.final, to, [parts.tone]),
+    ),
   explain: () => STOPPED_TONE_EXPLANATION,
 };
 
@@ -362,16 +361,10 @@ export const explainStoppedCodaTone = (
   letters: string,
   tone: string,
   validTones: readonly string[],
-): string | undefined => {
-  if (
-    STOPPED_CODA.test(letters) &&
-    !STOPPED_TONES.has(tone) &&
-    validTones.some((t) => STOPPED_TONES.has(t))
-  ) {
-    return STOPPED_TONE_EXPLANATION;
-  }
-  return undefined;
-};
+): string | undefined =>
+  isWrongStoppedCodaTone(letters, tone, validTones)
+    ? STOPPED_TONE_EXPLANATION
+    : undefined;
 
 // Diagnoses a typed toneless letter string directly against the shared LSHK
 // Jyutping scheme rules. Returns undefined for legal Jyutping and for
