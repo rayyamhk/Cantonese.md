@@ -158,7 +158,7 @@ describe('submitGuess and keyboard statuses', () => {
     });
   });
 
-  it('should upgrade keyboard statuses only for keys actually guessed', () => {
+  it('should upgrade keyboard statuses and grey out the eliminated tone group', () => {
     const initial = createWordle(target);
     const r1 = submitGuess(initial, 'saan1', dict);
     const r2 = submitGuess(r1.state, 'caan4', dict);
@@ -170,9 +170,49 @@ describe('submitGuess and keyboard statuses', () => {
     expect(statuses['4']).toBe('absent');
     expect(statuses['2']).toBe('present');
     expect(statuses['1']).toBe('correct');
-    // Untried tones in the eliminated yang group stay undefined
-    expect(statuses['5']).toBeUndefined();
-    expect(statuses['6']).toBeUndefined();
+    // Untried tones in the eliminated yang group are marked absent
+    expect(statuses['5']).toBe('absent');
+    expect(statuses['6']).toBe('absent');
+    // Untried tone 3 in the active yin group stays undefined
+    expect(statuses['3']).toBeUndefined();
+
+    // Grey tone eliminates its own group (e.g. guessing yin 2 against yang target)
+    const yangDict = buildWordleDictionary({
+      waa2: { shown: '話', characters: '話' },
+      waa4: { shown: '華', characters: '華' },
+      waa6: { shown: '話', characters: '話' },
+    });
+    const yangStart = createWordle({ character: '話', syllable: 'waa6' });
+    const afterYinMiss = submitGuess(yangStart, 'waa2', yangDict);
+    expect(getKeyboardStatuses(afterYinMiss.state.guesses)).toMatchObject({
+      '1': 'absent',
+      '2': 'absent',
+      '3': 'absent',
+    });
+    expect(
+      getKeyboardStatuses(afterYinMiss.state.guesses)['4'],
+    ).toBeUndefined();
+    expect(
+      getKeyboardStatuses(afterYinMiss.state.guesses)['5'],
+    ).toBeUndefined();
+    expect(
+      getKeyboardStatuses(afterYinMiss.state.guesses)['6'],
+    ).toBeUndefined();
+
+    // Yellow tone eliminates the opposite group (guessing yang 4 against yang 6)
+    const afterYangNear = submitGuess(yangStart, 'waa4', yangDict);
+    expect(getKeyboardStatuses(afterYangNear.state.guesses)).toMatchObject({
+      '1': 'absent',
+      '2': 'absent',
+      '3': 'absent',
+      '4': 'present',
+    });
+    expect(
+      getKeyboardStatuses(afterYangNear.state.guesses)['5'],
+    ).toBeUndefined();
+    expect(
+      getKeyboardStatuses(afterYangNear.state.guesses)['6'],
+    ).toBeUndefined();
   });
 });
 

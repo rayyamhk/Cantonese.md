@@ -262,17 +262,34 @@ const STATUS_PRIORITY: Record<TileStatus, number> = {
   correct: 3,
 };
 
-// Keyboard colors: only keys actually guessed get a status, upgrading
-// absent → present → correct. Untried tones are never auto-dimmed.
+const TONES_BY_GROUP: Record<ToneGroup, readonly string[]> = {
+  yin: ['1', '2', '3'],
+  yang: ['4', '5', '6'],
+};
+
+const oppositeToneGroup = (group: ToneGroup): ToneGroup =>
+  group === 'yin' ? 'yang' : 'yin';
+
+// Keyboard colors: letter keys upgrade absent → present → correct as guessed.
+// Once any guess reveals the target's Yin/Yang register, every tone in the
+// eliminated group is marked absent (while remaining clickable).
 export const getKeyboardStatuses = (
   guesses: WordleGuess[],
 ): Record<string, TileStatus> => {
   const map: Record<string, TileStatus> = {};
   for (const { tiles } of guesses) {
-    for (const { char, status } of tiles) {
+    for (const { char, status, isTone, toneGroup } of tiles) {
       const prev = map[char];
       if (!prev || STATUS_PRIORITY[status] > STATUS_PRIORITY[prev]) {
         map[char] = status;
+      }
+      if (isTone) {
+        const group = toneGroup ?? getToneGroup(char);
+        const eliminated =
+          status === 'absent' ? group : oppositeToneGroup(group);
+        for (const tone of TONES_BY_GROUP[eliminated]) {
+          map[tone] ??= 'absent';
+        }
       }
     }
   }

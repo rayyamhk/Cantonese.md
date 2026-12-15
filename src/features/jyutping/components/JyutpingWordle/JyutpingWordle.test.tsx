@@ -105,9 +105,19 @@ describe('JyutpingWordle', () => {
         name: '第 4 聲（時，陽調，唔係呢組聲調）',
       }),
     ).toBeVisible();
-    // Untried tone 5 stays uncolored
+    // Untried tones in the eliminated yang group are also marked absent; yin tones stay uncolored
     expect(
-      screen.getByRole('button', { name: '第 5 聲（市，陽調）' }),
+      screen.getByRole('button', {
+        name: '第 5 聲（市，陽調，唔係呢組聲調）',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: '第 6 聲（事，陽調，唔係呢組聲調）',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),
     ).toBeVisible();
 
     // Duplicate guess rejected
