@@ -34,8 +34,8 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 - Name the files of a page after its component: `IdiomListPage.tsx`, `IdiomListPageSeo.ts`, `IdiomListPageStaticProps.ts`.
 - Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types.
 - Put a unit test beside what it tests, as `<name>.test.ts(x)`, so that every test file in `src/` and `eslint/` has a file of the same name beside it. Tests that test no one module go in `tests/contents/`, `tests/site/` or `tests/browser/`.
-- When some files serve only one component or hook, group them with it in a folder named after it, with an `index.ts` that re-exports only that component or hook. Code outside the folder imports the folder, except a test, which may import a file inside it.
-- A `lib/` module that has grown into several files may become a folder named after it, with one `index.ts` that re-exports what the rest of the site uses. Code outside the folder imports the folder, except a test, which may import a file inside it. Add no other `index.ts` files.
+- When some files serve only one component or hook, group them with it in a folder named after it, with an `index.ts` that re-exports only that component or hook.
+- A `lib/` module that has grown into several files may become a folder named after it, with one `index.ts` that re-exports what the rest of the site uses. In either case, code outside the folder imports the folder, except a test, which may import a file inside it. Add no other `index.ts` files.
 
 ## Exports
 
