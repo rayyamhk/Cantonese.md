@@ -1,10 +1,9 @@
 import type { RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import {
-  WORDLE_MAX_GUESSES,
-  type WordleDictionary,
-  type WordleState,
+import type {
+  WordleDictionary,
+  WordleState,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 import {
@@ -62,7 +61,7 @@ export const WordleEnd = ({
           className="outline-none"
         >
           {status === 'won'
-            ? `估中咗！用咗 ${guesses.length} / ${WORDLE_MAX_GUESSES} 次`
+            ? `估中咗！用咗 ${guesses.length} 次`
             : '差少少，聽日再挑戰！'}
         </Typography>
         <div className="mt-1 flex items-baseline gap-2.5">

@@ -31,7 +31,7 @@ describe('WordleEnd', () => {
       />,
     );
 
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
     expect(screen.getByText('聲母：s ・ 韻母：aan ・ 第 1 聲')).toBeVisible();
     expect(screen.getByText('同音字（saan1）')).toBeVisible();
     expect(screen.getByText('刪')).toBeVisible();

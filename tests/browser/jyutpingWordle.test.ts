@@ -127,7 +127,7 @@ test.describe('jyutping wordle', () => {
     await page.getByRole('button', { name: '選第 1 聲：姜' }).click();
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('估中咗！用咗 2 / 6 次')).toBeVisible();
+    await expect(page.getByText('估中咗！用咗 2 次')).toBeVisible();
     await expect(page.getByText('同音字（goeng1）')).toBeVisible();
     await expect(page.getByText('易撈亂對比')).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
@@ -463,7 +463,7 @@ test.describe('jyutping wordle', () => {
     await expect(board).not.toBeFocused();
     await page.keyboard.type('caan1');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(page.getByText('估中咗！用咗 1 次')).toBeVisible();
     await expect(dialogHeading).not.toBeVisible();
 
     // 2. First visit closed with 開始今日挑戰
@@ -475,7 +475,7 @@ test.describe('jyutping wordle', () => {
     await expect(board).not.toBeFocused();
     await page.keyboard.type('caan1');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(page.getByText('估中咗！用咗 1 次')).toBeVisible();
     await expect(dialogHeading).not.toBeVisible();
 
     // 3. First visit closed with Escape
@@ -485,7 +485,7 @@ test.describe('jyutping wordle', () => {
     await expect(board).not.toBeFocused();
     await page.keyboard.type('caan1');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    await expect(page.getByText('估中咗！用咗 1 次')).toBeVisible();
     await expect(dialogHeading).not.toBeVisible();
 
     // Reset saved game (keeping tutorial seen) to test reopening 點樣玩 and header focus
@@ -629,7 +629,7 @@ test.describe('jyutping wordle', () => {
       await page.keyboard.press('Enter');
     }
 
-    await expect(page.getByText('估中咗！用咗 6 / 6 次')).toBeVisible();
+    await expect(page.getByText('估中咗！用咗 6 次')).toBeVisible();
     await expect(page.getByText('你估過嘅近音')).toBeVisible();
     await expect(
       page.getByText('lei5、lei2：好多人將 n 讀成 l。'),

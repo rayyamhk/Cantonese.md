@@ -129,7 +129,7 @@ describe('JyutpingWordle', () => {
 
     // Guess exact target caan1 to win
     await user.keyboard('caan1{Enter}');
-    expect(screen.getByText('估中咗！用咗 2 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 2 次')).toBeVisible();
     expect(screen.getByText('餐')).toBeVisible();
   });
 
@@ -228,7 +228,7 @@ describe('JyutpingWordle', () => {
 
     await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
     await user.keyboard('caan1{Enter}');
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
 
     // Cross Hong Kong midnight
     vi.setSystemTime(new Date(`${tomorrow}T00:00:01+08:00`));
@@ -244,7 +244,7 @@ describe('JyutpingWordle', () => {
 
     // Physical keyboard works immediately after 展開新一日
     await user.keyboard('zou2{Enter}');
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
     vi.useRealTimers();
   });
 
@@ -256,7 +256,7 @@ describe('JyutpingWordle', () => {
 
     await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
     await user.keyboard('caan1{Enter}');
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
 
     // Pre-save tomorrow's puzzle as already won (e.g. played in another tab)
     localStorage.setItem(
@@ -270,7 +270,7 @@ describe('JyutpingWordle', () => {
     });
     await user.click(nextButton);
 
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toHaveFocus();
+    expect(screen.getByText('估中咗！用咗 1 次')).toHaveFocus();
     vi.useRealTimers();
   });
 
@@ -285,7 +285,7 @@ describe('JyutpingWordle', () => {
     // Reloading the already-won puzzle must not replay confetti
     unmount();
     const reloaded = render(<JyutpingWordle />);
-    expect(await reloaded.findByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(await reloaded.findByText('估中咗！用咗 1 次')).toBeVisible();
     expect(
       reloaded.container.querySelector('[data-confetti="true"]'),
     ).toBeNull();
@@ -372,13 +372,13 @@ describe('JyutpingWordle', () => {
     expect(screen.getByText('開發模式・答案：餐 caan1')).toBeVisible();
 
     await user.keyboard('caan1{Enter}');
-    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
     expect(localStorage.getItem('jyutping-wordle:daily')).not.toBeNull();
 
     await user.click(screen.getByRole('button', { name: '重玩' }));
 
     expect(localStorage.getItem('jyutping-wordle:daily')).toBeNull();
-    expect(screen.queryByText('估中咗！用咗 1 / 6 次')).not.toBeInTheDocument();
+    expect(screen.queryByText('估中咗！用咗 1 次')).not.toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: /粵拼Wordle 拼字格/ }),
     ).toHaveFocus();
