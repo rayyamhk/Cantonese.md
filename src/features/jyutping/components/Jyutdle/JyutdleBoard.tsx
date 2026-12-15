@@ -100,7 +100,7 @@ export const JyutdleBoard = ({
         tabIndex={-1}
         role="group"
         aria-label={`Jyutdle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
-        className="flex flex-col gap-1 outline-none sm:gap-2"
+        className="flex flex-col gap-1 outline-none min-[375px]:gap-1.5 sm:gap-2"
       >
         {rows.map(({ rowIndex, submitted, isActive }) => {
           const rowDigraphs = submitted
@@ -118,12 +118,10 @@ export const JyutdleBoard = ({
               role="group"
               aria-label={`第 ${rowIndex + 1} 次估`}
               className={cn(
-                'flex items-center justify-center gap-1 sm:gap-2',
+                'relative flex items-center justify-center gap-1 min-[375px]:gap-1.5 sm:gap-2',
                 isActive && shakeCount > 0 && 'motion-safe:animate-shake',
               )}
             >
-              {/* Balances the character column on wider screens so the tiles stay centered */}
-              <span aria-hidden className="hidden sm:block sm:w-6" />
               {Array.from({ length: targetLength }, (_, colIndex) => {
                 const isToneSlot = colIndex === targetLength - 1;
                 const digraph = isToneSlot ? undefined : rowDigraphs[colIndex];
@@ -154,16 +152,19 @@ export const JyutdleBoard = ({
                   />
                 );
               })}
-              <span
-                className={cn(
-                  'text-muted-foreground flex w-5 shrink-0 items-center justify-center font-medium select-none sm:w-6',
-                  targetLength >= 6
-                    ? 'text-sm sm:text-base'
-                    : 'text-base sm:text-lg',
-                )}
-              >
-                {guessCharacter}
-              </span>
+              {/* Positioned outside the flex row so the tiles stay centered at every width */}
+              {guessCharacter && (
+                <span
+                  className={cn(
+                    'text-muted-foreground absolute left-full ms-1 flex w-5 items-center justify-center font-medium select-none min-[375px]:ms-1.5 sm:ms-2 sm:w-6',
+                    targetLength >= 6
+                      ? 'text-sm sm:text-base'
+                      : 'text-base sm:text-lg',
+                  )}
+                >
+                  {guessCharacter}
+                </span>
+              )}
             </div>
           );
         })}

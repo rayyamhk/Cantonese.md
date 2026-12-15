@@ -87,8 +87,8 @@ export const JyutpingToneRow = ({
   };
 
   return (
-    <div className="flex w-full items-center gap-0.5 sm:gap-1.5">
-      <div className="flex flex-1 gap-0.5 sm:gap-1.5">
+    <div className="flex w-full items-center gap-0.5 min-[375px]:gap-1 sm:gap-1.5">
+      <div className="flex flex-1 gap-0.5 min-[375px]:gap-1 sm:gap-1.5">
         {yinTones.map(renderToneKey)}
       </div>
       <span
@@ -96,7 +96,7 @@ export const JyutpingToneRow = ({
         className="bg-border mx-0.5 h-7 w-px shrink-0"
         title="陰調（1–3）｜陽調（4–6）"
       />
-      <div className="flex flex-1 gap-0.5 sm:gap-1.5">
+      <div className="flex flex-1 gap-0.5 min-[375px]:gap-1 sm:gap-1.5">
         {yangTones.map(renderToneKey)}
       </div>
     </div>

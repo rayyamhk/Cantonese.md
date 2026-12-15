@@ -69,17 +69,17 @@ export const JyutdleKeyboard = ({
       />
 
       {/* QWERTY Row 1 */}
-      <div className="flex w-full gap-0.5 sm:gap-1.5">
+      <div className="flex w-full gap-0.5 min-[375px]:gap-1 sm:gap-1.5">
         {ROW_1.map(renderLetterKey)}
       </div>
 
       {/* QWERTY Row 2 */}
-      <div className="flex w-full gap-0.5 px-2 sm:gap-1.5 sm:px-4">
+      <div className="flex w-full gap-0.5 px-2 min-[375px]:gap-1 sm:gap-1.5 sm:px-4">
         {ROW_2.map(renderLetterKey)}
       </div>
 
       {/* QWERTY Row 3 + Enter / Backspace */}
-      <div className="flex w-full gap-0.5 sm:gap-1.5">
+      <div className="flex w-full gap-0.5 min-[375px]:gap-1 sm:gap-1.5">
         <button
           type="button"
           aria-label="提交"

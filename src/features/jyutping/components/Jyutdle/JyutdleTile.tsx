@@ -18,7 +18,7 @@ const sizeClassNames: Record<JyutdleTileSize, string> = {
   'board-4': 'size-11 text-lg sm:size-12 sm:text-xl',
   'board-5': 'size-10 text-lg min-[375px]:size-11 sm:size-12 sm:text-xl',
   'board-6':
-    'size-8 text-sm min-[375px]:size-10 min-[375px]:text-base sm:size-12 sm:text-xl',
+    'size-8 text-sm min-[375px]:size-9 min-[375px]:text-base min-[400px]:size-10 sm:size-12 sm:text-xl',
 };
 
 export const getBoardTileSize = (targetLength: number): JyutdleTileSize =>
@@ -123,8 +123,8 @@ const DigraphBar = ({
       'pointer-events-none absolute bottom-1 h-0.5',
       className,
       position === 'start'
-        ? 'right-[-5px] left-2 rounded-l-full sm:right-[-6px]'
-        : 'right-2 left-[-5px] rounded-r-full sm:left-[-6px]',
+        ? 'right-[-5px] left-2 rounded-l-full min-[375px]:right-[-6px]'
+        : 'right-2 left-[-5px] rounded-r-full min-[375px]:left-[-6px]',
     )}
   />
 );
