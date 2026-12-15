@@ -26,8 +26,9 @@ describe('the readings that 粵拼Ladder accepts', () => {
   );
 
   // 粵拼輔助鍵盤 offers only the table's parts, so it can't type these. They
-  // use finals the table leaves out (eu, em, ep, oet, et) or a lone a. A new
-  // one fails here, so that someone decides whether the table needs it.
+  // use colloquial finals the table leaves out (eu, em, ep, oet, et); a lone a
+  // is left out of the syllable dictionary on purpose. A new one fails here, so
+  // that someone decides whether the table needs it.
   it('should form every syllable from the parts in 粵拼對照表, except a known few', () => {
     const fromTable = new Set(
       INITIALS.flatMap(({ initial }) =>
@@ -43,9 +44,8 @@ describe('the readings that 粵拼Ladder accepts', () => {
     expect(
       [...syllables].filter((syllable) => !fromTable.has(syllable)).sort(),
     ).toEqual([
-      ...['coet2', 'et3', 'ga3', 'ga4', 'gep3', 'gep6', 'keu4', 'la3'],
-      ...['la4', 'lem2', 'leu1', 'meu1', 'oet1', 'pet1', 'pet6', 'wet1'],
-      ...['zep6', 'zoet2', 'zoet6'],
+      ...['coet2', 'et3', 'gep3', 'gep6', 'keu4', 'lem2', 'leu1', 'meu1'],
+      ...['oet1', 'pet1', 'pet6', 'wet1', 'zep6', 'zoet2', 'zoet6'],
     ]);
   });
 
