@@ -80,6 +80,13 @@ const GW_KW_U_INITIALS: Record<string, readonly string[]> = {
   kw: ['ku', 'gu', 'qu'],
 };
 const GW_KW_U_PATTERN = /^(?:(?:gu|ku)(?:[ao]|e(?![nt]$)|i.)|qu[aeiou])/;
+const GW_KW_BEFORE_U_INITIALS: Record<string, readonly string[]> = {
+  g: ['gw', 'kw'],
+  k: ['kw'],
+};
+const gwKwBeforeUInitials = groupWrongSpellings(
+  Object.entries(GW_KW_BEFORE_U_INITIALS),
+);
 const GW_KW_BEFORE_U_FINALS = new Set(['u', 'ui', 'un', 'ut']);
 
 const BARE_AA_WRONGS: readonly string[] = ['a', 'ah', 'ar'];
@@ -88,7 +95,7 @@ const OE_WRONGS: readonly string[] = ['eo', 'eu'];
 const YU_WRONGS: readonly string[] = ['ue', 'y', 'yue'];
 const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
 const JYU_WRONGS: readonly string[] = ['yu', 'jy', 'y', 'yue'];
-const JYU_BARE_Y_PATTERN = /^(?:yu|y|yue)[nt]?$/;
+const JYU_BARE_Y_PATTERN = /^(yue|yu|y)[nt]?$/;
 const S_I_WRONGS: readonly string[] = ['ze', 'z'];
 
 // Exact final → non-Jyutping spellings (e.g. ou → ow, oh).
@@ -127,6 +134,9 @@ const STOPPED_CODA_WRONGS: ReadonlyArray<readonly [string, string]> = [
   ['t', 'd'],
   ['k', 'g'],
 ];
+const stoppedCodaFromWrong = new Map(
+  STOPPED_CODA_WRONGS.map(([from, to]) => [to, from]),
+);
 const STOPPED_CODA_WRONG_PATTERN = new RegExp(
   `^[aeiouy]+[${STOPPED_CODA_WRONGS.map(([, to]) => to).join('')}]$`,
 );
@@ -199,13 +209,15 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     part: 'initial',
     makeWrong: (right) =>
       GW_KW_BEFORE_U_FINALS.has(right.final)
-        ? swapInitial({ g: ['gw', 'kw'], k: ['kw'] })(right)
+        ? swapInitial(GW_KW_BEFORE_U_INITIALS)(right)
         : [],
     explain: () => '後面係 u，唔使加 w。',
-    diagnoseParts: (initial, final) =>
-      (initial === 'gw' || initial === 'kw') && GW_KW_BEFORE_U_FINALS.has(final)
-        ? { from: initial[0]!, to: initial }
-        : undefined,
+    diagnoseParts: (initial, final) => {
+      const from = GW_KW_BEFORE_U_FINALS.has(final)
+        ? gwKwBeforeUInitials.get(initial)
+        : undefined;
+      return from ? { from, to: initial } : undefined;
+    },
   },
   {
     kind: 'nonJyutping',
@@ -256,11 +268,15 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
           }))
         : [],
     explain: () => 'j 同 yu 都要寫：jyu。',
-    diagnoseParts: (initial, final) =>
-      (initial === '' && JYU_BARE_Y_PATTERN.test(final)) ||
-      (initial === 'j' && /^y[nt]?$/.test(final))
-        ? { from: 'jyu', to: initial + final }
-        : undefined,
+    diagnoseParts: (initial, final) => {
+      if (initial === '') {
+        const match = JYU_BARE_Y_PATTERN.exec(final);
+        return match ? { from: 'jyu', to: match[1]! } : undefined;
+      }
+      return initial === 'j' && /^y[nt]?$/.test(final)
+        ? { from: 'jyu', to: 'jy' }
+        : undefined;
+    },
   },
   {
     kind: 'nonJyutping',
@@ -268,14 +284,18 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     makeWrong: (right) =>
       right.initial === 'j' ? [] : swapInFinal(/^yu/, YU_WRONGS)(right),
     explain: () => 'yu 係一個音，兩個字母都要寫。',
-    diagnoseParts: (initial, final) =>
-      initial !== '' &&
-      initial !== 'j' &&
-      (final === 'y'
-        ? BARE_YU_INITIALS.has(initial)
-        : /^(?:ue|yue)[nt]?$|^y[nt]$/.test(final))
-        ? { from: 'yu', to: final }
-        : undefined,
+    diagnoseParts: (initial, final) => {
+      if (initial === '' || initial === 'j') {
+        return undefined;
+      }
+      if (final === 'y') {
+        return BARE_YU_INITIALS.has(initial)
+          ? { from: 'yu', to: 'y' }
+          : undefined;
+      }
+      const match = /^(ue|yue)[nt]?$|^(y)[nt]$/.exec(final);
+      return match ? { from: 'yu', to: (match[1] ?? match[2])! } : undefined;
+    },
   },
   {
     kind: 'nonJyutping',
@@ -353,10 +373,13 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     makeWrong: (right) =>
       STOPPED_CODA_WRONGS.flatMap(([from, to]) => swapEnding(from, to)(right)),
     explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
-    diagnoseParts: (_, final) =>
-      STOPPED_CODA_WRONG_PATTERN.test(final)
-        ? { from: '-p/-t/-k', to: `-${final.slice(-1)}` }
-        : undefined,
+    diagnoseParts: (_, final) => {
+      if (!STOPPED_CODA_WRONG_PATTERN.test(final)) {
+        return undefined;
+      }
+      const wrong = final.slice(-1);
+      return { from: `-${stoppedCodaFromWrong.get(wrong)!}`, to: `-${wrong}` };
+    },
   },
 ];
 
@@ -412,10 +435,16 @@ export const explainStoppedCodaTone = (
   letters: string,
   tone: string,
   validTones: readonly string[],
-): string | undefined =>
-  isWrongStoppedCodaTone(letters, tone, validTones)
-    ? stoppedCodaToneRule.explain('', tone)
-    : undefined;
+): string | undefined => {
+  if (!isWrongStoppedCodaTone(letters, tone, validTones)) {
+    return undefined;
+  }
+  const from = validTones
+    .filter((t) => STOPPED_TONES.has(t))
+    .sort()
+    .join(' 或者 ');
+  return stoppedCodaToneRule.explain(from, tone);
+};
 
 // Diagnoses a typed toneless letter string directly against the shared LSHK
 // Jyutping scheme rules. Returns undefined for legal Jyutping and for
