@@ -70,6 +70,7 @@ describe('findJyutdleScheduleProblems', () => {
     餐: ['caan1'],
     唔: ['m4'],
     硬: ['ngaang6'],
+    夾: ['gep6'],
   };
 
   it('should report bad dates, bad format, disallowed lengths, and misreadings', () => {
@@ -92,6 +93,15 @@ describe('findJyutdleScheduleProblems', () => {
       '2026-12-16: ngaang6 has length 7, not 3 to 6',
       '2026-12-17: 餐 does not read can1',
     ]);
+  });
+
+  it('should report a day whose syllable 粵拼對照表 cannot build', () => {
+    const problems = findJyutdleScheduleProblems(
+      { '2026-12-19': '夾 gep6' },
+      readings,
+    );
+
+    expect(problems).toEqual([expect.stringMatching(/^2026-12-19: .*gep6/)]);
   });
 });
 

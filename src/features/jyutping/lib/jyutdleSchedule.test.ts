@@ -45,6 +45,16 @@ describe('jyutdleSchedule helpers', () => {
     ]);
   });
 
+  it('should skip shown syllables that 粵拼對照表 cannot build', () => {
+    const targets = getEligibleTargets({
+      caan1: '餐',
+      gep6: '夾',
+      meu1: '喵',
+    });
+
+    expect(targets).toEqual([{ character: '餐', syllable: 'caan1' }]);
+  });
+
   it('should look up a scheduled target with fallback past the end', () => {
     const schedule: JyutdleSchedule = {
       '2026-12-14': '餐 caan1',

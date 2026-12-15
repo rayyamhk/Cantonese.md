@@ -22,6 +22,7 @@ import {
   type JyutdleTarget,
   parseTarget,
 } from '@/features/jyutping/lib/jyutdleSchedule';
+import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import {
@@ -100,6 +101,9 @@ export const findJyutdleScheduleProblems = (
       !readings[character]!.includes(syllable)
     ) {
       return name(`${character} does not read ${syllable}`);
+    }
+    if (!isChartSyllable(syllable)) {
+      return name(`${syllable} cannot be formed from 粵拼對照表`);
     }
     return [];
   });

@@ -165,3 +165,27 @@ export const TONES: ToneExample[] = [
   { tone: 5, character: '市', syllable: 'si5' },
   { tone: 6, character: '事', syllable: 'si6' },
 ];
+
+const CHART_INITIALS = INITIALS.map(({ initial }) => initial);
+const CHART_FINALS = new Set(
+  FINAL_ROWS.flatMap(({ finals }) => finals.map(({ final }) => final)),
+);
+const CHART_TONES = new Set(TONES.map(({ tone }) => String(tone)));
+
+// Whether a syllable can be built from an initial, a final and a tone in
+// 粵拼對照表 (with the empty initial for 無聲母).
+export const isChartSyllable = (syllable: string): boolean => {
+  if (syllable.length < 2) {
+    return false;
+  }
+  const tone = syllable.slice(-1);
+  if (!CHART_TONES.has(tone)) {
+    return false;
+  }
+  const letters = syllable.slice(0, -1);
+  return CHART_INITIALS.some(
+    (initial) =>
+      letters.startsWith(initial) &&
+      CHART_FINALS.has(letters.slice(initial.length)),
+  );
+};
