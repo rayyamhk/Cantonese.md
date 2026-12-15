@@ -233,7 +233,9 @@ describe('excludeSyllables', () => {
   });
 
   it('should omit a character whose only readings are excluded', () => {
-    expect(excludeSyllables({ 㗎: ['ga3'], 你: ['nei5'] }, ['ga3'])).toEqual({
+    expect(
+      excludeSyllables({ 㗎: ['ga3'], 你: ['nei5'] }, new Set(['ga3'])),
+    ).toEqual({
       你: ['nei5'],
     });
   });

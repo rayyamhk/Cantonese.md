@@ -29,7 +29,7 @@ type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
   outputPath?: string; // Path to syllables.json (read for `shown`, written back)
   additions?: ReadingAddition[]; // The site's own readings added to the list
-  excluded?: readonly string[]; // Syllables the site leaves out
+  excluded?: ReadonlySet<string>; // Syllables the site leaves out
 };
 
 const EXAMPLE_COMMIT = '4cb67a486312e5f0f13cc842433617104d75de87';
@@ -166,18 +166,38 @@ export const main = async ({
     return 1;
   }
 
-  const excludedSet = new Set(excluded);
   const readings = excludeSyllables(mergedReadings, excluded);
-  const keptMerged = merged.filter(({ reading }) => !excludedSet.has(reading));
+  const keptMerged = merged.filter(({ reading }) => !excluded.has(reading));
+  const keptWarnings = additionWarnings.filter(
+    ({ reading }) => !excluded.has(reading),
+  );
+  // The list's own readings are left out silently. An addition or a shown
+  // character for one is named, as it may be a typo or a forgotten entry.
+  const leftOut = [
+    ...additions
+      .filter(({ reading }) => excluded.has(reading))
+      .map(
+        ({ character, reading }) => `  ${character} ${reading} (an addition)`,
+      ),
+    ...Object.entries(shownCharacters)
+      .filter(
+        (entry): entry is [string, string] =>
+          entry[1] !== null && excluded.has(entry[0]),
+      )
+      .map(
+        ([reading, character]) =>
+          `  ${character} ${reading} (a shown character)`,
+      ),
+  ];
   const syllables = buildSyllableDictionary(readings, shownCharacters);
 
   fs.writeFileSync(outputPath, formatSyllables(syllables), 'utf8');
   console.log(
     `✅ Wrote ${Object.keys(syllables).length} syllables (${Object.keys(readings).length} characters) to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
   );
-  if (additionWarnings.length > 0) {
+  if (keptWarnings.length > 0) {
     console.log(
-      `⚠️ Additions not marked 罕見 in the list. Check each for typos:\n${additionWarnings
+      `⚠️ Additions not marked 罕見 in the list. Check each for typos:\n${keptWarnings
         .map(
           ({ character, reading, reason }) =>
             `  ${character} ${reading} (${reason})`,
@@ -193,6 +213,11 @@ export const main = async ({
             `  ${character} ${reading} (${reason})`,
         )
         .join('\n')}`,
+    );
+  }
+  if (leftOut.length > 0) {
+    console.log(
+      `⚠️ Left out, as excludedSyllables names their syllables. Check each is meant to go:\n${leftOut.join('\n')}`,
     );
   }
   return 0;

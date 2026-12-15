@@ -37,12 +37,12 @@ export const readingAdditions: ReadingAddition[] = [
 // shown character gives them. Standard Jyutping never has a short `a` alone, so
 // 粵拼對照表 can't build these; each character already has an accepted spelling
 // the table can build (㗎 gaa3, 嘎 gaa4, 嘞 laak3/lak3, 嚹 laa4).
-export const excludedSyllables: readonly string[] = [
+export const excludedSyllables: ReadonlySet<string> = new Set([
   'ga3',
   'ga4',
   'la3',
   'la4',
-];
+]);
 
 const HEADER = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
 
@@ -223,13 +223,12 @@ export const mergeShownReadings = (
 // character left with none.
 export const excludeSyllables = (
   readings: AcceptedReadings,
-  excluded: readonly string[],
+  excluded: ReadonlySet<string>,
 ): AcceptedReadings => {
-  const excludedSet = new Set(excluded);
   const kept: AcceptedReadings = {};
 
   for (const [character, own] of Object.entries(readings)) {
-    const remaining = own.filter((syllable) => !excludedSet.has(syllable));
+    const remaining = own.filter((syllable) => !excluded.has(syllable));
     if (remaining.length > 0) {
       kept[character] = remaining;
     }

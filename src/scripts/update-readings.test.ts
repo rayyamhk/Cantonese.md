@@ -157,6 +157,28 @@ describe('main', () => {
     );
   });
 
+  it('should name each addition and shown character that it leaves out, and no reading the list gives', async () => {
+    writeDictionary({ ga3: { shown: '㗎', characters: '㗎' } });
+    serveList(
+      createList('㗎,ga3,預設,,,', '㗎,gaa3,常用,,,', '嘎,ga4,常用,,,'),
+    );
+
+    expect(
+      await main({
+        args: [COMMIT],
+        outputPath,
+        additions: [{ character: '嚹', reading: 'la4' }],
+      }),
+    ).toBe(0);
+
+    expect(console.log).toHaveBeenCalledWith(
+      '⚠️ Left out, as excludedSyllables names their syllables. Check each is meant to go:\n  嚹 la4 (an addition)\n  㗎 ga3 (a shown character)',
+    );
+    expect(console.log).not.toHaveBeenCalledWith(
+      expect.stringContaining('Additions not marked 罕見'),
+    );
+  });
+
   it('should leave out excluded syllables from the list, additions, and shown characters while keeping other readings', async () => {
     writeDictionary({
       ga3: { shown: '㗎', characters: '㗎' },
