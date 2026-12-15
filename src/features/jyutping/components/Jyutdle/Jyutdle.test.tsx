@@ -534,4 +534,62 @@ describe('Jyutdle', () => {
     );
     expect(screen.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
   });
+
+  it('should mark the share text with ・輔助 when any guess was submitted while 輔助鍵盤 was on, even after turning it off and reloading', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Jyutdle />);
+
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+
+    // Turn switch on, submit guess 1 via physical Enter, then turn it off
+    const toggle = screen.getByRole('button', { name: '輔助鍵盤' });
+    await user.click(toggle);
+    await user.keyboard('saan1{Enter}');
+    expect(
+      within(screen.getByRole('group', { name: '第 1 次估' })).getByText('山'),
+    ).toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    // Reload mid-game: switch is off, assisted mark persists
+    unmount();
+    render(<Jyutdle />);
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+    expect(screen.getByRole('button', { name: '輔助鍵盤' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    // Finish the game with switch off
+    await user.keyboard('caan1{Enter}');
+    expect(screen.getByText('估中咗！用咗 2 次')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: '分享成績' }));
+    const shared = await navigator.clipboard.readText();
+    expect(shared).toContain('・2/6・輔助');
+  });
+
+  it('should not mark the share text when every guess is submitted with 輔助鍵盤 off, even if toggled between guesses', async () => {
+    const user = userEvent.setup();
+    render(<Jyutdle />);
+
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+
+    // Turn switch on and back off without submitting
+    const toggle = screen.getByRole('button', { name: '輔助鍵盤' });
+    await user.click(toggle);
+    await user.click(toggle);
+    await user.keyboard('saan1{Enter}');
+
+    // Toggle on and off again between guesses
+    await user.click(toggle);
+    await user.click(toggle);
+    await user.keyboard('caan1{Enter}');
+
+    expect(screen.getByText('估中咗！用咗 2 次')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '分享成績' }));
+    const shared = await navigator.clipboard.readText();
+    expect(shared).toContain('・2/6');
+    expect(shared).not.toContain('輔助');
+  });
 });

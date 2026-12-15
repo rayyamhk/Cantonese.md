@@ -70,6 +70,7 @@ export const JyutdleBoard = ({
     initialState,
     dictionary,
     isFocused,
+    isAssistOn,
     onFocus: (target) => {
       if (target === 'end') {
         endTitleRef.current?.focus();

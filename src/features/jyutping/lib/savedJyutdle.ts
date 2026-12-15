@@ -17,15 +17,17 @@ type Saved = {
   day: string;
   target: string; // Such as "餐 caan1"
   guesses: string[];
+  assisted?: boolean;
 };
 
 const isSaved = (value: unknown): value is Saved => {
-  const { day, target, guesses } = (value ?? {}) as Partial<Saved>;
+  const { day, target, guesses, assisted } = (value ?? {}) as Partial<Saved>;
   return (
     typeof day === 'string' &&
     typeof target === 'string' &&
     Array.isArray(guesses) &&
-    guesses.every((guess) => typeof guess === 'string')
+    guesses.every((guess) => typeof guess === 'string') &&
+    (assisted === undefined || typeof assisted === 'boolean')
   );
 };
 
@@ -34,6 +36,7 @@ export const saveJyutdle = (day: string, state: JyutdleState) => {
     day,
     target: formatTarget(state.target),
     guesses: state.guesses.map((guess) => guess.syllable),
+    ...(state.assisted ? { assisted: true } : {}),
   };
   kept.write(JSON.stringify(payload));
 };
@@ -71,5 +74,5 @@ export const getSavedJyutdle = (
     }
     state = result.state;
   }
-  return state;
+  return saved.assisted ? { ...state, assisted: true } : state;
 };

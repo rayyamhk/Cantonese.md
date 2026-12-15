@@ -45,6 +45,7 @@ type JyutdlePlayOptions = {
   initialState: JyutdleState;
   dictionary: JyutdleDictionary;
   isFocused: boolean; // Whether the board takes focus as it opens
+  isAssistOn?: boolean;
   onFocus: (target: JyutdleFocusTarget) => void;
   onStateChange: (state: JyutdleState) => void;
   onAnnounce: (message: string) => void;
@@ -92,6 +93,7 @@ export const useJyutdlePlay = ({
   initialState,
   dictionary,
   isFocused,
+  isAssistOn = false,
   onFocus,
   onStateChange,
   onAnnounce,
@@ -195,7 +197,9 @@ export const useJyutdlePlay = ({
     if (isOver) {
       return;
     }
-    const result = submitGuess(state, draft, dictionary);
+    const result = submitGuess(state, draft, dictionary, {
+      assisted: isAssistOn,
+    });
     if (!result.accepted) {
       refuse(
         explainJyutdleSubmitRejection(
