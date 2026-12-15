@@ -68,7 +68,7 @@ export const explainJyutdleInputRejection = (
     case 'needLettersFirst':
       return `要打齊 ${letterSlots} 個字母先入聲調。`;
     case 'pieceTooLong':
-      return `得返 ${letterSlots - draft.length} 格，放唔落 ${key}`;
+      return `得返 ${letterSlots - draft.length} 格，放唔落 ${key}。`;
     case 'full':
       return '';
   }

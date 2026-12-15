@@ -489,7 +489,7 @@ describe('Jyutdle', () => {
     // A piece too long for the remaining 1 letter slot is refused whole with nudge
     await user.click(screen.getByRole('button', { name: '韻尾 ng（aang）' }));
     expect(screen.getByRole('status')).toHaveTextContent(
-      '得返 1 格，放唔落 ng',
+      '得返 1 格，放唔落 ng。',
     );
     // Draft is unchanged, so step stays on codas of aa
     expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeVisible();
