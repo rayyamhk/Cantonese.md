@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { acceptedReadings, mergeShownReadings } from './acceptedReadings';
+import {
+  acceptedReadings,
+  excludedSyllables,
+  excludeSyllables,
+  mergeShownReadings,
+} from './acceptedReadings';
 
 const HEADER = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
 
@@ -205,5 +210,31 @@ describe('mergeShownReadings', () => {
     expect(() => mergeShownReadings(list, {}, { nei5: '你哋' })).toThrow(
       'The syllable dictionary has an entry that is not one character and its syllable: nei5 你哋',
     );
+  });
+});
+
+describe('excludeSyllables', () => {
+  it('should drop excluded syllables while keeping other readings of those characters', () => {
+    const readings = {
+      㗎: ['ga3', 'gaa3'],
+      嘎: ['ga4', 'gaa4'],
+      嘞: ['la3', 'laak3', 'lak3'],
+      嚹: ['la4', 'laa4'],
+      你: ['nei5'],
+    };
+
+    expect(excludeSyllables(readings, excludedSyllables)).toEqual({
+      㗎: ['gaa3'],
+      嘎: ['gaa4'],
+      嘞: ['laak3', 'lak3'],
+      嚹: ['laa4'],
+      你: ['nei5'],
+    });
+  });
+
+  it('should omit a character whose only readings are excluded', () => {
+    expect(excludeSyllables({ 㗎: ['ga3'], 你: ['nei5'] }, ['ga3'])).toEqual({
+      你: ['nei5'],
+    });
   });
 });

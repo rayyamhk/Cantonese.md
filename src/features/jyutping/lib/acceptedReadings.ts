@@ -3,8 +3,8 @@
 // writes them into public/api/syllables.json. The list labels every reading by
 // how common it is, and leaves out 懶音 forms such as lei5 for 你, so the games
 // take only what it marks 預設 or 常用, as one syllable, plus the site's own
-// additions and each syllable's shown character. A changed tone counts like any
-// other reading, such as 話 waa2 in 廣東話.
+// additions and each syllable's shown character, minus a few spellings left
+// out. A changed tone counts like any other reading, such as 話 waa2 in 廣東話.
 
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;
@@ -31,6 +31,17 @@ export const readingAdditions: ReadingAddition[] = [
   { character: '鋪', reading: 'pou2' },
   { character: '掕', reading: 'lang3' },
   { character: '婆', reading: 'po2' },
+];
+
+// Syllables the site leaves out, even if rime-cantonese, readingAdditions, or a
+// shown character gives them. Standard Jyutping never has a short `a` alone, so
+// 粵拼對照表 can't build these; each character already has an accepted spelling
+// the table can build (㗎 gaa3, 嘎 gaa4, 嘞 laak3/lak3, 嚹 laa4).
+export const excludedSyllables: readonly string[] = [
+  'ga3',
+  'ga4',
+  'la3',
+  'la4',
 ];
 
 const HEADER = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
@@ -206,4 +217,23 @@ export const mergeShownReadings = (
   }
 
   return { readings: all, merged };
+};
+
+// Drops excluded syllables from every character's readings, omitting any
+// character left with none.
+export const excludeSyllables = (
+  readings: AcceptedReadings,
+  excluded: readonly string[],
+): AcceptedReadings => {
+  const excludedSet = new Set(excluded);
+  const kept: AcceptedReadings = {};
+
+  for (const [character, own] of Object.entries(readings)) {
+    const remaining = own.filter((syllable) => !excludedSet.has(syllable));
+    if (remaining.length > 0) {
+      kept[character] = remaining;
+    }
+  }
+
+  return kept;
 };

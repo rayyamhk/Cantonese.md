@@ -11,6 +11,8 @@ import {
   type AcceptedReadings,
   acceptedReadings,
   type AdditionWarning,
+  excludedSyllables,
+  excludeSyllables,
   type MergedReading,
   mergeShownReadings,
   type ReadingAddition,
@@ -27,6 +29,7 @@ type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
   outputPath?: string; // Path to syllables.json (read for `shown`, written back)
   additions?: ReadingAddition[]; // The site's own readings added to the list
+  excluded?: readonly string[]; // Syllables the site leaves out
 };
 
 const EXAMPLE_COMMIT = '4cb67a486312e5f0f13cc842433617104d75de87';
@@ -110,6 +113,7 @@ export const main = async ({
   args = process.argv.slice(2),
   outputPath = path.join('public', dataAddresses.syllables),
   additions = readingAdditions,
+  excluded = excludedSyllables,
 }: Options = {}) => {
   const [commit = ''] = args;
   // A full commit, so that README.md can link to the list it came from
@@ -149,10 +153,10 @@ export const main = async ({
     return 1;
   }
 
-  let readings: AcceptedReadings;
+  let mergedReadings: AcceptedReadings;
   let merged: MergedReading[];
   try {
-    ({ readings, merged } = mergeShownReadings(
+    ({ readings: mergedReadings, merged } = mergeShownReadings(
       downloaded.list,
       listed,
       shownCharacters,
@@ -162,6 +166,9 @@ export const main = async ({
     return 1;
   }
 
+  const excludedSet = new Set(excluded);
+  const readings = excludeSyllables(mergedReadings, excluded);
+  const keptMerged = merged.filter(({ reading }) => !excludedSet.has(reading));
   const syllables = buildSyllableDictionary(readings, shownCharacters);
 
   fs.writeFileSync(outputPath, formatSyllables(syllables), 'utf8');
@@ -178,9 +185,9 @@ export const main = async ({
         .join('\n')}`,
     );
   }
-  if (merged.length > 0) {
+  if (keptMerged.length > 0) {
     console.log(
-      `Merged from shown characters in syllables.json, as the list does not accept them. Check each for typos:\n${merged
+      `Merged from shown characters in syllables.json, as the list does not accept them. Check each for typos:\n${keptMerged
         .map(
           ({ character, reading, reason }) =>
             `  ${character} ${reading} (${reason})`,

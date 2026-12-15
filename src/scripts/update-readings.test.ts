@@ -157,6 +157,45 @@ describe('main', () => {
     );
   });
 
+  it('should leave out excluded syllables from the list, additions, and shown characters while keeping other readings', async () => {
+    writeDictionary({
+      ga3: { shown: '㗎', characters: '㗎' },
+      gaa3: { shown: '嫁', characters: '㗎嫁' },
+      la3: { shown: '嘞', characters: '嘞' },
+    });
+    serveList(
+      createList(
+        '㗎,ga3,預設,,,',
+        '㗎,gaa3,常用,,,',
+        '嫁,gaa3,預設,,,',
+        '嘎,ga4,常用,,,',
+        '嘎,gaa4,預設,,,',
+        '嘞,laak3,預設,,,',
+        '嚹,laa4,預設,,,',
+      ),
+    );
+
+    expect(
+      await main({
+        args: [COMMIT],
+        outputPath,
+        additions: [{ character: '嚹', reading: 'la4' }],
+      }),
+    ).toBe(0);
+
+    expect(
+      JSON.parse(fs.readFileSync(outputPath, 'utf8')) as SyllableDictionary,
+    ).toEqual({
+      gaa3: { shown: '嫁', characters: '㗎嫁' },
+      gaa4: { shown: null, characters: '嘎' },
+      laa4: { shown: null, characters: '嚹' },
+      laak3: { shown: null, characters: '嘞' },
+    });
+    expect(console.log).not.toHaveBeenCalledWith(
+      expect.stringContaining('Merged from shown characters'),
+    );
+  });
+
   it('should report a missing dictionary and write nothing', async () => {
     fs.unlinkSync(outputPath);
     const fetch = serveList(createList('你,nei5,預設,,,'));
