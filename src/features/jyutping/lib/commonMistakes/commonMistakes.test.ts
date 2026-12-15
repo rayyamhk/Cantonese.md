@@ -485,11 +485,6 @@ describe('every syllable', () => {
       reason: string;
     }> = [
       {
-        cases: ['yui <- jui'],
-        reason:
-          'diagnoseNonJyutping returns undefined (y initial regex only allows y[aeio] and yuk/yung)',
-      },
-      {
         cases: nonEmptyOrJInitials.map((i) => `${i}uen <- ${i}eon`),
         reason:
           'ambiguous between -eon (uen -> eon) and -yun (ue -> yu); Jyutdle picks yu',

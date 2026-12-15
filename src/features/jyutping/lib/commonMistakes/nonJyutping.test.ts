@@ -69,6 +69,20 @@ describe('diagnoseNonJyutping', () => {
   ])('should return undefined for %s', (letters) => {
     expect(diagnoseNonJyutping(letters)).toBeUndefined();
   });
+
+  it.each([
+    ['yui', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yum', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yup', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yuu', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yeoi', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yun', 'j 同 yu 都要寫：jyu。'],
+    ['yut', 'j 同 yu 都要寫：jyu。'],
+    ['yue', 'j 同 yu 都要寫：jyu。'],
+    ['yuen', 'j 同 yu 都要寫：jyu。'],
+  ])('should diagnose y-initial %s', (letters, expected) => {
+    expect(diagnoseNonJyutping(letters)).toBe(expected);
+  });
 });
 
 describe('explainUnusedLetter', () => {
@@ -99,6 +113,13 @@ describe('explainNonJyutpingPrefix', () => {
     'should return undefined for %s',
     (letters) => {
       expect(explainNonJyutpingPrefix(letters)).toBeUndefined();
+    },
+  );
+
+  it.each(['yui', 'yum', 'yup', 'yuu'])(
+    'should explain y-initial prefix %s',
+    (letters) => {
+      expect(explainNonJyutpingPrefix(letters)).toBe('英文 y 嗰個音，粵拼寫 j');
     },
   );
 });

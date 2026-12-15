@@ -88,6 +88,7 @@ const OE_WRONGS: readonly string[] = ['eo', 'eu'];
 const YU_WRONGS: readonly string[] = ['ue', 'y', 'yue'];
 const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
 const JYU_WRONGS: readonly string[] = ['yu', 'jy', 'y', 'yue'];
+const JYU_BARE_Y_PATTERN = /^(?:yu|y|yue)[nt]?$/;
 const S_I_WRONGS: readonly string[] = ['ze', 'z'];
 
 // Exact final → non-Jyutping spellings (e.g. ou → ow, oh).
@@ -150,7 +151,7 @@ const yInitialRule: SchemeRule = {
     right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
   explain: () => '英文 y 嗰個音，粵拼寫 j。',
   diagnoseRaw: (letters) =>
-    /^y(?:[aeio]|u(?:k|ng)$)/.test(letters)
+    letters.startsWith('y') && !JYU_BARE_Y_PATTERN.test(letters)
       ? { from: 'j', to: 'y' }
       : undefined,
 };
@@ -256,7 +257,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
         : [],
     explain: () => 'j 同 yu 都要寫：jyu。',
     diagnoseParts: (initial, final) =>
-      (initial === '' && /^(?:yu|y|yue)[nt]?$/.test(final)) ||
+      (initial === '' && JYU_BARE_Y_PATTERN.test(final)) ||
       (initial === 'j' && /^y[nt]?$/.test(final))
         ? { from: 'jyu', to: initial + final }
         : undefined,

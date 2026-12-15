@@ -197,4 +197,53 @@ describe('explainJyutdleSubmitRejection', () => {
       '粵拼收 p、t、k，唔寫 b、d、g。',
     );
   });
+
+  it('should nudge y-initial spellings outside jyu when submitted with or without a tone', () => {
+    for (const letters of [
+      'yui',
+      'yum',
+      'yup',
+      'yuu',
+      'yau',
+      'yeoi',
+      'yuk',
+      'yung',
+    ]) {
+      expect(
+        explainJyutdleSubmitRejection(
+          'invalid',
+          `${letters}1`,
+          letters.length + 1,
+          dict,
+        ),
+      ).toBe('英文 y 嗰個音，粵拼寫 j。');
+      expect(
+        explainJyutdleSubmitRejection(
+          'missingTone',
+          letters,
+          letters.length + 1,
+          dict,
+        ),
+      ).toBe('英文 y 嗰個音，粵拼寫 j。 記得最後加聲調（1–6）。');
+    }
+
+    for (const letters of ['yu', 'yun', 'yut', 'yue', 'yuen']) {
+      expect(
+        explainJyutdleSubmitRejection(
+          'invalid',
+          `${letters}1`,
+          letters.length + 1,
+          dict,
+        ),
+      ).toBe('j 同 yu 都要寫：jyu。');
+      expect(
+        explainJyutdleSubmitRejection(
+          'missingTone',
+          letters,
+          letters.length + 1,
+          dict,
+        ),
+      ).toBe('j 同 yu 都要寫：jyu。 記得最後加聲調（1–6）。');
+    }
+  });
 });
