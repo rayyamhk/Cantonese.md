@@ -96,4 +96,6 @@ export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
 
 export const ladderBannerImageUrl = `${ORIGIN}/assets/jyutping_ladder_banner.png`;
 
+export const jyutdleBannerImageUrl = `${ORIGIN}/assets/jyutdle_banner.png`;
+
 export const logoImageUrl = `${ORIGIN}/assets/brand.webp`;
