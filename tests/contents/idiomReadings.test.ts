@@ -9,22 +9,18 @@ import {
   getIdiomFilePath,
   idiomEntries,
 } from '@/features/idioms/lib/idiomEntries';
-import { approvedReadings } from '@/features/jyutping/lib/approvedReadings';
 import {
   describeUnknownReading,
   findUnknownReadings,
-  findUnusedApprovals,
 } from '@/features/jyutping/lib/readingCheck';
 import {
   indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 
-const approvalsPath = 'src/features/jyutping/lib/approvedReadings.ts';
-
 const howToSettle = `
 Look each reading up. If it is wrong, correct the entry.
-If it is right, approve it in ${approvalsPath}.`;
+If it is right, add it to readingAdditions in src/features/jyutping/lib/acceptedReadings.ts and rerun pnpm update:readings.`;
 
 describe("the idioms' 粵拼", () => {
   const { readings: acceptedReadings } = indexSyllables(
@@ -53,29 +49,14 @@ describe("the idioms' 粵拼", () => {
       ];
     });
 
-  it('should have no reading that a source or a person has not confirmed', () => {
+  it('should have no reading that no source gives', () => {
     const problems = texts.flatMap(({ file, field, text, jyutping }) =>
-      findUnknownReadings(text, jyutping, sources, approvedReadings).map(
-        (unknown) => ({
-          path: file,
-          message: `${field}: ${describeUnknownReading(unknown)}`,
-        }),
-      ),
+      findUnknownReadings(text, jyutping, sources).map((unknown) => ({
+        path: file,
+        message: `${field}: ${describeUnknownReading(unknown)}`,
+      })),
     );
     const report = formatProblems(problems);
     expect(report && `${report}\n${howToSettle}`).toBe('');
-  });
-
-  // An invalid entry isn't read, so what it uses would look unused
-  const hasInvalidEntry = idiomEntries.problems().length > 0;
-
-  it.skipIf(hasInvalidEntry)('should use every approved reading', () => {
-    const unused = findUnusedApprovals(texts, approvedReadings);
-    expect(
-      unused.map(
-        ({ character, reading }) =>
-          `No entry uses ${character} ${reading}. Take it out of ${approvalsPath}.`,
-      ),
-    ).toEqual([]);
   });
 });

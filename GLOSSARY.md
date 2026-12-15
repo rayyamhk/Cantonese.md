@@ -156,10 +156,6 @@ _Avoid_: Score, record time
 A reading of a character that the Jyutping ladder and the Jyutping wordle count: marked 預設 or 常用 in rime-cantonese's character list, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
 
-**Approved reading**:
-A reading of a character in an entry that no source gives, and that a person has checked, such as 輕 heng1 in 口輕輕. The check of the entries' 粵拼 lets it pass, in every entry. It isn't an accepted reading, so the Jyutping ladder and the Jyutping wordle do not count it.
-_Avoid_: Exception
-
 **Syllable dictionary**:
 The checked-in file at `public/api/syllables.json` shared by the Jyutping practice, the Jyutping ladder and the Jyutping wordle. Each syllable holds its **shown character** (`shown`, or `null` when rare) and every character with that **accepted reading** (`characters`). A person edits `shown`, and `pnpm update:readings` keeps it while rewriting `characters`.
 _Avoid_: Reading table, syllable table

@@ -1,12 +1,11 @@
 // Checks Jyutping that a person typed for a text, such as an idiom's term. A
 // reading is known if a source gives it for the character. One that none does
 // may still be right, as the sources miss some, so a person decides: correct
-// it, or approve it in approvedReadings.ts. The common mistakes only suggest
-// what is wrong with it.
+// it, or add it to readingAdditions in acceptedReadings.ts. The common mistakes
+// only suggest what is wrong with it.
 
 import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 import type { AcceptedReadings } from './acceptedReadings';
-import type { ApprovedReading } from './approvedReadings';
 import { explainCloseSyllable } from './commonMistakes';
 
 export type ReadingSources = {
@@ -50,16 +49,10 @@ const findNearest = (reading: string, known: string[]) => {
   return known.toSorted((a, b) => distance(a) - distance(b))[0];
 };
 
-const isReadingOf =
-  ({ character, reading }: { character: string; reading: string }) =>
-  (other: { character: string; reading: string }) =>
-    other.character === character && other.reading === reading;
-
 export const findUnknownReadings = (
   text: string,
   jyutping: string,
   { acceptedReadings, converter }: ReadingSources,
-  approved: ApprovedReading[],
 ): UnknownReading[] => {
   const picks = converter
     .getJyutpingList(text)
@@ -72,7 +65,7 @@ export const findUnknownReadings = (
       ...(acceptedReadings[character] ?? []),
       ...(pick ? [pick] : []),
     ];
-    if (known.includes(reading) || approved.some(isReadingOf(read))) {
+    if (known.includes(reading)) {
       return [];
     }
 
@@ -94,13 +87,4 @@ export const describeUnknownReading = ({
       ? `It may be ${nearest}: ${explanations.join('')}`
       : `It may be ${nearest}.`;
   return `${character} ${reading} is unknown. ${suggestion}`;
-};
-
-// Approvals to take out, as no text has their reading any more
-export const findUnusedApprovals = (
-  texts: ReadText[],
-  approved: ApprovedReading[],
-) => {
-  const readings = texts.flatMap(matchReadings);
-  return approved.filter((approval) => !readings.some(isReadingOf(approval)));
 };

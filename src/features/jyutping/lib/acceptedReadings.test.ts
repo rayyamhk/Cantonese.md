@@ -14,7 +14,7 @@ describe('acceptedReadings', () => {
       '你,nei5,預設,,,',
     );
 
-    expect(acceptedReadings(list, [])).toEqual({
+    expect(acceptedReadings(list, []).readings).toEqual({
       行: ['haang4', 'hang4'],
       你: ['nei5'],
     });
@@ -27,7 +27,7 @@ describe('acceptedReadings', () => {
       '行,hong6,棄用,,,',
     );
 
-    expect(acceptedReadings(list, [])).toEqual({ 日: ['jat6'] });
+    expect(acceptedReadings(list, []).readings).toEqual({ 日: ['jat6'] });
   });
 
   it('should keep a changed tone only when it is common', () => {
@@ -38,7 +38,7 @@ describe('acceptedReadings', () => {
       '位,wai6,預設,,,',
     );
 
-    expect(acceptedReadings(list, [])).toEqual({
+    expect(acceptedReadings(list, []).readings).toEqual({
       人: ['jan2', 'jan4'],
       位: ['wai6'],
     });
@@ -47,13 +47,15 @@ describe('acceptedReadings', () => {
   it('should keep a literary or colloquial reading like any other', () => {
     const list = characterList('聽,teng1,常用,,白讀,', '聽,ting3,常用,,,');
 
-    expect(acceptedReadings(list, [])).toEqual({ 聽: ['teng1', 'ting3'] });
+    expect(acceptedReadings(list, []).readings).toEqual({
+      聽: ['teng1', 'ting3'],
+    });
   });
 
   it('should leave out a reading of more than one syllable', () => {
     const list = characterList('卅,saa1 aa6,常用,,,', '卅,saa1,預設,,,');
 
-    expect(acceptedReadings(list, [])).toEqual({ 卅: ['saa1'] });
+    expect(acceptedReadings(list, []).readings).toEqual({ 卅: ['saa1'] });
   });
 
   it('should add the additions after the readings of the list', () => {
@@ -63,29 +65,49 @@ describe('acceptedReadings', () => {
       '聽,ting1,罕見,,文讀,',
     );
     const additions = [
-      { character: '拎', reading: 'ning1', example: '拎嘢' },
-      { character: '聽', reading: 'ting1', example: '聽日' },
+      { character: '拎', reading: 'ning1' },
+      { character: '聽', reading: 'ting1' },
     ];
 
     expect(acceptedReadings(list, additions)).toEqual({
-      拎: ['ling1', 'ning1'],
-      聽: ['ting1'],
+      readings: {
+        拎: ['ling1', 'ning1'],
+        聽: ['ting1'],
+      },
+      warnings: [],
     });
   });
 
-  it('should refuse an addition that the list does not mark 罕見', () => {
+  it('should keep an addition not marked 罕見 in the list, and warn why', () => {
     const list = characterList('拎,ling1,預設,,,', '拎,ning1,棄用,,,');
 
-    expect(() =>
+    expect(
       acceptedReadings(list, [
-        { character: '拎', reading: 'ning1', example: '拎嘢' },
+        { character: '拎', reading: 'ling1' },
+        { character: '拎', reading: 'ning1' },
+        { character: '拎', reading: 'ning4' },
       ]),
-    ).toThrow('An addition must be a 罕見 reading in the list: 拎 ning1');
+    ).toEqual({
+      readings: {
+        拎: ['ling1', 'ning1', 'ning4'],
+      },
+      warnings: [
+        { character: '拎', reading: 'ling1', reason: 'already accepted' },
+        { character: '拎', reading: 'ning1', reason: '棄用' },
+        { character: '拎', reading: 'ning4', reason: 'not in the list' },
+      ],
+    });
+  });
+
+  it('should refuse an addition that is not one character and its syllable', () => {
+    const list = characterList('拎,ling1,預設,,,');
+
     expect(() =>
-      acceptedReadings(list, [
-        { character: '拎', reading: 'ning4', example: '拎嘢' },
-      ]),
-    ).toThrow('An addition must be a 罕見 reading in the list: 拎 ning4');
+      acceptedReadings(list, [{ character: '拎', reading: 'ning' }]),
+    ).toThrow('An addition must be one character and its syllable: 拎 ning');
+    expect(() =>
+      acceptedReadings(list, [{ character: '拎嘢', reading: 'ning1' }]),
+    ).toThrow('An addition must be one character and its syllable: 拎嘢 ning1');
   });
 
   it('should refuse a list without the expected header', () => {
@@ -113,7 +135,9 @@ describe('acceptedReadings', () => {
   });
 
   it('should take an empty line at the end, but not in the middle', () => {
-    expect(acceptedReadings(`${HEADER}\n你,nei5,預設,,,\n`, [])).toEqual({
+    expect(
+      acceptedReadings(`${HEADER}\n你,nei5,預設,,,\n`, []).readings,
+    ).toEqual({
       你: ['nei5'],
     });
     expect(() =>
@@ -134,7 +158,11 @@ describe('mergeShownReadings', () => {
     const shownCharacters = { aa4: '啊', wai2: '位', nip6: '鎳' };
 
     expect(
-      mergeShownReadings(list, acceptedReadings(list, []), shownCharacters),
+      mergeShownReadings(
+        list,
+        acceptedReadings(list, []).readings,
+        shownCharacters,
+      ),
     ).toEqual({
       readings: {
         啊: ['aa3', 'aa4'],
@@ -153,14 +181,15 @@ describe('mergeShownReadings', () => {
     const list = characterList('你,nei5,預設,,,');
 
     expect(
-      mergeShownReadings(list, acceptedReadings(list, []), { wok3: '喎' })
-        .readings,
+      mergeShownReadings(list, acceptedReadings(list, []).readings, {
+        wok3: '喎',
+      }).readings,
     ).toEqual({ 你: ['nei5'], 喎: ['wok3'] });
   });
 
   it('should leave the readings as they are for rare syllables and readings already accepted', () => {
     const list = characterList('你,nei5,預設,,,');
-    const readings = acceptedReadings(list, []);
+    const { readings } = acceptedReadings(list, []);
 
     expect(
       mergeShownReadings(list, readings, { nei5: '你', nei6: null }),

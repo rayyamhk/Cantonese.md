@@ -67,25 +67,37 @@ describe('main', () => {
     );
   });
 
-  it("should add the site's own readings", async () => {
+  it("should add the site's own readings, and warn on ones not marked 罕見", async () => {
     writeDictionary({
       teng1: { shown: '聽', characters: '' },
       ting1: { shown: null, characters: '' },
     });
-    serveList(createList('聽,teng1,預設,,,', '聽,ting1,罕見,,,'));
+    serveList(
+      createList('聽,teng1,預設,,,', '聽,ting1,罕見,,,', '婆,po4,預設,,,'),
+    );
 
-    await main({
-      args: [COMMIT],
-      outputPath,
-      additions: [{ character: '聽', reading: 'ting1', example: '聽日' }],
-    });
+    expect(
+      await main({
+        args: [COMMIT],
+        outputPath,
+        additions: [
+          { character: '聽', reading: 'ting1' },
+          { character: '婆', reading: 'po2' },
+        ],
+      }),
+    ).toBe(0);
 
     expect(
       JSON.parse(fs.readFileSync(outputPath, 'utf8')) as SyllableDictionary,
     ).toEqual({
+      po2: { shown: null, characters: '婆' },
+      po4: { shown: null, characters: '婆' },
       teng1: { shown: '聽', characters: '聽' },
       ting1: { shown: null, characters: '聽' },
     });
+    expect(console.log).toHaveBeenCalledWith(
+      '⚠️ Additions not marked 罕見 in the list. Check each for typos:\n  婆 po2 (not in the list)',
+    );
   });
 
   it('should keep a shown character, add its reading if unaccepted, list it for review, and drop it when removed', async () => {

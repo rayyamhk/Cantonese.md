@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import {
   type AcceptedReadings,
   acceptedReadings,
+  type AdditionWarning,
   type MergedReading,
   mergeShownReadings,
   type ReadingAddition,
@@ -25,7 +26,7 @@ import { dataAddresses } from '@/lib/addresses';
 type Options = {
   args?: string[]; // The commit of rime-cantonese-upstream to copy from
   outputPath?: string; // Path to syllables.json (read for `shown`, written back)
-  additions?: ReadingAddition[]; // The site's readings that the list marks 罕見
+  additions?: ReadingAddition[]; // The site's own readings added to the list
 };
 
 const EXAMPLE_COMMIT = '4cb67a486312e5f0f13cc842433617104d75de87';
@@ -137,8 +138,12 @@ export const main = async ({
   }
 
   let listed: AcceptedReadings;
+  let additionWarnings: AdditionWarning[];
   try {
-    listed = acceptedReadings(downloaded.list, additions);
+    ({ readings: listed, warnings: additionWarnings } = acceptedReadings(
+      downloaded.list,
+      additions,
+    ));
   } catch (error) {
     console.error(`❌ ${url}\n   ${(error as Error).message}`);
     return 1;
@@ -163,6 +168,16 @@ export const main = async ({
   console.log(
     `✅ Wrote ${Object.keys(syllables).length} syllables (${Object.keys(readings).length} characters) to ${outputPath}, from commit ${commit}. Name that commit in README.md.`,
   );
+  if (additionWarnings.length > 0) {
+    console.log(
+      `⚠️ Additions not marked 罕見 in the list. Check each for typos:\n${additionWarnings
+        .map(
+          ({ character, reading, reason }) =>
+            `  ${character} ${reading} (${reason})`,
+        )
+        .join('\n')}`,
+    );
+  }
   if (merged.length > 0) {
     console.log(
       `Merged from shown characters in syllables.json, as the list does not accept them. Check each for typos:\n${merged

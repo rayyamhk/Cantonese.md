@@ -9,17 +9,28 @@
 // A character mapped to its accepted readings
 export type AcceptedReadings = Record<string, string[]>;
 
-// A reading that the list marks 罕見 but readers say every day, with a word
-// that uses it
+// A reading that the site adds on top of rime-cantonese's 預設 and 常用 list
 export type ReadingAddition = {
   character: string;
   reading: string;
-  example: string;
+};
+
+// An addition that is not a 罕見 reading in the list, and why
+export type AdditionWarning = {
+  character: string;
+  reading: string;
+  reason: string; // Such as "already accepted", 棄用, or "not in the list"
 };
 
 export const readingAdditions: ReadingAddition[] = [
-  { character: '聽', reading: 'ting1', example: '聽日' },
-  { character: '拎', reading: 'ning1', example: '拎嘢' },
+  { character: '聽', reading: 'ting1' },
+  { character: '拎', reading: 'ning1' },
+  { character: '篋', reading: 'gip1' },
+  { character: '輕', reading: 'heng1' },
+  { character: '啃', reading: 'kang2' },
+  { character: '鋪', reading: 'pou2' },
+  { character: '掕', reading: 'lang3' },
+  { character: '婆', reading: 'po2' },
 ];
 
 const HEADER = 'char,jyutping,pron_rank,tone_var,literary_vernacular,comment';
@@ -89,20 +100,50 @@ const parseRows = (list: string): Row[] => {
 const isAccepted = ({ reading, rank }: Row) =>
   (rank === '預設' || rank === '常用') && SYLLABLE.test(reading);
 
-// Throws when the list can't be read, or an addition isn't a 罕見 reading in
-// it, so that a typo can't invent a reading
+const describeListStatus = (
+  rows: Row[],
+  character: string,
+  reading: string,
+) => {
+  const row = rows.find(
+    (row) => row.character === character && row.reading === reading,
+  );
+  if (!row) {
+    return 'not in the list';
+  }
+  return [row.rank, row.toneVariation]
+    .filter((label) => ['罕見', '棄用', '變調'].includes(label))
+    .join('、');
+};
+
+// Throws when the list can't be read, or an addition is not one character and
+// a Jyutping syllable. Additions not marked 罕見 in the list are still kept,
+// and returned as warnings for a person to check for typos.
 export const acceptedReadings = (
   list: string,
   additions: ReadingAddition[],
-): AcceptedReadings => {
+): { readings: AcceptedReadings; warnings: AdditionWarning[] } => {
   const rows = parseRows(list);
   const readings: AcceptedReadings = {};
+  const warnings: AdditionWarning[] = [];
 
   for (const row of rows.filter(isAccepted)) {
     (readings[row.character] ??= []).push(row.reading);
   }
 
   for (const { character, reading } of additions) {
+    if (!SYLLABLE.test(reading) || [...character].length !== 1) {
+      throw new Error(
+        `An addition must be one character and its syllable: ${character} ${reading}`,
+      );
+    }
+
+    const own = readings[character] ?? [];
+    if (own.includes(reading)) {
+      warnings.push({ character, reading, reason: 'already accepted' });
+      continue;
+    }
+
     const isRare = rows.some(
       (row) =>
         row.character === character &&
@@ -110,14 +151,16 @@ export const acceptedReadings = (
         row.rank === '罕見',
     );
     if (!isRare) {
-      throw new Error(
-        `An addition must be a 罕見 reading in the list: ${character} ${reading}`,
-      );
+      warnings.push({
+        character,
+        reading,
+        reason: describeListStatus(rows, character, reading),
+      });
     }
     (readings[character] ??= []).push(reading);
   }
 
-  return readings;
+  return { readings, warnings };
 };
 
 // A reading that only a shown character gives, and why the list does not
@@ -154,16 +197,12 @@ export const mergeShownReadings = (
       continue;
     }
 
-    const row = rows.find(
-      (row) => row.character === character && row.reading === reading,
-    );
-    const labels = row
-      ? [row.rank, row.toneVariation].filter((label) =>
-          ['罕見', '棄用', '變調'].includes(label),
-        )
-      : ['not in the list'];
     all[character] = [...own, reading];
-    merged.push({ character, reading, reason: labels.join('、') });
+    merged.push({
+      character,
+      reading,
+      reason: describeListStatus(rows, character, reading),
+    });
   }
 
   return { readings: all, merged };
