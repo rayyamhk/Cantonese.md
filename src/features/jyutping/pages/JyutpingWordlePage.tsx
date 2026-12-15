@@ -14,7 +14,7 @@ export const JyutpingWordlePage = () => {
     <Layout seo={jyutpingWordlePageSeo()}>
       <Section className="flex max-w-full flex-col items-center gap-6 text-center md:max-w-lg">
         <Backdrop />
-        <Typography variant="h1">粵拼Wordle</Typography>
+        <Typography variant="h1">Jyutdle</Typography>
         {/* Opens by itself on a first visit */}
         <WordleInstructions />
       </Section>

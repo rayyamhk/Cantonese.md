@@ -34,12 +34,12 @@ describe('NextDay', () => {
     render(
       <NextDay
         day="2026-12-11"
-        readyMessage="今日嘅Wordle出咗喇！"
+        readyMessage="今日嘅Jyutdle出咗喇！"
         onNewDay={onNewDay}
       />,
     );
 
-    expect(screen.getByText('今日嘅Wordle出咗喇！')).toBeVisible();
+    expect(screen.getByText('今日嘅Jyutdle出咗喇！')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: '展開新一日' }));
     expect(onNewDay).toHaveBeenCalledTimes(1);
   });

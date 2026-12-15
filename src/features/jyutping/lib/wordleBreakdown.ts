@@ -26,7 +26,7 @@ export const getWordleShareText = (day: string, state: WordleState) => {
   );
 
   return [
-    `粵拼Wordle | ${siteName}`,
+    `Jyutdle | ${siteName}`,
     `${describeDate(day)}・${score}`,
     ...grid,
     addresses.jyutpingWordle.shareUrl,
@@ -40,6 +40,6 @@ export const getWordleReportUrl = (target: WordleTarget) =>
     body: [
       `顯示嘅粵拼：${target.character} ${target.syllable}，`,
       '正確嘅粵拼：，',
-      '出處：粵拼Wordle。',
+      '出處：Jyutdle。',
     ].join('\n'),
   });

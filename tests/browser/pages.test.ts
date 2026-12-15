@@ -38,7 +38,7 @@ const pages = [
   {
     name: 'Jyutping wordle page',
     path: jyutpingWordle.path,
-    heading: '粵拼Wordle',
+    heading: 'Jyutdle',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
 ];

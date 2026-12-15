@@ -89,7 +89,7 @@ export const WordleBoard = ({
         ref={boardRef}
         tabIndex={-1}
         role="group"
-        aria-label={`粵拼Wordle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
+        aria-label={`Jyutdle 拼字格，共 ${targetLength} 格，最後一格係聲調`}
         className="flex flex-col gap-1 outline-none sm:gap-2"
       >
         {rows.map(({ rowIndex, submitted, isActive }) => {

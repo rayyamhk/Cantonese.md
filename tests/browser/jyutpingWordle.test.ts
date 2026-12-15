@@ -134,14 +134,14 @@ test.describe('jyutping wordle', () => {
     await stubSharing(page);
     await page.getByRole('button', { name: '分享成績' }).click();
     const shared = await getShared(page);
-    expect(shared).toContain('粵拼Wordle | Cantonese.md');
+    expect(shared).toContain('Jyutdle | Cantonese.md');
     expect(shared).toContain('2/6');
     expect(shared).not.toContain('姜');
     expect(shared).not.toContain('goeng1');
 
     // Roll past Hong Kong midnight → 展開新一日 loads 2026-12-15 (餐 caan1)
     await page.clock.setFixedTime(new Date('2026-12-15T00:00:01+08:00'));
-    await expect(page.getByText('今日嘅Wordle出咗喇！')).toBeVisible();
+    await expect(page.getByText('今日嘅Jyutdle出咗喇！')).toBeVisible();
     await page.getByRole('button', { name: '展開新一日' }).click();
     await expect(
       page.getByText('第 349 題・2026年12月15日・4 個字母＋聲調'),
@@ -217,7 +217,7 @@ test.describe('jyutping wordle', () => {
         const results: Array<{ name: string; ratio: number }> = [];
         // Submitted tiles (s=absent, a=correct, 2=present with 陰 mark, 4=absent with 陽 mark)
         const tiles = document.querySelectorAll<HTMLElement>(
-          '[aria-label*="粵拼Wordle 拼字格"] [role="img"][aria-label]',
+          '[aria-label*="Jyutdle 拼字格"] [role="img"][aria-label]',
         );
         for (const tile of tiles) {
           const style = getComputedStyle(tile);
@@ -451,7 +451,7 @@ test.describe('jyutping wordle', () => {
       ).toBeVisible();
     };
 
-    const board = page.getByRole('group', { name: /粵拼Wordle 拼字格/ });
+    const board = page.getByRole('group', { name: /Jyutdle 拼字格/ });
     const dialogHeading = page.getByRole('heading', { name: /玩法|試玩一題/ });
 
     // 1. First visit closed with 直接開始

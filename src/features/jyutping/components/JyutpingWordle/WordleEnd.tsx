@@ -58,7 +58,7 @@ export const WordleEnd = ({
 
       <NextDay
         day={day}
-        readyMessage="今日嘅Wordle出咗喇！"
+        readyMessage="今日嘅Jyutdle出咗喇！"
         onNewDay={onNewDay}
       />
 

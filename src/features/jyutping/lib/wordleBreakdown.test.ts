@@ -22,7 +22,7 @@ describe('getWordleShareText and getWordleReportUrl', () => {
     const text = getWordleShareText('2026-12-14', r2.state);
     expect(text).toBe(
       [
-        '粵拼Wordle | Cantonese.md',
+        'Jyutdle | Cantonese.md',
         '第 348 題・2026年12月14日・2/6',
         '⬜🟩🟩🟩🟩',
         '🟩🟩🟩🟩🟩',
@@ -36,6 +36,6 @@ describe('getWordleShareText and getWordleReportUrl', () => {
   it('should create a prefilled error report link for 粵拼Wordle', () => {
     const url = getWordleReportUrl({ character: '餐', syllable: 'caan1' });
     expect(url).toContain('template=jyutping_error.md');
-    expect(decodeURIComponent(url)).toContain('出處：粵拼Wordle');
+    expect(decodeURIComponent(url)).toContain('出處：Jyutdle');
   });
 });

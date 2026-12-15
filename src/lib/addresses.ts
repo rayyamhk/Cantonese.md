@@ -40,7 +40,7 @@ export const addresses = {
   jyutpingPractice: createAddress('jyutping', 'practice'),
   jyutpingConverter: createAddress('jyutping', 'converter'),
   jyutpingLadder: createAddress('jyutping', 'ladder'),
-  jyutpingWordle: createAddress('jyutping', 'wordle'),
+  jyutpingWordle: createAddress('jyutping', 'jyutdle'),
   idioms: createAddress('idioms'),
   idiom: (fileName: string) => createAddress('idioms', fileName),
 };

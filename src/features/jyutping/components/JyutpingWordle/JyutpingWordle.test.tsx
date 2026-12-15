@@ -60,7 +60,7 @@ describe('JyutpingWordle', () => {
     render(<JyutpingWordle />);
 
     expect(
-      await screen.findByRole('group', { name: /粵拼Wordle 拼字格，共 5 格/ }),
+      await screen.findByRole('group', { name: /Jyutdle 拼字格，共 5 格/ }),
     ).toBeVisible();
     for (const letter of ['q', 'r', 'v', 'x']) {
       expect(screen.getByRole('button', { name: letter })).toBeEnabled();
@@ -84,7 +84,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     const { unmount } = render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     // Submit missing tone
     await user.keyboard('caan{Enter}');
@@ -129,7 +129,7 @@ describe('JyutpingWordle', () => {
     // Reload mid-game preserves guess 1
     unmount();
     render(<JyutpingWordle />);
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     expect(
       screen.getByRole('button', {
         name: '第 4 聲（時，陽調，唔係呢組聲調）',
@@ -146,7 +146,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     const { container } = render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     // No digraph underlines on empty board
     expect(container.querySelectorAll('[data-digraph]')).toHaveLength(0);
@@ -166,7 +166,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     const starterBtn = screen.getByRole('button', {
       name: '唔知點開波？試個起手字',
@@ -187,7 +187,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     // Opening the page must not move focus
     expect(document.body).toHaveFocus();
@@ -235,7 +235,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
     expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
 
@@ -247,7 +247,7 @@ describe('JyutpingWordle', () => {
     await user.click(nextButton);
 
     const newBoard = screen.getByRole('group', {
-      name: /粵拼Wordle 拼字格，共 4 格/,
+      name: /Jyutdle 拼字格，共 4 格/,
     });
     expect(newBoard).toHaveFocus();
 
@@ -263,7 +263,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
     expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
 
@@ -287,7 +287,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
     expect(container.querySelector('[data-confetti="true"]')).not.toBeNull();
 
@@ -317,7 +317,7 @@ describe('JyutpingWordle', () => {
     );
 
     const board = await screen.findByRole('group', {
-      name: /粵拼Wordle 拼字格/,
+      name: /Jyutdle 拼字格/,
     });
     const outsideButton = screen.getByRole('button', { name: '外部按鈕' });
     const searchInput = screen.getByRole('textbox', { name: '搜尋' });
@@ -364,7 +364,7 @@ describe('JyutpingWordle', () => {
 
   it('should hide the dev bar outside development', async () => {
     render(<JyutpingWordle />);
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     expect(screen.queryByText(/^開發模式/)).not.toBeInTheDocument();
     expect(
@@ -377,7 +377,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     expect(screen.getByText('開發模式・答案：餐 caan1')).toBeVisible();
 
     await user.keyboard('caan1{Enter}');
@@ -388,9 +388,7 @@ describe('JyutpingWordle', () => {
 
     expect(localStorage.getItem('jyutping-wordle:daily')).toBeNull();
     expect(screen.queryByText('估中咗！用咗 1 次')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('group', { name: /粵拼Wordle 拼字格/ }),
-    ).toHaveFocus();
+    expect(screen.getByRole('group', { name: /Jyutdle 拼字格/ })).toHaveFocus();
 
     // Physical keyboard works right after replay
     await user.keyboard('saan1{Enter}');
@@ -403,7 +401,7 @@ describe('JyutpingWordle', () => {
     const user = userEvent.setup();
     render(<JyutpingWordle />);
 
-    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     // Digits 7, 8, 9, 0 show specific Cantonese tone guidance right away
     await user.keyboard('7');
