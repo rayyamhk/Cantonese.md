@@ -445,6 +445,140 @@ describe('every syllable', () => {
     expect(falsePositives).toEqual([]);
   });
 
+  it('should agree between nonJyutping letter rules and diagnoseNonJyutping on every legal syllable', () => {
+    const agreesWithForward = (
+      diagnosed: string | undefined,
+      from: string,
+      to: string,
+      forward: string,
+    ): boolean => {
+      if (!diagnosed) {
+        return false;
+      }
+      if (diagnosed === forward) {
+        return true;
+      }
+      // Wider `粵拼冇 <to>，寫 <a 或者 b>。` naming `from` among several options
+      // (covers shared non-Jyutping initials/finals and the explicit `ie` check).
+      const widerNotIn = /^粵拼冇 ([^，]+)，寫 (.+)。$/.exec(diagnosed);
+      if (widerNotIn?.[1] === to) {
+        const options = widerNotIn[2]!.split(' 或者 ');
+        return options.length > 1 && options.includes(from);
+      }
+      // Wider template with `from` expanded to `… 或者 <from> …` (e.g. `gw 或者 kw`).
+      const widerTemplate = diagnosed.replace(
+        /[a-z]+(?: 或者 [a-z]+)+/,
+        (group) => (group.split(' 或者 ').includes(from) ? from : group),
+      );
+      return widerTemplate === forward;
+    };
+
+    const nonEmptyOrJInitials = initials.filter(
+      (initial) => initial !== '' && initial !== 'j',
+    );
+    const nonBareYuInitials = nonEmptyOrJInitials.filter(
+      (initial) => initial !== 'z' && initial !== 'c' && initial !== 's',
+    );
+
+    const knownDisagreements: ReadonlyArray<{
+      cases: readonly string[];
+      reason: string;
+    }> = [
+      {
+        cases: ['yui <- jui'],
+        reason:
+          'diagnoseNonJyutping returns undefined (y initial regex only allows y[aeio] and yuk/yung)',
+      },
+      {
+        cases: nonEmptyOrJInitials.map((i) => `${i}uen <- ${i}eon`),
+        reason:
+          'ambiguous between -eon (uen -> eon) and -yun (ue -> yu); Jyutdle picks yu',
+      },
+      {
+        cases: nonBareYuInitials.map((i) => `${i}y <- ${i}yu`),
+        reason:
+          'ambiguous between -yu (y -> yu) and -ai (y -> ai); Jyutdle picks ai outside z/c/s',
+      },
+      {
+        cases: ['zy <- zai', 'cy <- cai', 'sy <- sai'],
+        reason:
+          'ambiguous between -ai (y -> ai) and -yu (y -> yu); Jyutdle picks yu after z/c/s',
+      },
+      {
+        cases: ['y <- ai', 'jy <- jai'],
+        reason: 'ambiguous between ai/jai (y -> ai) and jyu; Jyutdle picks jyu',
+      },
+      {
+        cases: ['yu <- ju', 'yun <- jun', 'yut <- jut'],
+        reason:
+          'ambiguous between ju/jun/jut (y -> j) and jyu/jyun/jyut; Jyutdle picks jyu',
+      },
+      {
+        cases: ['guo <- go', 'kuo <- ko'],
+        reason:
+          'ambiguous between go/ko (uo -> o) and gwo/kwo (gu/ku -> gw/kw); Jyutdle picks gw/kw',
+      },
+      {
+        cases: ['gue <- gyu', 'kue <- kyu'],
+        reason:
+          'ambiguous between gyu/kyu (ue -> yu) and gwe/kwe (gu/ku -> gw/kw); Jyutdle picks gw/kw',
+      },
+      {
+        cases: ['qui <- cui'],
+        reason:
+          'ambiguous between cui (q -> c) and gwi/kwi (qu -> gw/kw); Jyutdle picks gw/kw',
+      },
+      {
+        cases: ['gw', 'kw'].flatMap((initial) =>
+          ['yu', 'yun', 'yut'].flatMap((final) =>
+            ['gu', 'ku', 'qu'].map(
+              (wrong) => `${wrong}${final} <- ${initial}${final}`,
+            ),
+          ),
+        ),
+        reason:
+          'gw/kw + yu is still in legalSyllables, and GW_KW_U_PATTERN does not match before y',
+      },
+    ];
+
+    const disagreements = new Map<string, string>();
+    for (const right of legalSyllables) {
+      const rightBase = right.slice(0, -1);
+      for (const { form, mistake } of findMistakenForms(right, [
+        'nonJyutping',
+      ])) {
+        const formBase = form.slice(0, -1);
+        if (formBase === rightBase) {
+          continue;
+        }
+        const diagnosed = diagnoseNonJyutping(formBase);
+        if (
+          !agreesWithForward(
+            diagnosed,
+            mistake.from,
+            mistake.to,
+            mistake.explanation,
+          )
+        ) {
+          const key = `${formBase} <- ${rightBase}`;
+          disagreements.set(
+            key,
+            `${key} (forward: ${mistake.explanation} | direct: ${diagnosed ?? 'undefined'})`,
+          );
+        }
+      }
+    }
+
+    const expected = new Set(knownDisagreements.flatMap(({ cases }) => cases));
+    const unexpected = [...disagreements.entries()]
+      .filter(([key]) => !expected.has(key))
+      .map(([, detail]) => detail);
+    const stale = [...expected].filter((key) => !disagreements.has(key));
+
+    expect(unexpected).toEqual([]);
+    expect(stale).toEqual([]);
+  });
+
   it('should have no form that two mistakes would make', () => {
     const made = forms.map(({ form, right }) => `${form} for ${right}`);
     const seen = new Set<string>();
