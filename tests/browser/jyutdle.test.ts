@@ -134,7 +134,7 @@ test.describe('jyutdle', () => {
     await stubSharing(page);
     await page.getByRole('button', { name: '分享成績' }).click();
     const shared = await getShared(page);
-    expect(shared).toContain('Jyutdle | Cantonese.md');
+    expect(shared).toContain('粵拼Jyutdle | Cantonese.md');
     expect(shared).toContain('2/6');
     expect(shared).not.toContain('姜');
     expect(shared).not.toContain('goeng1');

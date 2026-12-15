@@ -26,7 +26,7 @@ export const getJyutdleShareText = (day: string, state: JyutdleState) => {
   );
 
   return [
-    `Jyutdle | ${siteName}`,
+    `粵拼Jyutdle | ${siteName}`,
     `${describeDate(day)}・${score}`,
     ...grid,
     addresses.jyutdle.shareUrl,

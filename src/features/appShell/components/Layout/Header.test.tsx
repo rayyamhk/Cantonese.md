@@ -72,7 +72,7 @@ describe('Header links', () => {
     expect(within(nav!).queryByRole('link', { name: '粵拼' })).toBeNull();
   });
 
-  it('should open the menu of 粵拼, with Jyutdle, 粵拼Ladder, 粵拼練習 and 粵拼轉換器', async () => {
+  it('should open the menu of 粵拼, with 粵拼Jyutdle, 粵拼Ladder, 粵拼練習 and 粵拼轉換器', async () => {
     render(<Header />);
     const [nav] = screen.getAllByRole('navigation');
 
@@ -89,7 +89,7 @@ describe('Header links', () => {
       'href',
       addresses.jyutpingLadder.path,
     );
-    expect(screen.getByRole('link', { name: 'Jyutdle' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '粵拼Jyutdle' })).toHaveAttribute(
       'href',
       addresses.jyutdle.path,
     );
@@ -104,7 +104,7 @@ describe('Header links', () => {
       'Cantonese.md',
       '首頁',
       '歇後語',
-      'Jyutdle',
+      '粵拼Jyutdle',
       '粵拼Ladder',
       '粵拼練習',
       '粵拼轉換器',

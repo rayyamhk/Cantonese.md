@@ -18,7 +18,7 @@ describe('getJyutdleShareText and getJyutdleReportUrl', () => {
     const text = getJyutdleShareText('2026-12-14', r2.state);
     expect(text).toBe(
       [
-        'Jyutdle | Cantonese.md',
+        '粵拼Jyutdle | Cantonese.md',
         '第 348 題・2026年12月14日・2/6',
         '⬜🟩🟩🟩🟩',
         '🟩🟩🟩🟩🟩',

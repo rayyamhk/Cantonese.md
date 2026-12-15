@@ -38,7 +38,7 @@ const pages = [
   {
     name: 'Jyutdle page',
     path: jyutdle.path,
-    heading: 'Jyutdle',
+    heading: '粵拼Jyutdle',
   },
   { name: '404 page', path: '/nothing', heading: '404', status: 404 },
 ];
