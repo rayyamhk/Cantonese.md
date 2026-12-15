@@ -113,7 +113,7 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 - **The game adds the target.** One part from it, the last step would ask nothing of the reader, as the target is already on the board. It still counts as a step.
 - **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are the 懶音 of `commonMistakes.ts`.
 - **A close tone is explained too.** Where a character would fit if its tone were one that people mix up with it, such as wan3 for 運 wan6, the game says how to tell the two apart. It looks for 懶音 first.
-- **So is a misread syllable,** after those two. Someone on gong1 may type 東 dung1, taking its sound to be written dong1. Only the rules with `isMisread` in `commonMistakes.ts` count, as no syllable on the ladder shows a spelling that is not 粵拼, such as dz.
+- **So is a misread syllable,** after those two. Someone on gong1 may type 東 dung1, taking its sound to be written dong1. Only the `misread` rules in `commonMistakes.ts` count, as no syllable on the ladder shows a spelling that is not 粵拼, such as dz.
 - **Going back costs nothing and loses nothing.** Only the steps that reach the target count, and the paths left can be taken up again until the ladder ends.
 - **A hint names a part, not a character.** So it gives no step away, and can help from a rare syllable without showing a rare character.
 - **The clock runs on with the tab in the background**, as it goes by the wall clock.

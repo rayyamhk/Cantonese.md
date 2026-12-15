@@ -100,7 +100,11 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
   it('should give every single-mistake wrong spelling a hint that leads to a real syllable with the typed tone', () => {
     const byForm = new Map<string, Mistake[]>();
     for (const right of dict.validSyllables) {
-      for (const { form, mistake } of findMistakenForms(right, ['spelling'])) {
+      for (const { form, mistake } of findMistakenForms(right, [
+        'nonJyutping',
+        'misread',
+        'hearing',
+      ])) {
         const letters = form.slice(0, -1);
         if (dict.byLetters.has(letters)) {
           continue;
@@ -190,7 +194,11 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
 
     const strayHyphens: string[] = [];
     for (const right of dict.validSyllables) {
-      for (const { form } of findMistakenForms(right, ['spelling'])) {
+      for (const { form } of findMistakenForms(right, [
+        'nonJyutping',
+        'misread',
+        'hearing',
+      ])) {
         const letters = form.slice(0, -1);
         if (dict.byLetters.has(letters)) {
           continue;

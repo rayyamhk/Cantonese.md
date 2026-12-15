@@ -5,11 +5,7 @@
 // arguments.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import {
-  findMisreadForms,
-  findMistakenForms,
-  type MistakenForm,
-} from './commonMistakes';
+import { findMistakenForms, type MistakeKind } from './commonMistakes';
 import {
   findPar,
   findPath,
@@ -110,28 +106,27 @@ export const judgeStep = (
   }
 
   // A form that is another of its readings would have been a step
-  const findFormThatFits = (findForms: (reading: string) => MistakenForm[]) =>
+  const findFormThatFits = (kind: MistakeKind) =>
     own
       .flatMap((reading) =>
-        findForms(reading).map((made) => ({ reading, ...made })),
+        findMistakenForms(reading, [kind]).map((made) => ({
+          reading,
+          ...made,
+        })),
       )
       .find(({ form }) => findChange(last, form));
-  const lazy = findFormThatFits((reading) =>
-    findMistakenForms(reading, ['sound']),
-  );
+  const lazy = findFormThatFits('lazySound');
   if (lazy) {
     const { reading, form, mistake } = lazy;
     const sound = { from: mistake.from, to: mistake.to };
     return { result: 'lazy', character, reading, form, sound };
   }
-  const close = findFormThatFits((reading) =>
-    findMistakenForms(reading, ['closeTone']),
-  );
+  const close = findFormThatFits('closeTone');
   if (close) {
     const { reading, form } = close;
     return { result: 'closeTone', character, reading, form };
   }
-  const misread = findFormThatFits(findMisreadForms);
+  const misread = findFormThatFits('misread');
   if (misread) {
     const { reading, form } = misread;
     return { result: 'misread', character, reading, form };

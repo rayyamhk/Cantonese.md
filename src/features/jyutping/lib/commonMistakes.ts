@@ -6,11 +6,18 @@
 // It must never make the right one, nor a form that another rule makes: the
 // tests try it on every syllable of the scheme.
 
-import { joinParts, type Parts, splitSyllable } from './syllableParts';
+import {
+  joinParts,
+  type Part,
+  type Parts,
+  splitSyllable,
+} from './syllableParts';
 
 export type MistakeKind =
-  | 'spelling' // The sound is right, but written another way
-  | 'sound' // 懶音: the sound is said another way
+  | 'nonJyutping' // Violates LSHK Jyutping itself (never legal in the scheme)
+  | 'misread' // Legal Jyutping that readers commonly confuse with another form
+  | 'lazySound' // 懶音: Hong Kong spoken mergers
+  | 'hearing' // Other target-dependent confusions using legal Jyutping parts
   | 'closeTone' // Two tones that people mix up
   | 'tone'; // Any other wrong tone
 
@@ -24,13 +31,14 @@ export type Mistake = {
 // What a mistake makes of a syllable: the parts it changes, and how to name that
 type Wrong = { parts: Partial<Parts>; from: string; to: string };
 
+// A single part of a syllable, or 'letters' when initial and final move together
+type RulePart = Part | 'letters';
+
 type Rule = {
   kind: MistakeKind;
+  part: RulePart;
   makeWrong: (right: Parts) => Wrong[];
   explain: (from: string, to: string) => string;
-  // Someone reading the wrong form, rather than typing it, may take it for the
-  // right one, as jau2 for 走 zau2. The wrong form must be 粵拼 too.
-  isMisread?: true;
 };
 
 const isSyllabic = ({ initial, final }: Parts) =>
@@ -214,252 +222,6 @@ const swapFinal =
     return to ? [{ parts: { final: to }, from: final, to }] : [];
   };
 
-const letterRules: Rule[] = [
-  {
-    kind: 'spelling',
-    // The j of jyu goes with its yu, below
-    makeWrong: (right) =>
-      right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
-    explain: () => '英文 y 嗰個音，粵拼寫 j。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInitial({ z: ['j'] }),
-    explain: () => '英文 j 嗰個音，粵拼寫 z。',
-    isMisread: true,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInitial({ g: ['j'] }),
-    explain: () => '普通話讀 j 嘅字，廣東話好多讀 g。',
-    isMisread: true,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInitial(NON_JYUTPING_INITIALS),
-    explain: notInJyutping,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInitial(puffPairs),
-    explain: (from, to) => {
-      const [without, withPuff] = PUFFS[from] ? [from, to] : [to, from];
-      return `${without} 唔噴氣，${withPuff} 噴氣。`;
-    },
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInitial({ gw: ['gu', 'ku', 'qu'], kw: ['ku', 'gu', 'qu'] }),
-    explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: (right) =>
-      ['u', 'ui', 'un', 'ut'].includes(right.final)
-        ? swapInitial({ g: ['gw', 'kw'], k: ['kw'] })(right)
-        : [],
-    explain: () => '後面係 u，唔使加 w。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^aa$/, ['a', 'ah', 'ar']),
-    explain: () => '後面冇韻尾，一定寫 aa。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: (right) => [
-      ...swapInFinal(LONG_A, ['a'])(right),
-      ...swapInFinal(SHORT_A, ['aa'])(right),
-    ],
-    explain: () => 'aa 長（三），a 短（心）。',
-    isMisread: true,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^a(?=[mnptk])/, ['u']),
-    explain: () => '英文 sum 嗰個 u，粵拼寫 a。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu']),
-    explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapFinal(
-      Object.fromEntries([
-        ...ONE_WAY_CONFUSABLE_FINALS,
-        ...TWO_WAY_CONFUSABLE_FINALS.flatMap(([a, b]) => [
-          [a, b],
-          [b, a],
-        ]),
-      ]),
-    ),
-    explain: tellApart,
-    isMisread: true,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapFinal({ m: 'ng' }),
-    explain: tellApart,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^oe(?=ng|k)/, ['eo', 'eu']),
-    explain: () => 'ng、k 前面寫 oe。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^oe$/, ['eo', 'eu']),
-    explain: () => '後面冇韻尾，寫 oe。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: (right) =>
-      right.initial === 'j'
-        ? []
-        : swapInFinal(/^yu/, ['u', 'ue', 'y', 'yue'])(right),
-    explain: () => 'yu 係一個音，兩個字母都要寫。',
-  },
-  {
-    kind: 'spelling',
-    // The j and the yu run together, so it changes both parts
-    makeWrong: ({ initial, final }) =>
-      initial === 'j' && final.startsWith('yu')
-        ? ['yu', 'ju', 'jy', 'y', 'yue'].map((to) => ({
-            parts: { initial: '', final: final.replace('yu', to) },
-            from: 'jyu',
-            to,
-          }))
-        : [],
-    explain: () => 'j 同 yu 都要寫：jyu。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^ou$/, ['o']),
-    explain: () => '「高」嗰個音，寫 ou。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^o$/, ['ou']),
-    explain: () => '「波」嗰個音，寫 o。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^ei$/, ['i', 'ai', 'ie']),
-    explain: () => '「飛」嗰個音，寫 ei。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^i$/, ['ei', 'ie', 'ze', 'z']),
-    explain: () => '「詩」嗰個音，寫 i。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: (right) => [
-      ...swapInFinal(/^ou$/, ['ow', 'oh'])(right),
-      ...swapInFinal(/^o$/, ['aw', 'or', 'oh'])(right),
-      ...swapInFinal(/^ei$/, ['ee', 'ay'])(right),
-      ...swapInFinal(/^i$/, ['ee'])(right),
-      ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
-      ...swapInFinal(/^au$/, ['ow'])(right),
-      ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
-      ...swapInFinal(/^eoi$/, ['eoy'])(right),
-      ...swapInFinal(/^eon$/, ['uen'])(right),
-      ...swapInFinal(/^a?ai$/, ['ay'])(right),
-      ...swapInFinal(/^ei$/, ['ey'])(right),
-      ...swapInFinal(/^oi$/, ['oy'])(right),
-      ...swapInFinal(/^e$/, ['eh'])(right),
-      ...swapInFinal(/^m$/, ['mm', 'hm'])(right),
-      // As in pinyin
-      ...swapInFinal(/^(aau|au|ou)$/, ['ao'])(right),
-      ...swapInFinal(/^iu$/, ['iao'])(right),
-      ...swapInFinal(/^in$/, ['ian'])(right),
-      ...swapInFinal(/^o$/, ['uo'])(right),
-    ],
-    explain: notInJyutping,
-  },
-  {
-    kind: 'spelling',
-    makeWrong: swapInFinal(/^ai$/, ['y']),
-    explain: () => '「米」嗰個音，寫 ai。',
-  },
-  {
-    // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
-    kind: 'spelling',
-    makeWrong: swapEnding(...MANDARIN_CODA_PAIR),
-    explain: () => '收 m 要合埋嘴（三），收 n 唔使（山）。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: (right) => [
-      ...swapEnding('p', 'b')(right),
-      ...swapEnding('t', 'd')(right),
-      ...swapEnding('k', 'g')(right),
-    ],
-    explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
-  },
-  {
-    kind: 'spelling',
-    makeWrong: ({ final }) => {
-      const [, vowel, ending] = /^(.+)([ptk])$/.exec(final) ?? [];
-      return vowel && ending
-        ? // A short a left alone is often written aa, as in jaa for 一
-          (vowel === 'a' ? ['a', 'aa'] : [vowel]).map((to) => ({
-            parts: { final: to },
-            from: `-${ending}`,
-            to: '',
-          }))
-        : [];
-    },
-    explain: (from) => `收尾有個短促嘅 ${from.replaceAll('-', '')}，要寫埋。`,
-  },
-  // 懶音, as To, McLeod and Cheung (2015) found speakers in Hong Kong say it.
-  // Those who can't tell n from l also write n for l.
-  {
-    kind: 'sound',
-    makeWrong: swapInitial({
-      [NL_INITIAL_PAIR[0]]: [NL_INITIAL_PAIR[1]],
-      [NL_INITIAL_PAIR[1]]: [NL_INITIAL_PAIR[0]],
-    }),
-    explain: saidAs,
-  },
-  {
-    kind: 'sound',
-    makeWrong: swapInitial({ ng: [''] }),
-    explain: (from) => `好多人漏咗 ${from}。`,
-  },
-  {
-    kind: 'sound',
-    makeWrong: (right) =>
-      isSyllabic(right) ? [] : swapInitial({ '': ['ng'] })(right),
-    explain: (_, to) => `好多人喺前面加咗 ${to}。`,
-  },
-  {
-    kind: 'sound',
-    makeWrong: (right) =>
-      right.final.startsWith('o')
-        ? swapInitial({ gw: ['g'], kw: ['k'] })(right)
-        : [],
-    explain: saidAs,
-  },
-  {
-    kind: 'sound',
-    makeWrong: (right) =>
-      isSyllabic(right) ? swapInFinal(/^ng$/, ['m'])(right) : [],
-    explain: saidAs,
-  },
-  {
-    kind: 'sound',
-    makeWrong: (right) =>
-      LAZY_CODA_PAIRS.flatMap(([a, b]) => [
-        ...swapEnding(a, b)(right),
-        ...swapEnding(b, a)(right),
-      ]),
-    explain: saidAs,
-  },
-];
-
 // Each tone with a character that everyone knows, all read si
 export const TONE_EXAMPLES: Readonly<Record<string, string>> = {
   1: '詩',
@@ -469,6 +231,8 @@ export const TONE_EXAMPLES: Readonly<Record<string, string>> = {
   5: '市',
   6: '事',
 };
+
+const ALL_TONES = Object.keys(TONE_EXAMPLES);
 
 // The pairs that people mix up, and how to tell them apart
 const CLOSE_TONES = [
@@ -489,46 +253,394 @@ const isStoppedToneParts = (right: Parts, to: string) =>
   STOPPED_TONES.includes(right.tone) &&
   !STOPPED_TONES.includes(to);
 
+const isCloseToneParts = (right: Parts, to: string) => {
+  if (!findCloseTones(right.tone, to)) {
+    return false;
+  }
+  const isStopped = STOPPED_CODA.test(right.final);
+  return (
+    !isStopped ||
+    (STOPPED_TONES.includes(right.tone) && STOPPED_TONES.includes(to))
+  );
+};
+
 // Whether a wrong tone is explained by the stopped-coda rule rather than by
 // naming the answer's tone
 export const isStoppedToneMistake = (right: string, to: string): boolean =>
   isStoppedToneParts(splitSyllable(right), to);
 
-// Why a tone is wrong. The first that fits explains it, so every wrong tone has
-// just one explanation.
-const describeWrongTone = (right: Parts, to: string): Mistake => {
-  const from = right.tone;
-  // A syllable that ends in -p, -t or -k takes 1, 3 or 6, unless changed to 2
-  const isStopped = STOPPED_CODA.test(right.final);
-  const fitsStop = (tone: string) => STOPPED_TONES.includes(tone);
-  if (isStoppedToneParts(right, to)) {
-    return { kind: 'tone', from, to, explanation: STOPPED_TONE_EXPLANATION };
-  }
-  const close = findCloseTones(from, to);
-  if (close && (!isStopped || (fitsStop(from) && fitsStop(to)))) {
-    return { kind: 'closeTone', from, to, explanation: close.explanation };
-  }
-  const explanation = `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`;
-  return { kind: 'tone', from, to, explanation };
-};
+const wrongTonesMatching = (
+  right: Parts,
+  matches: (right: Parts, to: string) => boolean,
+): Wrong[] =>
+  ALL_TONES.filter((tone) => tone !== right.tone && matches(right, tone)).map(
+    (tone) => ({
+      parts: { tone },
+      from: right.tone,
+      to: tone,
+    }),
+  );
 
-type MadeWrong = { parts: Partial<Parts>; mistake: Mistake };
+const rules: Rule[] = [
+  {
+    kind: 'nonJyutping',
+    part: 'initial',
+    // The j of jyu goes with its yu, below
+    makeWrong: (right) =>
+      right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
+    explain: () => '英文 y 嗰個音，粵拼寫 j。',
+  },
+  {
+    kind: 'misread',
+    part: 'initial',
+    makeWrong: swapInitial({ z: ['j'] }),
+    explain: () => '英文 j 嗰個音，粵拼寫 z。',
+  },
+  {
+    kind: 'misread',
+    part: 'initial',
+    makeWrong: swapInitial({ g: ['j'] }),
+    explain: () => '普通話讀 j 嘅字，廣東話好多讀 g。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'initial',
+    makeWrong: swapInitial(NON_JYUTPING_INITIALS),
+    explain: notInJyutping,
+  },
+  {
+    kind: 'hearing',
+    part: 'initial',
+    makeWrong: swapInitial(puffPairs),
+    explain: (from, to) => {
+      const [without, withPuff] = PUFFS[from] ? [from, to] : [to, from];
+      return `${without} 唔噴氣，${withPuff} 噴氣。`;
+    },
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'initial',
+    // Skip gu/ku before bare i, where gu+i would spell the legal syllable gui
+    makeWrong: (right) =>
+      right.final === 'i'
+        ? swapInitial({ gw: ['qu'], kw: ['qu'] })(right)
+        : swapInitial({ gw: ['gu', 'ku', 'qu'], kw: ['ku', 'gu', 'qu'] })(
+            right,
+          ),
+    explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'initial',
+    makeWrong: (right) =>
+      ['u', 'ui', 'un', 'ut'].includes(right.final)
+        ? swapInitial({ g: ['gw', 'kw'], k: ['kw'] })(right)
+        : [],
+    explain: () => '後面係 u，唔使加 w。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^aa$/, ['a', 'ah', 'ar']),
+    explain: () => '後面冇韻尾，一定寫 aa。',
+  },
+  {
+    kind: 'misread',
+    part: 'final',
+    makeWrong: (right) => [
+      ...swapInFinal(LONG_A, ['a'])(right),
+      ...swapInFinal(SHORT_A, ['aa'])(right),
+    ],
+    explain: () => 'aa 長（三），a 短（心）。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapInFinal(/^a(?=[mnptk])/, ['u']),
+    explain: () => '英文 sum 嗰個 u，粵拼寫 a。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu']),
+    explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
+  },
+  {
+    kind: 'misread',
+    part: 'final',
+    makeWrong: swapFinal(
+      Object.fromEntries([
+        ...ONE_WAY_CONFUSABLE_FINALS,
+        ...TWO_WAY_CONFUSABLE_FINALS.flatMap(([a, b]) => [
+          [a, b],
+          [b, a],
+        ]),
+      ]),
+    ),
+    explain: tellApart,
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: (right) =>
+      isSyllabic(right) ? swapFinal({ m: 'ng' })(right) : [],
+    explain: tellApart,
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^oe(?=ng|k)/, ['eo', 'eu']),
+    explain: () => 'ng、k 前面寫 oe。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^oe$/, ['eo', 'eu']),
+    explain: () => '後面冇韻尾，寫 oe。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: (right) =>
+      right.initial === 'j'
+        ? []
+        : swapInFinal(/^yu/, ['ue', 'y', 'yue'])(right),
+    explain: () => 'yu 係一個音，兩個字母都要寫。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: (right) =>
+      right.initial === 'j' ? [] : swapInFinal(/^yu/, ['u'])(right),
+    explain: () => 'yu 係一個音，兩個字母都要寫。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'letters',
+    // The j and the yu run together, so it changes both parts
+    makeWrong: ({ initial, final }) =>
+      initial === 'j' && final.startsWith('yu')
+        ? ['yu', 'jy', 'y', 'yue'].map((to) => ({
+            parts: { initial: '', final: final.replace('yu', to) },
+            from: 'jyu',
+            to,
+          }))
+        : [],
+    explain: () => 'j 同 yu 都要寫：jyu。',
+  },
+  {
+    kind: 'hearing',
+    part: 'letters',
+    makeWrong: ({ initial, final }) =>
+      initial === 'j' && final.startsWith('yu')
+        ? [
+            {
+              parts: { initial: '', final: final.replace('yu', 'ju') },
+              from: 'jyu',
+              to: 'ju',
+            },
+          ]
+        : [],
+    explain: () => 'j 同 yu 都要寫：jyu。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapInFinal(/^ou$/, ['o']),
+    explain: () => '「高」嗰個音，寫 ou。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapInFinal(/^o$/, ['ou']),
+    explain: () => '「波」嗰個音，寫 o。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^ei$/, ['ie']),
+    explain: () => '「飛」嗰個音，寫 ei。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapInFinal(/^ei$/, ['i', 'ai']),
+    explain: () => '「飛」嗰個音，寫 ei。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    // Hong Kong romanization sze/sz applies to s + i (such as 詩), not other initials
+    makeWrong: (right) =>
+      swapInFinal(
+        /^i$/,
+        right.initial === 's' ? ['ie', 'ze', 'z'] : ['ie'],
+      )(right),
+    explain: () => '「詩」嗰個音，寫 i。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapInFinal(/^i$/, ['ei']),
+    explain: () => '「詩」嗰個音，寫 i。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: (right) => [
+      ...swapInFinal(/^ou$/, ['ow', 'oh'])(right),
+      ...swapInFinal(/^o$/, ['aw', 'or', 'oh'])(right),
+      ...swapInFinal(/^ei$/, ['ee', 'ay'])(right),
+      ...swapInFinal(/^i$/, ['ee'])(right),
+      ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
+      ...swapInFinal(/^au$/, ['ow'])(right),
+      ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
+      ...swapInFinal(/^eoi$/, ['eoy'])(right),
+      ...swapInFinal(/^eon$/, ['uen'])(right),
+      ...swapInFinal(/^a?ai$/, ['ay'])(right),
+      ...swapInFinal(/^ei$/, ['ey'])(right),
+      ...swapInFinal(/^oi$/, ['oy'])(right),
+      ...swapInFinal(/^e$/, ['eh'])(right),
+      ...(isSyllabic(right) ? swapInFinal(/^m$/, ['mm', 'hm'])(right) : []),
+      // As in pinyin
+      ...swapInFinal(/^(aau|au|ou)$/, ['ao'])(right),
+      ...swapInFinal(/^iu$/, ['iao'])(right),
+      ...swapInFinal(/^in$/, ['ian'])(right),
+      ...swapInFinal(/^o$/, ['uo'])(right),
+    ],
+    explain: notInJyutping,
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: swapInFinal(/^ai$/, ['y']),
+    explain: () => '「米」嗰個音，寫 ai。',
+  },
+  {
+    // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: swapEnding(...MANDARIN_CODA_PAIR),
+    explain: () => '收 m 要合埋嘴（三），收 n 唔使（山）。',
+  },
+  {
+    kind: 'nonJyutping',
+    part: 'final',
+    makeWrong: (right) => [
+      ...swapEnding('p', 'b')(right),
+      ...swapEnding('t', 'd')(right),
+      ...swapEnding('k', 'g')(right),
+    ],
+    explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
+  },
+  {
+    kind: 'hearing',
+    part: 'final',
+    makeWrong: ({ final }) => {
+      const [, vowel, ending] = /^(.+)([ptk])$/.exec(final) ?? [];
+      return vowel && ending
+        ? // A short a left alone is often written aa, as in jaa for 一
+          (vowel === 'a' ? ['a', 'aa'] : [vowel]).map((to) => ({
+            parts: { final: to },
+            from: `-${ending}`,
+            to: '',
+          }))
+        : [];
+    },
+    explain: (from) => `收尾有個短促嘅 ${from.replaceAll('-', '')}，要寫埋。`,
+  },
+  // 懶音, as To, McLeod and Cheung (2015) found speakers in Hong Kong say it.
+  // Those who can't tell n from l also write n for l.
+  {
+    kind: 'lazySound',
+    part: 'initial',
+    makeWrong: swapInitial({
+      [NL_INITIAL_PAIR[0]]: [NL_INITIAL_PAIR[1]],
+      [NL_INITIAL_PAIR[1]]: [NL_INITIAL_PAIR[0]],
+    }),
+    explain: saidAs,
+  },
+  {
+    kind: 'lazySound',
+    part: 'initial',
+    makeWrong: swapInitial({ ng: [''] }),
+    explain: (from) => `好多人漏咗 ${from}。`,
+  },
+  {
+    kind: 'lazySound',
+    part: 'initial',
+    makeWrong: (right) =>
+      isSyllabic(right) ? [] : swapInitial({ '': ['ng'] })(right),
+    explain: (_, to) => `好多人喺前面加咗 ${to}。`,
+  },
+  {
+    kind: 'lazySound',
+    part: 'initial',
+    makeWrong: (right) =>
+      right.final.startsWith('o')
+        ? swapInitial({ gw: ['g'], kw: ['k'] })(right)
+        : [],
+    explain: saidAs,
+  },
+  {
+    kind: 'lazySound',
+    part: 'final',
+    makeWrong: (right) =>
+      isSyllabic(right) ? swapInFinal(/^ng$/, ['m'])(right) : [],
+    explain: saidAs,
+  },
+  {
+    kind: 'lazySound',
+    part: 'final',
+    makeWrong: (right) =>
+      LAZY_CODA_PAIRS.flatMap(([a, b]) => [
+        ...swapEnding(a, b)(right),
+        ...swapEnding(b, a)(right),
+      ]),
+    explain: saidAs,
+  },
+  // Tone rules partition the 5 wrong tones of every syllable:
+  // stopped-coda violation > close tone pair > any other wrong tone.
+  {
+    kind: 'nonJyutping',
+    part: 'tone',
+    makeWrong: (right) => wrongTonesMatching(right, isStoppedToneParts),
+    explain: () => STOPPED_TONE_EXPLANATION,
+  },
+  {
+    kind: 'closeTone',
+    part: 'tone',
+    makeWrong: (right) =>
+      wrongTonesMatching(
+        right,
+        (parts, to) =>
+          !isStoppedToneParts(parts, to) && isCloseToneParts(parts, to),
+      ),
+    explain: (from, to) => findCloseTones(from, to)!.explanation,
+  },
+  {
+    kind: 'tone',
+    part: 'tone',
+    makeWrong: (right) =>
+      wrongTonesMatching(
+        right,
+        (parts, to) =>
+          !isStoppedToneParts(parts, to) && !isCloseToneParts(parts, to),
+      ),
+    explain: (from) => `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`,
+  },
+];
 
-const makeWrongLetters = (right: Parts, rules = letterRules): MadeWrong[] =>
-  rules.flatMap(({ kind, makeWrong, explain }) =>
+type MadeWrong = { part: RulePart; parts: Partial<Parts>; mistake: Mistake };
+
+const makeWrongs = (right: Parts, selected = rules): MadeWrong[] =>
+  selected.flatMap(({ kind, part, makeWrong, explain }) =>
     makeWrong(right).map(({ parts, from, to }) => ({
+      part,
       parts,
       mistake: { kind, from, to, explanation: explain(from, to) },
     })),
   );
-
-const makeWrongTones = (right: Parts): MadeWrong[] =>
-  Object.keys(TONE_EXAMPLES)
-    .filter((tone) => tone !== right.tone)
-    .map((tone) => ({
-      parts: { tone },
-      mistake: describeWrongTone(right, tone),
-    }));
 
 // A wrong form of a syllable, and the mistake that makes it
 export type MistakenForm = { form: string; mistake: Mistake };
@@ -546,18 +658,12 @@ export const findMistakenForms = (
   kinds: MistakeKind[],
 ): MistakenForm[] => {
   const parts = splitSyllable(right);
-  return [...makeWrongLetters(parts), ...makeWrongTones(parts)]
-    .filter(({ mistake }) => kinds.includes(mistake.kind))
-    .map(toForm(parts));
+  const selected = rules.filter(({ kind }) => kinds.includes(kind));
+  return makeWrongs(parts, selected).map(toForm(parts));
 };
 
-const misreadRules = letterRules.filter(({ isMisread }) => isMisread);
-
-// The other 粵拼 that a reader may take for a well-formed syllable's
-export const findMisreadForms = (right: string): MistakenForm[] => {
-  const parts = splitSyllable(right);
-  return makeWrongLetters(parts, misreadRules).map(toForm(parts));
-};
+const letterRules = rules.filter(({ part }) => part !== 'tone');
+const toneRules = rules.filter(({ part }) => part === 'tone');
 
 // The one mistake that explains all the letters, or else one in the initial and
 // one in the final that do together
@@ -568,14 +674,14 @@ const explainLetters = (letters: string, right: Parts): Mistake[] => {
     return [];
   }
 
-  const wrongs = makeWrongLetters(right);
+  const wrongs = makeWrongs(right, letterRules);
   const one = wrongs.find(({ parts }) => makes(parts));
   if (one) {
     return [one.mistake];
   }
 
-  const inInitial = wrongs.filter(({ parts }) => parts.final === undefined);
-  const inFinal = wrongs.filter(({ parts }) => parts.initial === undefined);
+  const inInitial = wrongs.filter(({ part }) => part === 'initial');
+  const inFinal = wrongs.filter(({ part }) => part === 'final');
   for (const first of inInitial) {
     const second = inFinal.find(({ parts }) =>
       makes({ ...first.parts, ...parts }),
@@ -587,6 +693,16 @@ const explainLetters = (letters: string, right: Parts): Mistake[] => {
   return [];
 };
 
+const explainTone = (tone: string, right: Parts): Mistake[] => {
+  if (!tone || tone === right.tone) {
+    return [];
+  }
+  const match = makeWrongs(right, toneRules).find(
+    ({ parts }) => parts.tone === tone,
+  );
+  return match ? [match.mistake] : [];
+};
+
 // Why what was typed is not the right syllable: the letters first, then the
 // tone. The right one is well formed, and what was typed may be anything. It
 // leaves out what no rule explains, so finding none doesn't make it right.
@@ -596,11 +712,7 @@ export const findMistakes = (typed: string, right: string): Mistake[] => {
     return [];
   }
   const parts = splitSyllable(right);
-  const isToneWrong = tone && tone !== parts.tone;
-  return [
-    ...explainLetters(letters, parts),
-    ...(isToneWrong ? [describeWrongTone(parts, tone)] : []),
-  ];
+  return [...explainLetters(letters, parts), ...explainTone(tone ?? '', parts)];
 };
 
 // Explains how a close syllable differs from the right one: its letters are the
@@ -610,11 +722,17 @@ export const explainCloseSyllable = (
   typed: string,
   right: string,
 ): Mistake[] => {
-  const mistakes = findMistakes(typed, right);
-  const isClose =
-    typed.slice(0, -1) === right.slice(0, -1) ||
-    mistakes.some(({ kind }) => kind === 'spelling' || kind === 'sound');
-  return isClose ? mistakes : [];
+  const [, letters, tone] = /^([a-z]+)([1-6]?)$/.exec(typed) ?? [];
+  if (!letters) {
+    return [];
+  }
+  const parts = splitSyllable(right);
+  const sameLetters = letters === right.slice(0, -1);
+  const letterMistakes = sameLetters ? [] : explainLetters(letters, parts);
+  if (!sameLetters && letterMistakes.length === 0) {
+    return [];
+  }
+  return [...letterMistakes, ...explainTone(tone ?? '', parts)];
 };
 
 // Explains a non-Jyutping single letter (such as q or x) using commonMistakes.
@@ -668,9 +786,15 @@ type SpellingHinterOptions = {
   shownSyllables?: ReadonlySet<string>;
 };
 
+const SPELLING_HINTER_KINDS = new Set<MistakeKind>([
+  'nonJyutping',
+  'misread',
+  'hearing',
+]);
+
 const spellingRules = letterRules
   .map((rule, ruleIndex) => ({ rule, ruleIndex }))
-  .filter(({ rule }) => rule.kind === 'spelling');
+  .filter(({ rule }) => SPELLING_HINTER_KINDS.has(rule.kind));
 
 // Builds an order-independent spelling hinter over valid Jyutping letter bases.
 // When a tone is given, it prefers the first rule leading to a syllable with

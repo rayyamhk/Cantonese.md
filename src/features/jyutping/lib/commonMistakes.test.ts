@@ -2,13 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   explainCloseSyllable,
   findMistakenForms,
-  findMisreadForms,
   findMistakes,
   type MistakeKind,
 } from './commonMistakes';
-import { findChange } from './syllableParts';
+import { FINAL_ROWS, INITIALS } from './jyutpingChart';
+import { findChange, splitSyllable } from './syllableParts';
 
-const KINDS: MistakeKind[] = ['spelling', 'sound', 'closeTone', 'tone'];
+const KINDS: MistakeKind[] = [
+  'nonJyutping',
+  'misread',
+  'lazySound',
+  'hearing',
+  'closeTone',
+  'tone',
+];
 
 // What was typed for a character, what it reads, and the one mistake between
 type Example = [
@@ -35,10 +42,8 @@ const itShouldExplain = (kind: MistakeKind, examples: Example[]) =>
   );
 
 describe('an initial spelt another way', () => {
-  itShouldExplain('spelling', [
+  itShouldExplain('nonJyutping', [
     ['有', 'yau5', 'jau5', 'j', 'y', '英文 y 嗰個音，粵拼寫 j。'],
-    ['張', 'joeng1', 'zoeng1', 'z', 'j', '英文 j 嗰個音，粵拼寫 z。'],
-    ['見', 'jin3', 'gin3', 'g', 'j', '普通話讀 j 嘅字，廣東話好多讀 g。'],
     ['中', 'zhung1', 'zung1', 'z', 'zh', '粵拼冇 zh，寫 z。'],
     ['張', 'choeng1', 'zoeng1', 'z', 'ch', '粵拼冇 ch，寫 z。'],
     ['謝', 'tse6', 'ze6', 'z', 'ts', '粵拼冇 ts，寫 z。'],
@@ -51,16 +56,6 @@ describe('an initial spelt another way', () => {
     ['慈', 'tszi4', 'ci4', 'c', 'tsz', '粵拼冇 tsz，寫 c。'],
     ['石', 'shek6', 'sek6', 's', 'sh', '粵拼冇 sh，寫 s。'],
     ['先', 'xin1', 'sin1', 's', 'x', '粵拼冇 x，寫 s。'],
-    ['爸', 'paa1', 'baa1', 'b', 'p', 'b 唔噴氣，p 噴氣。'],
-    ['怕', 'baa3', 'paa3', 'p', 'b', 'b 唔噴氣，p 噴氣。'],
-    ['打', 'taa2', 'daa2', 'd', 't', 'd 唔噴氣，t 噴氣。'],
-    ['他', 'daa1', 'taa1', 't', 'd', 'd 唔噴氣，t 噴氣。'],
-    ['雞', 'kai1', 'gai1', 'g', 'k', 'g 唔噴氣，k 噴氣。'],
-    ['期', 'gei4', 'kei4', 'k', 'g', 'g 唔噴氣，k 噴氣。'],
-    ['瓜', 'kwaa1', 'gwaa1', 'gw', 'kw', 'gw 唔噴氣，kw 噴氣。'],
-    ['誇', 'gwaa1', 'kwaa1', 'kw', 'gw', 'gw 唔噴氣，kw 噴氣。'],
-    ['早', 'cou2', 'zou2', 'z', 'c', 'z 唔噴氣，c 噴氣。'],
-    ['草', 'zou2', 'cou2', 'c', 'z', 'z 唔噴氣，c 噴氣。'],
     ['瓜', 'guaa1', 'gwaa1', 'gw', 'gu', 'gw 係一個聲母，寫 w，唔寫 u。'],
     ['瓜', 'kuaa1', 'gwaa1', 'gw', 'ku', 'gw 係一個聲母，寫 w，唔寫 u。'],
     ['廣', 'quong2', 'gwong2', 'gw', 'qu', 'gw 係一個聲母，寫 w，唔寫 u。'],
@@ -71,17 +66,31 @@ describe('an initial spelt another way', () => {
     ['姑', 'kwu1', 'gu1', 'g', 'kw', '後面係 u，唔使加 w。'],
     ['繪', 'kwui2', 'kui2', 'k', 'kw', '後面係 u，唔使加 w。'],
   ]);
+
+  itShouldExplain('misread', [
+    ['張', 'joeng1', 'zoeng1', 'z', 'j', '英文 j 嗰個音，粵拼寫 z。'],
+    ['見', 'jin3', 'gin3', 'g', 'j', '普通話讀 j 嘅字，廣東話好多讀 g。'],
+  ]);
+
+  itShouldExplain('hearing', [
+    ['爸', 'paa1', 'baa1', 'b', 'p', 'b 唔噴氣，p 噴氣。'],
+    ['怕', 'baa3', 'paa3', 'p', 'b', 'b 唔噴氣，p 噴氣。'],
+    ['打', 'taa2', 'daa2', 'd', 't', 'd 唔噴氣，t 噴氣。'],
+    ['他', 'daa1', 'taa1', 't', 'd', 'd 唔噴氣，t 噴氣。'],
+    ['雞', 'kai1', 'gai1', 'g', 'k', 'g 唔噴氣，k 噴氣。'],
+    ['期', 'gei4', 'kei4', 'k', 'g', 'g 唔噴氣，k 噴氣。'],
+    ['瓜', 'kwaa1', 'gwaa1', 'gw', 'kw', 'gw 唔噴氣，kw 噴氣。'],
+    ['誇', 'gwaa1', 'kwaa1', 'kw', 'gw', 'gw 唔噴氣，kw 噴氣。'],
+    ['早', 'cou2', 'zou2', 'z', 'c', 'z 唔噴氣，c 噴氣。'],
+    ['草', 'zou2', 'cou2', 'c', 'z', 'z 唔噴氣，c 噴氣。'],
+  ]);
 });
 
 describe('a final spelt another way', () => {
-  itShouldExplain('spelling', [
+  itShouldExplain('nonJyutping', [
     ['花', 'fa1', 'faa1', 'aa', 'a', '後面冇韻尾，一定寫 aa。'],
     ['花', 'fah1', 'faa1', 'aa', 'ah', '後面冇韻尾，一定寫 aa。'],
     ['花', 'far1', 'faa1', 'aa', 'ar', '後面冇韻尾，一定寫 aa。'],
-    ['三', 'sam1', 'saam1', 'aa', 'a', 'aa 長（三），a 短（心）。'],
-    ['心', 'saam1', 'sam1', 'a', 'aa', 'aa 長（三），a 短（心）。'],
-    ['心', 'sum1', 'sam1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
-    ['七', 'cut1', 'cat1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
     ['水', 'soei2', 'seoi2', 'eo', 'oe', 'i、n、t 前面寫 eo，唔寫 oe。'],
     ['春', 'ceun1', 'ceon1', 'eo', 'eu', 'i、n、t 前面寫 eo，唔寫 eu。'],
     ['水', 'seoy2', 'seoi2', 'eoi', 'eoy', '粵拼冇 eoy，寫 eoi。'],
@@ -89,21 +98,14 @@ describe('a final spelt another way', () => {
     ['香', 'heong1', 'hoeng1', 'oe', 'eo', 'ng、k 前面寫 oe。'],
     ['腳', 'geuk3', 'goek3', 'oe', 'eu', 'ng、k 前面寫 oe。'],
     ['靴', 'heo1', 'hoe1', 'oe', 'eo', '後面冇韻尾，寫 oe。'],
-    ['書', 'su1', 'syu1', 'yu', 'u', 'yu 係一個音，兩個字母都要寫。'],
     ['書', 'sue1', 'syu1', 'yu', 'ue', 'yu 係一個音，兩個字母都要寫。'],
     ['算', 'syn3', 'syun3', 'yu', 'y', 'yu 係一個音，兩個字母都要寫。'],
     ['算', 'syuen3', 'syun3', 'yu', 'yue', 'yu 係一個音，兩個字母都要寫。'],
     ['魚', 'yu4', 'jyu4', 'jyu', 'yu', 'j 同 yu 都要寫：jyu。'],
-    ['魚', 'ju4', 'jyu4', 'jyu', 'ju', 'j 同 yu 都要寫：jyu。'],
     ['月', 'jyt6', 'jyut6', 'jyu', 'jy', 'j 同 yu 都要寫：jyu。'],
     ['月', 'yt6', 'jyut6', 'jyu', 'y', 'j 同 yu 都要寫：jyu。'],
     ['月', 'yuet6', 'jyut6', 'jyu', 'yue', 'j 同 yu 都要寫：jyu。'],
-    ['高', 'go1', 'gou1', 'ou', 'o', '「高」嗰個音，寫 ou。'],
-    ['我', 'ngou5', 'ngo5', 'o', 'ou', '「波」嗰個音，寫 o。'],
-    ['飛', 'fi1', 'fei1', 'ei', 'i', '「飛」嗰個音，寫 ei。'],
-    ['李', 'lai5', 'lei5', 'ei', 'ai', '「飛」嗰個音，寫 ei。'],
     ['李', 'lie5', 'lei5', 'ei', 'ie', '「飛」嗰個音，寫 ei。'],
-    ['詩', 'sei1', 'si1', 'i', 'ei', '「詩」嗰個音，寫 i。'],
     ['詩', 'sie1', 'si1', 'i', 'ie', '「詩」嗰個音，寫 i。'],
     ['詩', 'sze1', 'si1', 'i', 'ze', '「詩」嗰個音，寫 i。'],
     ['詩', 'sz1', 'si1', 'i', 'z', '「詩」嗰個音，寫 i。'],
@@ -139,10 +141,29 @@ describe('a final spelt another way', () => {
     ['多', 'duo1', 'do1', 'o', 'uo', '粵拼冇 uo，寫 o。'],
   ]);
 
+  itShouldExplain('misread', [
+    ['三', 'sam1', 'saam1', 'aa', 'a', 'aa 長（三），a 短（心）。'],
+    ['心', 'saam1', 'sam1', 'a', 'aa', 'aa 長（三），a 短（心）。'],
+  ]);
+
+  itShouldExplain('hearing', [
+    ['心', 'sum1', 'sam1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
+    ['七', 'cut1', 'cat1', 'a', 'u', '英文 sum 嗰個 u，粵拼寫 a。'],
+    ['書', 'su1', 'syu1', 'yu', 'u', 'yu 係一個音，兩個字母都要寫。'],
+    ['魚', 'ju4', 'jyu4', 'jyu', 'ju', 'j 同 yu 都要寫：jyu。'],
+    ['高', 'go1', 'gou1', 'ou', 'o', '「高」嗰個音，寫 ou。'],
+    ['我', 'ngou5', 'ngo5', 'o', 'ou', '「波」嗰個音，寫 o。'],
+    ['飛', 'fi1', 'fei1', 'ei', 'i', '「飛」嗰個音，寫 ei。'],
+    ['李', 'lai5', 'lei5', 'ei', 'ai', '「飛」嗰個音，寫 ei。'],
+    ['詩', 'sei1', 'si1', 'i', 'ei', '「詩」嗰個音，寫 i。'],
+  ]);
+
   it.each([
     ['飛', 'hei1', 'fei1'],
     ['國', 'gwoek3', 'gwok3'],
     ['靴', 'ho1', 'hoe1'],
+    ['噷', 'hhm1', 'hm1'],
+    ['噷', 'hmm1', 'hm1'],
   ])('should not explain %s %s, which is %s', (_, typed, right) => {
     expect(findMistakes(typed, right)).toEqual([]);
   });
@@ -161,7 +182,7 @@ describe('a final written as another', () => {
   const m = '「唔」嗰個音寫 m，「五」寫 ng。';
   const au = '「口」嗰個音寫 au，「好」寫 ou。';
 
-  itShouldExplain('spelling', [
+  itShouldExplain('misread', [
     ['水', 'sui2', 'seoi2', 'eoi', 'ui', eoi],
     ['信', 'sun3', 'seon3', 'eon', 'un', eon],
     ['律', 'lut6', 'leot6', 'eot', 'ut', eot],
@@ -171,20 +192,24 @@ describe('a final written as another', () => {
     ['病', 'bing6', 'beng6', 'eng', 'ing', eng],
     ['食', 'sek6', 'sik6', 'ik', 'ek', ik],
     ['石', 'sik6', 'sek6', 'ek', 'ik', ek],
-    ['唔', 'ng4', 'm4', 'm', 'ng', m],
     ['手', 'sou2', 'sau2', 'au', 'ou', au], // As in pinyin shou
   ]);
+
+  itShouldExplain('hearing', [['唔', 'ng4', 'm4', 'm', 'ng', m]]);
 });
 
 describe('an ending spelt another way, or left out', () => {
   const m = '收 m 要合埋嘴（三），收 n 唔使（山）。';
   const stop = '粵拼收 p、t、k，唔寫 b、d、g。';
 
-  itShouldExplain('spelling', [
-    ['三', 'saan1', 'saam1', '-m', '-n', m],
+  itShouldExplain('nonJyutping', [
     ['十', 'sab6', 'sap6', '-p', '-b', stop],
     ['一', 'jad1', 'jat1', '-t', '-d', stop],
     ['色', 'sig1', 'sik1', '-k', '-g', stop],
+  ]);
+
+  itShouldExplain('hearing', [
+    ['三', 'saan1', 'saam1', '-m', '-n', m],
     ['鴨', 'aa3', 'aap3', '-p', '', '收尾有個短促嘅 p，要寫埋。'],
     ['紮', 'zaa3', 'zaat3', '-t', '', '收尾有個短促嘅 t，要寫埋。'],
     ['一', 'ja1', 'jat1', '-t', '', '收尾有個短促嘅 t，要寫埋。'],
@@ -194,7 +219,7 @@ describe('an ending spelt another way, or left out', () => {
 });
 
 describe('懶音', () => {
-  itShouldExplain('sound', [
+  itShouldExplain('lazySound', [
     ['你', 'lei5', 'nei5', 'n', 'l', '好多人將 n 讀成 l。'],
     ['李', 'nei5', 'lei5', 'l', 'n', '好多人將 l 讀成 n。'],
     ['我', 'o5', 'ngo5', 'ng', '', '好多人漏咗 ng。'],
@@ -228,6 +253,11 @@ describe('a wrong tone', () => {
     ['八', 'baat6', 'baat3', '3', '6', '3 係中（試），6 係低（事）。'],
   ]);
 
+  itShouldExplain('nonJyutping', [
+    ['一', 'jat5', 'jat1', '1', '5', '收 p、t、k，通常係 1、3、6 聲。'],
+    ['日', 'jat4', 'jat6', '6', '4', '收 p、t、k，通常係 1、3、6 聲。'],
+  ]);
+
   itShouldExplain('tone', [
     ['詩', 'si3', 'si1', '1', '3', '同「詩」一樣，係第 1 聲。'],
     ['史', 'si1', 'si2', '2', '1', '同「史」一樣，係第 2 聲。'],
@@ -235,8 +265,6 @@ describe('a wrong tone', () => {
     ['時', 'si1', 'si4', '4', '1', '同「時」一樣，係第 4 聲。'],
     ['市', 'si4', 'si5', '5', '4', '同「市」一樣，係第 5 聲。'],
     ['事', 'si1', 'si6', '6', '1', '同「事」一樣，係第 6 聲。'],
-    ['一', 'jat5', 'jat1', '1', '5', '收 p、t、k，通常係 1、3、6 聲。'],
-    ['日', 'jat4', 'jat6', '6', '4', '收 p、t、k，通常係 1、3、6 聲。'],
     ['八', 'baat1', 'baat3', '3', '1', '同「試」一樣，係第 3 聲。'],
     // A changed tone, so it can't be told that its ending takes 1, 3 or 6
     ['六', 'luk5', 'luk2', '2', '5', '同「史」一樣，係第 2 聲。'],
@@ -300,6 +328,7 @@ describe('explainCloseSyllable', () => {
       '2 升到高（史），5 升到中（市）。',
     ]);
     expect(explain('hou2', 'nei5')).toEqual([]);
+    expect(explain('hou5', 'jat1')).toEqual([]);
     expect(explain('nei5', 'nei5')).toEqual([]);
   });
 });
@@ -309,25 +338,17 @@ describe('findMistakenForms', () => {
     findMistakenForms(right, kinds).map(({ form }) => form);
 
   it('should give only the kinds asked for', () => {
-    expect(formsOf('gwok3', ['sound'])).toEqual(['gok3', 'gwot3']);
+    expect(formsOf('gwok3', ['lazySound'])).toEqual(['gok3', 'gwot3']);
     expect(formsOf('gwok3', ['closeTone'])).toEqual(['gwok6']);
-    expect(formsOf('gwok3', ['sound', 'closeTone'])).toEqual([
+    expect(formsOf('gwok3', ['lazySound', 'closeTone'])).toEqual([
       'gok3',
       'gwot3',
       'gwok6',
     ]);
+    expect(formsOf('zung1', ['misread'])).toEqual(['jung1', 'zong1']);
+    expect(formsOf('saam1', ['misread'])).toEqual(['sam1']);
+    expect(formsOf('baa3', ['misread'])).toEqual([]);
     expect(formsOf('gwok3', [])).toEqual([]);
-  });
-});
-
-describe('findMisreadForms', () => {
-  it('should give only the forms that a reader may take for the right one', () => {
-    const formsOf = (right: string) =>
-      findMisreadForms(right).map(({ form }) => form);
-
-    expect(formsOf('zung1')).toEqual(['jung1', 'zong1']);
-    expect(formsOf('saam1')).toEqual(['sam1']);
-    expect(formsOf('baa3')).toEqual([]);
   });
 });
 
@@ -356,18 +377,62 @@ describe('every syllable', () => {
     expect(forms.filter(({ form, right }) => form === right)).toEqual([]);
   });
 
+  const chartInitials = new Set(INITIALS.map(({ initial }) => initial));
+  const chartFinals = new Set(
+    FINAL_ROWS.flatMap(({ finals: row }) => row.map(({ final }) => final)),
+  );
+  const isLegalJyutping = (syllable: string) => {
+    const letters = syllable.slice(0, -1);
+    if (letters === 'm' || letters === 'ng') {
+      return true;
+    }
+    const { initial, final } = splitSyllable(syllable);
+    if (!chartInitials.has(initial) || !chartFinals.has(final)) {
+      return false;
+    }
+    if (final === 'm' || final === 'ng') {
+      return false;
+    }
+    if ((initial === 'gw' || initial === 'kw') && final.startsWith('u')) {
+      return false;
+    }
+    if (initial === '' && final.startsWith('yu')) {
+      return false;
+    }
+    return true;
+  };
+  const legalSyllables = syllables.filter(isLegalJyutping);
+
   // The ladder compares them with 粵拼 part by part, so dz would be d there
-  it('should misread only as another initial or final of the scheme', () => {
-    const misread = syllables.flatMap((right) =>
-      findMisreadForms(right).map(({ form }) => ({ right, form })),
+  it('should produce only legal Jyutping parts for misread and lazySound', () => {
+    const legalForms = syllables.flatMap((right) =>
+      findMistakenForms(right, ['misread', 'lazySound']).map(({ form }) => ({
+        right,
+        form,
+      })),
     );
-    const unreal = misread.filter(({ right, form }) => {
+    const unreal = legalForms.filter(({ right, form }) => {
       const change = findChange(right, form);
       return !change || ![...initials, ...finals].includes(change.to);
     });
 
-    expect(misread).not.toEqual([]);
+    expect(legalForms).not.toEqual([]);
     expect(unreal).toEqual([]);
+  });
+
+  // Non-Jyutping letter rules must never produce a legal LSHK Jyutping syllable
+  it('should never produce a legal Jyutping syllable from a nonJyutping letter rule', () => {
+    const nonJyutpingLetters = legalSyllables.flatMap((right) =>
+      findMistakenForms(right, ['nonJyutping'])
+        .filter(({ form }) => form.slice(0, -1) !== right.slice(0, -1))
+        .map(({ form }) => ({ right, form })),
+    );
+    const legal = nonJyutpingLetters.filter(({ form }) =>
+      isLegalJyutping(form),
+    );
+
+    expect(nonJyutpingLetters).not.toEqual([]);
+    expect(legal).toEqual([]);
   });
 
   it('should have no form that two mistakes would make', () => {
