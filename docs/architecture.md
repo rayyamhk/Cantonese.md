@@ -89,7 +89,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutping/lib/jyutpingConversion.ts`           |
 | The parts of a Jyutping syllable                                    | `features/jyutping/lib/syllableParts.ts`                |
-| Common Jyutping mistakes, spelling nudges and sound contrasts       | `features/jyutping/lib/commonMistakes.ts`               |
+| Common Jyutping mistakes and non-Jyutping spelling rules            | `features/jyutping/lib/commonMistakes/`                 |
 | Which readings typed in an entry a person must look up              | `features/jyutping/lib/readingCheck.ts`                 |
 
 The rest of 粵拼Ladder and Jyutdle is in [How the daily 粵拼 games work](../src/features/jyutping/README.md).

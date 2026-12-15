@@ -111,9 +111,9 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 ### Why it is so
 
 - **The game adds the target.** One part from it, the last step would ask nothing of the reader, as the target is already on the board. It still counts as a step.
-- **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are the 懶音 of `commonMistakes.ts`.
+- **懶音 is explained, never accepted.** Where only a 懶音 form would fit, such as lei5 for 你 nei5, the game says so. The forms are the 懶音 of `commonMistakes/`.
 - **A close tone is explained too.** Where a character would fit if its tone were one that people mix up with it, such as wan3 for 運 wan6, the game says how to tell the two apart. It looks for 懶音 first.
-- **So is a misread syllable,** after those two. Someone on gong1 may type 東 dung1, taking its sound to be written dong1. Only the `misread` rules in `commonMistakes.ts` count, as no syllable on the ladder shows a spelling that is not 粵拼, such as dz.
+- **So is a misread syllable,** after those two. Someone on gong1 may type 東 dung1, taking its sound to be written dong1. Only the `misread` rules in `commonMistakes/` count, as no syllable on the ladder shows a spelling that is not 粵拼, such as dz.
 - **Going back costs nothing and loses nothing.** Only the steps that reach the target count, and the paths left can be taken up again until the ladder ends.
 - **A hint names a part, not a character.** So it gives no step away, and can help from a rare syllable without showing a rare character.
 - **The clock runs on with the tab in the background**, as it goes by the wall clock.
@@ -133,7 +133,7 @@ Also in `pnpm dev` only, a line under the board shows a shortest route from the 
 
 Most files are named after what they hold. These are the ones to know first:
 
-- **The rules** are in `lib/syllableParts.ts`, `commonMistakes.ts`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
+- **The rules** are in `lib/syllableParts.ts`, `commonMistakes/`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
 - **What the game says** of each move and ending, on the page and to screen readers, is in `lib/ladderMessages.ts`.
 - **What each move does** to the focus, the announcements and the timer is in `hooks/useLadderClimb.ts`. `LadderBoard.tsx` only draws the board.
 - **What is wrong with a scheduled day** is worked out in `src/scripts/update-ladders.ts`, and the contents test asks it.
@@ -165,7 +165,7 @@ It shares the **syllable dictionary** (`public/api/syllables.json`) with 粵拼L
 ### Why it plays as it does
 
 - **Variable grid with mandatory tone:** The grid matches the exact syllable length (`zou2` has 4 slots, `caan1` has 5), teaching vowel length (`aa` vs `a`), codas and tone numbers together. Tone tiles mark 陰 (1–3) and 陽 (4–6) groups when a guess is in the same group but wrong tone.
-- **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order- and tone-independent hints from `commonMistakes.ts`'s `nonJyutping` rules (naming every letter a non-Jyutping spelling could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`), and tell the reader `粵拼冇「…」呢個音。` for valid-looking combinations with no accepted reading.
+- **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order- and tone-independent hints from `commonMistakes/`'s `nonJyutping` rules (naming every letter a non-Jyutping spelling could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`), and tell the reader `粵拼冇「…」呢個音。` for valid-looking combinations with no accepted reading.
 - **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer each syllable's `shown` character and fall back to its `characters` list only when `shown` is `null` or absent.
 - **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutdle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 

@@ -33,6 +33,9 @@ describe('explainJyutdleInputRejection', () => {
     expect(explainJyutdleInputRejection('needTone', 'n', 'chaa', 4)).toBe(
       '粵拼冇 ch，寫 c 或者 z；最後一格要入聲調（1–6）。',
     );
+    expect(explainJyutdleInputRejection('needTone', 'n', 'guaa', 4)).toBe(
+      'gw 或者 kw 係一個聲母，寫 w，唔寫 u；最後一格要入聲調（1–6）。',
+    );
     expect(explainJyutdleInputRejection('needTone', 'n', 'caan', 4)).toBe(
       '最後一格要入聲調（1–6）。',
     );

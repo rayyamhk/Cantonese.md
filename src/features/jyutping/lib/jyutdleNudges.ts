@@ -1,5 +1,5 @@
 // Targeted Cantonese error nudges for Jyutdle, powered directly by shared
-// non-Jyutping scheme rules in commonMistakes.ts. Never receives or inspects
+// non-Jyutping scheme rules in commonMistakes/. Never receives or inspects
 // today's target answer, so nudges can never leak it.
 
 import {
