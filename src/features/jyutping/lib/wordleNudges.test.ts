@@ -43,6 +43,24 @@ describe('explainWordleInputRejection', () => {
       '粵拼冇 q，試下用 c 或者 k。',
     );
   });
+
+  it('should explain 7, 8, 9, 0 and other non-Jyutping keys', () => {
+    expect(explainWordleInputRejection('invalidTone', '7', 'caan', 4)).toBe(
+      '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。',
+    );
+    expect(explainWordleInputRejection('invalidTone', '8', 'caan', 4)).toBe(
+      '粵拼只有 1–6 聲，第 8 聲（中入）寫做 3。',
+    );
+    expect(explainWordleInputRejection('invalidTone', '9', '', 4)).toBe(
+      '粵拼只有 1–6 聲，第 9 聲（陽入）寫做 6。',
+    );
+    expect(explainWordleInputRejection('invalidTone', '0', '', 4)).toBe(
+      '粵拼只有 1–6 聲，冇第 0 聲。',
+    );
+    expect(explainWordleInputRejection('invalidKey', '-', '', 4)).toBe(
+      '只可以打英文字母（a–z）同聲調（1–6）。',
+    );
+  });
 });
 
 describe('explainWordleSubmitRejection', () => {

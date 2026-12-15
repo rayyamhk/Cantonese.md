@@ -280,7 +280,12 @@ export const getKeyboardStatuses = (
 };
 
 export type InputRejection =
-  'unusedLetter' | 'needLettersFirst' | 'needTone' | 'full';
+  | 'unusedLetter'
+  | 'invalidTone'
+  | 'invalidKey'
+  | 'needLettersFirst'
+  | 'needTone'
+  | 'full';
 
 export type AppendKeyResult =
   | { ok: true; draft: string }
@@ -299,10 +304,17 @@ export const appendKey = (
 
   const isLetter = /^[a-z]$/.test(key);
   const isTone = /^[1-6]$/.test(key);
+  const isInvalidTone = /^[0789]$/.test(key);
   const onToneSlot = draft.length === targetLength - 1;
 
   if (isLetter && UNUSED_LETTERS.has(key)) {
     return { ok: false, draft, reason: 'unusedLetter', key };
+  }
+  if (isInvalidTone) {
+    return { ok: false, draft, reason: 'invalidTone', key };
+  }
+  if (!isLetter && !isTone) {
+    return { ok: false, draft, reason: 'invalidKey', key };
   }
   if (onToneSlot) {
     if (isTone) {

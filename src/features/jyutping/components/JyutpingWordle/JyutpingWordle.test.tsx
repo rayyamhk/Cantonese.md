@@ -4,7 +4,7 @@ import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import type { WordleSchedule } from '@/features/jyutping/lib/wordleSchedule';
 import { dataAddresses } from '@/lib/addresses';
-import { render, screen, within } from '@/testing/test-utils';
+import { fireEvent, render, screen, within } from '@/testing/test-utils';
 import { JyutpingWordle } from './JyutpingWordle';
 
 const sampleSyllables: SyllableDictionary = {
@@ -388,5 +388,65 @@ describe('JyutpingWordle', () => {
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
     ).toBeVisible();
+  });
+
+  it('should nudge on 7, 8, 9, 0, IME composing, and invalid printable keys, while ignoring navigation keys', async () => {
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+
+    // Digits 7, 8, 9, 0 show specific Cantonese tone guidance right away
+    await user.keyboard('7');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。',
+    );
+    await user.keyboard('8');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '粵拼只有 1–6 聲，第 8 聲（中入）寫做 3。',
+    );
+    await user.keyboard('9');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '粵拼只有 1–6 聲，第 9 聲（陽入）寫做 6。',
+    );
+    await user.keyboard('0');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '粵拼只有 1–6 聲，冇第 0 聲。',
+    );
+
+    // Other printable non-space keys explain valid Jyutping characters
+    await user.keyboard('-');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '只可以打英文字母（a–z）同聲調（1–6）。',
+    );
+
+    // IME composing / Process keys prompt to switch to English input
+    fireEvent.keyDown(window, { key: 'Process' });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '請先切換做英文輸入法。',
+    );
+
+    await user.keyboard('c');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    fireEvent.keyDown(window, { key: 'a', isComposing: true });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '請先切換做英文輸入法。',
+    );
+
+    // Clear message, then verify navigation/control keys stay silent
+    await user.keyboard('a');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    for (const key of [
+      ' ',
+      'Escape',
+      'Tab',
+      'ArrowDown',
+      'Shift',
+      'CapsLock',
+    ]) {
+      fireEvent.keyDown(window, { key });
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('');
   });
 });

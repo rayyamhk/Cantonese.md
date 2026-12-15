@@ -37,6 +37,15 @@ const getSpellingHinter = (dictionary: WordleDictionary): SpellingHinter => {
   return hinter;
 };
 
+export const WORDLE_IME_NUDGE = '請先切換做英文輸入法。';
+
+const INVALID_TONE_HINTS: Record<string, string> = {
+  '7': '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。',
+  '8': '粵拼只有 1–6 聲，第 8 聲（中入）寫做 3。',
+  '9': '粵拼只有 1–6 聲，第 9 聲（陽入）寫做 6。',
+  '0': '粵拼只有 1–6 聲，冇第 0 聲。',
+};
+
 export const explainWordleInputRejection = (
   reason: InputRejection,
   key: string,
@@ -46,6 +55,10 @@ export const explainWordleInputRejection = (
   switch (reason) {
     case 'unusedLetter':
       return explainUnusedLetter(key) ?? `粵拼唔會用到 ${key}。`;
+    case 'invalidTone':
+      return INVALID_TONE_HINTS[key] ?? '粵拼只有 1–6 聲。';
+    case 'invalidKey':
+      return '只可以打英文字母（a–z）同聲調（1–6）。';
     case 'needTone': {
       const prefixHint = explainNonJyutpingPrefix(draft);
       return prefixHint

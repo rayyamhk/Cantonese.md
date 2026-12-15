@@ -15,6 +15,7 @@ import {
 import {
   explainWordleInputRejection,
   explainWordleSubmitRejection,
+  WORDLE_IME_NUDGE,
 } from '@/features/jyutping/lib/wordleNudges';
 import { pickStarterWord } from '@/features/jyutping/lib/wordleStarter';
 
@@ -69,6 +70,20 @@ const isActivatableTarget = (target: EventTarget | null) =>
       'a[href], button, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]',
     ),
   );
+
+const NON_CHARACTER_KEYS = new Set([
+  'Shift',
+  'Control',
+  'Alt',
+  'Meta',
+  'CapsLock',
+  'Escape',
+  'Tab',
+]);
+
+const isImeKey = (event: KeyboardEvent) =>
+  event.key === 'Process' ||
+  (event.isComposing && !NON_CHARACTER_KEYS.has(event.key));
 
 // One day of 粵拼Wordle as the reader plays it: guesses, draft, refusals,
 // announcements, physical keyboard input, and focus targets.
@@ -209,9 +224,15 @@ export const useWordlePlay = ({
       event.metaKey ||
       event.ctrlKey ||
       event.altKey ||
-      event.isComposing ||
       isInteractiveTarget(event.target)
     ) {
+      return;
+    }
+
+    if (isImeKey(event)) {
+      event.preventDefault();
+      onFocus('board');
+      refuse(WORDLE_IME_NUDGE);
       return;
     }
 
@@ -228,10 +249,16 @@ export const useWordlePlay = ({
       event.preventDefault();
       onFocus('board');
       backspace();
-    } else if (/^[a-zA-Z1-6]$/.test(event.key)) {
+    } else if (/^[a-zA-Z0-9]$/.test(event.key)) {
       event.preventDefault();
       onFocus('board');
       pressKey(event.key.toLowerCase());
+    } else if (event.key.length === 1 && event.key !== ' ') {
+      if (draft.length < targetLength) {
+        event.preventDefault();
+        onFocus('board');
+        pressKey(event.key);
+      }
     }
   });
 

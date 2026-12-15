@@ -197,4 +197,29 @@ describe('appendKey', () => {
       reason: 'full',
     });
   });
+
+  it('should reject 0, 7, 8, 9 as invalidTone and other characters as invalidKey in any unfilled slot', () => {
+    for (const digit of ['0', '7', '8', '9']) {
+      expect(appendKey('', digit, 5)).toMatchObject({
+        ok: false,
+        reason: 'invalidTone',
+        key: digit,
+      });
+      expect(appendKey('caan', digit, 5)).toMatchObject({
+        ok: false,
+        reason: 'invalidTone',
+        key: digit,
+      });
+    }
+    expect(appendKey('', '-', 5)).toMatchObject({
+      ok: false,
+      reason: 'invalidKey',
+      key: '-',
+    });
+    expect(appendKey('caan', '餐', 5)).toMatchObject({
+      ok: false,
+      reason: 'invalidKey',
+      key: '餐',
+    });
+  });
 });
