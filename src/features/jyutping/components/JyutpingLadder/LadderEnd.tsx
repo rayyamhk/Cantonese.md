@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import type { RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
@@ -13,6 +13,7 @@ import {
 import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
 import { getShareText } from '@/features/jyutping/lib/ladderShare';
 import { addresses } from '@/lib/addresses';
+import { NextDay } from '../NextDay';
 import { ShareButton } from '../ShareButton';
 
 type LadderEndProps = {
@@ -20,7 +21,7 @@ type LadderEndProps = {
   result: LadderResult;
   titleRef: RefObject<HTMLParagraphElement | null>;
   onAnnounce: (announcement: string) => void; // For a screen reader to say
-  next: ReactNode; // How the reader gets to the next ladder
+  onNewDay: () => void; // Advances to the next day once available
 };
 
 // Once a ladder is over: how it went, to share, then the next ladder and
@@ -32,7 +33,7 @@ export const LadderEnd = ({
   result,
   titleRef,
   onAnnounce,
-  next,
+  onNewDay,
 }: LadderEndProps) => {
   const { ladder, time } = climb;
   const isDone = ladder.state === 'done';
@@ -89,7 +90,11 @@ export const LadderEnd = ({
         </div>
       )}
       <ShareButton text={getShareText(climb, result)} onAnnounce={onAnnounce} />
-      {next}
+      <NextDay
+        day={climb.day}
+        readyMessage="今日嘅Ladder出咗喇！"
+        onNewDay={onNewDay}
+      />
       {/* The ladder asks for no Jyutping, so this is where to learn it */}
       <ButtonLink href={addresses.jyutpingPractice.path} variant="link">
         想自己拼？試下粵拼練習

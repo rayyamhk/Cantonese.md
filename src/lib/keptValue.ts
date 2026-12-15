@@ -25,6 +25,17 @@ export const createKeptValue = (key: string) => {
     return true;
   };
 
+  // Says whether it could be removed
+  const remove = () => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      return false; // Blocked storage
+    }
+    dispatchEvent(new Event(change));
+    return true;
+  };
+
   const subscribe = (onChange: () => void) => {
     // Another tab of the site wrote one
     const onWrite = (event: StorageEvent) => {
@@ -40,5 +51,5 @@ export const createKeptValue = (key: string) => {
     };
   };
 
-  return { read, write, subscribe };
+  return { read, write, remove, subscribe };
 };

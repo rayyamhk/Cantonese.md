@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
+import { useDailyPuzzle } from '@/features/jyutping/hooks/useDailyPuzzle';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import { getDay, getFirstDay } from '@/features/jyutping/lib/dailySchedule';
 import {
+  clearFinished,
   getFinished,
   saveFinished,
 } from '@/features/jyutping/lib/finishedLadder';
@@ -20,7 +20,6 @@ import {
   type LadderSchedule,
 } from '@/features/jyutping/lib/ladderSchedule';
 import { LadderBoard } from './LadderBoard';
-import { NextLadder } from './NextLadder';
 
 type DailyLadderProps = {
   map: LadderMap;
@@ -33,28 +32,28 @@ type DailyLadderProps = {
 // only in the browser, once the data has loaded, as the page's HTML cannot
 // know the day.
 export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
-  const openDay = (day: string): DailyClimb | undefined => {
-    const ends = getScheduledEnds(schedule, day);
-    const ladder = ends && createLadder(map, ...ends);
-    // One finished on an earlier visit shows as it ended
-    return ladder && (getFinished({ day, ladder }) ?? { day, ladder });
-  };
-  const [opened, setOpened] = useState(() => openDay(getFirstDay()));
-  // Not as the page opens: only a move the reader made takes the focus
-  const [hasAsked, setHasAsked] = useState(false);
-  // What a screen reader hears of the last move. Nothing as the page opens,
-  // and nothing once the reader types again, so that the same refusal twice
-  // is heard twice. Here, so that the line outlasts the board of a day.
-  const [announcement, setAnnouncement] = useState('');
+  const announce = (climb: DailyClimb | undefined) =>
+    climb?.ladder.state === 'climbing' ? announceLadder(climb.ladder) : '';
 
-  const startNewDay = () => {
-    const climb = openDay(getDay(Date.now()));
-    setOpened(climb);
-    setHasAsked(true);
-    setAnnouncement(
-      climb?.ladder.state === 'climbing' ? announceLadder(climb.ladder) : '',
-    );
-  };
+  const {
+    opened,
+    boardKey,
+    isFocused,
+    announcement,
+    setAnnouncement,
+    startNewDay,
+    replay,
+  } = useDailyPuzzle({
+    openDay: (day) => {
+      const ends = getScheduledEnds(schedule, day);
+      const ladder = ends && createLadder(map, ...ends);
+      // One finished on an earlier visit shows as it ended
+      return ladder && (getFinished({ day, ladder }) ?? { day, ladder });
+    },
+    clearSaved: clearFinished,
+    announceNewDay: announce,
+    announceReplay: announce,
+  });
 
   if (!opened) {
     return (
@@ -71,14 +70,15 @@ export const DailyLadder = ({ map, readings, schedule }: DailyLadderProps) => {
         {describeDay(day, ladder.par)}
       </Typography>
       <LadderBoard
-        key={day}
+        key={boardKey}
         map={map}
         readings={readings}
         firstClimb={opened}
-        isFocused={hasAsked}
+        isFocused={isFocused}
         onAnnounce={setAnnouncement}
         onOver={saveFinished}
-        next={<NextLadder day={day} onNewDay={startNewDay} />}
+        onNewDay={startNewDay}
+        onReplay={replay}
       />
       <Status>{announcement}</Status>
     </div>

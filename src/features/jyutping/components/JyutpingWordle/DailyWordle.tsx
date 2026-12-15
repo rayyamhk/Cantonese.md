@@ -1,19 +1,15 @@
-import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
-import { NextDay } from '@/features/jyutping/components/NextDay';
-import {
-  describeDate,
-  getDay,
-  getFirstDay,
-} from '@/features/jyutping/lib/dailySchedule';
+import { useDailyPuzzle } from '@/features/jyutping/hooks/useDailyPuzzle';
+import { describeDate } from '@/features/jyutping/lib/dailySchedule';
 import {
   createWordle,
   type WordleDictionary,
   type WordleState,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import {
+  clearSavedWordle,
   getSavedWordle,
   saveWordle,
 } from '@/features/jyutping/lib/savedWordle';
@@ -34,29 +30,28 @@ type OpenedDay = {
 };
 
 export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
-  const openDay = (day: string): OpenedDay | undefined => {
-    const target = getScheduledTarget(schedule, day);
-    if (!target) {
-      return undefined;
-    }
-    const state =
-      getSavedWordle(day, target, dictionary) ?? createWordle(target);
-    return { day, state };
-  };
-
-  const [opened, setOpened] = useState(() => openDay(getFirstDay()));
-  // Not as the page opens: only 展開新一日 moves the focus onto the board
-  const [hasAsked, setHasAsked] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-
-  const startNewDay = () => {
-    const next = openDay(getDay(Date.now()));
-    setOpened(next);
-    setHasAsked(true);
-    setAnnouncement(
+  const {
+    opened,
+    boardKey,
+    isFocused,
+    announcement,
+    setAnnouncement,
+    startNewDay,
+    replay,
+  } = useDailyPuzzle<OpenedDay>({
+    openDay: (day) => {
+      const target = getScheduledTarget(schedule, day);
+      if (!target) {
+        return undefined;
+      }
+      const state =
+        getSavedWordle(day, target, dictionary) ?? createWordle(target);
+      return { day, state };
+    },
+    clearSaved: clearSavedWordle,
+    announceNewDay: (next) =>
       next ? `新一日題目，共 ${next.state.target.syllable.length} 格。` : '',
-    );
-  };
+  });
 
   if (!opened) {
     return (
@@ -75,20 +70,15 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
         {`${describeDate(day)}・${letterSlots} 個字母＋聲調`}
       </Typography>
       <WordleBoard
-        key={day}
+        key={boardKey}
         day={day}
         initialState={state}
         dictionary={dictionary}
-        isFocused={hasAsked}
+        isFocused={isFocused}
         onStateChange={(updated) => saveWordle(day, updated)}
         onAnnounce={setAnnouncement}
-        next={
-          <NextDay
-            day={day}
-            readyMessage="今日嘅Wordle出咗喇！"
-            onNewDay={startNewDay}
-          />
-        }
+        onNewDay={startNewDay}
+        onReplay={replay}
       />
       <Status>{announcement}</Status>
     </div>

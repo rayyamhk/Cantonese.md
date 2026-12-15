@@ -4,7 +4,7 @@ import {
   createWordle,
   submitGuess,
 } from './jyutpingWordle';
-import { getSavedWordle, saveWordle } from './savedWordle';
+import { clearSavedWordle, getSavedWordle, saveWordle } from './savedWordle';
 
 const dict = buildWordleDictionary({
   caan1: { shown: '餐', characters: '餐' },
@@ -44,5 +44,15 @@ describe('savedWordle', () => {
 
     localStorage.setItem('jyutping-wordle:daily', '{not-json');
     expect(getSavedWordle('2026-12-14', target, dict)).toBeUndefined();
+  });
+
+  it('should clear the saved board', () => {
+    const step1 = submitGuess(createWordle(target), 'saan1', dict);
+    saveWordle('2026-12-14', step1.state);
+
+    clearSavedWordle();
+
+    expect(getSavedWordle('2026-12-14', target, dict)).toBeUndefined();
+    expect(localStorage.getItem('jyutping-wordle:daily')).toBeNull();
   });
 });

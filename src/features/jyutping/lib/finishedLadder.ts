@@ -45,6 +45,10 @@ export const saveFinished = ({ day, ladder, time }: FinishedClimb) => {
   kept.write(JSON.stringify(finished));
 };
 
+export const clearFinished = () => {
+  kept.remove();
+};
+
 const readFinished = () => {
   try {
     const parsed: unknown = JSON.parse(kept.read() ?? 'null');

@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from 'react';
+import { useRef } from 'react';
 import { IconSparkles } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +12,7 @@ import {
 } from '@/features/jyutping/lib/jyutpingWordle';
 import { getDigraphPositions } from '@/features/jyutping/lib/wordleCues';
 import { cn } from '@/lib/utils';
+import { DevBar } from '../DevBar';
 import { WordleEnd } from './WordleEnd';
 import { WordleKeyboard } from './WordleKeyboard';
 import { getBoardTileSize, WordleTile } from './WordleTile';
@@ -23,7 +24,8 @@ type WordleBoardProps = {
   isFocused?: boolean;
   onStateChange: (state: WordleState) => void;
   onAnnounce: (message: string) => void;
-  next: ReactNode;
+  onNewDay: () => void;
+  onReplay: () => void; // Development only: clears saved board and restarts
 };
 
 export const WordleBoard = ({
@@ -33,7 +35,8 @@ export const WordleBoard = ({
   isFocused = false,
   onStateChange,
   onAnnounce,
-  next,
+  onNewDay,
+  onReplay,
 }: WordleBoardProps) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
@@ -219,14 +222,15 @@ export const WordleBoard = ({
           dictionary={dictionary}
           titleRef={endTitleRef}
           onAnnounce={onAnnounce}
-          next={next}
+          onNewDay={onNewDay}
         />
       )}
-
+      {/* Only in pnpm dev: the build leaves it out */}
       {process.env.NODE_ENV === 'development' && (
-        <Typography variant="caption" className="text-muted-foreground">
-          開發模式・答案：{state.target.character} {state.target.syllable}
-        </Typography>
+        <DevBar
+          hint={`開發模式・答案：${state.target.character} ${state.target.syllable}`}
+          onReplay={onReplay}
+        />
       )}
     </Card>
   );

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getFinished, saveFinished } from './finishedLadder';
+import { clearFinished, getFinished, saveFinished } from './finishedLadder';
 import { createLadder, giveUp, type Ladder, takeStep } from './jyutpingLadder';
 import { createLadderMap } from './ladderMap';
 
@@ -73,6 +73,15 @@ describe('the ladder finished last', () => {
     localStorage.setItem(key, kept);
 
     expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
+  });
+
+  it('should clear the finished ladder so the day starts over', () => {
+    saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 });
+
+    clearFinished();
+
+    expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
+    expect(localStorage.getItem(key)).toBeNull();
   });
 
   it('should be none where storage is blocked', () => {

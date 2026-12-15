@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import type { RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import {
@@ -15,6 +15,7 @@ import {
   getWordleReportUrl,
   getWordleShareText,
 } from '@/features/jyutping/lib/wordleBreakdown';
+import { NextDay } from '../NextDay';
 import { ShareButton } from '../ShareButton';
 
 type WordleEndProps = {
@@ -23,7 +24,7 @@ type WordleEndProps = {
   dictionary: WordleDictionary;
   titleRef?: RefObject<HTMLParagraphElement | null>;
   onAnnounce: (message: string) => void;
-  next: ReactNode;
+  onNewDay: () => void;
 };
 
 export const WordleEnd = ({
@@ -32,7 +33,7 @@ export const WordleEnd = ({
   dictionary,
   titleRef,
   onAnnounce,
-  next,
+  onNewDay,
 }: WordleEndProps) => {
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
@@ -181,7 +182,11 @@ export const WordleEnd = ({
 
       <ShareButton text={shareText} onAnnounce={onAnnounce} />
 
-      {next}
+      <NextDay
+        day={day}
+        readyMessage="今日嘅Wordle出咗喇！"
+        onNewDay={onNewDay}
+      />
 
       <Link
         href={getWordleReportUrl(target)}

@@ -9,7 +9,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const blockStorage = (method: 'getItem' | 'setItem') =>
+const blockStorage = (method: 'getItem' | 'setItem' | 'removeItem') =>
   vi.spyOn(Storage.prototype, method).mockImplementation(() => {
     throw new Error('The storage is blocked');
   });
@@ -60,6 +60,23 @@ describe('createKeptValue', () => {
     kept.write('8');
     dispatchEvent(new StorageEvent('storage', { key: KEY }));
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('should remove what is kept and notify subscribers, unless storage is blocked', () => {
+    const onChange = vi.fn();
+    const stop = kept.subscribe(onChange);
+
+    kept.write('7');
+    expect(kept.remove()).toBe(true);
+    expect(kept.read()).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(onChange).toHaveBeenCalledTimes(2);
+
+    blockStorage('removeItem');
+    expect(kept.remove()).toBe(false);
+    expect(onChange).toHaveBeenCalledTimes(2);
+
+    stop();
   });
 
   it('should not tell of another value', () => {

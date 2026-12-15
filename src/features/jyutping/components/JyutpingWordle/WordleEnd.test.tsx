@@ -27,7 +27,7 @@ describe('WordleEnd', () => {
         state={won}
         dictionary={dict}
         onAnnounce={onAnnounce}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -60,7 +60,7 @@ describe('WordleEnd', () => {
         state={won}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -90,7 +90,7 @@ describe('WordleEnd', () => {
         state={state}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -126,7 +126,7 @@ describe('WordleEnd', () => {
         state={state}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -155,7 +155,7 @@ describe('WordleEnd', () => {
         state={saanWon}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -178,7 +178,7 @@ describe('WordleEnd', () => {
         state={zoengWon}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -206,7 +206,7 @@ describe('WordleEnd', () => {
         state={jiState}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 
@@ -229,7 +229,7 @@ describe('WordleEnd', () => {
         state={siState}
         dictionary={dict}
         onAnnounce={vi.fn()}
-        next={<div>next-day</div>}
+        onNewDay={vi.fn()}
       />,
     );
 

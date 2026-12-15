@@ -38,6 +38,10 @@ export const saveWordle = (day: string, state: WordleState) => {
   kept.write(JSON.stringify(payload));
 };
 
+export const clearSavedWordle = () => {
+  kept.remove();
+};
+
 const readSaved = () => {
   try {
     const parsed: unknown = JSON.parse(kept.read() ?? 'null');

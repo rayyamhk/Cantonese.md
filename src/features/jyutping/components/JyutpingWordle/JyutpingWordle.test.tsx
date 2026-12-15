@@ -50,6 +50,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -350,5 +351,42 @@ describe('JyutpingWordle', () => {
     outsideButton.focus();
     await user.keyboard('{Backspace}');
     expect(board).toHaveFocus();
+  });
+
+  it('should hide the dev bar outside development', async () => {
+    render(<JyutpingWordle />);
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+
+    expect(screen.queryByText(/^開發模式/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '重玩' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should show the answer and clear saved guesses on replay in development', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const user = userEvent.setup();
+    render(<JyutpingWordle />);
+
+    await screen.findByRole('group', { name: /粵拼Wordle 拼字格/ });
+    expect(screen.getByText('開發模式・答案：餐 caan1')).toBeVisible();
+
+    await user.keyboard('caan1{Enter}');
+    expect(screen.getByText('估中咗！用咗 1 / 6 次')).toBeVisible();
+    expect(localStorage.getItem('jyutping-wordle:daily')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '重玩' }));
+
+    expect(localStorage.getItem('jyutping-wordle:daily')).toBeNull();
+    expect(screen.queryByText('估中咗！用咗 1 / 6 次')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: /粵拼Wordle 拼字格/ }),
+    ).toHaveFocus();
+
+    // Physical keyboard works right after replay
+    await user.keyboard('saan1{Enter}');
+    expect(
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+    ).toBeVisible();
   });
 });

@@ -267,4 +267,33 @@ describe('DailyLadder', () => {
 
     expect(getRows()[0]).toBe(row);
   });
+
+  it('should hide the replay button outside development', async () => {
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    expect(
+      screen.queryByRole('button', { name: '重玩' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should clear the saved finish and restart the ladder on replay in development', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+
+    await finish();
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+    expect(localStorage.getItem('jyutping-ladder:finished')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '重玩' }));
+
+    expect(localStorage.getItem('jyutping-ladder:finished')).toBeNull();
+    expect(getField()).toHaveFocus();
+    expect(getRows()).toEqual([
+      '貓maau1起點',
+      '下一步',
+      '狗gau2終點・最少 3 步',
+    ]);
+  });
 });
