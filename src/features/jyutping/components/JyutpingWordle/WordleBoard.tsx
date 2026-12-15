@@ -219,7 +219,6 @@ export const WordleBoard = ({
         <WordleEnd
           day={day}
           state={state}
-          dictionary={dictionary}
           titleRef={endTitleRef}
           onAnnounce={onAnnounce}
           onNewDay={onNewDay}

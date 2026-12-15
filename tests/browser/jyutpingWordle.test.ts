@@ -128,8 +128,6 @@ test.describe('jyutping wordle', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.getByText('估中咗！用咗 2 次')).toBeVisible();
-    await expect(page.getByText('同音字（goeng1）')).toBeVisible();
-    await expect(page.getByText('易撈亂對比')).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
 
     // Share produces spoiler-free emoji grid
@@ -583,129 +581,6 @@ test.describe('jyutping wordle', () => {
       page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
     ).toBeVisible();
     await expect(page.getByText(/未打完/)).toHaveCount(0);
-
-    expect(problems).toEqual([]);
-  });
-
-  test('should explain close guesses only after win or loss, keep them on reload, leave share text clean, and fit 320px with five guesses explained', async ({
-    page,
-    problems,
-  }) => {
-    await skipFirstVisits(page);
-    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
-      route.fulfill({ json: { '2026-12-14': '你 nei5' } }),
-    );
-    await page.route('**/api/syllables.json', (route) =>
-      route.fulfill({
-        json: {
-          nei5: { shown: '你', characters: '你餌' },
-          lei5: { shown: '李', characters: '李' },
-          lei2: { shown: '理', characters: '理' },
-          nei1: { shown: '呢', characters: '呢' },
-          nei2: { shown: null, characters: '膩' },
-          nei4: { shown: '泥', characters: '泥' },
-          nei3: { shown: '擬', characters: '擬' },
-          lei4: { shown: '離', characters: '離' },
-          hou2: { shown: '好', characters: '好' },
-        },
-      }),
-    );
-
-    await open(page, addresses.jyutpingWordle.path);
-
-    // Guess 1: close guess lei5 — must not reveal explanation while playing
-    await page.keyboard.type('lei5');
-    await page.keyboard.press('Enter');
-    await expect(page.getByText('你估過嘅近音')).toHaveCount(0);
-    await expect(page.getByText(/好多人將 n 讀成 l/)).toHaveCount(0);
-    await expect(page.getByRole('status')).not.toContainText(
-      '好多人將 n 讀成 l',
-    );
-
-    // Four more close guesses, then win on guess 6
-    for (const guess of ['nei1', 'nei2', 'nei3', 'lei2', 'nei5']) {
-      await page.keyboard.type(guess);
-      await page.keyboard.press('Enter');
-    }
-
-    await expect(page.getByText('估中咗！用咗 6 次')).toBeVisible();
-    await expect(page.getByText('你估過嘅近音')).toBeVisible();
-    await expect(
-      page.getByText('lei5、lei2：好多人將 n 讀成 l。'),
-    ).toBeVisible();
-    await expect(
-      page.getByText('nei1、nei3：「你」同「市」一樣，係第 5 聲。'),
-    ).toBeVisible();
-    await expect(
-      page.getByText('nei2、lei2：2 升到高（史），5 升到中（市）。'),
-    ).toBeVisible();
-    expect(await getOverflows(page)).toEqual([]);
-
-    // Share text must not leak explanations
-    await stubSharing(page);
-    await page.getByRole('button', { name: '分享成績' }).click();
-    const shared = await getShared(page);
-    expect(shared).not.toContain('你估過嘅近音');
-    expect(shared).not.toContain('好多人將 n 讀成 l');
-
-    // Reopening the same day still shows the explanations
-    await page.reload();
-    await expect(page.getByText('你估過嘅近音')).toBeVisible();
-    await expect(
-      page.getByText('lei5、lei2：好多人將 n 讀成 l。'),
-    ).toBeVisible();
-
-    // Loss path: 6 wrong guesses including close and unrelated guesses
-    await page.evaluate(() => localStorage.removeItem('jyutping-wordle:daily'));
-    await page.reload();
-    for (const guess of ['hou2', 'lei5', 'nei1', 'nei2', 'nei3', 'nei4']) {
-      await page.keyboard.type(guess);
-      await page.keyboard.press('Enter');
-    }
-    await expect(page.getByText('差少少，聽日再挑戰！')).toBeVisible();
-    await expect(page.getByText('你估過嘅近音')).toBeVisible();
-    await expect(page.getByText('lei5：好多人將 n 讀成 l。')).toBeVisible();
-    await expect(page.getByText(/hou2：/)).toHaveCount(0);
-
-    // Reloading a lost game still shows the explanations
-    await page.reload();
-    await expect(page.getByText('你估過嘅近音')).toBeVisible();
-    await expect(page.getByText('lei5：好多人將 n 讀成 l。')).toBeVisible();
-
-    expect(problems).toEqual([]);
-  });
-
-  test('should show full similar-sound reasons without overflow at 320px', async ({
-    page,
-    problems,
-  }) => {
-    await skipFirstVisits(page);
-    await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+08:00'));
-    await page.route('**/api/wordle-schedule.json', (route) =>
-      route.fulfill({ json: { '2026-12-14': '山 saan1' } }),
-    );
-    await page.route('**/api/syllables.json', (route) =>
-      route.fulfill({
-        json: {
-          saan1: { shown: '山', characters: '山' },
-          san1: { shown: '身', characters: '身' },
-          saam1: { shown: '三', characters: '三' },
-        },
-      }),
-    );
-
-    await open(page, addresses.jyutpingWordle.path);
-    await page.keyboard.type('saan1');
-    await page.keyboard.press('Enter');
-
-    await expect(page.getByText('易撈亂對比')).toBeVisible();
-    await expect(page.getByText('aa 長（三），a 短（心）。')).toBeVisible();
-    await expect(
-      page.getByText('收 m 要合埋嘴（三），收 n 唔使（山）。'),
-    ).toBeVisible();
-    await expect(page.getByText('長短元音')).toHaveCount(0);
-    expect(await getOverflows(page)).toEqual([]);
 
     expect(problems).toEqual([]);
   });

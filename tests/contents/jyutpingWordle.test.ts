@@ -9,7 +9,6 @@ import {
 } from '@/features/jyutping/lib/commonMistakes';
 import { buildWordleDictionary } from '@/features/jyutping/lib/jyutpingWordle';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import { getWordleHomophones } from '@/features/jyutping/lib/wordleBreakdown';
 import { explainWordleSubmitRejection } from '@/features/jyutping/lib/wordleNudges';
 
 const syllables = JSON.parse(
@@ -204,22 +203,5 @@ describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', ()
     }
 
     expect(strayHyphens).toEqual([]);
-  });
-});
-
-describe('粵拼Wordle everyday homophones against checked-in readings', () => {
-  it('should show Big5 first-level homophones for 寒 hon4 and 飛 fei1', () => {
-    expect(
-      getWordleHomophones({ character: '寒', syllable: 'hon4' }, dict),
-    ).toEqual(['寒', '榦', '韓', '鼾']);
-    expect(
-      getWordleHomophones({ character: '飛', syllable: 'fei1' }, dict),
-    ).toEqual(['飛', '妃', '扉', '菲', '霏', '非']);
-  });
-
-  it('should still keep the featured character first when it is outside Big5 first level', () => {
-    expect(
-      getWordleHomophones({ character: '啲', syllable: 'di1' }, dict),
-    ).toEqual(['啲']);
   });
 });

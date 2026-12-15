@@ -161,7 +161,7 @@ The checked-in file at `public/api/syllables.json` shared by the Jyutping practi
 _Avoid_: Reading table, syllable table
 
 **Shown character**:
-The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and the Jyutping wordle (targets, previews, starter words and breakdowns). A step the reader types in a ladder keeps its own character.
+The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and the Jyutping wordle (targets, previews and starter words). A step the reader types in a ladder keeps its own character.
 _Avoid_: Representative, default character
 
 **Common syllable**:

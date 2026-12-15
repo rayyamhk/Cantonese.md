@@ -167,7 +167,6 @@ It shares the **syllable dictionary** (`public/api/syllables.json`) with 粵拼L
 - **Variable grid with mandatory tone:** The grid matches the exact syllable length (`zou2` has 4 slots, `caan1` has 5), teaching vowel length (`aa` vs `a`), codas and tone numbers together. Tone tiles mark 陰 (1–3) and 陽 (4–6) groups when a guess is in the same group but wrong tone.
 - **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order-independent hints from `commonMistakes.ts` (using the typed tone to pick a mistake that leads to a real syllable, while naming every letter that mistake could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`).
 - **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer each syllable's `shown` character and fall back to its `characters` list only when `shown` is `null` or absent.
-- **End-of-game breakdown:** Shows everyday homophones filtered to Big5's first level (5,401 common characters, keeping the day's character first), same-syllable tone siblings, and minimal pairs built from `commonMistakes.ts`'s shared sound contrasts.
 - **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutping-wordle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 
 ### Testing it by hand
@@ -176,6 +175,6 @@ In `pnpm dev` only, `?date=2028-02-29` opens that day's puzzle, and the dev bar 
 
 ### Where the main pieces are
 
-- **Rules & state:** `lib/jyutpingWordle.ts` holds pure evaluation, key entry and dictionary rules; `lib/wordleCues.ts`, `lib/wordleNudges.ts` and `lib/wordleBreakdown.ts` handle previews, nudges, breakdowns and share text.
+- **Rules & state:** `lib/jyutpingWordle.ts` holds pure evaluation, key entry and dictionary rules; `lib/wordleCues.ts`, `lib/wordleNudges.ts` and `lib/wordleBreakdown.ts` handle previews, nudges, share text and report links.
 - **Play & UI:** `hooks/useWordlePlay.ts` holds guesses, draft, refusals, announcements, keyboard input and focus; `components/JyutpingWordle/WordleBoard.tsx` draws what it returns.
 - **Schedule:** `src/scripts/update-wordles.ts` picks and validates scheduled days, and `tests/contents/wordleSchedule.test.ts` checks them.
