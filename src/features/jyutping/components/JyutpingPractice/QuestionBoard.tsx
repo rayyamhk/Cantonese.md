@@ -1,4 +1,5 @@
-import { useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
@@ -7,6 +8,8 @@ import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
 import {
   moveOn,
   moveTo,
+  phraseId as getPhraseId,
+  readingOf,
   revealAnswer,
   shownProblems,
   submit,
@@ -18,6 +21,7 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
+import { createPhrasePlayer } from '@/features/jyutping/lib/syllableAudio';
 import {
   indexSyllables,
   type SyllableDictionary,
@@ -55,6 +59,11 @@ export const QuestionBoard = ({
   const phraseId = useId();
   const problemId = useId();
   const tipId = useId();
+  // Reads the phrase aloud. It stops once the reader moves on, switches rounds,
+  // or leaves.
+  const [player] = useState(createPhrasePlayer);
+  const currentPhraseId = getPhraseId(round.question);
+  useEffect(() => player.stop, [player, currentPhraseId]);
   // Only for explaining an answer, so the game goes on without them
   const { state: syllables } = useDataFile<SyllableDictionary>(
     dataAddresses.syllables,
@@ -69,6 +78,7 @@ export const QuestionBoard = ({
 
   // Moves on, to the next phrase or to the score
   const next = () => {
+    player.stop();
     const nextRound = moveOn(round);
     play(moveOn);
     requestFocus(
@@ -93,6 +103,8 @@ export const QuestionBoard = ({
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
   const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
+  const hasExplanations = explanations.length > 0;
+  const listen = () => player.play(readingOf(phrase));
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
   const currentIndex = round.phase === 'asking' ? round.asking.current : -1;
@@ -200,16 +212,17 @@ export const QuestionBoard = ({
               />
             ))}
           </PhraseRow>
-          {/* Once answered, why it is wrong takes the place of the buttons, which
-              do nothing then, so that nothing moves unless it needs more room */}
+          {/* Once answered, why it is wrong takes the place of the buttons,
+              moving 聽讀音 beside the button that moves on, so that nothing
+              moves unless it needs more room */}
           <div className="grid w-full place-items-center *:col-start-1 *:row-start-1">
             {/* Enter in a field submits, as the form's only submit button. The
                 two are as wide as each other. */}
             <div
               className={cn(
-                'grid w-full max-w-64 grid-cols-2 gap-2',
+                'grid w-full max-w-72 grid-cols-[1fr_1fr_auto] gap-2',
                 // At once, where a button would fade out under the text
-                explanations.length > 0 && 'invisible *:transition-none',
+                hasExplanations && 'invisible *:transition-none',
               )}
             >
               <Button
@@ -232,8 +245,22 @@ export const QuestionBoard = ({
               >
                 睇答案
               </Button>
+              {/* Reads the reading aloud: a hint while asking, which costs
+                  nothing, and still there once answered unless explanations
+                  take this row */}
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-lg"
+                aria-label="聽讀音"
+                aria-hidden={hasExplanations || undefined}
+                disabled={hasExplanations}
+                onClick={listen}
+              >
+                <IconVolume />
+              </Button>
             </div>
-            {explanations.length > 0 && (
+            {hasExplanations && (
               // The status above already reads them out
               <div aria-hidden className="text-center">
                 {explanations.map((explanation) => (
@@ -264,6 +291,7 @@ export const QuestionBoard = ({
                   isRight: round.isRight,
                   note,
                   reportUrl: getReportUrl(phrase, round.answered.marks),
+                  onListen: hasExplanations ? listen : undefined,
                 }
               : null
           }

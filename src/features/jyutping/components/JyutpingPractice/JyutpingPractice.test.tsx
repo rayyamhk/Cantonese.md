@@ -1,8 +1,9 @@
 import { renderToString } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { addresses, dataAddresses } from '@/lib/addresses';
+import { mockAudio } from '@/testing/mocks/audio';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
@@ -1101,5 +1102,135 @@ describe('JyutpingPractice rounds of the mistake bank', () => {
     await findPhrase();
 
     expect(getMistakes()).toHaveAccessibleName('錯題庫 0 題');
+  });
+});
+
+describe('JyutpingPractice read aloud', () => {
+  const getListen = () => screen.getByRole('button', { name: '聽讀音' });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('should read the phrase aloud, a syllable at a time, while asking', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    const reading = readings.get(await findPhrase())!.split(' ');
+
+    await user.click(getListen());
+    expect(audio.getPlayed()).toEqual([reading[0]]);
+
+    audio.end();
+    await waitFor(() => expect(audio.getPlayed()).toEqual(reading.slice(0, 2)));
+    audio.end();
+    await waitFor(() => expect(audio.getPlayed()).toEqual(reading));
+    expect(audio.getAddresses()[0]).toBe(`/assets/jyutping/${reading[0]}.mp3`);
+  });
+
+  it('should read the reading, not what is typed, once answered', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    const { reading } = await answer(false);
+
+    await user.click(getListen());
+
+    expect(getListen()).toBeEnabled();
+    expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);
+  });
+
+  it('should still offer one 聽讀音 button beside 下一題 when explanations replace the action row', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const reading = readings.get(phrase)!;
+    // Wrong tone on 謎 guarantees an explanation replaces the action row
+    const wrong = reading.replace('mai4', 'mai6');
+    await user.click(getField(0));
+    await user.keyboard(`${wrong}{Enter}`);
+
+    expect(
+      screen.getByText('謎：4 最低（時），6 高少少（事）。', {
+        ignore: '[role=status]',
+      }),
+    ).toBeInTheDocument();
+    const listen = getListen();
+    expect(listen).toBeEnabled();
+    expect(listen.closest('form')).toBeNull();
+
+    await user.click(listen);
+    expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);
+  });
+
+  it('should start again from the first character when pressed again', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    const [first, second] = readings.get(await findPhrase())!.split(' ');
+    await user.click(getListen());
+    audio.end();
+    await waitFor(() => expect(audio.getPlayed()).toEqual([first, second]));
+
+    await user.click(getListen());
+
+    expect(audio.getPlayed()).toEqual([first, second, first]);
+  });
+
+  it('should cost nothing: a right answer after listening still scores', async () => {
+    mockAudio();
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getListen());
+
+    await answer(true);
+
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
+  });
+
+  it('should keep reading once submitted, and stop once moving on', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getListen());
+
+    await answer(true);
+    expect(audio.pause).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+    expect(audio.pause).toHaveBeenCalledOnce();
+  });
+
+  it('should stop once the game is left', async () => {
+    const audio = mockAudio();
+    const { unmount } = render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getListen());
+
+    unmount();
+
+    expect(audio.pause).toHaveBeenCalledOnce();
+  });
+
+  it('should not be on the board once the round is over', async () => {
+    render(<JyutpingPractice />);
+    for (let question = 1; question <= 10; question++) {
+      await answer(true);
+      await user.click(
+        screen.getByRole('button', {
+          name: question < 10 ? '下一題' : '睇結果',
+        }),
+      );
+    }
+
+    expect(
+      screen.queryByRole('button', { name: '聽讀音' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should load nothing until pressed', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    await answer(true);
+
+    expect(audio.getPlayed()).toEqual([]);
+    expect(document.querySelector('audio')).not.toBeInTheDocument();
   });
 });

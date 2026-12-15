@@ -28,7 +28,8 @@ export type Meaning = {
 // another phrase.
 export const phraseId = ({ text, jyutping }: Phrase) => `${text} ${jyutping}`;
 
-const readingOf = ({ jyutping }: Phrase) => jyutping.split(' ');
+// The syllables of the reading, one for each character
+export const readingOf = ({ jyutping }: Phrase) => jyutping.split(' ');
 
 // The longest phrase that fits the board, even on a phone
 const MAX_SYLLABLES = 8;

@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { lessons, teachingOf } from '@/features/jyutping/lib/warmUp';
+import { mockAudio } from '@/testing/mocks/audio';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen } from '@/testing/test-utils';
@@ -49,6 +50,10 @@ beforeEach(() => {
   localStorage.setItem(storageKeys.warmUpOffered, '1');
   user = userEvent.setup();
   setupFetchMock({ scenario: 'success', summaries });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('the warm-up of JyutpingPractice', () => {
@@ -190,5 +195,20 @@ describe('the warm-up of JyutpingPractice', () => {
 
     await user.click(getButton('全部題目'));
     expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should read the surname aloud while asking and after answering', async () => {
+    const audio = mockAudio();
+    render(<JyutpingPractice />);
+    await user.click(getButton('熱身'));
+    const syllable = syllables.get(getPhrase())!;
+
+    await user.click(getButton('聽讀音'));
+    expect(audio.getPlayed()).toEqual([syllable]);
+
+    await user.click(screen.getByRole('textbox'));
+    await answer(false);
+    await user.click(getButton('聽讀音'));
+    expect(audio.getPlayed()).toEqual([syllable, syllable]);
   });
 });

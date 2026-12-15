@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { IconArrowRight } from '@tabler/icons-react';
+import { IconArrowRight, IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
@@ -9,8 +9,14 @@ import { ResultMark } from './ResultMark';
 type AnswerFooterProps = {
   problemId: string;
   problem: string | null; // What keeps the answer from being graded
-  // Once answered. The note follows the result, if there is any.
-  answer: { isRight: boolean; note: string; reportUrl: string } | null;
+  // Once answered. The note follows the result, if there is any. When
+  // explanations replace the action row above, 聽讀音 moves here beside 下一題.
+  answer: {
+    isRight: boolean;
+    note: string;
+    reportUrl: string;
+    onListen?: () => void;
+  } | null;
   isLast: boolean;
   onMoveOn: () => void;
   moveOnRef: RefObject<HTMLButtonElement | null>;
@@ -38,7 +44,7 @@ export const AnswerFooter = ({
     </Typography>
     <div
       className={cn(
-        'flex items-center justify-between gap-4',
+        'flex items-center justify-between gap-2 sm:gap-4',
         !answer && 'invisible',
       )}
     >
@@ -67,17 +73,31 @@ export const AnswerFooter = ({
           </Link>
         )}
       </div>
-      {/* Shows at once with the answer, so that it can take the focus: a button
-          fades every property by default, even the visibility of the row */}
-      <Button
-        ref={moveOnRef}
-        onClick={onMoveOn}
-        disabled={!answer}
-        className="transition-colors"
-      >
-        {isLast ? '睇結果' : '下一題'}
-        <IconArrowRight />
-      </Button>
+      <div className="flex shrink-0 items-center gap-2">
+        {answer?.onListen && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="聽讀音"
+            onClick={answer.onListen}
+            className="transition-colors"
+          >
+            <IconVolume />
+          </Button>
+        )}
+        {/* Shows at once with the answer, so that it can take the focus: a button
+            fades every property by default, even the visibility of the row */}
+        <Button
+          ref={moveOnRef}
+          onClick={onMoveOn}
+          disabled={!answer}
+          className="transition-colors"
+        >
+          {isLast ? '睇結果' : '下一題'}
+          <IconArrowRight />
+        </Button>
+      </div>
     </div>
   </div>
 );

@@ -599,7 +599,17 @@ test.describe('jyutping practice', () => {
       }
       await expect(submitButton).toBeHidden();
       await expect(page.getByRole('button', { name: '睇答案' })).toBeHidden();
-      await expect(page.getByRole('button', { name: '睇結果' })).toBeFocused();
+      const moveOn = page.getByRole('button', { name: '睇結果' });
+      await expect(moveOn).toBeFocused();
+
+      // 聽讀音 moves beside 睇結果 so the reader can still hear the reading
+      const listen = page.getByRole('button', { name: '聽讀音' });
+      await expect(listen).toBeVisible();
+      const listenBox = (await listen.boundingBox())!;
+      const moveOnBox = (await moveOn.boundingBox())!;
+      expect(listenBox.x + listenBox.width).toBeLessThan(moveOnBox.x);
+      expect(listenBox.y).toBe(moveOnBox.y);
+      expect(listenBox.height).toBe(moveOnBox.height);
 
       // Within the place of the buttons, still kept for them, so that they
       // push nothing else away
@@ -717,6 +727,50 @@ test.describe('jyutping practice', () => {
     expect(submitButton.x).toBeLessThan(reveal.x);
     expect(submitButton.y).toBe(reveal.y);
     expect(submitButton.width).toBe(reveal.width);
+  });
+
+  test('should put 聽讀音 after 睇答案, as tall as it', async ({ page }) => {
+    await open(page, practicePath);
+    const reveal = (await page
+      .getByRole('button', { name: '睇答案' })
+      .boundingBox())!;
+    const listen = (await page
+      .getByRole('button', { name: '聽讀音' })
+      .boundingBox())!;
+
+    expect(listen.x).toBeGreaterThan(reveal.x + reveal.width);
+    expect(listen.y).toBe(reveal.y);
+    expect(listen.height).toBe(reveal.height);
+    // Still room for the words on a phone
+    expect(reveal.width).toBeGreaterThanOrEqual(88);
+  });
+
+  test('should read the phrase aloud from /assets/jyutping, loading nothing until asked', async ({
+    page,
+  }) => {
+    const fetched = new Map<string, number>();
+    page.on('response', (response) => {
+      const { pathname } = new URL(response.url());
+      if (pathname.startsWith('/assets/jyutping/')) {
+        fetched.set(pathname, response.status());
+      }
+    });
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const reading = readings.get(await getPhrase(page))!.split(' ');
+    expect([...fetched.keys()]).toEqual([]);
+
+    await page.getByRole('button', { name: '聽讀音' }).click();
+
+    // Every clip of the phrase at once, so that each is ready in its turn
+    await expect
+      .poll(() => [...fetched.keys()].sort())
+      .toEqual(
+        [...new Set(reading)]
+          .map((syllable) => `/assets/jyutping/${syllable}.mp3`)
+          .sort(),
+      );
+    expect([...fetched.values()].every((status) => status === 200)).toBe(true);
   });
 
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
@@ -897,7 +951,8 @@ test.describe('jyutping practice', () => {
     await typeAnswer(page, false);
     await expect(page.getByRole('button', { name: '下一題' })).toBeFocused();
 
-    // Back past the link to report the reading
+    // Back past 聽讀音 and the link to report the reading
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await expect(getRow(page)).toBeFocused();
