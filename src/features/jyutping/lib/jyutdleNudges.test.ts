@@ -78,19 +78,19 @@ describe('explainJyutdleSubmitRejection', () => {
       '英文 y 嗰個音，粵拼寫 j。',
     );
     expect(explainJyutdleSubmitRejection('invalid', 'chan1', 5, dict)).toBe(
-      '粵拼冇 ch，寫 c。',
+      '粵拼冇 ch，寫 c 或者 z。',
     );
     expect(explainJyutdleSubmitRejection('invalid', 'shiu3', 5, dict)).toBe(
       '粵拼冇 sh，寫 s。',
     );
     expect(explainJyutdleSubmitRejection('invalid', 'tsou2', 5, dict)).toBe(
-      '粵拼冇 ts，寫 z。',
+      '粵拼冇 ts，寫 c 或者 z。',
     );
     expect(explainJyutdleSubmitRejection('invalid', 'foong1', 6, dict)).toBe(
       '粵拼冇 oo，寫 u。',
     );
     expect(explainJyutdleSubmitRejection('invalid', 'see1', 4, dict)).toBe(
-      '粵拼冇 ee，寫 i。',
+      '粵拼冇 ee，寫 ei 或者 i。',
     );
   });
 

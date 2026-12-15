@@ -1,9 +1,9 @@
-// Targeted Cantonese error nudges for Jyutdle, powered solely by
-// commonMistakes.ts against the full dictionary of valid syllables. Never
-// receives or inspects today's target answer, so nudges can never leak it.
+// Targeted Cantonese error nudges for Jyutdle, powered directly by shared
+// non-Jyutping scheme rules in commonMistakes.ts. Never receives or inspects
+// today's target answer, so nudges can never leak it.
 
 import {
-  createSpellingHinter,
+  diagnoseNonJyutping,
   explainNonJyutpingPrefix,
   explainStoppedCodaTone,
   explainUnusedLetter,
@@ -13,20 +13,6 @@ import type {
   InputRejection,
   JyutdleDictionary,
 } from './jyutdle';
-
-type SpellingHinter = (letters: string) => string | undefined;
-
-const hinterCache = new WeakMap<JyutdleDictionary, SpellingHinter>();
-
-const getSpellingHinter = (dictionary: JyutdleDictionary): SpellingHinter => {
-  const cached = hinterCache.get(dictionary);
-  if (cached) {
-    return cached;
-  }
-  const hinter = createSpellingHinter(new Set(dictionary.byLetters.keys()));
-  hinterCache.set(dictionary, hinter);
-  return hinter;
-};
 
 export const JYUTDLE_IME_NUDGE = '請先切換做英文輸入法。';
 
@@ -76,7 +62,7 @@ export const explainJyutdleSubmitRejection = (
   switch (reason) {
     case 'missingTone': {
       if (!dictionary.byLetters.has(draft)) {
-        const spellingHint = getSpellingHinter(dictionary)(draft);
+        const spellingHint = diagnoseNonJyutping(draft);
         if (spellingHint) {
           return `${spellingHint} 記得最後加聲調（1–6）。`;
         }
@@ -99,7 +85,7 @@ export const explainJyutdleSubmitRejection = (
         );
       }
 
-      const spellingHint = getSpellingHinter(dictionary)(letters);
+      const spellingHint = diagnoseNonJyutping(letters);
       if (spellingHint) {
         return spellingHint;
       }

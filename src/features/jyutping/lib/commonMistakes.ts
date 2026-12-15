@@ -80,13 +80,134 @@ const swapEnding =
 const notInJyutping = (from: string, to: string) =>
   `粵拼冇 ${to}，寫 ${from}。`;
 
-// Initials spelt with letters outside Jyutping, used both by letterRules and
-// to advise on unfinished prefixes / unused letters without a second list.
+// Shared LSHK Jyutping scheme-violation definitions. Each drives both the
+// forward `nonJyutping` rules (for Practice, where the target syllable is
+// known) and `diagnoseNonJyutping` (for Jyutdle, directly on typed letters).
 const NON_JYUTPING_INITIALS: Record<string, string[]> = {
   z: ['zh', 'ts', 'ch', 'tz', 'dz', 'tsz'],
   c: ['ch', 'ts', 'q', 'tsz'],
   s: ['sh', 'x'],
 };
+
+const explainYInitial = () => '英文 y 嗰個音，粵拼寫 j。';
+const explainGwKw = (from: string) => `${from} 係一個聲母，寫 w，唔寫 u。`;
+const explainNoWBeforeU = () => '後面係 u，唔使加 w。';
+const explainBareAa = () => '後面冇韻尾，一定寫 aa。';
+const explainEoBeforeInt = (_: string, to: string) =>
+  `i、n、t 前面寫 eo，唔寫 ${to}。`;
+const explainOeBeforeNgK = () => 'ng、k 前面寫 oe。';
+const explainBareOe = () => '後面冇韻尾，寫 oe。';
+const explainYu = () => 'yu 係一個音，兩個字母都要寫。';
+const explainJyu = () => 'j 同 yu 都要寫：jyu。';
+const explainEi = () => '「飛」嗰個音，寫 ei。';
+const explainI = () => '「詩」嗰個音，寫 i。';
+const explainAi = () => '「米」嗰個音，寫 ai。';
+const explainStoppedCodaLetters = () => '粵拼收 p、t、k，唔寫 b、d、g。';
+
+const GW_KW_U_INITIALS: Record<string, string[]> = {
+  gw: ['gu', 'ku', 'qu'],
+  kw: ['ku', 'gu', 'qu'],
+};
+const GW_KW_U_PATTERN = /^(?:(?:gu|ku)(?:[ao]|e(?![nt]$)|i.)|qu[aeiou])/;
+const GW_KW_BEFORE_U_FINALS = ['u', 'ui', 'un', 'ut'] as const;
+const BARE_AA_WRONGS = ['a', 'ah', 'ar'] as const;
+const EO_BEFORE_INT_WRONGS = ['oe', 'eu'] as const;
+const OE_WRONGS = ['eo', 'eu'] as const;
+const YU_WRONGS = ['ue', 'y', 'yue'] as const;
+const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
+const JYU_WRONGS = ['yu', 'jy', 'y', 'yue'] as const;
+const S_I_WRONGS = ['ze', 'z'] as const;
+const STOPPED_CODA_WRONGS: ReadonlyArray<readonly [string, string]> = [
+  ['p', 'b'],
+  ['t', 'd'],
+  ['k', 'g'],
+];
+const STOPPED_CODA_WRONG_PATTERN = new RegExp(
+  `^[aeiouy]+[${STOPPED_CODA_WRONGS.map(([, to]) => to).join('')}]$`,
+);
+
+type NonJyutpingFinalSpec = {
+  from: RegExp;
+  fromLabel: string;
+  to: readonly string[];
+  syllabicOnly?: true;
+  matchFinal?: RegExp;
+};
+
+const NON_JYUTPING_FINAL_SPECS: readonly NonJyutpingFinalSpec[] = [
+  { from: /^ou$/, fromLabel: 'ou', to: ['ow', 'oh'] },
+  { from: /^o$/, fromLabel: 'o', to: ['aw', 'or', 'oh'] },
+  { from: /^ei$/, fromLabel: 'ei', to: ['ee', 'ay'] },
+  { from: /^i$/, fromLabel: 'i', to: ['ee'] },
+  {
+    from: /^u(?=([intk]|ng)?$)/,
+    fromLabel: 'u',
+    to: ['oo'],
+    matchFinal: /^oo(?:[intk]|ng)?$/,
+  },
+  { from: /^au$/, fromLabel: 'au', to: ['ow'] },
+  { from: /^iu$/, fromLabel: 'iu', to: ['iew', 'ew'] },
+  { from: /^eoi$/, fromLabel: 'eoi', to: ['eoy'] },
+  { from: /^eon$/, fromLabel: 'eon', to: ['uen'] },
+  { from: /^aai$/, fromLabel: 'aai', to: ['ay'] },
+  { from: /^ai$/, fromLabel: 'ai', to: ['ay'] },
+  { from: /^ei$/, fromLabel: 'ei', to: ['ey'] },
+  { from: /^oi$/, fromLabel: 'oi', to: ['oy'] },
+  { from: /^e$/, fromLabel: 'e', to: ['eh'] },
+  { from: /^m$/, fromLabel: 'm', to: ['mm', 'hm'], syllabicOnly: true },
+  // As in pinyin
+  { from: /^aau$/, fromLabel: 'aau', to: ['ao'] },
+  { from: /^au$/, fromLabel: 'au', to: ['ao'] },
+  { from: /^ou$/, fromLabel: 'ou', to: ['ao'] },
+  { from: /^iu$/, fromLabel: 'iu', to: ['iao'] },
+  { from: /^in$/, fromLabel: 'in', to: ['ian'] },
+  { from: /^o$/, fromLabel: 'o', to: ['uo'] },
+];
+
+const {
+  exactNonJyutpingFinals,
+  syllabicNonJyutpingFinals,
+  patternNonJyutpingFinals,
+} = (() => {
+  const exactFroms = new Map<string, Set<string>>();
+  const syllabicFroms = new Map<string, Set<string>>();
+  const patterns: Array<{ match: RegExp; explanation: string }> = [];
+
+  for (const spec of NON_JYUTPING_FINAL_SPECS) {
+    if (spec.matchFinal) {
+      for (const to of spec.to) {
+        patterns.push({
+          match: spec.matchFinal,
+          explanation: notInJyutping(spec.fromLabel, to),
+        });
+      }
+      continue;
+    }
+    const target = spec.syllabicOnly ? syllabicFroms : exactFroms;
+    for (const to of spec.to) {
+      let set = target.get(to);
+      if (!set) {
+        set = new Set();
+        target.set(to, set);
+      }
+      set.add(spec.fromLabel);
+    }
+  }
+
+  const toExplanations = (map: Map<string, Set<string>>) =>
+    new Map(
+      [...map.entries()].map(([to, fromSet]) => [
+        to,
+        notInJyutping([...fromSet].sort().join(' 或者 '), to),
+      ]),
+    );
+
+  return {
+    exactNonJyutpingFinals: toExplanations(exactFroms),
+    syllabicNonJyutpingFinals: toExplanations(syllabicFroms),
+    patternNonJyutpingFinals: patterns,
+  };
+})();
 
 const NON_JYUTPING_INITIAL_PREFIXES: Array<{
   to: string;
@@ -118,8 +239,8 @@ const NON_JYUTPING_INITIAL_PREFIXES: Array<{
   entries.push({
     to: 'y',
     froms: ['j'],
-    explain: () => '英文 y 嗰個音，粵拼寫 j。',
-    matches: (letters: string) => /^y(?!u)/.test(letters),
+    explain: explainYInitial,
+    matches: (letters: string) => /^y(?:[aeio]|u(?:k|ng)$)/.test(letters),
   });
   // Longest prefix first so tsz beats ts and ch beats c
   return entries.sort((a, b) => b.to.length - a.to.length);
@@ -288,7 +409,7 @@ const rules: Rule[] = [
     // The j of jyu goes with its yu, below
     makeWrong: (right) =>
       right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
-    explain: () => '英文 y 嗰個音，粵拼寫 j。',
+    explain: explainYInitial,
   },
   {
     kind: 'misread',
@@ -324,25 +445,23 @@ const rules: Rule[] = [
     makeWrong: (right) =>
       right.final === 'i'
         ? swapInitial({ gw: ['qu'], kw: ['qu'] })(right)
-        : swapInitial({ gw: ['gu', 'ku', 'qu'], kw: ['ku', 'gu', 'qu'] })(
-            right,
-          ),
-    explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
+        : swapInitial(GW_KW_U_INITIALS)(right),
+    explain: explainGwKw,
   },
   {
     kind: 'nonJyutping',
     part: 'initial',
     makeWrong: (right) =>
-      ['u', 'ui', 'un', 'ut'].includes(right.final)
+      (GW_KW_BEFORE_U_FINALS as readonly string[]).includes(right.final)
         ? swapInitial({ g: ['gw', 'kw'], k: ['kw'] })(right)
         : [],
-    explain: () => '後面係 u，唔使加 w。',
+    explain: explainNoWBeforeU,
   },
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^aa$/, ['a', 'ah', 'ar']),
-    explain: () => '後面冇韻尾，一定寫 aa。',
+    makeWrong: swapInFinal(/^aa$/, [...BARE_AA_WRONGS]),
+    explain: explainBareAa,
   },
   {
     kind: 'misread',
@@ -362,8 +481,8 @@ const rules: Rule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^eo(?=[int]$)/, ['oe', 'eu']),
-    explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
+    makeWrong: swapInFinal(/^eo(?=[int]$)/, [...EO_BEFORE_INT_WRONGS]),
+    explain: explainEoBeforeInt,
   },
   {
     kind: 'misread',
@@ -389,30 +508,28 @@ const rules: Rule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^oe(?=ng|k)/, ['eo', 'eu']),
-    explain: () => 'ng、k 前面寫 oe。',
+    makeWrong: swapInFinal(/^oe(?=ng|k)/, [...OE_WRONGS]),
+    explain: explainOeBeforeNgK,
   },
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^oe$/, ['eo', 'eu']),
-    explain: () => '後面冇韻尾，寫 oe。',
+    makeWrong: swapInFinal(/^oe$/, [...OE_WRONGS]),
+    explain: explainBareOe,
   },
   {
     kind: 'nonJyutping',
     part: 'final',
     makeWrong: (right) =>
-      right.initial === 'j'
-        ? []
-        : swapInFinal(/^yu/, ['ue', 'y', 'yue'])(right),
-    explain: () => 'yu 係一個音，兩個字母都要寫。',
+      right.initial === 'j' ? [] : swapInFinal(/^yu/, [...YU_WRONGS])(right),
+    explain: explainYu,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: (right) =>
       right.initial === 'j' ? [] : swapInFinal(/^yu/, ['u'])(right),
-    explain: () => 'yu 係一個音，兩個字母都要寫。',
+    explain: explainYu,
   },
   {
     kind: 'nonJyutping',
@@ -420,13 +537,13 @@ const rules: Rule[] = [
     // The j and the yu run together, so it changes both parts
     makeWrong: ({ initial, final }) =>
       initial === 'j' && final.startsWith('yu')
-        ? ['yu', 'jy', 'y', 'yue'].map((to) => ({
+        ? JYU_WRONGS.map((to) => ({
             parts: { initial: '', final: final.replace('yu', to) },
             from: 'jyu',
             to,
           }))
         : [],
-    explain: () => 'j 同 yu 都要寫：jyu。',
+    explain: explainJyu,
   },
   {
     kind: 'hearing',
@@ -441,7 +558,7 @@ const rules: Rule[] = [
             },
           ]
         : [],
-    explain: () => 'j 同 yu 都要寫：jyu。',
+    explain: explainJyu,
   },
   {
     kind: 'hearing',
@@ -459,13 +576,13 @@ const rules: Rule[] = [
     kind: 'nonJyutping',
     part: 'final',
     makeWrong: swapInFinal(/^ei$/, ['ie']),
-    explain: () => '「飛」嗰個音，寫 ei。',
+    explain: explainEi,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^ei$/, ['i', 'ai']),
-    explain: () => '「飛」嗰個音，寫 ei。',
+    explain: explainEi,
   },
   {
     kind: 'nonJyutping',
@@ -474,47 +591,32 @@ const rules: Rule[] = [
     makeWrong: (right) =>
       swapInFinal(
         /^i$/,
-        right.initial === 's' ? ['ie', 'ze', 'z'] : ['ie'],
+        right.initial === 's' ? ['ie', ...S_I_WRONGS] : ['ie'],
       )(right),
-    explain: () => '「詩」嗰個音，寫 i。',
+    explain: explainI,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^i$/, ['ei']),
-    explain: () => '「詩」嗰個音，寫 i。',
+    explain: explainI,
   },
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: (right) => [
-      ...swapInFinal(/^ou$/, ['ow', 'oh'])(right),
-      ...swapInFinal(/^o$/, ['aw', 'or', 'oh'])(right),
-      ...swapInFinal(/^ei$/, ['ee', 'ay'])(right),
-      ...swapInFinal(/^i$/, ['ee'])(right),
-      ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
-      ...swapInFinal(/^au$/, ['ow'])(right),
-      ...swapInFinal(/^iu$/, ['iew', 'ew'])(right),
-      ...swapInFinal(/^eoi$/, ['eoy'])(right),
-      ...swapInFinal(/^eon$/, ['uen'])(right),
-      ...swapInFinal(/^a?ai$/, ['ay'])(right),
-      ...swapInFinal(/^ei$/, ['ey'])(right),
-      ...swapInFinal(/^oi$/, ['oy'])(right),
-      ...swapInFinal(/^e$/, ['eh'])(right),
-      ...(isSyllabic(right) ? swapInFinal(/^m$/, ['mm', 'hm'])(right) : []),
-      // As in pinyin
-      ...swapInFinal(/^(aau|au|ou)$/, ['ao'])(right),
-      ...swapInFinal(/^iu$/, ['iao'])(right),
-      ...swapInFinal(/^in$/, ['ian'])(right),
-      ...swapInFinal(/^o$/, ['uo'])(right),
-    ],
+    makeWrong: (right) =>
+      NON_JYUTPING_FINAL_SPECS.flatMap(({ from, to, syllabicOnly }) =>
+        syllabicOnly && !isSyllabic(right)
+          ? []
+          : swapInFinal(from, [...to])(right),
+      ),
     explain: notInJyutping,
   },
   {
     kind: 'nonJyutping',
     part: 'final',
     makeWrong: swapInFinal(/^ai$/, ['y']),
-    explain: () => '「米」嗰個音，寫 ai。',
+    explain: explainAi,
   },
   {
     // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
@@ -526,12 +628,9 @@ const rules: Rule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: (right) => [
-      ...swapEnding('p', 'b')(right),
-      ...swapEnding('t', 'd')(right),
-      ...swapEnding('k', 'g')(right),
-    ],
-    explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
+    makeWrong: (right) =>
+      STOPPED_CODA_WRONGS.flatMap(([from, to]) => swapEnding(from, to)(right)),
+    explain: explainStoppedCodaLetters,
   },
   {
     kind: 'hearing',
@@ -773,98 +872,92 @@ export const explainStoppedCodaTone = (
   return undefined;
 };
 
-type SpellingMatch = {
-  ruleIndex: number;
-  to: string;
-  from: string;
-  explanation: string;
-};
-
-const nonJyutpingLetterRules = letterRules
-  .map((rule, ruleIndex) => ({ rule, ruleIndex }))
-  .filter(({ rule }) => rule.kind === 'nonJyutping');
-
-const twoMistakeFinalRules = letterRules.filter(
-  (rule) =>
-    rule.part === 'final' &&
-    (rule.kind === 'nonJyutping' || rule.kind === 'misread'),
-);
-
-// Builds an order-independent, tone-independent spelling hinter over valid
-// Jyutping letter bases. Only non-Jyutping orthography violations are matched
-// directly; when multiple valid letters map to the same invalid spelling under
-// the winning rule, every letter it could stand for is named.
-export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
-  const sortedBases = [...validBases].sort();
-  const byWrong = new Map<string, SpellingMatch[]>();
-  const finalWrongBases = new Set<string>();
-
-  for (const base of sortedBases) {
-    const parts = splitSyllable(`${base}1`);
-    for (const { rule, ruleIndex } of nonJyutpingLetterRules) {
-      for (const wrong of rule.makeWrong(parts)) {
-        const wrongLetters = joinParts({ ...parts, ...wrong.parts, tone: '' });
-        if (validBases.has(wrongLetters)) {
-          continue;
-        }
-        let list = byWrong.get(wrongLetters);
-        if (!list) {
-          list = [];
-          byWrong.set(wrongLetters, list);
-        }
-        list.push({
-          ruleIndex,
-          to: wrong.to,
-          from: wrong.from,
-          explanation: rule.explain(wrong.from, wrong.to),
-        });
-      }
-    }
-    for (const rule of twoMistakeFinalRules) {
-      for (const wrong of rule.makeWrong(parts)) {
-        const wrongLetters = joinParts({ ...parts, ...wrong.parts, tone: '' });
-        if (!validBases.has(wrongLetters)) {
-          finalWrongBases.add(wrongLetters);
-        }
-      }
-    }
+// Diagnoses a typed toneless letter string directly against the shared LSHK
+// Jyutping scheme-violation definitions, without inverting a dictionary or
+// knowing any target syllable. Returns undefined for legal Jyutping and for
+// valid-looking phonological gaps.
+export const diagnoseNonJyutping = (rawLetters: string): string | undefined => {
+  const letters = rawLetters.toLowerCase();
+  if (!/^[a-z]+$/.test(letters)) {
+    return undefined;
   }
 
-  const formatMatches = (matches: SpellingMatch[]): string => {
-    const bestRuleIndex = Math.min(...matches.map((m) => m.ruleIndex));
-    const best = matches.filter((m) => m.ruleIndex === bestRuleIndex);
-    const { to, explanation } = best[0]!;
-    const froms = [...new Set(best.map((m) => m.from))].sort();
-    if (froms.length <= 1) {
-      return explanation;
-    }
-    const rule = letterRules[bestRuleIndex]!;
-    return rule.explain(froms.join(' 或者 '), to);
-  };
+  // 1. Non-Jyutping initial patterns (check gu/ku/qu+vowel before single-letter q)
+  if (GW_KW_U_PATTERN.test(letters)) {
+    return explainGwKw(Object.keys(GW_KW_U_INITIALS).sort().join(' 或者 '));
+  }
+  const badPrefix = NON_JYUTPING_INITIAL_PREFIXES.find(({ matches }) =>
+    matches(letters),
+  );
+  if (badPrefix) {
+    return badPrefix.explain(badPrefix.froms);
+  }
 
-  return (rawLetters: string): string | undefined => {
-    const letters = rawLetters.toLowerCase();
-    const direct = byWrong.get(letters);
-    if (direct && direct.length > 0) {
-      return formatMatches(direct);
-    }
+  // 2. Whole-syllable syllabic-nasal mistakes (mm, hm) before splitting initials
+  const syllabicHint = syllabicNonJyutpingFinals.get(letters);
+  if (syllabicHint) {
+    return syllabicHint;
+  }
 
-    // Two-mistake fallback: non-Jyutping initial + one final mistake
-    // (e.g. cheung → coeng/zoeng, sheung → soeng, shui → seoi, cha → caa/zaa)
-    for (const prefix of NON_JYUTPING_INITIAL_PREFIXES) {
-      if (!prefix.matches(letters)) {
-        continue;
-      }
-      const rest = letters.slice(prefix.to.length);
-      const matchedFroms = prefix.froms.filter((from) => {
-        const candidate = `${from}${rest}`;
-        return validBases.has(candidate) || finalWrongBases.has(candidate);
-      });
-      if (matchedFroms.length > 0) {
-        return prefix.explain(matchedFroms);
-      }
-    }
+  // 3. Split off any legal Jyutping initial and inspect the combination / final
+  const { initial, final } = splitSyllable(`${letters}1`);
 
-    return undefined;
-  };
+  if (
+    (initial === 'gw' || initial === 'kw') &&
+    (GW_KW_BEFORE_U_FINALS as readonly string[]).includes(final)
+  ) {
+    return explainNoWBeforeU();
+  }
+  if ((BARE_AA_WRONGS as readonly string[]).includes(final)) {
+    return explainBareAa();
+  }
+  const eoIntMatch = /^(oe|eu)[int]$/.exec(final);
+  if (eoIntMatch) {
+    return explainEoBeforeInt('eo', eoIntMatch[1]!);
+  }
+  if (/^(?:eo|eu)(?:ng|k)$/.test(final)) {
+    return explainOeBeforeNgK();
+  }
+  if ((OE_WRONGS as readonly string[]).includes(final)) {
+    return explainBareOe();
+  }
+  if (
+    (initial === '' && /^(?:yu|y|yue)[nt]?$/.test(final)) ||
+    (initial === 'j' && /^y[nt]?$/.test(final))
+  ) {
+    return explainJyu();
+  }
+  if (
+    initial !== '' &&
+    initial !== 'j' &&
+    (final === 'y'
+      ? BARE_YU_INITIALS.has(initial)
+      : /^(?:ue|yue)[nt]?$|^y[nt]$/.test(final))
+  ) {
+    return explainYu();
+  }
+  if (final === 'ie') {
+    return notInJyutping('ei 或者 i', 'ie');
+  }
+  if (initial === 's' && (S_I_WRONGS as readonly string[]).includes(final)) {
+    return explainI();
+  }
+  const exactFinalHint = exactNonJyutpingFinals.get(final);
+  if (exactFinalHint) {
+    return exactFinalHint;
+  }
+  const patternFinalHint = patternNonJyutpingFinals.find(({ match }) =>
+    match.test(final),
+  );
+  if (patternFinalHint) {
+    return patternFinalHint.explanation;
+  }
+  if (final === 'y') {
+    return explainAi();
+  }
+  if (STOPPED_CODA_WRONG_PATTERN.test(final)) {
+    return explainStoppedCodaLetters();
+  }
+
+  return undefined;
 };
