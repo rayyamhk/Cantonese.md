@@ -103,6 +103,16 @@ export default function AboutUsPage() {
           </Link>{' '}
           字表，以 CC BY 4.0 授權使用。呢啲讀音唔屬於本站以 CC0 釋出嘅資料。
         </Typography>
+        <Typography variant="body" className="text-muted-foreground">
+          粵拼練習嘅讀音錄音由林璃蝶女士為{' '}
+          <Link
+            href="https://words.hk/"
+            className="underline underline-offset-4"
+          >
+            粵典 words.hk
+          </Link>{' '}
+          錄製，獲粵典授權使用。呢批錄音唔屬於本站以 CC0 釋出嘅資料。
+        </Typography>
       </Section>
     </Layout>
   );

@@ -61,6 +61,17 @@ describe('the site', () => {
     });
   });
 
+  it('should credit words.hk on 關於我哋 for the recordings 粵拼練習 plays', () => {
+    const aboutUs = pages.find(
+      ({ canonicalUrl }) => canonicalUrl === addresses.aboutUs.canonicalUrl,
+    )!;
+    const link = aboutUs.document.querySelector('a[href="https://words.hk/"]');
+
+    expect(link?.textContent).toBe('粵典 words.hk');
+    expect(link?.closest('p')?.textContent).toMatch(/林璃蝶女士/);
+    expect(link?.closest('p')?.textContent).toMatch(/粵拼練習/);
+  });
+
   // A Chinese font comes in about a hundred ranges of characters, and the
   // stylesheet that declares them blocks the first paint. A variable font
   // covers every weight with one file per range, instead of one per weight.
