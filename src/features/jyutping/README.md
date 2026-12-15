@@ -165,7 +165,7 @@ It shares the **syllable dictionary** (`public/api/syllables.json`) with 粵拼L
 ### Why it plays as it does
 
 - **Variable grid with mandatory tone:** The grid matches the exact syllable length (`zou2` has 4 slots, `caan1` has 5), teaching vowel length (`aa` vs `a`), codas and tone numbers together. Tone tiles mark 陰 (1–3) and 陽 (4–6) groups when a guess is in the same group but wrong tone.
-- **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order-independent hints from `commonMistakes.ts` (using the typed tone to pick a mistake that leads to a real syllable, while naming every letter that mistake could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`).
+- **Real-character validation and Hong Kong spelling nudges:** Every guess must match an **accepted reading**. Rejected spellings draw order- and tone-independent hints from `commonMistakes.ts`'s `nonJyutping` rules (naming every letter a non-Jyutping spelling could stand for, such as `ch` → `c` or `z`, `y` → `j`, or stopped codas `-p/-t/-k` taking tones `1/3/6`), and tell the reader `粵拼冇「…」呢個音。` for valid-looking combinations with no accepted reading.
 - **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer each syllable's `shown` character and fall back to its `characters` list only when `shown` is `null` or absent.
 - **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutdle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 

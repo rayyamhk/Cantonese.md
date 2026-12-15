@@ -76,43 +76,61 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
     ['foong1', '粵拼冇 oo，寫 u。'],
     ['see1', '粵拼冇 ee，寫 ei 或者 i。'],
     ['bat4', '收 p、t、k，通常係 1、3、6 聲。'],
-  ])('should keep accurate existing hints for %s', (typed, expected) => {
+    ['soei2', 'i、n、t 前面寫 eo，唔寫 oe。'],
+    ['sab6', '粵拼收 p、t、k，唔寫 b、d、g。'],
+    ['tze4', '粵拼冇 tz，寫 z。'],
+    ['ga6', '後面冇韻尾，一定寫 aa。'],
+    ['na1', '後面冇韻尾，一定寫 aa。'],
+    ['fa6', '後面冇韻尾，一定寫 aa。'],
+    ['seo1', '後面冇韻尾，寫 oe。'],
+    ['zeo1', '後面冇韻尾，寫 oe。'],
+  ])('should give a non-Jyutping nudge for %s', (typed, expected) => {
     expect(
       explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
     ).toBe(expected);
   });
 
   it.each([
-    ['jaan4', 'aa 長（三），a 短（心）。'],
-    ['jaat1', 'aa 長（三），a 短（心）。'],
-    ['ju4', 'j 同 yu 都要寫：jyu。'],
-    ['sut3', 'yu 係一個音，兩個字母都要寫。'],
-    ['lun4', '「春」嗰個音寫 eon，「門」寫 un。'],
+    'tyu2',
+    'tui2',
+    'tak1',
+    'boi1',
+    'dun1',
+    'dun2',
+    'dun3',
+    'aam1',
+    'len1',
+    'bu1',
+    'ju1',
+    'ju4',
+    'jaan4',
+    'jaat1',
+    'sut3',
+    'lun4',
   ])(
-    'should choose a mistake that fits the typed tone for %s',
-    (typed, expected) => {
+    'should give an honest missing-syllable message for valid-looking gap %s',
+    (typed) => {
+      const letters = typed.slice(0, -1);
       expect(
         explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
-      ).toBe(expected);
+      ).toBe(`粵拼冇「${letters}」呢個音。`);
     },
   );
 
-  it('should give every single-mistake wrong spelling a hint that leads to a real syllable with the typed tone', () => {
-    const byForm = new Map<string, Mistake[]>();
+  it('should give every single-mistake non-Jyutping spelling a matching hint independent of tone', () => {
+    const byLetters = new Map<string, Mistake[]>();
     for (const right of dict.validSyllables) {
       for (const { form, mistake } of findMistakenForms(right, [
         'nonJyutping',
-        'misread',
-        'hearing',
       ])) {
         const letters = form.slice(0, -1);
         if (dict.byLetters.has(letters)) {
           continue;
         }
-        let list = byForm.get(form);
+        let list = byLetters.get(letters);
         if (!list) {
           list = [];
-          byForm.set(form, list);
+          byLetters.set(letters, list);
         }
         list.push(mistake);
       }
@@ -134,46 +152,55 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
       if (gwKw && gwKw[1]!.split(' 或者 ').includes(mistake.from)) {
         return true;
       }
-      const missingStop = /^收尾有個短促嘅 (.+)，要寫埋。$/.exec(hint);
-      if (
-        missingStop &&
-        missingStop[1]!
-          .split(' 或者 ')
-          .map((part) => part.replace(/^-/, ''))
-          .includes(mistake.from.replace(/^-/, ''))
-      ) {
-        return true;
-      }
       return false;
     };
 
     const wrong: string[] = [];
-    for (const [form, mistakes] of byForm) {
-      const hint = explainJyutdleSubmitRejection(
+    for (const [letters, mistakes] of byLetters) {
+      const firstHint = explainJyutdleSubmitRejection(
         'invalid',
-        form,
-        form.length,
+        `${letters}1`,
+        letters.length + 1,
         dict,
       );
-      if (!mistakes.some((mistake) => matchesMistake(hint, mistake))) {
-        wrong.push(`${form}: got "${hint}"`);
+      if (!mistakes.some((mistake) => matchesMistake(firstHint, mistake))) {
+        wrong.push(`${letters}1: got "${firstHint}"`);
+      }
+      for (const tone of ['2', '3', '4', '5', '6']) {
+        const hint = explainJyutdleSubmitRejection(
+          'invalid',
+          `${letters}${tone}`,
+          letters.length + 1,
+          dict,
+        );
+        if (hint !== firstHint) {
+          wrong.push(
+            `${letters}${tone}: flipped from "${firstHint}" to "${hint}"`,
+          );
+        }
       }
     }
 
-    expect(byForm.size).toBeGreaterThan(4000);
+    expect(byLetters.size).toBeGreaterThan(1000);
     expect(wrong).toEqual([]);
   });
 
-  it('should keep hints without a tone unchanged and independent of readings order', () => {
+  it('should show only the tone reminder for valid-looking gaps missing a tone and stay independent of readings order', () => {
     const reversed = Object.fromEntries(Object.entries(syllables).reverse());
     const reversedDict = buildJyutdleDictionary(reversed);
 
-    // Without a tone, jaan has no tone to disambiguate z -> j vs a -> aa
-    expect(explainJyutdleSubmitRejection('missingTone', 'jaan', 5, dict)).toBe(
-      '英文 j 嗰個音，粵拼寫 z。 記得最後加聲調（1–6）。',
-    );
+    for (const letters of ['tyu', 'tui', 'jaan']) {
+      expect(
+        explainJyutdleSubmitRejection(
+          'missingTone',
+          letters,
+          letters.length + 1,
+          dict,
+        ),
+      ).toBe('記得最後加聲調（1–6）。');
+    }
 
-    for (const typed of ['jaan4', 'jaat1', 'ju4', 'sut3', 'lun4']) {
+    for (const typed of ['soei2', 'tze4', 'ga6', 'seo1', 'guo1']) {
       expect(
         explainJyutdleSubmitRejection('invalid', typed, typed.length, dict),
       ).toBe(
@@ -187,18 +214,10 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
     }
   });
 
-  it('should not leave a stray hyphen in missing-stop or multi-letter hints such as bu1', () => {
-    expect(explainJyutdleSubmitRejection('invalid', 'bu1', 3, dict)).toBe(
-      '收尾有個短促嘅 k 或者 t，要寫埋。',
-    );
-
+  it('should not leave a stray hyphen in multi-letter non-Jyutping hints', () => {
     const strayHyphens: string[] = [];
     for (const right of dict.validSyllables) {
-      for (const { form } of findMistakenForms(right, [
-        'nonJyutping',
-        'misread',
-        'hearing',
-      ])) {
+      for (const { form } of findMistakenForms(right, ['nonJyutping'])) {
         const letters = form.slice(0, -1);
         if (dict.byLetters.has(letters)) {
           continue;

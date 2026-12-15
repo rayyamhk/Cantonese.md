@@ -775,44 +775,33 @@ export const explainStoppedCodaTone = (
 
 type SpellingMatch = {
   ruleIndex: number;
-  base: string;
   to: string;
   from: string;
   explanation: string;
 };
 
-type SpellingHinterOptions = {
-  validSyllables?: ReadonlySet<string>;
-  shownSyllables?: ReadonlySet<string>;
-};
-
-const SPELLING_HINTER_KINDS = new Set<MistakeKind>([
-  'nonJyutping',
-  'misread',
-  'hearing',
-]);
-
-const spellingRules = letterRules
+const nonJyutpingLetterRules = letterRules
   .map((rule, ruleIndex) => ({ rule, ruleIndex }))
-  .filter(({ rule }) => SPELLING_HINTER_KINDS.has(rule.kind));
+  .filter(({ rule }) => rule.kind === 'nonJyutping');
 
-// Builds an order-independent spelling hinter over valid Jyutping letter bases.
-// When a tone is given, it prefers the first rule leading to a syllable with
-// that tone that has a shown character, then any accepted reading with that
-// tone, before falling back to all bases; once a rule is chosen, every letter
-// that mistake could stand for is still named regardless of tone.
-export const createSpellingHinter = (
-  validBases: ReadonlySet<string>,
-  options: SpellingHinterOptions = {},
-) => {
-  const { validSyllables, shownSyllables } = options;
+const twoMistakeFinalRules = letterRules.filter(
+  (rule) =>
+    rule.part === 'final' &&
+    (rule.kind === 'nonJyutping' || rule.kind === 'misread'),
+);
+
+// Builds an order-independent, tone-independent spelling hinter over valid
+// Jyutping letter bases. Only non-Jyutping orthography violations are matched
+// directly; when multiple valid letters map to the same invalid spelling under
+// the winning rule, every letter it could stand for is named.
+export const createSpellingHinter = (validBases: ReadonlySet<string>) => {
   const sortedBases = [...validBases].sort();
   const byWrong = new Map<string, SpellingMatch[]>();
   const finalWrongBases = new Set<string>();
 
   for (const base of sortedBases) {
     const parts = splitSyllable(`${base}1`);
-    for (const { rule, ruleIndex } of spellingRules) {
+    for (const { rule, ruleIndex } of nonJyutpingLetterRules) {
       for (const wrong of rule.makeWrong(parts)) {
         const wrongLetters = joinParts({ ...parts, ...wrong.parts, tone: '' });
         if (validBases.has(wrongLetters)) {
@@ -825,44 +814,24 @@ export const createSpellingHinter = (
         }
         list.push({
           ruleIndex,
-          base,
           to: wrong.to,
           from: wrong.from,
           explanation: rule.explain(wrong.from, wrong.to),
         });
-        if (
-          wrong.parts.initial === undefined &&
-          wrong.parts.final !== undefined
-        ) {
+      }
+    }
+    for (const rule of twoMistakeFinalRules) {
+      for (const wrong of rule.makeWrong(parts)) {
+        const wrongLetters = joinParts({ ...parts, ...wrong.parts, tone: '' });
+        if (!validBases.has(wrongLetters)) {
           finalWrongBases.add(wrongLetters);
         }
       }
     }
   }
 
-  const chooseRuleIndex = (matches: SpellingMatch[], tone?: string): number => {
-    if (tone && validSyllables) {
-      if (shownSyllables) {
-        const shown = matches.filter((m) => {
-          const syllable = `${m.base}${tone}`;
-          return validSyllables.has(syllable) && shownSyllables.has(syllable);
-        });
-        if (shown.length > 0) {
-          return Math.min(...shown.map((m) => m.ruleIndex));
-        }
-      }
-      const accepted = matches.filter((m) =>
-        validSyllables.has(`${m.base}${tone}`),
-      );
-      if (accepted.length > 0) {
-        return Math.min(...accepted.map((m) => m.ruleIndex));
-      }
-    }
-    return Math.min(...matches.map((m) => m.ruleIndex));
-  };
-
-  const formatMatches = (matches: SpellingMatch[], tone?: string): string => {
-    const bestRuleIndex = chooseRuleIndex(matches, tone);
+  const formatMatches = (matches: SpellingMatch[]): string => {
+    const bestRuleIndex = Math.min(...matches.map((m) => m.ruleIndex));
     const best = matches.filter((m) => m.ruleIndex === bestRuleIndex);
     const { to, explanation } = best[0]!;
     const froms = [...new Set(best.map((m) => m.from))].sort();
@@ -873,14 +842,14 @@ export const createSpellingHinter = (
     return rule.explain(froms.join(' 或者 '), to);
   };
 
-  return (rawLetters: string, tone?: string): string | undefined => {
+  return (rawLetters: string): string | undefined => {
     const letters = rawLetters.toLowerCase();
     const direct = byWrong.get(letters);
     if (direct && direct.length > 0) {
-      return formatMatches(direct, tone);
+      return formatMatches(direct);
     }
 
-    // Two-mistake fallback: non-Jyutping initial + one final spelling mistake
+    // Two-mistake fallback: non-Jyutping initial + one final mistake
     // (e.g. cheung → coeng/zoeng, sheung → soeng, shui → seoi, cha → caa/zaa)
     for (const prefix of NON_JYUTPING_INITIAL_PREFIXES) {
       if (!prefix.matches(letters)) {

@@ -109,9 +109,9 @@ describe('explainJyutdleSubmitRejection', () => {
     );
   });
 
-  it('should fall back cleanly for unrecognized invalid syllables', () => {
+  it('should fall back cleanly for unrecognized invalid syllables and valid-looking gaps', () => {
     expect(explainJyutdleSubmitRejection('invalid', 'zzzz1', 5, dict)).toBe(
-      '搵唔到對應嘅中文字，檢查下拼法。',
+      '粵拼冇「zzzz」呢個音。',
     );
     expect(explainJyutdleSubmitRejection('incomplete', 'ca', 5, dict)).toBe(
       '未打完，仲差 3 格。',
@@ -121,25 +121,77 @@ describe('explainJyutdleSubmitRejection', () => {
     );
   });
 
-  it('should prefer a rule leading to a shown syllable with the typed tone, then any accepted reading with that tone', () => {
-    const toneDict = buildJyutdleDictionary({
+  it('should give non-Jyutping nudges consistently across tones and fall back honestly for valid-looking gaps', () => {
+    const gapDict = buildJyutdleDictionary({
       zaan3: { shown: '讚', characters: '讚' },
       jan4: { shown: '人', characters: '人' },
       caan1: { shown: '餐', characters: '餐' },
       zaan2: { shown: '盞', characters: '盞' },
+      tyut3: { shown: '脫', characters: '脫' },
+      teoi2: { shown: '腿', characters: '腿' },
+      dak1: { shown: '得', characters: '得' },
+      deon1: { shown: '敦', characters: '敦' },
+      dan2: { shown: '等', characters: '等' },
+      dyun3: { shown: '斷', characters: '斷' },
+      am1: { shown: '庵', characters: '庵' },
+      lem2: { shown: null, characters: '𦧷' },
+      buk1: { shown: '卜', characters: '卜' },
+      seoi2: { shown: '水', characters: '水' },
+      sap6: { shown: '十', characters: '十' },
+      faa1: { shown: '花', characters: '花' },
+      faat3: { shown: '發', characters: '發' },
+      ze6: { shown: '謝', characters: '謝' },
+      ti4: { shown: null, characters: '𢚖' },
     });
 
-    // jaan4: zaan4 does not exist, jan4 (人) has a shown character → aa vs a
-    expect(explainJyutdleSubmitRejection('invalid', 'jaan4', 5, toneDict)).toBe(
-      'aa 長（三），a 短（心）。',
+    // Valid-looking Jyutping combinations that do not exist in the dictionary
+    for (const typed of [
+      'tyu2',
+      'tui2',
+      'tak1',
+      'dun1',
+      'dun2',
+      'dun3',
+      'aam1',
+      'len1',
+      'bu1',
+      'jaan4',
+    ]) {
+      const letters = typed.slice(0, -1);
+      expect(
+        explainJyutdleSubmitRejection('invalid', typed, typed.length, gapDict),
+      ).toBe(`粵拼冇「${letters}」呢個音。`);
+    }
+
+    // Missing tone on valid-looking gaps shows only the tone reminder
+    for (const letters of ['tyu', 'tui', 'jaan']) {
+      expect(
+        explainJyutdleSubmitRejection(
+          'missingTone',
+          letters,
+          letters.length + 1,
+          gapDict,
+        ),
+      ).toBe('記得最後加聲調（1–6）。');
+    }
+
+    // True non-Jyutping spellings give the same nudge regardless of tone
+    for (const tone of ['1', '2', '3', '4', '5', '6']) {
+      expect(
+        explainJyutdleSubmitRejection('invalid', `chaan${tone}`, 6, gapDict),
+      ).toBe('粵拼冇 ch，寫 c 或者 z。');
+      expect(
+        explainJyutdleSubmitRejection('invalid', `fa${tone}`, 3, gapDict),
+      ).toBe('後面冇韻尾，一定寫 aa。');
+      expect(
+        explainJyutdleSubmitRejection('invalid', `tze${tone}`, 4, gapDict),
+      ).toBe('粵拼冇 tz，寫 z。');
+    }
+    expect(explainJyutdleSubmitRejection('invalid', 'soei2', 5, gapDict)).toBe(
+      'i、n、t 前面寫 eo，唔寫 oe。',
     );
-    // Without tone, falls back to rule order (z → j before a → aa)
-    expect(
-      explainJyutdleSubmitRejection('missingTone', 'jaan', 5, toneDict),
-    ).toBe('英文 j 嗰個音，粵拼寫 z。 記得最後加聲調（1–6）。');
-    // chaan1: tone picks the ch rule via caan1, and still names both c and z
-    expect(
-      explainJyutdleSubmitRejection('invalid', 'chaan1', 6, toneDict),
-    ).toBe('粵拼冇 ch，寫 c 或者 z。');
+    expect(explainJyutdleSubmitRejection('invalid', 'sab6', 4, gapDict)).toBe(
+      '粵拼收 p、t、k，唔寫 b、d、g。',
+    );
   });
 });

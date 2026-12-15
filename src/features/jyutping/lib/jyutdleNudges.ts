@@ -14,7 +14,7 @@ import type {
   JyutdleDictionary,
 } from './jyutdle';
 
-type SpellingHinter = (letters: string, tone?: string) => string | undefined;
+type SpellingHinter = (letters: string) => string | undefined;
 
 const hinterCache = new WeakMap<JyutdleDictionary, SpellingHinter>();
 
@@ -23,16 +23,7 @@ const getSpellingHinter = (dictionary: JyutdleDictionary): SpellingHinter => {
   if (cached) {
     return cached;
   }
-  const validBases = new Set(dictionary.byLetters.keys());
-  const shownSyllables = new Set(
-    Object.entries(dictionary.shownCharacters).flatMap(
-      ([syllable, character]) => (character ? [syllable] : []),
-    ),
-  );
-  const hinter = createSpellingHinter(validBases, {
-    validSyllables: dictionary.validSyllables,
-    shownSyllables,
-  });
+  const hinter = createSpellingHinter(new Set(dictionary.byLetters.keys()));
   hinterCache.set(dictionary, hinter);
   return hinter;
 };
@@ -108,12 +99,12 @@ export const explainJyutdleSubmitRejection = (
         );
       }
 
-      const spellingHint = getSpellingHinter(dictionary)(letters, tone);
+      const spellingHint = getSpellingHinter(dictionary)(letters);
       if (spellingHint) {
         return spellingHint;
       }
 
-      return '搵唔到對應嘅中文字，檢查下拼法。';
+      return `粵拼冇「${letters}」呢個音。`;
     }
     case 'gameOver':
       return '';
