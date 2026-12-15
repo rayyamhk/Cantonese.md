@@ -20,8 +20,8 @@ export const Board = ({
 
 const minHeight = (isTall: boolean) =>
   isTall
-    ? 'min-h-[29.25rem] md:min-h-[31.25rem]'
-    : 'min-h-[21rem] md:min-h-[22rem]';
+    ? 'min-h-[31.75rem] md:min-h-[33.75rem]'
+    : 'min-h-[23.5rem] md:min-h-[24.5rem]';
 
 // The card that fills the board, shaded towards the bottom, so that the board
 // stands out from the page. The footer goes below the size of the board, so that

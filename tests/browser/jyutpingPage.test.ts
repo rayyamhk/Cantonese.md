@@ -454,6 +454,8 @@ test.describe('jyutping practice', () => {
     // 錯題庫 beside it is empty, and so disabled
     await expect(page.getByRole('button', { name: '全部題目' })).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: '聽讀音' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(getField(page)).toBeFocused();
 
     await page.keyboard.type(readings.get(await getPhrase(page))!);
@@ -588,6 +590,8 @@ test.describe('jyutping practice', () => {
       await open(page, practicePath);
       await expect(getField(page)).toBeVisible();
       const submitButton = page.getByRole('button', { name: '提交' });
+      const listen = page.getByRole('button', { name: '聽讀音' });
+      const listenBefore = (await listen.boundingBox())!;
       const height = await getBoardHeight(page);
 
       await getField(page).fill(typed);
@@ -599,17 +603,14 @@ test.describe('jyutping practice', () => {
       }
       await expect(submitButton).toBeHidden();
       await expect(page.getByRole('button', { name: '睇答案' })).toBeHidden();
-      const moveOn = page.getByRole('button', { name: '睇結果' });
-      await expect(moveOn).toBeFocused();
+      await expect(page.getByRole('button', { name: '睇結果' })).toBeFocused();
 
-      // 聽讀音 moves beside 睇結果 so the reader can still hear the reading
-      const listen = page.getByRole('button', { name: '聽讀音' });
+      // 聽讀音 stays above the phrase so the reader can still hear the reading
       await expect(listen).toBeVisible();
-      const listenBox = (await listen.boundingBox())!;
-      const moveOnBox = (await moveOn.boundingBox())!;
-      expect(listenBox.x + listenBox.width).toBeLessThan(moveOnBox.x);
-      expect(listenBox.y).toBe(moveOnBox.y);
-      expect(listenBox.height).toBe(moveOnBox.height);
+      const listenAfter = (await listen.boundingBox())!;
+      const rowAfter = (await getRow(page).boundingBox())!;
+      expect(listenAfter.x).toBe(listenBefore.x);
+      expect(listenAfter.y + listenAfter.height).toBeLessThan(rowAfter.y);
 
       // Within the place of the buttons, still kept for them, so that they
       // push nothing else away
@@ -729,20 +730,17 @@ test.describe('jyutping practice', () => {
     expect(submitButton.width).toBe(reveal.width);
   });
 
-  test('should put 聽讀音 after 睇答案, as tall as it', async ({ page }) => {
+  test('should put 聽讀音 above the phrase, centred', async ({ page }) => {
     await open(page, practicePath);
-    const reveal = (await page
-      .getByRole('button', { name: '睇答案' })
-      .boundingBox())!;
+    const row = (await getRow(page).boundingBox())!;
     const listen = (await page
       .getByRole('button', { name: '聽讀音' })
       .boundingBox())!;
 
-    expect(listen.x).toBeGreaterThan(reveal.x + reveal.width);
-    expect(listen.y).toBe(reveal.y);
-    expect(listen.height).toBe(reveal.height);
-    // Still room for the words on a phone
-    expect(reveal.width).toBeGreaterThanOrEqual(88);
+    expect(listen.y + listen.height).toBeLessThan(row.y);
+    expect(
+      Math.abs(listen.x + listen.width / 2 - (row.x + row.width / 2)),
+    ).toBeLessThan(1);
   });
 
   test('should read the phrase aloud from /assets/jyutping, loading nothing until asked', async ({
@@ -951,8 +949,7 @@ test.describe('jyutping practice', () => {
     await typeAnswer(page, false);
     await expect(page.getByRole('button', { name: '下一題' })).toBeFocused();
 
-    // Back past 聽讀音 and the link to report the reading
-    await page.keyboard.press('Shift+Tab');
+    // Back past the link to report the reading
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await expect(getRow(page)).toBeFocused();

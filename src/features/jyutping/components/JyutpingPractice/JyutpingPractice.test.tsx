@@ -1138,7 +1138,7 @@ describe('JyutpingPractice read aloud', () => {
     expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);
   });
 
-  it('should still offer one 聽讀音 button beside 下一題 when explanations replace the action row', async () => {
+  it('should keep 聽讀音 enabled when explanations replace the action row', async () => {
     const audio = mockAudio();
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
@@ -1155,7 +1155,6 @@ describe('JyutpingPractice read aloud', () => {
     ).toBeInTheDocument();
     const listen = getListen();
     expect(listen).toBeEnabled();
-    expect(listen.closest('form')).toBeNull();
 
     await user.click(listen);
     expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);

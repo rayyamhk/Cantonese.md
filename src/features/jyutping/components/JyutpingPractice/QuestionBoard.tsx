@@ -103,7 +103,6 @@ export const QuestionBoard = ({
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
   const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
-  const hasExplanations = explanations.length > 0;
   const listen = () => player.play(readingOf(phrase));
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
@@ -175,54 +174,67 @@ export const QuestionBoard = ({
             );
           }}
         >
-          <PhraseRow
-            labelledBy={phraseId}
-            text={phrase.text}
-            // The one being typed, the first wrong one once answered, or else
-            // the last, where typing ended
-            centredIndex={
-              [currentIndex, firstWrongIndex].find((index) => index >= 0) ??
-              characters.length - 1
-            }
-            // Typing after a swipe brings the row back, as does a wider
-            // syllable once answered
-            version={`${round.phase} ${currentIndex} ${typedSyllables?.map(({ typed }) => typed).join(' ')}`}
-            isReviewed={isAnswered}
-          >
-            {characters.map((character, index) => (
-              <CharacterColumn
-                key={index}
-                character={character}
-                isCurrent={index === currentIndex}
-                mark={marks?.[index]}
-                field={
-                  typedSyllables && (
-                    <SyllableField
-                      ref={fieldRef(index)}
-                      character={character}
-                      isInvalid={Boolean(problems[index])}
-                      aria-describedby={describedBy(index)}
-                      value={typedSyllables[index]!.typed}
-                      onChange={(event) => type(index, event.target.value)}
-                      onKeyDown={(event) => moveBetweenFields(index, event)}
-                      onFocus={() => play((round) => moveTo(round, index))}
-                    />
-                  )
-                }
-              />
-            ))}
-          </PhraseRow>
-          {/* Once answered, why it is wrong takes the place of the buttons,
-              moving 聽讀音 beside the button that moves on, so that nothing
-              moves unless it needs more room */}
+          <div className="flex w-full flex-col items-center gap-2">
+            {/* Reads the reading aloud: a hint while asking, which costs
+                nothing, and stays in the same place once answered */}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={listen}
+            >
+              <IconVolume />
+              聽讀音
+            </Button>
+            <PhraseRow
+              labelledBy={phraseId}
+              text={phrase.text}
+              // The one being typed, the first wrong one once answered, or else
+              // the last, where typing ended
+              centredIndex={
+                [currentIndex, firstWrongIndex].find((index) => index >= 0) ??
+                characters.length - 1
+              }
+              // Typing after a swipe brings the row back, as does a wider
+              // syllable once answered
+              version={`${round.phase} ${currentIndex} ${typedSyllables?.map(({ typed }) => typed).join(' ')}`}
+              isReviewed={isAnswered}
+            >
+              {characters.map((character, index) => (
+                <CharacterColumn
+                  key={index}
+                  character={character}
+                  isCurrent={index === currentIndex}
+                  mark={marks?.[index]}
+                  field={
+                    typedSyllables && (
+                      <SyllableField
+                        ref={fieldRef(index)}
+                        character={character}
+                        isInvalid={Boolean(problems[index])}
+                        aria-describedby={describedBy(index)}
+                        value={typedSyllables[index]!.typed}
+                        onChange={(event) => type(index, event.target.value)}
+                        onKeyDown={(event) => moveBetweenFields(index, event)}
+                        onFocus={() => play((round) => moveTo(round, index))}
+                      />
+                    )
+                  }
+                />
+              ))}
+            </PhraseRow>
+          </div>
+          {/* Once answered, why it is wrong takes the place of the buttons, which
+              do nothing then, so that nothing moves unless it needs more room */}
           <div className="grid w-full place-items-center *:col-start-1 *:row-start-1">
             {/* Enter in a field submits, as the form's only submit button. The
                 two are as wide as each other. */}
             <div
               className={cn(
-                'grid w-full max-w-72 grid-cols-[1fr_1fr_auto] gap-2',
+                'grid w-full max-w-64 grid-cols-2 gap-2',
                 // At once, where a button would fade out under the text
-                hasExplanations && 'invisible *:transition-none',
+                explanations.length > 0 && 'invisible *:transition-none',
               )}
             >
               <Button
@@ -245,22 +257,8 @@ export const QuestionBoard = ({
               >
                 睇答案
               </Button>
-              {/* Reads the reading aloud: a hint while asking, which costs
-                  nothing, and still there once answered unless explanations
-                  take this row */}
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-lg"
-                aria-label="聽讀音"
-                aria-hidden={hasExplanations || undefined}
-                disabled={hasExplanations}
-                onClick={listen}
-              >
-                <IconVolume />
-              </Button>
             </div>
-            {hasExplanations && (
+            {explanations.length > 0 && (
               // The status above already reads them out
               <div aria-hidden className="text-center">
                 {explanations.map((explanation) => (
@@ -291,7 +289,6 @@ export const QuestionBoard = ({
                   isRight: round.isRight,
                   note,
                   reportUrl: getReportUrl(phrase, round.answered.marks),
-                  onListen: hasExplanations ? listen : undefined,
                 }
               : null
           }
