@@ -302,6 +302,7 @@ export type InputRejection =
   | 'invalidKey'
   | 'needLettersFirst'
   | 'needTone'
+  | 'pieceTooLong'
   | 'full';
 
 export type AppendKeyResult =
@@ -343,4 +344,36 @@ export const appendKey = (
     return { ok: true, draft: draft + key };
   }
   return { ok: false, draft, reason: 'needLettersFirst', key };
+};
+
+// Chunk version of appendKey for multi-letter Jyutping pieces (such as gw, aa,
+// ng) and single tones: adds the piece whole or refuses it whole.
+export const appendPiece = (
+  draft: string,
+  rawPiece: string,
+  targetLength: number,
+): AppendKeyResult => {
+  const piece = rawPiece.toLowerCase();
+  if (piece.length === 1) {
+    return appendKey(draft, piece, targetLength);
+  }
+  if (draft.length >= targetLength) {
+    return { ok: false, draft, reason: 'full', key: piece };
+  }
+  if (!/^[a-z]+$/.test(piece)) {
+    return { ok: false, draft, reason: 'invalidKey', key: piece };
+  }
+  const unused = [...piece].find((letter) => UNUSED_LETTERS.has(letter));
+  if (unused) {
+    return { ok: false, draft, reason: 'unusedLetter', key: unused };
+  }
+
+  const remainingLetterSlots = targetLength - 1 - draft.length;
+  if (remainingLetterSlots === 0) {
+    return { ok: false, draft, reason: 'needTone', key: piece };
+  }
+  if (piece.length > remainingLetterSlots) {
+    return { ok: false, draft, reason: 'pieceTooLong', key: piece };
+  }
+  return { ok: true, draft: draft + piece };
 };

@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import {
   appendKey,
+  appendPiece,
   getKeyboardStatuses,
   type JyutdleDictionary,
   type JyutdleState,
@@ -161,11 +162,33 @@ export const useJyutdlePlay = ({
     }
   };
 
-  const backspace = () => {
-    if (isOver || draft.length === 0) {
+  const pressPiece = (piece: string) => {
+    if (isOver) {
       return;
     }
-    applyMove({ draft: draft.slice(0, -1), announcement: '' });
+    const result = appendPiece(draft, piece, targetLength);
+    if (result.ok) {
+      applyMove({ draft: result.draft, announcement: '' });
+    } else {
+      refuse(
+        explainJyutdleInputRejection(
+          result.reason,
+          result.key,
+          draft,
+          letterSlots,
+        ),
+      );
+    }
+  };
+
+  const backspace = (count = 1) => {
+    if (isOver || draft.length === 0 || count <= 0) {
+      return;
+    }
+    applyMove({
+      draft: draft.slice(0, Math.max(0, draft.length - count)),
+      announcement: '',
+    });
   };
 
   const submit = () => {
@@ -288,6 +311,7 @@ export const useJyutdlePlay = ({
     activeDigraphs: getDigraphPositions(draft.slice(0, letterSlots)),
     starter,
     pressKey,
+    pressPiece,
     backspace,
     submit,
     fillStarter,

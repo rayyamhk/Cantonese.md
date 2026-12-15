@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendKey,
+  appendPiece,
   buildJyutdleDictionary,
   createJyutdle,
   evaluateGuess,
@@ -260,6 +261,64 @@ describe('appendKey', () => {
       ok: false,
       reason: 'invalidKey',
       key: '餐',
+    });
+  });
+});
+
+describe('appendPiece', () => {
+  it('should add a piece whole when it fits, or refuse it whole when longer than remaining letter slots', () => {
+    expect(appendPiece('', 'gw', 5)).toEqual({ ok: true, draft: 'gw' });
+    expect(appendPiece('gw', 'aa', 5)).toEqual({ ok: true, draft: 'gwaa' });
+    // Target length 5 → 4 letter slots; draft 'saa' leaves 1 letter slot
+    expect(appendPiece('saa', 'ng', 5)).toEqual({
+      ok: false,
+      draft: 'saa',
+      reason: 'pieceTooLong',
+      key: 'ng',
+    });
+    // Target length 3 → 2 letter slots; draft 's' leaves 1 letter slot
+    expect(appendPiece('s', 'aa', 3)).toEqual({
+      ok: false,
+      draft: 's',
+      reason: 'pieceTooLong',
+      key: 'aa',
+    });
+  });
+
+  it('should refuse a letter piece on the tone slot with needTone instead of pieceTooLong', () => {
+    expect(appendPiece('caan', 'aa', 5)).toEqual({
+      ok: false,
+      draft: 'caan',
+      reason: 'needTone',
+      key: 'aa',
+    });
+    expect(appendPiece('caan', 'n', 5)).toEqual({
+      ok: false,
+      draft: 'caan',
+      reason: 'needTone',
+      key: 'n',
+    });
+  });
+
+  it('should enforce needLettersFirst for an early tone and full for a completed row', () => {
+    expect(appendPiece('ca', '1', 5)).toEqual({
+      ok: false,
+      draft: 'ca',
+      reason: 'needLettersFirst',
+      key: '1',
+    });
+    expect(appendPiece('caan', '1', 5)).toEqual({ ok: true, draft: 'caan1' });
+    expect(appendPiece('caan1', 'aa', 5)).toEqual({
+      ok: false,
+      draft: 'caan1',
+      reason: 'full',
+      key: 'aa',
+    });
+    expect(appendPiece('caan1', '2', 5)).toEqual({
+      ok: false,
+      draft: 'caan1',
+      reason: 'full',
+      key: '2',
     });
   });
 });

@@ -61,6 +61,15 @@ describe('explainJyutdleInputRejection', () => {
       '只可以打英文字母（a–z）同聲調（1–6）。',
     );
   });
+
+  it('should explain pieceTooLong with the remaining letter slot count', () => {
+    expect(explainJyutdleInputRejection('pieceTooLong', 'aa', 's', 2)).toBe(
+      '得返 1 格，放唔落 aa',
+    );
+    expect(explainJyutdleInputRejection('pieceTooLong', 'ng', 'saa', 4)).toBe(
+      '得返 1 格，放唔落 ng',
+    );
+  });
 });
 
 describe('explainJyutdleSubmitRejection', () => {

@@ -463,4 +463,75 @@ describe('Jyutdle', () => {
     }
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
+
+  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, nudge on overflow, and reset off on reload', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Jyutdle />);
+
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+
+    // Switch starts off with the QWERTY keyboard shown
+    const toggle = screen.getByRole('button', { name: '輔助鍵盤' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+
+    // Type part of a guess, then switch to 輔助鍵盤 — draft stays and step follows
+    await user.keyboard('saa');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '韻尾 ng（aang）' }),
+    ).toBeVisible();
+
+    // A piece too long for the remaining 1 letter slot is refused whole with nudge
+    await user.click(screen.getByRole('button', { name: '韻尾 ng（aang）' }));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '得返 1 格，放唔落 ng',
+    );
+    // Draft is unchanged, so step stays on codas of aa
+    expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeVisible();
+
+    // Turning the switch off and back on keeps the draft
+    await user.click(toggle);
+    expect(screen.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeVisible();
+
+    // Clear with piece-level ⌫ (aa, then s) and type a full guess (saan1) with assist keyboard alone
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(screen.getByRole('button', { name: '韻母 aa' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: '聲母 s' }));
+    await user.click(screen.getByRole('button', { name: '韻母 aa' }));
+    await user.click(screen.getByRole('button', { name: '韻尾 n（aan）' }));
+    await user.click(
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),
+    );
+    await user.click(screen.getByRole('button', { name: '提交' }));
+
+    // Guess was accepted; s is now ruled out on the assist keyboard
+    expect(
+      within(screen.getByRole('group', { name: '第 1 次估' })).getByText('山'),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '聲母 s（唔喺入面）' }),
+    ).toBeVisible();
+
+    // Switch is never saved: after a reload it starts off again
+    unmount();
+    render(<Jyutdle />);
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+    expect(screen.getByRole('button', { name: '輔助鍵盤' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+  });
 });

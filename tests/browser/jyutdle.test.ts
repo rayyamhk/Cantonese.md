@@ -590,4 +590,65 @@ test.describe('jyutdle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('should play a guess with 輔助鍵盤 on a 320px phone with no overflow and reset off after reload', async ({
+    page,
+    problems,
+  }) => {
+    await serveJyutdle(page);
+    await open(page, addresses.jyutdle.path);
+
+    const toggle = page.getByRole('button', { name: '輔助鍵盤' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    // Step 1: 聲母 — no overflow
+    await expect(
+      page.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    // Tap h → Step 2a: 韻母 nuclei — no overflow
+    await page.getByRole('button', { name: '聲母 h' }).click();
+    await expect(
+      page.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    // Tap oe → Step 2b: 韻母 codas — no overflow
+    await page.getByRole('button', { name: '韻母 oe' }).click();
+    await expect(
+      page.getByRole('button', { name: '韻尾 ng（oeng）' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    // Tap ng (oeng) → Step 3: 聲調 — no overflow
+    await page.getByRole('button', { name: '韻尾 ng（oeng）' }).click();
+    await expect(
+      page.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    // Tap tone 1 and submit hoeng1 (香)
+    await page.getByRole('button', { name: '第 1 聲（詩，陰調）' }).click();
+    await page.getByRole('button', { name: '提交' }).click();
+
+    await expect(
+      page.getByRole('group', { name: '第 1 次估' }).getByText('香'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '聲母 h（唔喺入面）' }),
+    ).toBeVisible();
+    expect(await getOverflows(page)).toEqual([]);
+
+    // Reloading resets the switch back to off
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: '輔助鍵盤' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+
+    expect(problems).toEqual([]);
+  });
 });

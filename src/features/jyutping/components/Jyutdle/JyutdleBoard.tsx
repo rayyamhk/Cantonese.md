@@ -1,9 +1,11 @@
-import { useRef } from 'react';
-import { IconSparkles } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
+import { IconKeyboard, IconSparkles } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
+import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
 import {
   JYUTDLE_MAX_GUESSES,
@@ -43,6 +45,8 @@ export const JyutdleBoard = ({
 }: JyutdleBoardProps) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
+  // Off on every visit — never saved to localStorage
+  const [isAssistOn, setIsAssistOn] = useState(false);
 
   const {
     state,
@@ -58,6 +62,7 @@ export const JyutdleBoard = ({
     activeDigraphs,
     starter,
     pressKey,
+    pressPiece,
     backspace,
     submit,
     fillStarter,
@@ -227,12 +232,41 @@ export const JyutdleBoard = ({
 
       {/* On-screen keyboard while playing, or end-of-game panel once finished */}
       {!isOver ? (
-        <JyutdleKeyboard
-          statuses={keyboardStatuses}
-          onKey={pressKey}
-          onBackspace={backspace}
-          onSubmit={submit}
-        />
+        <div className="flex w-full flex-col gap-2">
+          <div className="flex justify-end">
+            <Toggle
+              variant="outline"
+              size="sm"
+              pressed={isAssistOn}
+              onPressedChange={setIsAssistOn}
+              onClick={(event) => {
+                if (event.detail > 0) {
+                  event.currentTarget.blur();
+                }
+              }}
+              className="h-7 gap-1.5 px-2.5 text-xs"
+            >
+              <IconKeyboard className="size-3.5" aria-hidden />
+              輔助鍵盤
+            </Toggle>
+          </div>
+          {isAssistOn ? (
+            <AssistKeyboard
+              text={draft}
+              statuses={keyboardStatuses}
+              onPiece={pressPiece}
+              onBackspace={backspace}
+              onSubmit={submit}
+            />
+          ) : (
+            <JyutdleKeyboard
+              statuses={keyboardStatuses}
+              onKey={pressKey}
+              onBackspace={() => backspace()}
+              onSubmit={submit}
+            />
+          )}
+        </div>
       ) : (
         <JyutdleEnd
           day={day}

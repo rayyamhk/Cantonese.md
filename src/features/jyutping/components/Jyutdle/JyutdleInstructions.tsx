@@ -145,6 +145,10 @@ export const JyutdleInstructions = () => {
                   </span>
                 </li>
               </ul>
+
+              <Typography variant="caption" className="text-muted-foreground">
+                唔熟粵拼可以開鍵盤上面嘅「輔助鍵盤」，按聲母、韻母、聲調逐步揀。
+              </Typography>
             </>
           ) : (
             <div className="flex flex-col items-center gap-4 py-2">

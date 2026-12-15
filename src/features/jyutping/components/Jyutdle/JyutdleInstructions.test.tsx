@@ -15,6 +15,7 @@ describe('JyutdleInstructions', () => {
     expect(
       await screen.findByRole('heading', { name: '玩法（1 / 2）' }),
     ).toBeVisible();
+    expect(screen.getByText(/輔助鍵盤/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: '試玩一題' }));
     expect(
@@ -48,6 +49,7 @@ describe('JyutdleInstructions', () => {
     expect(
       await screen.findByRole('heading', { name: '玩法（1 / 2）' }),
     ).toBeVisible();
+    expect(screen.getByText(/輔助鍵盤/)).toBeVisible();
 
     // Skippable immediately on step 1
     await user.click(screen.getByRole('button', { name: '直接開始' }));
