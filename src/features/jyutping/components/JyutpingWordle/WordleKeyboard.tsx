@@ -3,7 +3,6 @@ import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
 import {
   type TileStatus,
   TONE_ANCHORS,
-  UNUSED_LETTERS,
 } from '@/features/jyutping/lib/jyutpingWordle';
 import { cn } from '@/lib/utils';
 import { wordleStatusColours } from './wordleColours';
@@ -98,28 +97,18 @@ export const WordleKeyboard = ({
   };
 
   const renderLetterKey = (letter: string) => {
-    const isUnused = UNUSED_LETTERS.has(letter);
     const status = statuses[letter];
-    const label = isUnused
-      ? `${letter}（粵拼唔用）`
-      : status
-        ? `${letter}（${statusLabels[status]}）`
-        : letter;
+    const label = status ? `${letter}（${statusLabels[status]}）` : letter;
 
     return (
       <button
         key={letter}
         type="button"
-        disabled={isUnused}
         aria-label={label}
         onClick={(event) => handlePointerSafeClick(event, () => onKey(letter))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
-          isUnused
-            ? 'bg-muted/50 text-muted-foreground/40 cursor-not-allowed'
-            : status
-              ? wordleStatusColours[status].key
-              : defaultKeyClassName,
+          status ? wordleStatusColours[status].key : defaultKeyClassName,
         )}
       >
         {letter}

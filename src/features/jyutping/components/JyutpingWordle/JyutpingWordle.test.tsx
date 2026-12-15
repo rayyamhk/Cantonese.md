@@ -55,30 +55,29 @@ afterEach(() => {
 });
 
 describe('JyutpingWordle', () => {
-  it('should render the daily board, keyboard tone anchors, and disabled unused letters', async () => {
+  it('should render the daily board, keyboard tone anchors, and nudge when tapping q, r, v, x', async () => {
+    const user = userEvent.setup();
     render(<JyutpingWordle />);
 
     expect(
       await screen.findByRole('group', { name: /粵拼Wordle 拼字格，共 5 格/ }),
     ).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: 'q（粵拼唔用）' }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'r（粵拼唔用）' }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'v（粵拼唔用）' }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'x（粵拼唔用）' }),
-    ).toBeDisabled();
+    for (const letter of ['q', 'r', 'v', 'x']) {
+      expect(screen.getByRole('button', { name: letter })).toBeEnabled();
+    }
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),
     ).toBeEnabled();
     expect(
       screen.getByRole('button', { name: '第 6 聲（事，陽調）' }),
     ).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'q' }));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '粵拼冇 q，試下用 c 或者 k。',
+    );
+    await user.click(screen.getByRole('button', { name: 'x' }));
+    expect(screen.getByRole('status')).toHaveTextContent('粵拼冇 x，寫 s。');
   });
 
   it('should play via keyboard, reject invalid/duplicate guesses, win, and persist across reload', async () => {
