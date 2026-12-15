@@ -83,6 +83,10 @@ describe('diagnoseNonJyutping', () => {
   ])('should diagnose y-initial %s', (letters, expected) => {
     expect(diagnoseNonJyutping(letters)).toBe(expected);
   });
+
+  it('should diagnose Pinyin yuan with the jyu nudge', () => {
+    expect(diagnoseNonJyutping('yuan')).toBe('j 同 yu 都要寫：jyu。');
+  });
 });
 
 describe('explainUnusedLetter', () => {
@@ -122,6 +126,10 @@ describe('explainNonJyutpingPrefix', () => {
       expect(explainNonJyutpingPrefix(letters)).toBe('英文 y 嗰個音，粵拼寫 j');
     },
   );
+
+  it('should exclude Pinyin yuan from the initial prefix nudge', () => {
+    expect(explainNonJyutpingPrefix('yuan')).toBeUndefined();
+  });
 });
 
 describe('explainStoppedCodaTone', () => {

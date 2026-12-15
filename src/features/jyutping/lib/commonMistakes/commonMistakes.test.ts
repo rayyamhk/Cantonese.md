@@ -168,6 +168,15 @@ describe('a final spelt another way', () => {
   ])('should not explain %s %s, which is %s', (_, typed, right) => {
     expect(findMistakes(typed, right)).toEqual([]);
   });
+
+  itShouldExplain('nonJyutping', [
+    ['元', 'yuan4', 'jyun4', 'jyu', 'yua', 'j 同 yu 都要寫：jyu。'],
+  ]);
+
+  it('should not produce yua or yuat from jyu or jyut', () => {
+    expect(findMistakes('yua4', 'jyu4')).toEqual([]);
+    expect(findMistakes('yuat6', 'jyut6')).toEqual([]);
+  });
 });
 
 describe('a final written as another', () => {

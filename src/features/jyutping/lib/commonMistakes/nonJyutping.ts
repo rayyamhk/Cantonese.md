@@ -95,7 +95,7 @@ const OE_WRONGS: readonly string[] = ['eo', 'eu'];
 const YU_WRONGS: readonly string[] = ['ue', 'y', 'yue'];
 const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
 const JYU_WRONGS: readonly string[] = ['yu', 'jy', 'y', 'yue'];
-const JYU_BARE_Y_PATTERN = /^(yue|yu|y)[nt]?$/;
+const JYU_BARE_Y_PATTERN = /^(?:(yue|yu|y)[nt]?|(yua)n)$/;
 const S_I_WRONGS: readonly string[] = ['ze', 'z'];
 
 // Exact final → non-Jyutping spellings (e.g. ou → ow, oh).
@@ -268,17 +268,29 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     // The j and the yu run together, so it changes both parts
     makeWrong: ({ initial, final }) =>
       initial === 'j' && final.startsWith('yu')
-        ? JYU_WRONGS.map((to) => ({
-            parts: { initial: '', final: final.replace('yu', to) },
-            from: 'jyu',
-            to,
-          }))
+        ? [
+            ...JYU_WRONGS.map((to) => ({
+              parts: { initial: '', final: final.replace('yu', to) },
+              from: 'jyu',
+              to,
+            })),
+            // As in pinyin yuan (元/園/院)
+            ...(final === 'yun'
+              ? [
+                  {
+                    parts: { initial: '', final: 'yuan' },
+                    from: 'jyu',
+                    to: 'yua',
+                  },
+                ]
+              : []),
+          ]
         : [],
     explain: () => 'j 同 yu 都要寫：jyu。',
     diagnoseParts: (initial, final) => {
       if (initial === '') {
         const match = JYU_BARE_Y_PATTERN.exec(final);
-        return match ? { from: 'jyu', to: match[1]! } : undefined;
+        return match ? { from: 'jyu', to: (match[1] ?? match[2])! } : undefined;
       }
       return initial === 'j' && /^y[nt]?$/.test(final)
         ? { from: 'jyu', to: 'jy' }

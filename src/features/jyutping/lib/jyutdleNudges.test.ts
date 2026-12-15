@@ -246,4 +246,13 @@ describe('explainJyutdleSubmitRejection', () => {
       ).toBe('j 同 yu 都要寫：jyu。 記得最後加聲調（1–6）。');
     }
   });
+
+  it('should give Pinyin yuan the jyu nudge when submitted with or without a tone', () => {
+    expect(explainJyutdleSubmitRejection('invalid', 'yuan4', 5, dict)).toBe(
+      'j 同 yu 都要寫：jyu。',
+    );
+    expect(explainJyutdleSubmitRejection('missingTone', 'yuan', 5, dict)).toBe(
+      'j 同 yu 都要寫：jyu。 記得最後加聲調（1–6）。',
+    );
+  });
 });
