@@ -29,7 +29,8 @@ export const isEligibleJyutdleLength = (syllable: string) =>
   syllable.length >= JYUTDLE_MIN_LENGTH &&
   syllable.length <= JYUTDLE_MAX_LENGTH;
 
-// Every common syllable of length 3–6 that 粵拼對照表 can build, with its shown character
+// Every common syllable of length 3–6 that 粵拼對照表 can build, with its
+// shown character
 export const getEligibleTargets = (
   shownCharacters: ShownCharacters,
 ): JyutdleTarget[] =>
