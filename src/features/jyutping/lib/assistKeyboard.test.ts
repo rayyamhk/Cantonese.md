@@ -84,7 +84,7 @@ const canTypeSyllable = (target: string): boolean => {
 
 describe('getAssistState', () => {
   describe('step transitions and keys', () => {
-    it('should start on initial with all 19 initials and 無聲母 in table order', () => {
+    it('should start on initial with all 19 initials in table order and 無聲母 last', () => {
       const state = getAssistState('');
 
       expect(state.step.kind).toBe('initial');

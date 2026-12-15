@@ -103,10 +103,17 @@ export const isPieceRuledOut = (
   return [...piece].some((letter) => statuses[letter] === 'absent');
 };
 
+// The table's initials in its order, but with no initial at the end, at the
+// keyboard's bottom right, instead of in the table's gap
+const KEYBOARD_INITIALS = [
+  ...INITIALS.filter(({ initial }) => initial !== ''),
+  ...INITIALS.filter(({ initial }) => initial === ''),
+];
+
 const buildInitialStep = (statuses?: AssistKeyStatuses): AssistStep => ({
   kind: 'initial',
   phase: 'initial',
-  keys: INITIALS.map(({ initial }) => ({
+  keys: KEYBOARD_INITIALS.map(({ initial }) => ({
     kind: 'initial',
     piece: initial,
     label: initial || '無聲母',
