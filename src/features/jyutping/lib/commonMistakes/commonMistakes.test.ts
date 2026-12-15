@@ -532,7 +532,7 @@ describe('every syllable', () => {
           ),
         ),
         reason:
-          'gw/kw + yu is still in legalSyllables, and GW_KW_U_PATTERN does not match before y',
+          'gwyu/kwyu are valid-looking gaps like tyu; guyu/kuyu could be g/k + yu so Jyutdle names nothing (quyu falls through to q -> c)',
       },
     ];
 
