@@ -1,4 +1,4 @@
-// The readings of each character that 粵拼Ladder and 粵拼Wordle accept, made
+// The readings of each character that 粵拼Ladder and Jyutdle accept, made
 // from the character list of rime-cantonese by `pnpm update:readings`, which
 // writes them into public/api/syllables.json. The list labels every reading by
 // how common it is, and leaves out 懶音 forms such as lei5 for 你, so the games

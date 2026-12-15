@@ -1,5 +1,5 @@
 // Hong Kong calendar days and daily schedule lookups shared by 粵拼Ladder and
-// 粵拼Wordle. A day is written as 2026-12-11, and begins and ends at midnight
+// Jyutdle. A day is written as 2026-12-11, and begins and ends at midnight
 // in Hong Kong (UTC+8, no summer time).
 
 const DAY = 24 * 60 * 60 * 1000;

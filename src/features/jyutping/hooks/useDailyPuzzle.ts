@@ -8,7 +8,7 @@ type DailyPuzzleOptions<Puzzle extends { day: string }> = {
   announceReplay?: (puzzle: Puzzle | undefined) => string;
 };
 
-// Shared daily puzzle lifecycle for 粵拼Ladder and 粵拼Wordle: opens the first
+// Shared daily puzzle lifecycle for 粵拼Ladder and Jyutdle: opens the first
 // day, advances to Hong Kong's current day, or clears saved state to replay
 // the current day in development, tracking board remount key, focus and status.
 export const useDailyPuzzle = <Puzzle extends { day: string }>({

@@ -34,15 +34,15 @@ tests/
 
 The code is organized by feature. Read a feature's README before you change it:
 
-| Feature                                          | What it holds                                                                                    |
-| :----------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| [`appShell`](../src/features/appShell/README.md) | What frames every page: header, footer, SEO tags. How to add a page                              |
-| [`idioms`](../src/features/idioms/README.md)     | Reading and checking entries, the list and entry pages, 估一估                                   |
-| [`jyutping`](../src/features/jyutping/README.md) | 粵拼Wordle, 粵拼Ladder, 粵拼練習, 粵拼轉換器 and 粵拼對照表. Its README is about the daily games |
-| [`games`](../src/features/games/README.md)       | What every game shares: rounds, best scores, mistake banks                                       |
-| [`search`](../src/features/search/README.md)     | The search dialog, and which entries match                                                       |
-| [`theme`](../src/features/theme/README.md)       | Light and dark                                                                                   |
-| [`home`](../src/features/home/README.md)         | The home page                                                                                    |
+| Feature                                          | What it holds                                                                                 |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| [`appShell`](../src/features/appShell/README.md) | What frames every page: header, footer, SEO tags. How to add a page                           |
+| [`idioms`](../src/features/idioms/README.md)     | Reading and checking entries, the list and entry pages, 估一估                                |
+| [`jyutping`](../src/features/jyutping/README.md) | Jyutdle, 粵拼Ladder, 粵拼練習, 粵拼轉換器 and 粵拼對照表. Its README is about the daily games |
+| [`games`](../src/features/games/README.md)       | What every game shares: rounds, best scores, mistake banks                                    |
+| [`search`](../src/features/search/README.md)     | The search dialog, and which entries match                                                    |
+| [`theme`](../src/features/theme/README.md)       | Light and dark                                                                                |
+| [`home`](../src/features/home/README.md)         | The home page                                                                                 |
 
 Where new code and its tests go is in the [style guide](./style-guide.md#folders-and-tests).
 
@@ -59,9 +59,9 @@ Every idiom at `src/contents/idioms/<fileName>.md` gets a page at `/idioms/<file
 
 Three files in `public/api/` are checked in. A person updates each with a script and reviews the change. [How the daily 粵拼 games work](../src/features/jyutping/README.md#where-the-data-comes-from) says how.
 
-- **`syllables.json`** is the syllable dictionary: for each syllable, its shown character (or `null` when rare) and every character with that accepted reading. 粵拼Ladder and 粵拼Wordle need it. 粵拼練習 uses it only to tell another reading of a character from a mistake, and never waits for it. It comes from rime-cantonese under CC BY 4.0, not CC0, so keep it apart from the entries, and keep its credit in the README and on 關於我哋.
+- **`syllables.json`** is the syllable dictionary: for each syllable, its shown character (or `null` when rare) and every character with that accepted reading. 粵拼Ladder and Jyutdle need it. 粵拼練習 uses it only to tell another reading of a character from a mistake, and never waits for it. It comes from rime-cantonese under CC BY 4.0, not CC0, so keep it apart from the entries, and keep its credit in the README and on 關於我哋.
 - **`ladder-schedule.json`** has the ladder of each day.
-- **`wordle-schedule.json`** has the daily target of 粵拼Wordle (`pnpm update:wordles`).
+- **`jyutdle-schedule.json`** has the daily target of Jyutdle (`pnpm update:jyutdles`).
 
 ## Where Things Are Decided
 
@@ -84,7 +84,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 估一估                                                 | `features/idioms/lib/guessingGame.ts`                   |
 | The rules of 粵拼練習                                               | `features/jyutping/lib/jyutpingGame.ts`                 |
 | The rules of 粵拼Ladder                                             | `features/jyutping/lib/jyutpingLadder.ts`               |
-| The rules of 粵拼Wordle                                             | `features/jyutping/lib/jyutpingWordle.ts`               |
+| The rules of Jyutdle                                                | `features/jyutping/lib/jyutdle.ts`                      |
 | Hong Kong calendar days, countdowns and daily schedule lookup       | `features/jyutping/lib/dailySchedule.ts`                |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutping/lib/jyutpingConversion.ts`           |
@@ -92,4 +92,4 @@ Each of these is the only place that decides its concern, so a change there chan
 | Common Jyutping mistakes, spelling nudges and sound contrasts       | `features/jyutping/lib/commonMistakes.ts`               |
 | Which readings typed in an entry a person must look up              | `features/jyutping/lib/readingCheck.ts`                 |
 
-The rest of 粵拼Ladder and 粵拼Wordle is in [How the daily 粵拼 games work](../src/features/jyutping/README.md).
+The rest of 粵拼Ladder and Jyutdle is in [How the daily 粵拼 games work](../src/features/jyutping/README.md).

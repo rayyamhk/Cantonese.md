@@ -1,5 +1,5 @@
 // Shared tooling for yearly daily-puzzle schedule scripts (such as
-// `pnpm update:ladders` and `pnpm update:wordles`): listing a year of days,
+// `pnpm update:ladders` and `pnpm update:jyutdles`): listing a year of days,
 // warning when few days are left, preserving today's valid entry, and reading
 // and writing schedule files.
 

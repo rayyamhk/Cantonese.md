@@ -169,7 +169,7 @@ const TWO_WAY_CONFUSABLE_FINALS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 // Sound contrast pairs that commonMistakes already knows, exported so other
-// code (such as 粵拼Wordle's minimal pairs) does not keep a second list.
+// code (such as Jyutdle's minimal pairs) does not keep a second list.
 export const SOUND_CONTRASTS = {
   aspiration: Object.entries(PUFFS) as ReadonlyArray<readonly [string, string]>,
   nl: [NL_INITIAL_PAIR] as ReadonlyArray<readonly [string, string]>,

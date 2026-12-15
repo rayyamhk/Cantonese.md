@@ -77,11 +77,11 @@ The tool at its own page, 粵拼轉換器 at /jyutping/converter, which turns an
 _Avoid_: Jyutping lookup, transliterator
 
 **Jyutping reference**:
-The tables under the Jyutping practice, the Jyutping ladder and the Jyutping wordle, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
+The tables under the Jyutping practice, the Jyutping ladder and Jyutdle, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
 _Avoid_: Cheat sheet, help
 
 **Round**:
-One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder and the Jyutping wordle have none.
+One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder and Jyutdle have none.
 _Avoid_: Game, session, level
 
 **Warm-up**:
@@ -101,11 +101,11 @@ The right answers in a row in a round (連中). A wrong answer ends it. Only the
 _Avoid_: Combo, run
 
 **Best score**:
-The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank and warm-ups do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder and the Jyutping wordle keep none.
+The highest score of any round of a game finished in the reader's browser, kept there and nowhere else (最高分). Rounds of the mistake bank and warm-ups do not count. The guessing game and the Jyutping practice each keep their own; the Jyutping ladder and Jyutdle keep none.
 _Avoid_: High score
 
 **Mistake bank**:
-The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder and the Jyutping wordle have none.
+The questions of a game that the reader got wrong (錯題庫), kept in their browser and nowhere else. Three right answers in a row take a question out. The guessing game keeps its own of idioms, and the Jyutping practice its own of phrases; the Jyutping ladder and Jyutdle have none.
 _Avoid_: Wrong-question bank, question bank
 
 **Common mistake**:
@@ -153,15 +153,15 @@ How long a ladder has taken (時間), from when it shows until it ends. Shown wh
 _Avoid_: Score, record time
 
 **Accepted reading**:
-A reading of a character that the Jyutping ladder and the Jyutping wordle count: marked 預設 or 常用 in rime-cantonese's character list, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
+A reading of a character that the Jyutping ladder and Jyutdle count: marked 預設 or 常用 in rime-cantonese's character list, one of the site's additions, or a shown character's reading of its syllable. Unlike a reading, it belongs to a character, not a phrase.
 _Avoid_: Pronunciation, valid reading
 
 **Syllable dictionary**:
-The checked-in file at `public/api/syllables.json` shared by the Jyutping practice, the Jyutping ladder and the Jyutping wordle. Each syllable holds its **shown character** (`shown`, or `null` when rare) and every character with that **accepted reading** (`characters`). A person edits `shown`, and `pnpm update:readings` keeps it while rewriting `characters`.
+The checked-in file at `public/api/syllables.json` shared by the Jyutping practice, the Jyutping ladder and Jyutdle. Each syllable holds its **shown character** (`shown`, or `null` when rare) and every character with that **accepted reading** (`characters`). A person edits `shown`, and `pnpm update:readings` keeps it while rewriting `characters`.
 _Avoid_: Reading table, syllable table
 
 **Shown character**:
-The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and the Jyutping wordle (targets, previews and starter words). A step the reader types in a ladder keeps its own character.
+The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and Jyutdle (targets, previews and starter words). A step the reader types in a ladder keeps its own character.
 _Avoid_: Representative, default character
 
 **Common syllable**:
@@ -174,7 +174,7 @@ _Avoid_: Hidden syllable, unknown syllable
 
 **Jyutdle**:
 The game at its own page, Jyutdle at /jyutping/jyutdle, in which a reader has six guesses to spell the full Jyutping syllable (letters plus mandatory tone 1–6) of one daily character on a variable-length grid (3–6 slots). Every guess must match an accepted reading.
-_Avoid_: Wordle clone, spelling puzzle
+_Avoid_: spelling puzzle, guessing puzzle
 
 **Jyutdle schedule**:
 The character and syllable Jyutdle gives each day, checked in a year at a time. Like the ladder schedule, a day begins at midnight in Hong Kong, and one past the end repeats the same date from an earlier year.
