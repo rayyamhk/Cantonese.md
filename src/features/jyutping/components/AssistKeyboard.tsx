@@ -20,10 +20,20 @@ type AssistKeyboardProps = KeyStatusProps & {
   onSubmit: () => void;
 };
 
-type StoredChoice =
-  | { kind: 'noInitial'; atText: string; pendingNasal?: string }
-  | { kind: 'noCoda'; atText: string }
-  | { kind: 'nasalFinal'; atText: string };
+// The choices that typed nothing, oldest first, each at the text it applies to
+type Choices = AssistChoice[];
+
+// The text the keyboard's last piece or ⌫ should make, and the choice that
+// comes with it: a nasal picked after 無聲母, kept only once the host takes it
+type Expected = { text: string; choice?: AssistChoice };
+
+// Keeps the choices that still lie on the way to `text`
+const keepChoicesBefore = (choices: Choices, text: string) =>
+  choices.filter(({ atText }) => text.startsWith(atText));
+
+// The latest choice made at exactly this text
+const findChoiceAt = (choices: Choices, text: string) =>
+  choices.findLast(({ atText }) => atText === text);
 
 const PHASES: readonly { phase: AssistPhase; label: string }[] = [
   { phase: 'initial', label: '聲母' },
@@ -41,8 +51,17 @@ const pieceKeyBaseClassName =
   'focus-visible:ring-ring flex h-11 min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none';
 
 // Game-agnostic 粵拼輔助鍵盤: builds a Jyutping syllable in three steps
-// (聲母 → 韻母 → 聲調). Fully controlled by `text`; only remembers silent
-// choices (無聲母, 無韻尾) and nasal disambiguation while `text` stays unchanged.
+// (聲母 → 韻母 → 聲調). Fully controlled by `text`. Its only state is the
+// choices that typed nothing (無聲母, 無韻尾, and a lone m or ng picked as a
+// nasal), so that ⌫ can step back through them one at a time.
+//
+// The keyboard tells its own changes from the host's by the text it expects
+// next: the text plus the piece it sent, or minus the letters ⌫ asked to
+// remove. Any other new text, such as the host clearing it after a guess or a
+// physical keyboard, counts as from outside and forgets every choice. So a host
+// must apply a piece or a removal exactly as asked, and before it changes the
+// text in any other way; one that rewrites the text, or lets another change
+// land first, makes the keyboard forget, and a lone m or ng then waits at 韻母.
 export const AssistKeyboard = ({
   text,
   statuses,
@@ -52,28 +71,21 @@ export const AssistKeyboard = ({
   onSubmit,
 }: AssistKeyboardProps) => {
   const [prevText, setPrevText] = useState(text);
-  const [choice, setChoice] = useState<StoredChoice | undefined>(undefined);
+  const [expected, setExpected] = useState<Expected | undefined>();
+  const [choices, setChoices] = useState<Choices>([]);
 
   if (prevText !== text) {
     setPrevText(text);
-    if (
-      choice?.kind === 'noInitial' &&
-      choice.pendingNasal &&
-      text === choice.atText + choice.pendingNasal
-    ) {
-      setChoice({ kind: 'nasalFinal', atText: text });
-    } else if (choice !== undefined) {
-      setChoice(undefined);
+    setExpected(undefined);
+    if (text === expected?.text) {
+      const kept = keepChoicesBefore(choices, text);
+      setChoices(expected.choice ? [...kept, expected.choice] : kept);
+    } else {
+      setChoices([]);
     }
-  } else if (choice?.kind === 'noInitial' && choice.pendingNasal) {
-    setChoice({ kind: 'noInitial', atText: choice.atText });
   }
 
-  const activeChoice: AssistChoice | undefined = choice
-    ? choice.kind === 'noInitial'
-      ? { kind: 'noInitial', atText: choice.atText }
-      : choice
-    : undefined;
+  const activeChoice = findChoiceAt(choices, text);
   const statusProps: KeyStatusProps =
     statuses && statusColours ? { statuses, statusColours } : {};
 
@@ -83,13 +95,25 @@ export const AssistKeyboard = ({
     statuses,
   );
 
+  const sendPiece = (piece: string, choice?: AssistChoice) => {
+    setExpected({ text: text + piece, choice });
+    onPiece(piece);
+  };
+
   const handleBackspace = () => {
     if (backspaceClearsChoice) {
-      setChoice(undefined);
+      setChoices(choices.filter((choice) => choice !== activeChoice));
     }
     if (backspaceCount > 0) {
+      setExpected({
+        text: text.slice(0, Math.max(0, text.length - backspaceCount)),
+      });
       onBackspace(backspaceCount);
     }
+  };
+
+  const addChoice = (choice: AssistChoice) => {
+    setChoices([...choices, choice]);
   };
 
   const withRuledOutLabel = (base: string, ruledOut: boolean) =>
@@ -149,9 +173,9 @@ export const AssistKeyboard = ({
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoInitial) {
-                      setChoice({ kind: 'noInitial', atText: text });
+                      addChoice({ kind: 'noInitial', atText: text });
                     } else {
-                      onPiece(key.piece);
+                      sendPiece(key.piece);
                     }
                   })
                 }
@@ -182,17 +206,15 @@ export const AssistKeyboard = ({
                 aria-label={ariaLabel}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
-                    if (
+                    const isNasalAfterNoInitial =
                       key.kind === 'nasal' &&
-                      activeChoice?.kind === 'noInitial'
-                    ) {
-                      setChoice({
-                        kind: 'noInitial',
-                        atText: text,
-                        pendingNasal: key.piece,
-                      });
-                    }
-                    onPiece(key.piece);
+                      activeChoice?.kind === 'noInitial';
+                    sendPiece(
+                      key.piece,
+                      isNasalAfterNoInitial
+                        ? { kind: 'nasalFinal', atText: text + key.piece }
+                        : undefined,
+                    );
                   })
                 }
                 className={cn(
@@ -225,9 +247,9 @@ export const AssistKeyboard = ({
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoCoda) {
-                      setChoice({ kind: 'noCoda', atText: text });
+                      addChoice({ kind: 'noCoda', atText: text });
                     } else {
-                      onPiece(key.piece);
+                      sendPiece(key.piece);
                     }
                   })
                 }
@@ -245,7 +267,7 @@ export const AssistKeyboard = ({
       )}
 
       {step.kind === 'tone' && (
-        <JyutpingToneRow {...statusProps} onTone={onPiece} />
+        <JyutpingToneRow {...statusProps} onTone={(tone) => sendPiece(tone)} />
       )}
 
       {/* Action row: 提交 and ⌫ appear on every step */}

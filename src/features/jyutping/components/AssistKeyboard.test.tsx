@@ -199,6 +199,85 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
+  it('should go back one step with ⌫ after a tone on a syllable with 無韻尾', async () => {
+    const user = userEvent.setup();
+    render(<PlainHost />);
+
+    const input = screen.getByLabelText('粵拼輸入');
+    await user.click(screen.getByRole('button', { name: '聲母 s' }));
+    await user.click(screen.getByRole('button', { name: '韻母 i' }));
+    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: /^第 1 聲/ }));
+    expect(input).toHaveValue('si1');
+
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(input).toHaveValue('si');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(input).toHaveValue('si');
+    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+  });
+
+  it('should go back to 韻母 with ⌫ after a nasal picked after 無聲母', async () => {
+    const user = userEvent.setup();
+    render(<PlainHost />);
+
+    const input = screen.getByLabelText('粵拼輸入');
+    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '韻母 m' }));
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(input).toHaveValue('');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not keep a refused nasal as a nasal once m is typed as an initial', async () => {
+    const user = userEvent.setup();
+    let refusals = 0;
+    render(
+      <PlainHost refusePiece={(piece) => piece === 'm' && refusals++ === 0} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '韻母 m' }));
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    await user.click(screen.getByRole('button', { name: '聲母 m' }));
+
+    expect(screen.getByLabelText('粵拼輸入')).toHaveValue('m');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should forget 無聲母 and 無韻尾 when the text changes from outside', async () => {
+    const user = userEvent.setup();
+    render(<PlainHost />);
+
+    const input = screen.getByLabelText('粵拼輸入');
+    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '韻母 aa' }));
+    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: /^第 1 聲/ }));
+    expect(input).toHaveValue('aa1');
+
+    // As when a host clears its text after a guess is submitted
+    await user.clear(input);
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeInTheDocument();
+
+    await user.type(input, 'aa');
+    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+  });
+
   it('should leave the step unchanged when the host refuses a piece', async () => {
     const user = userEvent.setup();
     render(
