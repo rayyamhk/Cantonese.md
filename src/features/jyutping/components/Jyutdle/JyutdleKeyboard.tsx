@@ -2,9 +2,9 @@ import type { MouseEvent } from 'react';
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
 import { type TileStatus, TONE_ANCHORS } from '@/features/jyutping/lib/jyutdle';
 import { cn } from '@/lib/utils';
-import { wordleStatusColours } from './wordleColours';
+import { jyutdleStatusColours } from './jyutdleColours';
 
-type WordleKeyboardProps = {
+type JyutdleKeyboardProps = {
   statuses: Record<string, TileStatus>;
   onKey: (key: string) => void;
   onBackspace: () => void;
@@ -30,16 +30,16 @@ const toneStatusLabels: Record<TileStatus, string> = {
   absent: '唔係呢組聲調',
 };
 
-// On-screen keyboard for 粵拼Wordle. Keys stay plain <button> elements rather
+// On-screen keyboard for Jyutdle. Keys stay plain <button> elements rather
 // than the shared Button component because 10-across QWERTY rows on a 320px
 // screen need min-w-0 flex-1 sizing, tight padding, and evaluation-colour fills
 // that Button's pill geometry and shrink-0 defaults work against.
-export const WordleKeyboard = ({
+export const JyutdleKeyboard = ({
   statuses,
   onKey,
   onBackspace,
   onSubmit,
-}: WordleKeyboardProps) => {
+}: JyutdleKeyboardProps) => {
   const yinTones = TONE_ANCHORS.slice(0, 3);
   const yangTones = TONE_ANCHORS.slice(3, 6);
 
@@ -75,7 +75,7 @@ export const WordleKeyboard = ({
         onClick={(event) => handlePointerSafeClick(event, () => onKey(tone))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
-          status ? wordleStatusColours[status].key : defaultKeyClassName,
+          status ? jyutdleStatusColours[status].key : defaultKeyClassName,
         )}
       >
         <span className="text-sm">{tone}</span>
@@ -83,7 +83,7 @@ export const WordleKeyboard = ({
           className={cn(
             'mt-0.5 text-[10px] font-normal',
             status
-              ? wordleStatusColours[status].subtext
+              ? jyutdleStatusColours[status].subtext
               : 'text-muted-foreground',
           )}
         >
@@ -105,7 +105,7 @@ export const WordleKeyboard = ({
         onClick={(event) => handlePointerSafeClick(event, () => onKey(letter))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
-          status ? wordleStatusColours[status].key : defaultKeyClassName,
+          status ? jyutdleStatusColours[status].key : defaultKeyClassName,
         )}
       >
         {letter}

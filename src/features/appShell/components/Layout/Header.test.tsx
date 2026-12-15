@@ -91,7 +91,7 @@ describe('Header links', () => {
     );
     expect(screen.getByRole('link', { name: 'Jyutdle' })).toHaveAttribute(
       'href',
-      addresses.jyutpingWordle.path,
+      addresses.jyutdle.path,
     );
   });
 

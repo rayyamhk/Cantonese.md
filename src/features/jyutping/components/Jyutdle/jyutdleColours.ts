@@ -1,4 +1,4 @@
-// Colours for right place, wrong place and absent in 粵拼Wordle, shared by
+// Colours for right place, wrong place and absent in Jyutdle, shared by
 // the tiles, the keyboard and the 玩法 dialog so a colour change happens in
 // one place. Every foreground/background pair meets WCAG AA (≥ 4.5:1) in both
 // light and dark mode, including hover states and small tone marks.
@@ -13,7 +13,7 @@ type StatusColours = {
   swatch: string;
 };
 
-export const wordleStatusColours: Record<TileStatus, StatusColours> = {
+export const jyutdleStatusColours: Record<TileStatus, StatusColours> = {
   correct: {
     tile: 'border-emerald-700 bg-emerald-700 text-white',
     key: 'bg-emerald-700 text-white hover:bg-emerald-800',

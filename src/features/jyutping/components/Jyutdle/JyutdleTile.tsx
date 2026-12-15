@@ -8,11 +8,11 @@ import {
   type DigraphPosition,
 } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
-import { wordleStatusColours } from './wordleColours';
+import { jyutdleStatusColours } from './jyutdleColours';
 
-export type WordleTileSize = 'sm' | 'md' | 'board-4' | 'board-5' | 'board-6';
+export type JyutdleTileSize = 'sm' | 'md' | 'board-4' | 'board-5' | 'board-6';
 
-const sizeClassNames: Record<WordleTileSize, string> = {
+const sizeClassNames: Record<JyutdleTileSize, string> = {
   sm: 'size-10 text-base',
   md: 'size-11 text-lg',
   'board-4': 'size-11 text-lg sm:size-12 sm:text-xl',
@@ -20,10 +20,10 @@ const sizeClassNames: Record<WordleTileSize, string> = {
   'board-6': 'size-9 text-base min-[375px]:size-10 sm:size-12 sm:text-xl',
 };
 
-export const getBoardTileSize = (targetLength: number): WordleTileSize =>
+export const getBoardTileSize = (targetLength: number): JyutdleTileSize =>
   targetLength >= 6 ? 'board-6' : targetLength === 5 ? 'board-5' : 'board-4';
 
-type WordleTileProps = {
+type JyutdleTileProps = {
   char: string;
   status?: TileStatus;
   isTone?: boolean;
@@ -31,12 +31,12 @@ type WordleTileProps = {
   isActive?: boolean;
   animatePop?: boolean;
   digraph?: DigraphPosition;
-  size?: WordleTileSize;
+  size?: JyutdleTileSize;
 };
 
-// One tile of 粵拼Wordle — evaluated or draft — shared by the board and both
+// One tile of Jyutdle — evaluated or draft — shared by the board and both
 // steps of the 玩法 dialog, including digraph underlines and 陰／陽 marks.
-export const WordleTile = ({
+export const JyutdleTile = ({
   char,
   status,
   isTone = false,
@@ -45,8 +45,8 @@ export const WordleTile = ({
   animatePop = false,
   digraph,
   size = 'md',
-}: WordleTileProps) => {
-  const colours = status ? wordleStatusColours[status] : undefined;
+}: JyutdleTileProps) => {
+  const colours = status ? jyutdleStatusColours[status] : undefined;
   const toneLabel = toneGroup ? TONE_GROUP_LABELS[toneGroup] : '';
   const shownDigraph = status || char ? digraph : undefined;
 

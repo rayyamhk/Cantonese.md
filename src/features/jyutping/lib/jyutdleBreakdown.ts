@@ -29,7 +29,7 @@ export const getJyutdleShareText = (day: string, state: JyutdleState) => {
     `Jyutdle | ${siteName}`,
     `${describeDate(day)}・${score}`,
     ...grid,
-    addresses.jyutpingWordle.shareUrl,
+    addresses.jyutdle.shareUrl,
   ].join('\n');
 };
 

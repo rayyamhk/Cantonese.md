@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@/testing/test-utils';
-import { WordleInstructions } from './WordleInstructions';
+import { JyutdleInstructions } from './JyutdleInstructions';
 
 beforeEach(() => {
   localStorage.clear();
 });
 
-describe('WordleInstructions', () => {
+describe('JyutdleInstructions', () => {
   it('should open automatically on a first visit and walk through the 2-step interactive tutorial', async () => {
     const user = userEvent.setup();
-    render(<WordleInstructions />);
+    render(<JyutdleInstructions />);
 
     expect(
       await screen.findByRole('heading', { name: '玩法（1 / 2）' }),
@@ -38,7 +38,7 @@ describe('WordleInstructions', () => {
   it('should stay closed on repeat visits and reopen from 點樣玩', async () => {
     localStorage.setItem('jyutdle:instructions-seen', '1');
     const user = userEvent.setup();
-    render(<WordleInstructions />);
+    render(<JyutdleInstructions />);
 
     expect(
       screen.queryByRole('heading', { name: /玩法/ }),

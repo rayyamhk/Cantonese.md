@@ -13,11 +13,11 @@ import {
 import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { DevBar } from '../DevBar';
-import { WordleEnd } from './WordleEnd';
-import { WordleKeyboard } from './WordleKeyboard';
-import { getBoardTileSize, WordleTile } from './WordleTile';
+import { JyutdleEnd } from './JyutdleEnd';
+import { JyutdleKeyboard } from './JyutdleKeyboard';
+import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
 
-type WordleBoardProps = {
+type JyutdleBoardProps = {
   day: string;
   initialState: JyutdleState;
   dictionary: JyutdleDictionary;
@@ -28,7 +28,7 @@ type WordleBoardProps = {
   onReplay: () => void; // Development only: clears saved board and restarts
 };
 
-export const WordleBoard = ({
+export const JyutdleBoard = ({
   day,
   initialState,
   dictionary,
@@ -37,7 +37,7 @@ export const WordleBoard = ({
   onAnnounce,
   onNewDay,
   onReplay,
-}: WordleBoardProps) => {
+}: JyutdleBoardProps) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -115,7 +115,7 @@ export const WordleBoard = ({
                 if (submitted) {
                   const tile = submitted.tiles[colIndex]!;
                   return (
-                    <WordleTile
+                    <JyutdleTile
                       key={colIndex}
                       char={tile.char}
                       status={tile.status}
@@ -128,7 +128,7 @@ export const WordleBoard = ({
                 }
                 const char = isActive ? (draft[colIndex] ?? '') : '';
                 return (
-                  <WordleTile
+                  <JyutdleTile
                     key={colIndex}
                     char={char}
                     isTone={isToneSlot}
@@ -209,14 +209,14 @@ export const WordleBoard = ({
 
       {/* On-screen keyboard while playing, or end-of-game panel once finished */}
       {!isOver ? (
-        <WordleKeyboard
+        <JyutdleKeyboard
           statuses={keyboardStatuses}
           onKey={pressKey}
           onBackspace={backspace}
           onSubmit={submit}
         />
       ) : (
-        <WordleEnd
+        <JyutdleEnd
           day={day}
           state={state}
           titleRef={endTitleRef}

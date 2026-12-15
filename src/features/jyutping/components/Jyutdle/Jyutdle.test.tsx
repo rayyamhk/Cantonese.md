@@ -5,7 +5,7 @@ import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
-import { JyutpingWordle } from './JyutpingWordle';
+import { Jyutdle } from './Jyutdle';
 
 const sampleSyllables: SyllableDictionary = {
   caan1: { shown: '餐', characters: '餐' },
@@ -54,10 +54,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('JyutpingWordle', () => {
+describe('Jyutdle', () => {
   it('should render the daily board, keyboard tone anchors, and nudge when tapping q, r, v, x', async () => {
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     expect(
       await screen.findByRole('group', { name: /Jyutdle 拼字格，共 5 格/ }),
@@ -82,7 +82,7 @@ describe('JyutpingWordle', () => {
 
   it('should play via keyboard, reject invalid/duplicate guesses, win, and persist across reload', async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<JyutpingWordle />);
+    const { unmount } = render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
@@ -128,7 +128,7 @@ describe('JyutpingWordle', () => {
 
     // Reload mid-game preserves guess 1
     unmount();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     expect(
       screen.getByRole('button', {
@@ -144,7 +144,7 @@ describe('JyutpingWordle', () => {
 
   it('should show two-stage live character preview and digraph underlines while typing', async () => {
     const user = userEvent.setup();
-    const { container } = render(<JyutpingWordle />);
+    const { container } = render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
@@ -164,7 +164,7 @@ describe('JyutpingWordle', () => {
 
   it('should pre-fill a starter word before guess 1 and hide the button after submitting', async () => {
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
@@ -185,7 +185,7 @@ describe('JyutpingWordle', () => {
 
   it('should announce guess evaluation, expose tiles and preview by role and name, and clear announcements when typing', async () => {
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
@@ -233,7 +233,7 @@ describe('JyutpingWordle', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
@@ -261,7 +261,7 @@ describe('JyutpingWordle', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
@@ -285,7 +285,7 @@ describe('JyutpingWordle', () => {
 
   it('should throw confetti when winning, but not when reloading a game already won', async () => {
     const user = userEvent.setup();
-    const { container, unmount } = render(<JyutpingWordle />);
+    const { container, unmount } = render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     await user.keyboard('caan1{Enter}');
@@ -293,7 +293,7 @@ describe('JyutpingWordle', () => {
 
     // Reloading the already-won puzzle must not replay confetti
     unmount();
-    const reloaded = render(<JyutpingWordle />);
+    const reloaded = render(<Jyutdle />);
     expect(await reloaded.findByText('估中咗！用咗 1 次')).toBeVisible();
     expect(
       reloaded.container.querySelector('[data-confetti="true"]'),
@@ -312,7 +312,7 @@ describe('JyutpingWordle', () => {
         <div role="dialog">
           <button type="button">對話框按鈕</button>
         </div>
-        <JyutpingWordle />
+        <Jyutdle />
       </div>,
     );
 
@@ -363,7 +363,7 @@ describe('JyutpingWordle', () => {
   });
 
   it('should hide the dev bar outside development', async () => {
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
     expect(screen.queryByText(/^開發模式/)).not.toBeInTheDocument();
@@ -375,7 +375,7 @@ describe('JyutpingWordle', () => {
   it('should show the answer and clear saved guesses on replay in development', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     expect(screen.getByText('開發模式・答案：餐 caan1')).toBeVisible();
@@ -399,7 +399,7 @@ describe('JyutpingWordle', () => {
 
   it('should nudge on 7, 8, 9, 0, IME composing, and invalid printable keys, while ignoring navigation keys', async () => {
     const user = userEvent.setup();
-    render(<JyutpingWordle />);
+    render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 

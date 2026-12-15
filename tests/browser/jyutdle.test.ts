@@ -3,11 +3,11 @@ import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
 import { open, skipFirstVisits } from './helpers';
 
-test.describe('jyutping wordle', () => {
+test.describe('jyutdle', () => {
   // The narrowest phone the site is made for
   test.use({ viewport: { width: 320, height: 640 } });
 
-  const serveWordle = async (page: Page, skipTutorial = true) => {
+  const serveJyutdle = async (page: Page, skipTutorial = true) => {
     if (skipTutorial) {
       await skipFirstVisits(page);
     }
@@ -68,8 +68,8 @@ test.describe('jyutping wordle', () => {
     page,
     problems,
   }) => {
-    await serveWordle(page, false);
-    await open(page, addresses.jyutpingWordle.path);
+    await serveJyutdle(page, false);
+    await open(page, addresses.jyutdle.path);
 
     await expect(
       page.getByRole('heading', { name: '玩法（1 / 2）' }),
@@ -88,8 +88,8 @@ test.describe('jyutping wordle', () => {
     page,
     problems,
   }) => {
-    await serveWordle(page);
-    await open(page, addresses.jyutpingWordle.path);
+    await serveJyutdle(page);
+    await open(page, addresses.jyutdle.path);
 
     await expect(
       page.getByText('第 348 題・2026年12月14日・5 個字母＋聲調'),
@@ -270,7 +270,7 @@ test.describe('jyutping wordle', () => {
         colorScheme: scheme,
         reducedMotion: 'reduce',
       });
-      await open(page, addresses.jyutpingWordle.path);
+      await open(page, addresses.jyutdle.path);
       // Submit saan2 (grey s, green a/a/n, yellow 2 陰) and caan4 (grey 4 陽)
       if (scheme === 'light') {
         await page.keyboard.type('saan2');
@@ -309,7 +309,7 @@ test.describe('jyutping wordle', () => {
 
     // 1. Desktop viewport so header's 關於我哋 link is directly visible
     await page.setViewportSize({ width: 1280, height: 800 });
-    await open(page, addresses.jyutpingWordle.path);
+    await open(page, addresses.jyutdle.path);
 
     // Enter on focused 點樣玩 opens 玩法 dialog and does not submit an empty guess
     const helpButton = page.getByRole('button', { name: '點樣玩' });
@@ -330,8 +330,8 @@ test.describe('jyutping wordle', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(addresses.aboutUs.path);
 
-    // Return to Wordle
-    await open(page, addresses.jyutpingWordle.path);
+    // Return to Jyutdle
+    await open(page, addresses.jyutdle.path);
 
     // 2. Reaching an on-screen key by keyboard focus (Tab) lets Enter/Space press it
     const keyS = page.getByRole('button', { name: 's', exact: true });
@@ -389,7 +389,7 @@ test.describe('jyutping wordle', () => {
       }),
     );
 
-    await open(page, addresses.jyutpingWordle.path);
+    await open(page, addresses.jyutdle.path);
 
     for (const guess of [
       'saan1',
@@ -443,7 +443,7 @@ test.describe('jyutping wordle', () => {
     );
 
     const openFirstVisit = async () => {
-      await open(page, addresses.jyutpingWordle.path);
+      await open(page, addresses.jyutdle.path);
       await page.evaluate(() => localStorage.clear());
       await page.reload();
       await expect(
@@ -565,7 +565,7 @@ test.describe('jyutping wordle', () => {
       }),
     );
 
-    await open(page, addresses.jyutpingWordle.path);
+    await open(page, addresses.jyutdle.path);
     await page.keyboard.type('saan1');
 
     const submitButton = page.getByRole('button', { name: '提交' });

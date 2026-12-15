@@ -8,11 +8,11 @@ import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
-import { DailyWordle } from './DailyWordle';
+import { DailyJyutdle } from './DailyJyutdle';
 
-// 粵拼Wordle. The syllable dictionary and the schedule arrive in the browser,
+// Jyutdle. The syllable dictionary and the schedule arrive in the browser,
 // so the page's HTML only holds a placeholder.
-export const JyutpingWordle = () => {
+export const Jyutdle = () => {
   const loaded = useDataFile<SyllableDictionary>(dataAddresses.syllables);
   const scheduled = useDataFile<JyutdleSchedule>(dataAddresses.jyutdleSchedule);
   const syllables =
@@ -30,7 +30,7 @@ export const JyutpingWordle = () => {
   return (
     <Section>
       {dictionary && schedule ? (
-        <DailyWordle dictionary={dictionary} schedule={schedule} />
+        <DailyJyutdle dictionary={dictionary} schedule={schedule} />
       ) : failures.length > 0 ? (
         <Card className="mx-auto max-w-md items-center gap-3 px-6 text-center">
           <LoadFailure

@@ -6,9 +6,9 @@ import {
   submitGuess,
 } from '@/features/jyutping/lib/jyutdle';
 import { render, screen } from '@/testing/test-utils';
-import { WordleEnd } from './WordleEnd';
+import { JyutdleEnd } from './JyutdleEnd';
 
-describe('WordleEnd', () => {
+describe('JyutdleEnd', () => {
   it('should render win heading, answer parts, share button, and report link', async () => {
     const dict = buildJyutdleDictionary({
       saan1: { shown: '山', characters: '山' },
@@ -19,7 +19,7 @@ describe('WordleEnd', () => {
     const user = userEvent.setup();
 
     render(
-      <WordleEnd
+      <JyutdleEnd
         day="2026-12-14"
         state={won}
         onAnnounce={onAnnounce}
@@ -47,7 +47,7 @@ describe('WordleEnd', () => {
     };
 
     render(
-      <WordleEnd
+      <JyutdleEnd
         day="2026-12-14"
         state={lost}
         onAnnounce={vi.fn()}

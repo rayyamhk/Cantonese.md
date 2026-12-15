@@ -20,7 +20,7 @@ const syllables = JSON.parse(
 
 const dict = buildJyutdleDictionary(syllables);
 
-describe('粵拼Wordle Hong Kong spelling hints against checked-in readings', () => {
+describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
   it('should name every possible right letter for chaan1 and give the same advice without tone', () => {
     const withTone = explainJyutdleSubmitRejection(
       'invalid',

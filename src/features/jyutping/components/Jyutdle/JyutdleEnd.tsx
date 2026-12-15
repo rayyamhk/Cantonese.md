@@ -10,7 +10,7 @@ import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 import { NextDay } from '../NextDay';
 import { ShareButton } from '../ShareButton';
 
-type WordleEndProps = {
+type JyutdleEndProps = {
   day: string;
   state: JyutdleState;
   titleRef?: RefObject<HTMLParagraphElement | null>;
@@ -18,13 +18,13 @@ type WordleEndProps = {
   onNewDay: () => void;
 };
 
-export const WordleEnd = ({
+export const JyutdleEnd = ({
   day,
   state,
   titleRef,
   onAnnounce,
   onNewDay,
-}: WordleEndProps) => {
+}: JyutdleEndProps) => {
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
   const shareText = getJyutdleShareText(day, state);

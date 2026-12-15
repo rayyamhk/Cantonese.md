@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@/testing/test-utils';
-import { getBoardTileSize, WordleTile } from './WordleTile';
+import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
 
-describe('WordleTile', () => {
+describe('JyutdleTile', () => {
   it('should map board target lengths to responsive tile sizes', () => {
     expect(getBoardTileSize(3)).toBe('board-4');
     expect(getBoardTileSize(4)).toBe('board-4');
@@ -12,7 +12,7 @@ describe('WordleTile', () => {
 
   it('should render an evaluated tone tile with its 陰／陽 mark and accessible label', () => {
     render(
-      <WordleTile
+      <JyutdleTile
         char="2"
         status="present"
         isTone
@@ -28,19 +28,19 @@ describe('WordleTile', () => {
 
   it('should render digraph bars on evaluated or filled draft tiles, but never on empty slots', () => {
     const { container, rerender } = render(
-      <WordleTile char="" digraph="start" size="board-5" />,
+      <JyutdleTile char="" digraph="start" size="board-5" />,
     );
     expect(container.querySelector('[data-digraph]')).toBeNull();
 
-    rerender(<WordleTile char="a" digraph="start" size="board-5" />);
+    rerender(<JyutdleTile char="a" digraph="start" size="board-5" />);
     expect(container.querySelector('[data-digraph="start"]')).not.toBeNull();
 
-    rerender(<WordleTile char="a" status="correct" digraph="end" size="sm" />);
+    rerender(<JyutdleTile char="a" status="correct" digraph="end" size="sm" />);
     expect(container.querySelector('[data-digraph="end"]')).not.toBeNull();
   });
 
   it('should show the 調 placeholder on an empty tone slot', () => {
-    const { container } = render(<WordleTile char="" isTone size="md" />);
+    const { container } = render(<JyutdleTile char="" isTone size="md" />);
     expect(container).toHaveTextContent('調');
   });
 });

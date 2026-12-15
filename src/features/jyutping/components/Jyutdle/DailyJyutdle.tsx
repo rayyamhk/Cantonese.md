@@ -17,9 +17,9 @@ import {
   getSavedJyutdle,
   saveJyutdle,
 } from '@/features/jyutping/lib/savedJyutdle';
-import { WordleBoard } from './WordleBoard';
+import { JyutdleBoard } from './JyutdleBoard';
 
-type DailyWordleProps = {
+type DailyJyutdleProps = {
   dictionary: JyutdleDictionary;
   schedule: JyutdleSchedule;
 };
@@ -29,7 +29,7 @@ type OpenedDay = {
   state: JyutdleState;
 };
 
-export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
+export const DailyJyutdle = ({ dictionary, schedule }: DailyJyutdleProps) => {
   const {
     opened,
     boardKey,
@@ -69,7 +69,7 @@ export const DailyWordle = ({ dictionary, schedule }: DailyWordleProps) => {
       <Typography variant="lead" className="text-center">
         {`${describeDate(day)}・${letterSlots} 個字母＋聲調`}
       </Typography>
-      <WordleBoard
+      <JyutdleBoard
         key={boardKey}
         day={day}
         initialState={state}

@@ -40,7 +40,7 @@ export const addresses = {
   jyutpingPractice: createAddress('jyutping', 'practice'),
   jyutpingConverter: createAddress('jyutping', 'converter'),
   jyutpingLadder: createAddress('jyutping', 'ladder'),
-  jyutpingWordle: createAddress('jyutping', 'jyutdle'),
+  jyutdle: createAddress('jyutping', 'jyutdle'),
   idioms: createAddress('idioms'),
   idiom: (fileName: string) => createAddress('idioms', fileName),
 };
@@ -59,7 +59,7 @@ export const staticPageAddresses = [
   addresses.jyutpingPractice,
   addresses.jyutpingConverter,
   addresses.jyutpingLadder,
-  addresses.jyutpingWordle,
+  addresses.jyutdle,
 ];
 
 // The data that the build writes for the browser to load. They are not

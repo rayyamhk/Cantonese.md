@@ -16,8 +16,8 @@ import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDial
 import { evaluateGuess } from '@/features/jyutping/lib/jyutdle';
 import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
-import { wordleStatusColours } from './wordleColours';
-import { WordleTile } from './WordleTile';
+import { jyutdleStatusColours } from './jyutdleColours';
+import { JyutdleTile } from './JyutdleTile';
 
 const SEEN_KEY = 'jyutdle:instructions-seen';
 
@@ -38,7 +38,7 @@ const PRACTICE_FEEDBACK: Record<string, string> = {
   '4': '第 4 聲係灰色（陽調 4–6），代表目標唔係陽調，係陰調（1–3）！',
 };
 
-export const WordleInstructions = () => {
+export const JyutdleInstructions = () => {
   const { open, onOpenChange } = useFirstVisitDialog(SEEN_KEY);
   const [step, setStep] = useState<1 | 2>(1);
   const [triedTone, setTriedTone] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export const WordleInstructions = () => {
               <div className="bg-muted/40 flex flex-col items-center gap-3 rounded-2xl p-4">
                 <div className="flex items-center gap-1.5">
                   {EXAMPLE_TILES.map((tile, index) => (
-                    <WordleTile
+                    <JyutdleTile
                       key={index}
                       char={tile.char}
                       status={tile.status}
@@ -103,7 +103,7 @@ export const WordleInstructions = () => {
                   <span
                     className={cn(
                       'mt-1 inline-block size-3 shrink-0 rounded-xs',
-                      wordleStatusColours.correct.swatch,
+                      jyutdleStatusColours.correct.swatch,
                     )}
                   />
                   <span>
@@ -114,7 +114,7 @@ export const WordleInstructions = () => {
                   <span
                     className={cn(
                       'mt-1 inline-block size-3 shrink-0 rounded-xs',
-                      wordleStatusColours.present.swatch,
+                      jyutdleStatusColours.present.swatch,
                     )}
                   />
                   <span>
@@ -127,7 +127,7 @@ export const WordleInstructions = () => {
                   <span
                     className={cn(
                       'mt-1 inline-block size-3 shrink-0 rounded-xs',
-                      wordleStatusColours.absent.swatch,
+                      jyutdleStatusColours.absent.swatch,
                     )}
                   />
                   <span>
@@ -153,7 +153,7 @@ export const WordleInstructions = () => {
                   const tile = practiceTiles?.[index];
                   const isTone = index === 4;
                   return (
-                    <WordleTile
+                    <JyutdleTile
                       key={index}
                       char={char}
                       status={tile?.status}

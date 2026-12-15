@@ -22,7 +22,7 @@ describe('getJyutdleShareText and getJyutdleReportUrl', () => {
         '第 348 題・2026年12月14日・2/6',
         '⬜🟩🟩🟩🟩',
         '🟩🟩🟩🟩🟩',
-        addresses.jyutpingWordle.shareUrl,
+        addresses.jyutdle.shareUrl,
       ].join('\n'),
     );
     expect(text).not.toContain('餐');
