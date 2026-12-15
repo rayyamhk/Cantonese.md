@@ -18,6 +18,7 @@ import {
 } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { DevBar } from '../DevBar';
+import { jyutdleStatusColours } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
 import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
@@ -255,6 +256,7 @@ export const JyutdleBoard = ({
             <AssistKeyboard
               text={draft}
               statuses={keyboardStatuses}
+              statusColours={jyutdleStatusColours}
               onPiece={pressPiece}
               onBackspace={backspace}
               onSubmit={submit}

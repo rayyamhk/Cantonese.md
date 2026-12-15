@@ -2,21 +2,19 @@ import { Fragment, useState } from 'react';
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
 import {
   type AssistChoice,
-  type AssistKeyStatuses,
   type AssistPhase,
   getAssistState,
 } from '@/features/jyutping/lib/assistKeyboard';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_KEY_CLASS_NAME,
-  DEFAULT_KEY_STATUS_COLOURS,
   handlePointerSafeClick,
   JyutpingToneRow,
+  type KeyStatusProps,
 } from './JyutpingToneRow';
 
-type AssistKeyboardProps = {
+type AssistKeyboardProps = KeyStatusProps & {
   text: string;
-  statuses?: AssistKeyStatuses;
   onPiece: (piece: string) => void;
   onBackspace: (count: number) => void;
   onSubmit: () => void;
@@ -48,6 +46,7 @@ const pieceKeyBaseClassName =
 export const AssistKeyboard = ({
   text,
   statuses,
+  statusColours,
   onPiece,
   onBackspace,
   onSubmit,
@@ -75,6 +74,8 @@ export const AssistKeyboard = ({
       ? { kind: 'noInitial', atText: choice.atText }
       : choice
     : undefined;
+  const statusProps: KeyStatusProps =
+    statuses && statusColours ? { statuses, statusColours } : {};
 
   const { step, backspaceCount, backspaceClearsChoice } = getAssistState(
     text,
@@ -95,7 +96,9 @@ export const AssistKeyboard = ({
     ruledOut ? `${base}（唔喺入面）` : base;
 
   const keyToneClassName = (ruledOut: boolean) =>
-    ruledOut ? DEFAULT_KEY_STATUS_COLOURS.absent.key : DEFAULT_KEY_CLASS_NAME;
+    ruledOut && statusColours
+      ? statusColours.absent.key
+      : DEFAULT_KEY_CLASS_NAME;
 
   return (
     <div
@@ -242,7 +245,7 @@ export const AssistKeyboard = ({
       )}
 
       {step.kind === 'tone' && (
-        <JyutpingToneRow statuses={statuses} onTone={onPiece} />
+        <JyutpingToneRow {...statusProps} onTone={onPiece} />
       )}
 
       {/* Action row: 提交 and ⌫ appear on every step */}

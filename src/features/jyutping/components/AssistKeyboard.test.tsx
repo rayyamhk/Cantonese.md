@@ -6,8 +6,16 @@ import { render, screen, within } from '@/testing/test-utils';
 import { AssistKeyboard } from './AssistKeyboard';
 import {
   DEFAULT_KEY_CLASS_NAME,
-  DEFAULT_KEY_STATUS_COLOURS,
+  type KeyStatusColours,
+  type KeyStatusProps,
 } from './JyutpingToneRow';
+
+// The host's own colours, which a status map always comes with
+const STATUS_COLOURS: KeyStatusColours = {
+  correct: { key: 'host-correct', subtext: 'host-correct-subtext' },
+  present: { key: 'host-present', subtext: 'host-present-subtext' },
+  absent: { key: 'host-absent', subtext: 'host-absent-subtext' },
+};
 
 type PlainHostProps = {
   initialText?: string;
@@ -24,6 +32,9 @@ const PlainHost = ({
   onSubmit = vi.fn(),
 }: PlainHostProps) => {
   const [text, setText] = useState(initialText);
+  const statusProps: KeyStatusProps = statuses
+    ? { statuses, statusColours: STATUS_COLOURS }
+    : {};
 
   return (
     <div>
@@ -34,7 +45,7 @@ const PlainHost = ({
       />
       <AssistKeyboard
         text={text}
-        statuses={statuses}
+        {...statusProps}
         onPiece={(piece) => {
           if (refusePiece?.(piece)) return;
           setText((current) => current + piece);
@@ -253,10 +264,10 @@ describe('AssistKeyboard', () => {
 
     // Initial step: gw is ruled out and still tappable; b stays plain (never green)
     const gwKey = screen.getByRole('button', { name: '聲母 gw（唔喺入面）' });
-    expect(gwKey).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.absent.key);
+    expect(gwKey).toHaveClass(STATUS_COLOURS.absent.key);
     const bKey = screen.getByRole('button', { name: '聲母 b' });
     expect(bKey).toHaveClass(DEFAULT_KEY_CLASS_NAME);
-    expect(bKey).not.toHaveClass(DEFAULT_KEY_STATUS_COLOURS.correct.key);
+    expect(bKey).not.toHaveClass(STATUS_COLOURS.correct.key);
 
     // Tapping a ruled-out key still works
     await user.click(gwKey);
@@ -264,7 +275,7 @@ describe('AssistKeyboard', () => {
 
     // Nucleus step: aa is ruled out, e is plain
     const aaKey = screen.getByRole('button', { name: '韻母 aa（唔喺入面）' });
-    expect(aaKey).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.absent.key);
+    expect(aaKey).toHaveClass(STATUS_COLOURS.absent.key);
     expect(screen.getByRole('button', { name: '韻母 e' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
@@ -275,7 +286,7 @@ describe('AssistKeyboard', () => {
     const aangKey = screen.getByRole('button', {
       name: '韻尾 ng（aang）（唔喺入面）',
     });
-    expect(aangKey).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.absent.key);
+    expect(aangKey).toHaveClass(STATUS_COLOURS.absent.key);
     expect(screen.getByRole('button', { name: '韻尾 i（aai）' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
@@ -288,10 +299,10 @@ describe('AssistKeyboard', () => {
     // Tone step: tones take full colour from the map
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
-    ).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.correct.key);
+    ).toHaveClass(STATUS_COLOURS.correct.key);
     expect(
       screen.getByRole('button', { name: '第 2 聲（史，陰調，同組聲調）' }),
-    ).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.present.key);
+    ).toHaveClass(STATUS_COLOURS.present.key);
     expect(
       screen.getByRole('button', { name: '第 3 聲（試，陰調）' }),
     ).toHaveClass(DEFAULT_KEY_CLASS_NAME);
@@ -299,7 +310,7 @@ describe('AssistKeyboard', () => {
       screen.getByRole('button', {
         name: '第 6 聲（事，陽調，唔係呢組聲調）',
       }),
-    ).toHaveClass(DEFAULT_KEY_STATUS_COLOURS.absent.key);
+    ).toHaveClass(STATUS_COLOURS.absent.key);
 
     unmount();
 

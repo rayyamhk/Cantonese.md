@@ -14,21 +14,11 @@ export type KeyStatusColours = Record<
 export const DEFAULT_KEY_CLASS_NAME =
   'bg-secondary text-secondary-foreground hover:bg-secondary/80';
 
-// WCAG AA (≥ 4.5:1) key fills for correct, present, and absent statuses
-export const DEFAULT_KEY_STATUS_COLOURS: KeyStatusColours = {
-  correct: {
-    key: 'bg-emerald-700 text-white hover:bg-emerald-800',
-    subtext: 'text-white',
-  },
-  present: {
-    key: 'bg-amber-400 text-zinc-950 hover:bg-amber-300',
-    subtext: 'text-zinc-950',
-  },
-  absent: {
-    key: 'bg-zinc-600 text-white hover:bg-zinc-700 dark:bg-zinc-700 dark:hover:bg-zinc-600',
-    subtext: 'text-white',
-  },
-};
+// Status colours come with the statuses or not at all, so the host's own
+// colours are the only ones and a change to them happens in one place
+export type KeyStatusProps =
+  | { statuses?: undefined; statusColours?: undefined }
+  | { statuses: AssistKeyStatuses; statusColours: KeyStatusColours };
 
 const toneStatusLabels: Record<AssistKeyStatus, string> = {
   correct: '聲調正確',
@@ -49,9 +39,7 @@ export const handlePointerSafeClick = (
   action();
 };
 
-type JyutpingToneRowProps = {
-  statuses?: AssistKeyStatuses;
-  statusColours?: KeyStatusColours;
+type JyutpingToneRowProps = KeyStatusProps & {
   onTone: (tone: string) => void;
 };
 
@@ -59,7 +47,7 @@ type JyutpingToneRowProps = {
 // shared between Jyutdle's QWERTY keyboard and 粵拼輔助鍵盤.
 export const JyutpingToneRow = ({
   statuses,
-  statusColours = DEFAULT_KEY_STATUS_COLOURS,
+  statusColours,
   onTone,
 }: JyutpingToneRowProps) => {
   const yinTones = TONES.slice(0, 3);
@@ -68,6 +56,7 @@ export const JyutpingToneRow = ({
   const renderToneKey = ({ tone, character }: (typeof TONES)[number]) => {
     const key = String(tone);
     const status = statuses?.[key];
+    const colours = status && statusColours ? statusColours[status] : undefined;
     const groupName = tone <= 3 ? '陰調' : '陽調';
     const label = status
       ? `第 ${key} 聲（${character}，${groupName}，${toneStatusLabels[status]}）`
@@ -81,14 +70,14 @@ export const JyutpingToneRow = ({
         onClick={(event) => handlePointerSafeClick(event, () => onTone(key))}
         className={cn(
           'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
-          status ? statusColours[status].key : DEFAULT_KEY_CLASS_NAME,
+          colours ? colours.key : DEFAULT_KEY_CLASS_NAME,
         )}
       >
         <span className="text-sm">{key}</span>
         <span
           className={cn(
             'mt-0.5 text-[10px] font-normal',
-            status ? statusColours[status].subtext : 'text-muted-foreground',
+            colours ? colours.subtext : 'text-muted-foreground',
           )}
         >
           {character}
