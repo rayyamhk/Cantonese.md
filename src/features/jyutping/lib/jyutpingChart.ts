@@ -24,7 +24,7 @@ const example = (character: string, syllable: string) => ({
 });
 
 // In LSHK's order, four to a row: the lips, the tongue tip, the back of the
-// tongue, rounded, and the hissing sounds. No initial fills the gap.
+// tongue, rounded, and the hissing sounds, with no initial at the end.
 export const INITIALS: InitialExample[] = [
   { initial: 'b', example: example('爸', 'baa1') },
   { initial: 'p', example: example('怕', 'paa3') },
@@ -41,11 +41,11 @@ export const INITIALS: InitialExample[] = [
   { initial: 'gw', example: example('瓜', 'gwaa1') },
   { initial: 'kw', example: example('誇', 'kwaa1') },
   { initial: 'w', example: example('蛙', 'waa1') },
-  { initial: '', example: example('鴉', 'aa1') },
   { initial: 'z', example: example('渣', 'zaa1') },
   { initial: 'c', example: example('茶', 'caa4') },
   { initial: 's', example: example('沙', 'saa1') },
   { initial: 'j', example: example('也', 'jaa5') },
+  { initial: '', example: example('鴉', 'aa1') },
 ];
 
 const final = (

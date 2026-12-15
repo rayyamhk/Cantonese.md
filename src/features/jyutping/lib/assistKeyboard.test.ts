@@ -94,10 +94,10 @@ describe('getAssistState', () => {
         ...['b', 'p', 'm', 'f'],
         ...['d', 't', 'n', 'l'],
         ...['g', 'k', 'ng', 'h'],
-        ...['gw', 'kw', 'w', '無聲母'],
-        ...['z', 'c', 's', 'j'],
+        ...['gw', 'kw', 'w', 'z'],
+        ...['c', 's', 'j', '無聲母'],
       ]);
-      expect(state.step.keys[15]).toMatchObject({
+      expect(state.step.keys.at(-1)).toMatchObject({
         piece: '',
         label: '無聲母',
       });

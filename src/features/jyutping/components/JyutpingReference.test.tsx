@@ -61,8 +61,8 @@ describe('JyutpingReference', () => {
       ...['b爸 baa1', 'p怕 paa3', 'm媽 maa1', 'f花 faa1'],
       ...['d打 daa2', 't他 taa1', 'n拿 naa4', 'l啦 laa1'],
       ...['g家 gaa1', 'k卡 kaa1', 'ng牙 ngaa4', 'h蝦 haa1'],
-      ...['gw瓜 gwaa1', 'kw誇 kwaa1', 'w蛙 waa1', '冇鴉 aa1'],
-      ...['z渣 zaa1', 'c茶 caa4', 's沙 saa1', 'j也 jaa5'],
+      ...['gw瓜 gwaa1', 'kw誇 kwaa1', 'w蛙 waa1', 'z渣 zaa1'],
+      ...['c茶 caa4', 's沙 saa1', 'j也 jaa5', '冇鴉 aa1'],
     ]);
   });
 
