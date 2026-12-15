@@ -1,5 +1,5 @@
 import { Typography } from '@/components/ui/Typography';
-import { TONES } from '@/features/jyutping/components/JyutpingReference';
+import { TONES } from '@/features/jyutping/lib/jyutpingChart';
 import type { Teaching } from '@/features/jyutping/lib/warmUp';
 
 type TeachingNoteProps = {

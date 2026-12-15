@@ -1,14 +1,14 @@
 import { renderToString } from 'react-dom/server';
 import ToJyutping from 'to-jyutping';
 import { describe, expect, it } from 'vitest';
-import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
-import { render, screen, within } from '@/testing/test-utils';
 import {
   FINAL_ROWS,
   INITIALS,
-  JyutpingReference,
   TONES,
-} from './JyutpingReference';
+} from '@/features/jyutping/lib/jyutpingChart';
+import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
+import { render, screen, within } from '@/testing/test-utils';
+import { JyutpingReference } from './JyutpingReference';
 
 const finals = FINAL_ROWS.flatMap(({ finals }) => finals);
 
