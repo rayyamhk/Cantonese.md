@@ -14,7 +14,7 @@
 // `uen → eon`). Any rule Jyutdle should catch must provide `diagnoseRaw` or
 // `diagnoseParts`.
 
-import { splitSyllable } from '../syllableParts';
+import { type Parts, splitSyllable } from '../syllableParts';
 import {
   isSyllabic,
   swapEnding,
@@ -144,7 +144,7 @@ const STOPPED_CODA_WRONG_PATTERN = new RegExp(
 export const STOPPED_CODA = /[ptk]$/;
 export const STOPPED_TONES = new Set(['1', '3', '6']);
 
-export const isWrongStoppedCodaTone = (
+const isWrongStoppedCodaTone = (
   letters: string,
   tone: string,
   validTones: readonly string[],
@@ -152,6 +152,13 @@ export const isWrongStoppedCodaTone = (
   STOPPED_CODA.test(letters) &&
   !STOPPED_TONES.has(tone) &&
   validTones.some((t) => STOPPED_TONES.has(t));
+
+// For a known target syllable: true when it is a stopped-coda syllable in a
+// stopped tone (1, 3 or 6) and the typed tone is not.
+export const isWrongStoppedToneForSyllable = (
+  right: Parts,
+  to: string,
+): boolean => isWrongStoppedCodaTone(right.final, to, [right.tone]);
 
 const yInitialRule: SchemeRule = {
   kind: 'nonJyutping',
@@ -387,9 +394,7 @@ export const stoppedCodaToneRule: Rule = {
   kind: 'nonJyutping',
   part: 'tone',
   makeWrong: (right) =>
-    wrongTonesMatching(right, (parts, to) =>
-      isWrongStoppedCodaTone(parts.final, to, [parts.tone]),
-    ),
+    wrongTonesMatching(right, isWrongStoppedToneForSyllable),
   explain: () => '收 p、t、k，通常係 1、3、6 聲。',
 };
 

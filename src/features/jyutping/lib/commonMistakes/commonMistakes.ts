@@ -9,7 +9,7 @@
 
 import { joinParts, type Parts, splitSyllable } from '../syllableParts';
 import {
-  isWrongStoppedCodaTone,
+  isWrongStoppedToneForSyllable,
   nonJyutpingLetterRules,
   STOPPED_CODA,
   STOPPED_TONES,
@@ -320,7 +320,7 @@ const toneRules: readonly Rule[] = [
       wrongTonesMatching(
         right,
         (parts, to) =>
-          !isWrongStoppedCodaTone(parts.final, to, [parts.tone]) &&
+          !isWrongStoppedToneForSyllable(parts, to) &&
           isCloseToneParts(parts, to),
       ),
     explain: (from, to) => findCloseTones(from, to)!.explanation,
@@ -332,7 +332,7 @@ const toneRules: readonly Rule[] = [
       wrongTonesMatching(
         right,
         (parts, to) =>
-          !isWrongStoppedCodaTone(parts.final, to, [parts.tone]) &&
+          !isWrongStoppedToneForSyllable(parts, to) &&
           !isCloseToneParts(parts, to),
       ),
     explain: (from) => `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`,
