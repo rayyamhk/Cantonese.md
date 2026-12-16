@@ -14,6 +14,7 @@ import {
   type Parts,
   splitSyllable,
   SYLLABIC_NASALS,
+  TONES,
 } from '../syllableParts';
 import {
   isSyllabic,
@@ -299,6 +300,37 @@ export const stoppedCodaToneRule: Rule = {
   explain: () => '收 p、t、k，通常係 1、3、6 聲。',
 };
 
+// Those who learnt nine tones write 1, 3 and 6 of a syllable that ends in -p,
+// -t or -k as 7, 8 and 9
+const NINE_TONES: Record<string, { tone: string; name: string }> = {
+  '1': { tone: '7', name: '陰入' },
+  '3': { tone: '8', name: '中入' },
+  '6': { tone: '9', name: '陽入' },
+};
+
+export const nineTonesRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'tone',
+  makeWrong: (right) => {
+    const nine = isStopped(right.final) ? NINE_TONES[right.tone] : undefined;
+    return nine
+      ? [{ parts: { tone: nine.tone }, from: right.tone, to: nine.tone }]
+      : [];
+  },
+  explain: (from, to) =>
+    `粵拼只有 1–6 聲，第 ${to} 聲（${NINE_TONES[from]!.name}）寫做 ${from}。`,
+};
+
+// A q pressed on its own could start pinyin's q, which 粵拼 writes c, or the
+// qu of English, as in queen, which it writes kw. So it names c and k, before
+// the next letter tells which, as only a key can be.
+const qKeyRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'initial',
+  makeWrong: () => [],
+  explain: (from, to) => `粵拼冇 ${to}，試下用 ${from}。`,
+};
+
 // Without the right syllable, ie could be the ei of 飛 or the i of 詩, whose
 // rules each word it for their own sound. So Jyutdle names both, as one rule.
 const ieRule: Rule = {
@@ -543,14 +575,33 @@ const explainSpelling = (letters: string): Explained | undefined => {
   return candidates ? explainFirst(candidates) : undefined;
 };
 
-// Explains a non-Jyutping single letter (such as q, x or y). Pressing q alone
-// could be starting Pinyin q- (c) or English qu- (kw/k), so suggest both.
-export const explainUnusedLetter = (letter: string): string | undefined => {
-  if (letter === 'q') {
-    return '粵拼冇 q，試下用 c 或者 k。';
+// What a key pressed on its own could be: a tone that 粵拼 doesn't have, made
+// from every stopped syllable, or a lone q
+const keyCandidates = new Map<string, Candidate[]>([
+  [
+    'q',
+    ['c', 'k'].map((from) => ({ rule: qKeyRule, initial: '', from, to: 'q' })),
+  ],
+]);
+for (const right of GRID) {
+  for (const { tone } of TONES) {
+    for (const { from, to } of nineTonesRule.makeWrong({
+      ...right,
+      tone: String(tone),
+    })) {
+      keyCandidates.set(to, [
+        ...(keyCandidates.get(to) ?? []),
+        { rule: nineTonesRule, initial: right.initial, from, to },
+      ]);
+    }
   }
-  const wrongInitial = wrongInitials.get(letter);
-  return wrongInitial && explainFirst(wrongInitial.candidates).explanation;
+}
+
+// Explains a key that no syllable has, such as q, x or 7, pressed on its own
+export const explainKey = (key: string): string | undefined => {
+  const candidates =
+    keyCandidates.get(key) ?? wrongInitials.get(key)?.candidates;
+  return candidates && explainFirst(candidates).explanation;
 };
 
 // Explains a non-Jyutping initial prefix at the start of an unfinished spelling

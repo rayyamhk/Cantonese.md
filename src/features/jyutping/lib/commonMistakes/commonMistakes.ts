@@ -17,6 +17,7 @@ import {
 } from '../syllableParts';
 import {
   isWrongStoppedToneForSyllable,
+  nineTonesRule,
   nonJyutpingLetterRules,
   STOPPED_TONES,
   stoppedCodaToneRule,
@@ -293,9 +294,11 @@ const toneCharacter = (tone: string) =>
   TONES.find((example) => String(example.tone) === tone)?.character;
 
 // Tone rules partition the 5 wrong tones of every syllable:
-// stopped-coda violation > close tone pair > any other wrong tone.
+// stopped-coda violation > close tone pair > any other wrong tone. The 7, 8 or
+// 9 of a stopped syllable is none of the 5.
 const toneRules: readonly Rule[] = [
   stoppedCodaToneRule,
+  nineTonesRule,
   {
     kind: 'closeTone',
     part: 'tone',
@@ -399,7 +402,7 @@ const explainTone = (tone: string, right: Parts): Mistake[] => {
 // tone. The right one is well formed, and what was typed may be anything. It
 // leaves out what no rule explains, so finding none doesn't make it right.
 export const findMistakes = (typed: string, right: string): Mistake[] => {
-  const [, letters, tone] = /^([a-z]+)([1-6]?)$/.exec(typed) ?? [];
+  const [, letters, tone] = /^([a-z]+)([1-9]?)$/.exec(typed) ?? [];
   if (!letters) {
     return [];
   }
@@ -414,7 +417,7 @@ export const explainCloseSyllable = (
   typed: string,
   right: string,
 ): Mistake[] => {
-  const [, letters, tone] = /^([a-z]+)([1-6]?)$/.exec(typed) ?? [];
+  const [, letters, tone] = /^([a-z]+)([1-9]?)$/.exec(typed) ?? [];
   if (!letters) {
     return [];
   }

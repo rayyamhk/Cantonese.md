@@ -5,8 +5,8 @@ export {
 } from './commonMistakes';
 export {
   diagnoseNonJyutping,
+  explainKey,
   explainNonJyutpingPrefix,
   explainStoppedCodaTone,
-  explainUnusedLetter,
 } from './nonJyutping';
 export type { Mistake, MistakeKind, MistakenForm } from './types';

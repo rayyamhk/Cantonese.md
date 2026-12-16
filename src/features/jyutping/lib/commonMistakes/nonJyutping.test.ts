@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   diagnoseNonJyutping,
+  explainKey,
   explainNonJyutpingPrefix,
   explainStoppedCodaTone,
-  explainUnusedLetter,
 } from './nonJyutping';
 
 describe('diagnoseNonJyutping', () => {
@@ -217,16 +217,28 @@ describe('diagnoseNonJyutping on letters no syllable is spelt with', () => {
   );
 });
 
-describe('explainUnusedLetter', () => {
+describe('explainKey', () => {
   it('should explain q and x and return undefined for r and v', () => {
-    expect(explainUnusedLetter('q')).toBe('粵拼冇 q，試下用 c 或者 k。');
-    expect(explainUnusedLetter('x')).toBe('粵拼冇 x，寫 s。');
-    expect(explainUnusedLetter('r')).toBeUndefined();
-    expect(explainUnusedLetter('v')).toBeUndefined();
+    expect(explainKey('q')).toBe('粵拼冇 q，試下用 c 或者 k。');
+    expect(explainKey('x')).toBe('粵拼冇 x，寫 s。');
+    expect(explainKey('r')).toBeUndefined();
+    expect(explainKey('v')).toBeUndefined();
   });
 
   it('should explain y using the y initial rule', () => {
-    expect(explainUnusedLetter('y')).toBe('英文 y 嗰個音，粵拼寫 j。');
+    expect(explainKey('y')).toBe('英文 y 嗰個音，粵拼寫 j。');
+  });
+
+  it.each([
+    ['7', '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。'],
+    ['8', '粵拼只有 1–6 聲，第 8 聲（中入）寫做 3。'],
+    ['9', '粵拼只有 1–6 聲，第 9 聲（陽入）寫做 6。'],
+  ])('should explain the tone %s of nine', (key, expected) => {
+    expect(explainKey(key)).toBe(expected);
+  });
+
+  it.each(['0', '1', '2', '5'])('should not explain the tone %s', (key) => {
+    expect(explainKey(key)).toBeUndefined();
   });
 });
 
