@@ -77,12 +77,14 @@ export const pickJyutdleTarget = (
   return chosen ? formatTarget(chosen) : undefined;
 };
 
-// Checks every scheduled day against accepted readings and length rules.
+// Checks every scheduled day against accepted readings and length rules, and
+// that no syllable comes twice, as a day past the end takes an earlier year's.
 export const findJyutdleScheduleProblems = (
   schedule: JyutdleSchedule,
   readings: AcceptedReadings,
-) =>
-  Object.entries(schedule).flatMap(([day, entry]) => {
+) => {
+  const dayOfSyllable = new Map<string, string>();
+  return Object.entries(schedule).flatMap(([day, entry]) => {
     const name = (problem: string) => [`${day}: ${problem}`];
     if (!isDay(day)) {
       return name('not a date');
@@ -105,8 +107,14 @@ export const findJyutdleScheduleProblems = (
     if (!isChartSyllable(syllable)) {
       return name(`${syllable} cannot be formed from 粵拼對照表`);
     }
+    const firstDay = dayOfSyllable.get(syllable);
+    if (firstDay !== undefined) {
+      return name(`${syllable} repeats the target of ${firstDay}`);
+    }
+    dayOfSyllable.set(syllable, day);
     return [];
   });
+};
 
 const getTodaysTarget = (
   schedule: JyutdleSchedule,

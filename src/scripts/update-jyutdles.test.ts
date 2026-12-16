@@ -95,6 +95,21 @@ describe('findJyutdleScheduleProblems', () => {
     ]);
   });
 
+  it('should report a day whose syllable an earlier day already gave', () => {
+    const problems = findJyutdleScheduleProblems(
+      {
+        '2026-12-14': '餐 caan1',
+        '2026-12-15': '早 zou2',
+        '2026-12-16': '餐 caan1',
+      },
+      { ...readings, 早: ['zou2'] },
+    );
+
+    expect(problems).toEqual([
+      '2026-12-16: caan1 repeats the target of 2026-12-14',
+    ]);
+  });
+
   it('should report a day whose syllable 粵拼對照表 cannot build', () => {
     const problems = findJyutdleScheduleProblems(
       { '2026-12-19': '夾 gep6' },
