@@ -9,6 +9,7 @@ import {
 import { Backdrop } from '@/components/Backdrop';
 import { CopyButton } from '@/components/CopyButton';
 import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
+import { ListenButton } from '@/components/ListenButton';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Typography } from '@/components/ui/Typography';
@@ -28,11 +29,16 @@ export const HeroSection = ({
   jyutping: JyutpingReadingsState;
   children: ReactNode; // The heading, which differs between content types
 }) => {
+  const syllables = [
+    ...entry.termJyutping.split(' '),
+    ...entry.answerJyutping.split(' '),
+  ].filter(Boolean);
+
   return (
     <Section className="flex flex-col items-center gap-6 text-center">
       <Backdrop />
       {children}
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <CopyButton
           text={addresses.idiom(entry.fileName).shareUrl}
           icon={<IconShare className="animate-in zoom-in" />}
@@ -47,6 +53,9 @@ export const HeroSection = ({
           編輯
         </ButtonLink>
         <JyutpingToggle jyutping={jyutping} />
+        <ListenButton syllables={syllables} mode="sentence" variant="outline">
+          聽讀音
+        </ListenButton>
       </div>
       {jyutping.isPressed && <JyutpingAccuracyNote />}
       {jyutping.hasFailed && <JyutpingFailure />}
