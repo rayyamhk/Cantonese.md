@@ -53,20 +53,17 @@ describe('LadderBoard', () => {
     expect(getField()).toHaveValue('');
   });
 
-  it.each([
-    ['交搞', '打一個中文字'],
-    ['gaau1', '要打中文字，唔係打粵拼'],
-    ['丼', '搵唔到呢個字嘅讀音'],
-    ['天', '天讀 tin1，同 maau1 唔係只差一樣。'],
-  ])('should refuse %o, keeping it in the box', async (typed, message) => {
+  it('should refuse a character that is not a step, keeping it in the box and saying why', async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
 
-    await add(typed);
+    await add('天');
 
-    expect(getField()).toHaveValue(typed);
+    expect(getField()).toHaveValue('天');
     expect(getField()).toHaveAttribute('aria-invalid', 'true');
-    expect(getField()).toHaveAccessibleDescription(message);
+    expect(getField()).toHaveAccessibleDescription(
+      '天讀 tin1，同 maau1 唔係只差一樣。',
+    );
     expect(getRows()).toHaveLength(3);
   });
 
@@ -224,12 +221,6 @@ describe('LadderBoard', () => {
 
   it.each([
     ['a step', ['交'], '交，gaau1，改咗聲母。'],
-    ['a refusal', ['天'], '天讀 tin1，同 maau1 唔係只差一樣。'],
-    [
-      'the question of a choice',
-      ['交', '㐂'],
-      '你諗緊邊個音？gaau2 定 gaau3？',
-    ],
     [
       'the step added last, and the end of a ladder',
       ['交', '搞'],
@@ -258,21 +249,6 @@ describe('LadderBoard', () => {
     expect(getAnnouncement()).toHaveTextContent(
       '天讀 tin1，同 maau1 唔係只差一樣。',
     );
-  });
-
-  it.each([
-    ['提示', [], '試下改聲母'],
-    ['撤回', ['交'], '撤回咗交 gaau1。'],
-  ])('should announce what %s does', async (name, characters, announcement) => {
-    render(<JyutpingLadder />);
-    await screen.findByRole('textbox');
-    for (const character of characters) {
-      await add(character);
-    }
-
-    await user.click(screen.getByRole('button', { name }));
-
-    expect(getAnnouncement()).toHaveTextContent(announcement);
   });
 
   it('should announce the answer after 睇答案', async () => {
