@@ -3,6 +3,7 @@
 // spelt in English, so each question is about how 粵拼 differs.
 
 import { sample } from '@/lib/sample';
+import { explainSyllable } from './commonMistakes';
 import { startRoundOf, type Phrase, type Round } from './jyutpingGame';
 import { TONES } from './syllableParts';
 
@@ -16,6 +17,9 @@ export type Lesson = {
   tip: string; // Before the answer, which it must not give away
   takeaway: string; // Once answered
   surnames: Surname[];
+  // What the common mistakes say of the sounds it teaches, in their words,
+  // where it says no more than they do
+  rules?: string[];
 };
 
 // Such as 陳 Chan can4, 蔡 Choi coi3
@@ -45,6 +49,22 @@ const spelling = (tip: string, list: string): Lesson => ({
   surnames: surnames(list),
 });
 
+// What the common mistakes say of letters written as people often write them,
+// such as yip6 for jip6
+const ruleOf = (typed: string, right: string) =>
+  explainSyllable(typed, right)
+    .letters.map(({ explanation }) => explanation)
+    .join('');
+
+// A lesson that says what the rules say of these letters, in their words
+const ruleLesson = (
+  examples: [typed: string, right: string][],
+  list: string,
+): Lesson => {
+  const rules = examples.map(([typed, right]) => ruleOf(typed, right));
+  return { ...spelling(rules.join(''), list), rules };
+};
+
 // Each reading is the only one of its character in the syllable dictionary.
 // Where a lesson has two answers, such as c and z, its surnames take turns, as
 // the first few are shown once one is answered.
@@ -72,10 +92,7 @@ export const lessons = {
       '粵拼冇 ch 同 ts：噴氣寫 c，唔噴氣寫 z。',
       '陳 Chan can4, 趙 Chiu ziu6, 蔡 Choi coi3, 謝 Tse ze6, 程 Ching cing4, 鍾 Chung zung1, 鄭 Cheng zeng6',
     ),
-    spelling(
-      '英文 y 嗰個音，粵拼寫 j。',
-      '葉 Yip jip6, 邱 Yau jau1, 翁 Yung jung1',
-    ),
+    ruleLesson([['yip6', 'jip6']], '葉 Yip jip6, 邱 Yau jau1, 翁 Yung jung1'),
     spelling(
       'k、t、p 噴氣，唔噴氣就寫 g、d、b。',
       '江 Kong gong1, 鄧 Tang dang6, 郭 Kwok gwok3, 甘 Kam gam1',
@@ -84,12 +101,19 @@ export const lessons = {
       '粵拼冇 ee、oo 同 sh：ee 寫 ei，oo 寫 u，sh 寫 s。',
       '李 Lee lei5, 潘 Poon pun1, 石 Shek sek6',
     ),
-    spelling(
-      'aa 長（三），a 短（心）。後面冇韻尾，一定寫 aa。',
+    ruleLesson(
+      [
+        ['tam4', 'taam4'],
+        ['ma5', 'maa5'],
+      ],
       '馬 Ma maa5, 譚 Tam taam4, 彭 Pang paang4, 賴 Lai laai6',
     ),
-    spelling(
-      '「高」嗰個音寫 ou，「歌」嗰個音寫 o。',
+    // And the o of 歌 go1, which they take it for
+    ruleLesson(
+      [
+        ['so1', 'sou1'],
+        ['gou1', 'go1'],
+      ],
       '蘇 So sou1, 盧 Lo lou4, 陶 To tou4, 毛 Mo mou4',
     ),
   ],

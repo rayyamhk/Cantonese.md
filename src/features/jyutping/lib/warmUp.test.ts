@@ -110,6 +110,33 @@ describe('the lessons', () => {
   });
 });
 
+// A lesson in the words of the rules says what the rules tell a reader who
+// types each of its surnames as it is usually spelt
+describe.each(
+  [...medium, ...hard]
+    .filter((lesson) => lesson.rules)
+    .map((lesson) => [lesson.takeaway, lesson] as const),
+)('the lesson %s', (_, { tip, takeaway, surnames, rules = [] }) => {
+  it('should say what its rules say', () => {
+    expect(rules).not.toEqual([]);
+    expect(tip).toBe(rules.join(''));
+    expect(takeaway).toBe(rules.join(''));
+  });
+
+  it.each(surnames.map((surname) => [surname.character, surname] as const))(
+    'should be what the rules say of 「%s」',
+    (_, { spelling, syllable }) => {
+      const typed = `${spelling.toLowerCase()}${syllable.at(-1)}`;
+      const { letters } = explainSyllable(typed, syllable);
+
+      expect(letters).not.toEqual([]);
+      for (const { explanation } of letters) {
+        expect(rules).toContain(explanation);
+      }
+    },
+  );
+});
+
 describe('teachingOf', () => {
   it('should give the usual spelling, the lesson and other surnames of it', () => {
     expect(teachingOf({ text: '陳', jyutping: 'can4' })).toEqual({
