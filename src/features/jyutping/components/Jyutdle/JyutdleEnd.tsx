@@ -1,33 +1,21 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
 import type { JyutdleState } from '@/features/jyutping/lib/jyutdle';
-import {
-  getJyutdleReportUrl,
-  getJyutdleShareText,
-} from '@/features/jyutping/lib/jyutdleBreakdown';
+import { getJyutdleReportUrl } from '@/features/jyutping/lib/jyutdleBreakdown';
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
-import { NextDay } from '../NextDay';
-import { ShareButton } from '../ShareButton';
 
 type JyutdleEndProps = {
-  day: string;
   state: JyutdleState;
   titleRef?: RefObject<HTMLParagraphElement | null>;
-  onAnnounce: (message: string) => void;
-  onNewDay: () => void;
+  children: ReactNode; // Sharing, and what is next
 };
 
-export const JyutdleEnd = ({
-  day,
-  state,
-  titleRef,
-  onAnnounce,
-  onNewDay,
-}: JyutdleEndProps) => {
+// Once a day's Jyutdle is over: how it went and the answer, to share, then the
+// next day
+export const JyutdleEnd = ({ state, titleRef, children }: JyutdleEndProps) => {
   const { target, status, guesses } = state;
   const parts = splitSyllable(target.syllable);
-  const shareText = getJyutdleShareText(day, state);
 
   return (
     <div className="flex w-full flex-col items-center gap-4 border-t pt-4 text-center">
@@ -54,13 +42,7 @@ export const JyutdleEnd = ({
         </Typography>
       </div>
 
-      <ShareButton text={shareText} onAnnounce={onAnnounce} />
-
-      <NextDay
-        day={day}
-        readyMessage="今日嘅Jyutdle出咗喇！"
-        onNewDay={onNewDay}
-      />
+      {children}
 
       <Link
         href={getJyutdleReportUrl(target)}

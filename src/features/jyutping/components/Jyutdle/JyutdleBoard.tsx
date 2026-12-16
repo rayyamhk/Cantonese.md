@@ -11,40 +11,30 @@ import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
 import {
   JYUTDLE_MAX_GUESSES,
   type JyutdleDictionary,
-  type JyutdleState,
 } from '@/features/jyutping/lib/jyutdle';
 import {
   getDigraphPositions,
   getPreviewCharacter,
 } from '@/features/jyutping/lib/jyutdleCues';
+import type { DailyJyutdle } from '@/features/jyutping/lib/jyutdleSchedule';
 import { cn } from '@/lib/utils';
-import { DevBar } from '../DevBar';
+import type { DailyGameBoardProps } from '../DailyGame';
 import { jyutdleStatusColours } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
 import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
 
-type JyutdleBoardProps = {
-  day: string;
-  initialState: JyutdleState;
-  dictionary: JyutdleDictionary;
-  isFocused?: boolean;
-  onStateChange: (state: JyutdleState) => void;
-  onAnnounce: (message: string) => void;
-  onNewDay: () => void;
-  onReplay: () => void; // Development only: clears saved board and restarts
-};
-
+// One day's grid, from its first guess to its end. Another day takes a new
+// board. The first game is without guesses or, from an earlier visit, as kept.
 export const JyutdleBoard = ({
-  day,
-  initialState,
-  dictionary,
-  isFocused = false,
-  onStateChange,
+  firstGame,
+  prepared: dictionary,
+  isFocused,
   onAnnounce,
-  onNewDay,
-  onReplay,
-}: JyutdleBoardProps) => {
+  onChange,
+  end,
+  devBar,
+}: DailyGameBoardProps<DailyJyutdle, JyutdleDictionary>) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
   // Off on every visit — never saved to localStorage
@@ -69,7 +59,7 @@ export const JyutdleBoard = ({
     submit,
     fillStarter,
   } = useJyutdlePlay({
-    initialState,
+    initialState: firstGame.state,
     dictionary,
     isFocused,
     isAssistOn,
@@ -80,7 +70,7 @@ export const JyutdleBoard = ({
         boardRef.current?.focus();
       }
     },
-    onStateChange,
+    onStateChange: (updated) => onChange({ ...firstGame, state: updated }),
     onAnnounce,
   });
 
@@ -291,21 +281,11 @@ export const JyutdleBoard = ({
           )}
         </div>
       ) : (
-        <JyutdleEnd
-          day={day}
-          state={state}
-          titleRef={endTitleRef}
-          onAnnounce={onAnnounce}
-          onNewDay={onNewDay}
-        />
+        <JyutdleEnd state={state} titleRef={endTitleRef}>
+          {end}
+        </JyutdleEnd>
       )}
-      {/* Only in pnpm dev: the build leaves it out */}
-      {process.env.NODE_ENV === 'development' && (
-        <DevBar
-          hint={`開發模式・答案：${state.target.character} ${state.target.syllable}`}
-          onReplay={onReplay}
-        />
-      )}
+      {devBar}
     </Card>
   );
 };

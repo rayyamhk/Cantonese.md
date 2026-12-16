@@ -3,7 +3,7 @@
 // from today, so every reader gets the same target on the same day.
 
 import { getScheduledEntry } from './dailySchedule';
-import type { JyutdleTarget } from './jyutdle';
+import type { JyutdleState, JyutdleTarget } from './jyutdle';
 import { isChartSyllable } from './jyutpingChart';
 import type { ShownCharacters } from './syllables';
 
@@ -12,6 +12,12 @@ export const JYUTDLE_MAX_LENGTH = 6;
 
 // Each day mapped to a character and its syllable, such as "餐 caan1"
 export type JyutdleSchedule = Record<string, string>;
+
+// A day's Jyutdle as the reader plays it
+export type DailyJyutdle = {
+  day: string; // Such as 2026-12-14
+  state: JyutdleState;
+};
 
 export const formatTarget = ({ character, syllable }: JyutdleTarget) =>
   `${character} ${syllable}`;

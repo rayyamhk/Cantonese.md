@@ -13,13 +13,13 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
+import { getKeys } from '@/features/jyutping/lib/dailyGame';
 import { evaluateGuess } from '@/features/jyutping/lib/jyutdle';
 import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';
 import { jyutdleStatusColours } from './jyutdleColours';
+import { jyutdleGame } from './jyutdleGame';
 import { JyutdleTile } from './JyutdleTile';
-
-const SEEN_KEY = 'jyutdle:instructions-seen';
 
 // Step 1 example: guessing "saan2" when target is "caan1"
 const EXAMPLE_TILES = evaluateGuess('saan2', 'caan1');
@@ -39,7 +39,9 @@ const PRACTICE_FEEDBACK: Record<string, string> = {
 };
 
 export const JyutdleInstructions = () => {
-  const { open, onOpenChange } = useFirstVisitDialog(SEEN_KEY);
+  const { open, onOpenChange } = useFirstVisitDialog(
+    getKeys(jyutdleGame).instructionsSeen,
+  );
   const [step, setStep] = useState<1 | 2>(1);
   const [triedTone, setTriedTone] = useState<string | null>(null);
 

@@ -545,6 +545,7 @@ describe('Jyutdle', () => {
     const shared = await navigator.clipboard.readText();
     expect(shared).toContain('・2/6');
     expect(shared).not.toContain('輔助');
+    expect(screen.getByRole('status')).toHaveTextContent('已複製');
   });
 
   it('should show the guess character on the left and a playable audio button on the right of each submitted row', async () => {
