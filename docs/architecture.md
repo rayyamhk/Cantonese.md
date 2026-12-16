@@ -74,6 +74,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Every page address, redirects, and the addresses of data and GitHub | `lib/addresses.ts`                                      |
 | A page's title, description, canonical address and JSON-LD          | `lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`   |
 | The Jyutping format                                                 | `lib/jyutpingFormat.ts`                                 |
+| Which audio plays, its pace, and a pause for a missing recording    | `lib/syllableAudio/`                                    |
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |
 | Sorting entries, splitting them into pages, suggestions             | `features/idioms/lib/entrySelection.ts`                 |
