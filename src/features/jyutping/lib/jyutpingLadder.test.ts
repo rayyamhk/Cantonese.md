@@ -137,7 +137,7 @@ describe('judgeStep', () => {
         character,
         reading,
         form,
-        sound,
+        mistake: expect.objectContaining({ kind: 'lazySound', ...sound }),
       });
     },
   );
@@ -159,6 +159,11 @@ describe('judgeStep', () => {
         character,
         reading,
         form,
+        mistake: expect.objectContaining({
+          kind: 'closeTone',
+          from: reading.at(-1),
+          to: form.at(-1),
+        }),
       });
     },
   );
@@ -182,6 +187,7 @@ describe('judgeStep', () => {
         character,
         reading,
         form,
+        mistake: expect.objectContaining({ kind: 'misread' }),
       });
     },
   );
@@ -223,7 +229,11 @@ describe('judgeStep', () => {
       character: '你',
       reading: 'nei5',
       form: 'lei5',
-      sound: { from: 'n', to: 'l' },
+      mistake: expect.objectContaining({
+        kind: 'lazySound',
+        from: 'n',
+        to: 'l',
+      }),
     });
   });
 

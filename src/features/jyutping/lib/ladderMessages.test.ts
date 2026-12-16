@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { findMistakenForms, type MistakeKind } from './commonMistakes';
 import type { Judgement, Ladder, Step } from './jyutpingLadder';
 import {
   announceChoice,
@@ -107,35 +108,21 @@ describe('explainRefusal', () => {
     },
   );
 
+  // The mistake that the game finds makes the form
+  const mistakeOf = (reading: string, form: string, kind: MistakeKind) =>
+    findMistakenForms(reading, [kind]).find((made) => made.form === form)!
+      .mistake;
+
   it.each([
-    [
-      { from: 'n', to: 'l' },
-      'nei5',
-      'lei5',
-      '你讀 nei5，唔係 lei5。好多人將 n 讀成 l。',
-    ],
-    [
-      { from: 'ng', to: '' },
-      'ngo5',
-      'o5',
-      '你讀 ngo5，唔係 o5。好多人漏咗 ng。',
-    ],
-    [
-      { from: '', to: 'ng' },
-      'oi3',
-      'ngoi3',
-      '你讀 oi3，唔係 ngoi3。好多人喺前面加咗 ng。',
-    ],
-    [
-      { from: '-k', to: '-t' },
-      'bak1',
-      'bat1',
-      '你讀 bak1，唔係 bat1。好多人將 -k 讀成 -t。',
-    ],
-  ])('should name the 懶音 of %o', (sound, reading, form, message) => {
+    ['nei5', 'lei5', '你讀 nei5，唔係 lei5。好多人將 n 讀成 l。'],
+    ['ngo5', 'o5', '你讀 ngo5，唔係 o5。好多人漏咗 ng。'],
+    ['oi3', 'ngoi3', '你讀 oi3，唔係 ngoi3。好多人喺前面加咗 ng。'],
+    ['bak1', 'bat1', '你讀 bak1，唔係 bat1。好多人將 -k 讀成 -t。'],
+  ])('should name the 懶音 of %s as %s', (reading, form, message) => {
+    const mistake = mistakeOf(reading, form, 'lazySound');
     expect(
       explainRefusal(
-        { result: 'lazy', character: '你', reading, form, sound },
+        { result: 'lazy', character: '你', reading, form, mistake },
         'lei4',
       ),
     ).toBe(message);
@@ -148,9 +135,10 @@ describe('explainRefusal', () => {
   ])(
     'should say how to tell the tone of %s %s from %s',
     (character, reading, form, why) => {
+      const mistake = mistakeOf(reading, form, 'closeTone');
       expect(
         explainRefusal(
-          { result: 'closeTone', character, reading, form },
+          { result: 'closeTone', character, reading, form, mistake },
           'zi6',
         ),
       ).toBe(`${character}讀 ${reading}，唔係 ${form}。${why}`);
@@ -164,9 +152,10 @@ describe('explainRefusal', () => {
   ])(
     'should say how the sound of %s %s is written, not %s',
     (character, reading, form, why) => {
+      const mistake = mistakeOf(reading, form, 'misread');
       expect(
         explainRefusal(
-          { result: 'misread', character, reading, form },
+          { result: 'misread', character, reading, form, mistake },
           'gong1',
         ),
       ).toBe(`${character}讀 ${reading}，唔係 ${form}。${why}`);

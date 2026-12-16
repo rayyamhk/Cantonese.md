@@ -5,7 +5,11 @@
 // arguments.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import { findMistakenForms, type MistakeKind } from './commonMistakes';
+import {
+  findMistakenForms,
+  type Mistake,
+  type MistakeKind,
+} from './commonMistakes';
 import {
   findPar,
   findPath,
@@ -28,19 +32,17 @@ export type Judgement =
   | { result: 'step'; step: Step }
   // Two or more readings fit, and the reader picks one
   | { result: 'choice'; steps: Step[] }
-  // Only a 懶音 form of a reading would fit
+  // A reading would fit as people often make it, with the mistake that makes
+  // that form: only 懶音, such as -k said as -t, a tone that people mix up with
+  // it, or its sound written as people often take it to be, such as 東 dung1
+  // as dong1
   | {
-      result: 'lazy';
+      result: 'lazy' | 'closeTone' | 'misread';
       character: string;
       reading: string;
       form: string;
-      sound: { from: string; to: string }; // Such as -k to -t
+      mistake: Mistake;
     }
-  // A reading would fit if its tone were one that people mix up with it
-  | { result: 'closeTone'; character: string; reading: string; form: string }
-  // A reading would fit if its sound were written as people often take it to
-  // be, such as 東 dung1 as dong1
-  | { result: 'misread'; character: string; reading: string; form: string }
   | { result: 'tooFar'; character: string; readings: string[] };
 
 export type Ladder = {
@@ -115,21 +117,18 @@ export const judgeStep = (
         })),
       )
       .find(({ form }) => findChange(last, form));
-  const lazy = findFormThatFits('lazySound');
-  if (lazy) {
-    const { reading, form, mistake } = lazy;
-    const sound = { from: mistake.from, to: mistake.to };
-    return { result: 'lazy', character, reading, form, sound };
-  }
-  const close = findFormThatFits('closeTone');
-  if (close) {
-    const { reading, form } = close;
-    return { result: 'closeTone', character, reading, form };
-  }
-  const misread = findFormThatFits('misread');
-  if (misread) {
-    const { reading, form } = misread;
-    return { result: 'misread', character, reading, form };
+  // In this order
+  const fits = [
+    { result: 'lazy', kind: 'lazySound' },
+    { result: 'closeTone', kind: 'closeTone' },
+    { result: 'misread', kind: 'misread' },
+  ] as const;
+  for (const { result, kind } of fits) {
+    const fit = findFormThatFits(kind);
+    if (fit) {
+      const { reading, form, mistake } = fit;
+      return { result, character, reading, form, mistake };
+    }
   }
   return { result: 'tooFar', character, readings: own };
 };
