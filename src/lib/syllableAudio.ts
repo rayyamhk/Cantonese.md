@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // The sound of each Jyutping syllable: one clip for each, read by 林璃蝶 for
-// 粵典 words.hk and hosted in public/assets/jyutping/. A clip is filed under
-// its syllable, so it always says that syllable, unlike a voice reading
-// characters, which may guess.
+// 粵典 words.hk and hosted at https://cdn.cantonese.md/jyutping/. A clip is
+// filed under its syllable, so it always says that syllable, unlike a voice
+// reading characters, which may guess.
 
 export type PlaybackMode = 'character' | 'sentence';
 
@@ -18,7 +18,7 @@ const MODE_OPTIONS: Record<
 };
 
 export const getSyllableAudioUrl = (syllable: string) =>
-  `/assets/jyutping/${syllable}.mp3`;
+  `https://cdn.cantonese.md/jyutping/${syllable}.mp3`;
 
 export type Playback = {
   key: string;

@@ -3,9 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import { getSyllableAudioUrl } from '@/lib/syllableAudio';
 
 describe('the syllable dictionary in public/api/syllables.json', () => {
   const syllables = JSON.parse(
@@ -40,26 +38,5 @@ describe('the syllable dictionary in public/api/syllables.json', () => {
     );
 
     expect(problems).toEqual([]);
-  });
-
-  // words.hk's set covers every common chart syllable (all shown !== null);
-  // only these rare (shown: null) ones have no clip. A new missing one fails
-  // here so that we notice a missing or misnamed file.
-  it('should have a recorded clip for every chart syllable, except a known few', () => {
-    const missing = Object.keys(syllables)
-      .filter(
-        (syllable) =>
-          isChartSyllable(syllable) &&
-          !fs.existsSync(
-            path.join(process.cwd(), 'public', getSyllableAudioUrl(syllable)),
-          ),
-      )
-      .sort();
-
-    expect(missing).toEqual([
-      ...['bon2', 'gak1', 'gut4', 'gwak6', 'gwei1', 'gwi1', 'gwit1'],
-      ...['hm1', 'hng1', 'hng6', 'jaau1', 'kwang1', 'lu3', 'nak1'],
-      ...['nak6', 'neng2', 'noek6', 'poi2', 'teot1', 'wak6'],
-    ]);
   });
 });

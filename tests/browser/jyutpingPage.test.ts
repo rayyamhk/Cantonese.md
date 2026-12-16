@@ -743,32 +743,30 @@ test.describe('jyutping practice', () => {
     ).toBeLessThan(1);
   });
 
-  test('should read the phrase aloud from /assets/jyutping, loading nothing until asked', async ({
+  test('should read the phrase aloud from cdn.cantonese.md, loading nothing until asked', async ({
     page,
   }) => {
-    const fetched = new Map<string, number>();
-    page.on('response', (response) => {
-      const { pathname } = new URL(response.url());
-      if (pathname.startsWith('/assets/jyutping/')) {
-        fetched.set(pathname, response.status());
-      }
+    // Answered here, so that no test reaches cdn.cantonese.md
+    const fetched = new Set<string>();
+    await page.route('https://cdn.cantonese.md/jyutping/**', (route) => {
+      fetched.add(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 404 });
     });
     await open(page, practicePath);
     await expect(getField(page)).toBeVisible();
     const reading = readings.get(await getPhrase(page))!.split(' ');
-    expect([...fetched.keys()]).toEqual([]);
+    expect([...fetched]).toEqual([]);
 
     await page.getByRole('button', { name: '聽讀音' }).click();
 
     // Every clip of the phrase at once, so that each is ready in its turn
     await expect
-      .poll(() => [...fetched.keys()].sort())
+      .poll(() => [...fetched].sort())
       .toEqual(
         [...new Set(reading)]
-          .map((syllable) => `/assets/jyutping/${syllable}.mp3`)
+          .map((syllable) => `/jyutping/${syllable}.mp3`)
           .sort(),
       );
-    expect([...fetched.values()].every((status) => status === 200)).toBe(true);
   });
 
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
@@ -1084,35 +1082,32 @@ test.describe('jyutping practice', () => {
   test('should play a syllable from 粵拼對照表 on click, loading nothing until asked', async ({
     page,
   }) => {
-    const fetched = new Map<string, number>();
-    page.on('response', (response) => {
-      const { pathname } = new URL(response.url());
-      if (pathname.startsWith('/assets/jyutping/')) {
-        fetched.set(pathname, response.status());
-      }
+    // Answered here, so that no test reaches cdn.cantonese.md
+    const fetched = new Set<string>();
+    await page.route('https://cdn.cantonese.md/jyutping/**', (route) => {
+      fetched.add(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 404 });
     });
     await open(page, practicePath);
     const reference = getReference(page);
     await expect(
       reference.getByRole('list', { name: '六個聲調' }),
     ).toBeVisible();
-    expect([...fetched.keys()]).toEqual([]);
+    expect([...fetched]).toEqual([]);
 
     await reference.getByRole('button', { name: '聽「街」gaai1 讀音' }).click();
 
-    await expect
-      .poll(() => fetched.get('/assets/jyutping/gaai1.mp3'))
-      .toBe(200);
+    await expect.poll(() => fetched.has('/jyutping/gaai1.mp3')).toBe(true);
 
     await reference.getByRole('button', { name: '聽聲調' }).click();
 
     await expect
       .poll(() =>
         ['si1', 'si2', 'si3', 'si4', 'si5', 'si6'].map((syllable) =>
-          fetched.get(`/assets/jyutping/${syllable}.mp3`),
+          fetched.has(`/jyutping/${syllable}.mp3`),
         ),
       )
-      .toEqual([200, 200, 200, 200, 200, 200]);
+      .toEqual([true, true, true, true, true, true]);
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {

@@ -1124,7 +1124,9 @@ describe('JyutpingPractice read aloud', () => {
     await waitFor(() => expect(audio.getPlayed()).toEqual(reading.slice(0, 2)));
     audio.end();
     await waitFor(() => expect(audio.getPlayed()).toEqual(reading));
-    expect(audio.getAddresses()[0]).toBe(`/assets/jyutping/${reading[0]}.mp3`);
+    expect(audio.getAddresses()[0]).toBe(
+      `https://cdn.cantonese.md/jyutping/${reading[0]}.mp3`,
+    );
   });
 
   it('should read the reading, not what is typed, once answered', async () => {

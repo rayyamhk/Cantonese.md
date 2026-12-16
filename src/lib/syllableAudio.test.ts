@@ -22,8 +22,10 @@ afterEach(() => {
 const pause = () => vi.advanceTimersByTime(100);
 
 describe('getSyllableAudioUrl', () => {
-  it('should be the clip filed under the syllable in public/assets/jyutping', () => {
-    expect(getSyllableAudioUrl('hong4')).toBe('/assets/jyutping/hong4.mp3');
+  it('should be the clip filed under the syllable on cdn.cantonese.md', () => {
+    expect(getSyllableAudioUrl('hong4')).toBe(
+      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+    );
   });
 });
 
