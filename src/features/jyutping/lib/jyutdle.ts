@@ -3,30 +3,13 @@
 // only — no React, no DOM, no storage.
 
 import type { JyutdleTarget } from './jyutdleSchedule';
+import { type ToneGroup, TONES } from './syllableParts';
 import type { ShownCharacters, SyllableDictionary } from './syllables';
 
 export const JYUTDLE_MAX_GUESSES = 6;
 
 // The four English letters that never appear in LSHK Jyutping
 export const UNUSED_LETTERS = new Set(['q', 'r', 'v', 'x']);
-
-export type ToneGroup = 'yin' | 'yang';
-
-export type ToneAnchor = {
-  tone: string;
-  character: string;
-  group: ToneGroup;
-};
-
-// Classic 詩史試時市事 pitch anchors: 陰調 1–3, 陽調 4–6
-export const TONE_ANCHORS: readonly ToneAnchor[] = [
-  { tone: '1', character: '詩', group: 'yin' },
-  { tone: '2', character: '史', group: 'yin' },
-  { tone: '3', character: '試', group: 'yin' },
-  { tone: '4', character: '時', group: 'yang' },
-  { tone: '5', character: '市', group: 'yang' },
-  { tone: '6', character: '事', group: 'yang' },
-];
 
 export const TONE_GROUP_LABELS: Record<ToneGroup, string> = {
   yin: '陰',
@@ -128,7 +111,7 @@ export const buildJyutdleDictionary = (
 };
 
 export const getToneGroup = (tone: string): ToneGroup =>
-  tone === '1' || tone === '2' || tone === '3' ? 'yin' : 'yang';
+  TONES.find((example) => String(example.tone) === tone)?.group ?? 'yang';
 
 // Evaluates a same-length guess against the target:
 // - Letter slots (0..N-2): green/yellow/gray with duplicate counts
@@ -268,9 +251,14 @@ const STATUS_PRIORITY: Record<TileStatus, number> = {
   correct: 3,
 };
 
+const tonesOf = (group: ToneGroup) =>
+  TONES.filter((example) => example.group === group).map(({ tone }) =>
+    String(tone),
+  );
+
 const TONES_BY_GROUP: Record<ToneGroup, readonly string[]> = {
-  yin: ['1', '2', '3'],
-  yang: ['4', '5', '6'],
+  yin: tonesOf('yin'),
+  yang: tonesOf('yang'),
 };
 
 const oppositeToneGroup = (group: ToneGroup): ToneGroup =>

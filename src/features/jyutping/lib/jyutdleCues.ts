@@ -3,12 +3,13 @@
 //    falling back to accepted characters when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
-import type {
-  JyutdleDictionary,
-  JyutdleGuess,
-  TileStatus,
-  ToneGroup,
-} from './jyutdle';
+import type { JyutdleDictionary, JyutdleGuess, TileStatus } from './jyutdle';
+import {
+  INITIALS,
+  NUCLEI,
+  SYLLABIC_NASALS,
+  type ToneGroup,
+} from './syllableParts';
 import { getShownCharacter, type ShownCharacters } from './syllables';
 
 export type PreviewToneOption = {
@@ -76,8 +77,18 @@ export const getLivePreview = (
 export type DigraphSpan = [start: number, end: number];
 export type DigraphPosition = 'start' | 'end';
 
-const INITIAL_DIGRAPHS = ['gw', 'kw', 'ng'];
-const FINAL_DIGRAPHS = ['aa', 'oe', 'eo', 'yu', 'ng'];
+const isDigraph = (piece: string) => piece.length === 2;
+
+// The two-letter initials, such as gw
+const INITIAL_DIGRAPHS: readonly string[] = INITIALS.filter(isDigraph);
+
+// The two-letter nuclei and codas of the finals, such as aa and ng
+const FINAL_DIGRAPHS = new Set(
+  [
+    ...NUCLEI.flatMap(({ nucleus, codas }) => [nucleus, ...codas]),
+    ...SYLLABIC_NASALS,
+  ].filter(isDigraph),
+);
 
 // Finds non-overlapping 2-letter Jyutping digraph spans in a letter string
 // (without the tone digit), keeping adjacent digraphs (such as aa + ng in
@@ -94,7 +105,7 @@ export const getDigraphSpans = (letters: string): DigraphSpan[] => {
 
   while (index < lower.length - 1) {
     const pair = lower.slice(index, index + 2);
-    if (FINAL_DIGRAPHS.includes(pair)) {
+    if (FINAL_DIGRAPHS.has(pair)) {
       spans.push([index, index + 1]);
       index += 2;
     } else {
