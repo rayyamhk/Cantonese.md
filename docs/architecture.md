@@ -63,6 +63,8 @@ Three files in `public/api/` are checked in. A person updates each with a script
 - **`ladder-schedule.json`** has the ladder of each day.
 - **`jyutdle-schedule.json`** has the daily target of Jyutdle (`pnpm update:jyutdles`).
 
+One more checked-in list sits beside the code that uses it: **`src/lib/recordedSyllables.json`**, the recorded syllables that 聽讀音 can say. `pnpm update:recordings` writes it from the clips in `public/assets/jyutping/`, which Git ignores, as they are hosted at cdn.cantonese.md.
+
 ## Where Things Are Decided
 
 Each of these is the only place that decides its concern, so a change there changes it everywhere. Paths start from `src/`.

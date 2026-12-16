@@ -38,7 +38,8 @@
     "gen:content": "tsx ./src/scripts/generate-content.ts",
     "update:ladders": "tsx ./src/scripts/update-ladders.ts",
     "update:jyutdles": "tsx ./src/scripts/update-jyutdles.ts",
-    "update:readings": "tsx ./src/scripts/update-readings.ts"
+    "update:readings": "tsx ./src/scripts/update-readings.ts",
+    "update:recordings": "tsx ./src/scripts/update-recordings.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
