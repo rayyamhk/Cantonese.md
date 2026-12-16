@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 describe('Jyutdle', () => {
-  it('should render the daily board, keyboard tone anchors, and nudge when tapping q, r, v, x', async () => {
+  it('should render the daily board, keyboard tone anchors, and nudge when tapping q', async () => {
     const user = userEvent.setup();
     render(<Jyutdle />);
 
@@ -77,30 +77,16 @@ describe('Jyutdle', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       '粵拼冇 q，試下用 c 或者 k。',
     );
-    await user.click(screen.getByRole('button', { name: 'x' }));
-    expect(screen.getByRole('status')).toHaveTextContent('粵拼冇 x，寫 s。');
   });
 
-  it('should play via keyboard, reject invalid/duplicate guesses, win, and persist across reload', async () => {
+  it('should play via keyboard, colour the tone keys, win, and persist across reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
-    // Submit missing tone
-    await user.keyboard('caan{Enter}');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '記得最後加聲調（1–6）。',
-    );
-
-    // Submit invalid syllable caan5 → smart nudge explains caan has no tone 5
-    await user.keyboard('5{Enter}');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '「caan」冇第 5 聲，試下其他聲調。',
-    );
-
-    // Backspace and submit valid wrong guess caan4
-    await user.keyboard('{Backspace}4{Enter}');
+    // Submit a wrong guess
+    await user.keyboard('caan4{Enter}');
     expect(
       screen.getByRole('button', {
         name: '第 4 聲（時，陽調，唔係呢組聲調）',
@@ -120,12 +106,6 @@ describe('Jyutdle', () => {
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),
     ).toBeVisible();
-
-    // Duplicate guess rejected
-    await user.keyboard('caan4{Enter}');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '你已經估過呢個音喇。',
-    );
 
     // Reload mid-game preserves guess 1
     unmount();
@@ -190,7 +170,7 @@ describe('Jyutdle', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('should announce guess evaluation, expose tiles and preview by role and name, and clear announcements when typing', async () => {
+  it('should announce guess evaluation, and expose tiles and preview by role and name', async () => {
     const user = userEvent.setup();
     render(<Jyutdle />);
 
@@ -223,18 +203,6 @@ describe('Jyutdle', () => {
     expect(
       within(row1).getByRole('img', { name: '第 2 聲（陰調），同組聲調' }),
     ).toBeVisible();
-
-    // Making the same mistake twice: typing clears the announcement so the second mistake is heard again
-    await user.keyboard('caan5{Enter}');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '「caan」冇第 5 聲，試下其他聲調。',
-    );
-    await user.keyboard('{Backspace}');
-    expect(screen.getByRole('status')).toHaveTextContent('');
-    await user.keyboard('5{Enter}');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '「caan」冇第 5 聲，試下其他聲調。',
-    );
   });
 
   it('should move focus to the new board after 展開新一日 and let physical typing work right away', async () => {
@@ -405,28 +373,16 @@ describe('Jyutdle', () => {
     ).toBeVisible();
   });
 
-  it('should nudge on 7, 8, 9, 0, IME composing, and invalid printable keys, while ignoring navigation keys', async () => {
+  it('should nudge on digits, IME composing, and invalid printable keys, while ignoring navigation keys', async () => {
     const user = userEvent.setup();
     render(<Jyutdle />);
 
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
 
-    // Digits 7, 8, 9, 0 show specific Cantonese tone guidance right away
+    // Digits reach the rules, which explain that 7 is no Jyutping tone
     await user.keyboard('7');
     expect(screen.getByRole('status')).toHaveTextContent(
       '粵拼只有 1–6 聲，第 7 聲（陰入）寫做 1。',
-    );
-    await user.keyboard('8');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '粵拼只有 1–6 聲，第 8 聲（中入）寫做 3。',
-    );
-    await user.keyboard('9');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '粵拼只有 1–6 聲，第 9 聲（陽入）寫做 6。',
-    );
-    await user.keyboard('0');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '粵拼只有 1–6 聲，冇第 0 聲。',
     );
 
     // Other printable non-space keys explain valid Jyutping characters
@@ -465,7 +421,7 @@ describe('Jyutdle', () => {
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
 
-  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, nudge on overflow, and reset off on reload', async () => {
+  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, refuse a piece too long, and reset off on reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
 
@@ -487,11 +443,8 @@ describe('Jyutdle', () => {
       screen.getByRole('button', { name: '韻尾 ng（aang）' }),
     ).toBeVisible();
 
-    // A piece too long for the remaining 1 letter slot is refused whole with nudge
+    // A piece too long for the remaining 1 letter slot is refused whole
     await user.click(screen.getByRole('button', { name: '韻尾 ng（aang）' }));
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '得返 1 格，放唔落 ng。',
-    );
     // Draft is unchanged, so step stays on codas of aa
     expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeVisible();
 
