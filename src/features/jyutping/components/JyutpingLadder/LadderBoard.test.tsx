@@ -13,7 +13,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
-import { mockAudio } from '@/testing/mocks/audio';
+import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
@@ -469,7 +469,7 @@ describe('LadderBoard', () => {
     });
 
     it('should play start, step, and target syllables without triggering go-back', async () => {
-      const audio = mockAudio();
+      const voice = mockVoice();
       render(<JyutpingLadder />);
       await screen.findByRole('textbox');
       await add('交');
@@ -484,7 +484,7 @@ describe('LadderBoard', () => {
         screen.getByRole('button', { name: '聽「狗」gau2 讀音' }),
       );
 
-      expect(audio.getPlayed()).toEqual(['maau1', 'gaau1', 'gau2']);
+      expect(voice.getSaid()).toEqual(['maau1', 'gaau1', 'gau2']);
       // Pressing the start rung's audio button did not undo 交
       expect(getRows()).toHaveLength(4);
     });

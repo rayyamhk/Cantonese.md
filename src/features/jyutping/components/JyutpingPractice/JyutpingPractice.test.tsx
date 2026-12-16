@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { addresses, dataAddresses } from '@/lib/addresses';
-import { mockAudio } from '@/testing/mocks/audio';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
+import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 import { storageKeys } from './storageKeys';
@@ -1113,35 +1113,32 @@ describe('JyutpingPractice read aloud', () => {
   });
 
   it('should read the phrase aloud, a syllable at a time, while asking', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     const reading = readings.get(await findPhrase())!.split(' ');
 
     await user.click(getListen());
-    expect(audio.getPlayed()).toEqual([reading[0]]);
+    expect(voice.getSaid()).toEqual([reading[0]]);
 
-    audio.end();
-    await waitFor(() => expect(audio.getPlayed()).toEqual(reading.slice(0, 2)));
-    audio.end();
-    await waitFor(() => expect(audio.getPlayed()).toEqual(reading));
-    expect(audio.getAddresses()[0]).toBe(
-      `https://cdn.cantonese.md/jyutping/${reading[0]}.mp3`,
-    );
+    voice.end();
+    await waitFor(() => expect(voice.getSaid()).toEqual(reading.slice(0, 2)));
+    voice.end();
+    await waitFor(() => expect(voice.getSaid()).toEqual(reading));
   });
 
   it('should read the reading, not what is typed, once answered', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     const { reading } = await answer(false);
 
     await user.click(getListen());
 
     expect(getListen()).toBeEnabled();
-    expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);
+    expect(voice.getSaid()).toEqual([reading.split(' ')[0]]);
   });
 
   it('should keep 聽讀音 enabled when explanations replace the action row', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     const phrase = await findPhrase();
     const reading = readings.get(phrase)!;
@@ -1159,24 +1156,24 @@ describe('JyutpingPractice read aloud', () => {
     expect(listen).toBeEnabled();
 
     await user.click(listen);
-    expect(audio.getPlayed()).toEqual([reading.split(' ')[0]]);
+    expect(voice.getSaid()).toEqual([reading.split(' ')[0]]);
   });
 
   it('should start again from the first character when pressed again', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     const [first, second] = readings.get(await findPhrase())!.split(' ');
     await user.click(getListen());
-    audio.end();
-    await waitFor(() => expect(audio.getPlayed()).toEqual([first, second]));
+    voice.end();
+    await waitFor(() => expect(voice.getSaid()).toEqual([first, second]));
 
     await user.click(getListen());
 
-    expect(audio.getPlayed()).toEqual([first, second, first]);
+    expect(voice.getSaid()).toEqual([first, second, first]);
   });
 
   it('should cost nothing: a right answer after listening still scores', async () => {
-    mockAudio();
+    mockVoice();
     render(<JyutpingPractice />);
     await findPhrase();
     await user.click(getListen());
@@ -1187,27 +1184,27 @@ describe('JyutpingPractice read aloud', () => {
   });
 
   it('should keep reading once submitted, and stop once moving on', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
-    await findPhrase();
+    const [first] = readings.get(await findPhrase())!.split(' ');
     await user.click(getListen());
 
     await answer(true);
-    expect(audio.pause).not.toHaveBeenCalled();
+    expect(voice.getCutShort()).toEqual([]);
 
     await user.click(screen.getByRole('button', { name: '下一題' }));
-    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(voice.getCutShort()).toEqual([first]);
   });
 
   it('should stop once the game is left', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     const { unmount } = render(<JyutpingPractice />);
-    await findPhrase();
+    const [first] = readings.get(await findPhrase())!.split(' ');
     await user.click(getListen());
 
     unmount();
 
-    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(voice.getCutShort()).toEqual([first]);
   });
 
   it('should not be on the board once the round is over', async () => {
@@ -1227,11 +1224,11 @@ describe('JyutpingPractice read aloud', () => {
   });
 
   it('should load nothing until pressed', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     await answer(true);
 
-    expect(audio.getPlayed()).toEqual([]);
-    expect(document.querySelector('audio')).not.toBeInTheDocument();
+    expect(voice.getSaid()).toEqual([]);
+    expect(voice.getPrepared()).toEqual([]);
   });
 });

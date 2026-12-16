@@ -1,6 +1,6 @@
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { stopSyllableAudio } from '@/lib/syllableAudio';
+import { mockVoice } from '@/testing/mocks/voice';
 import '@testing-library/jest-dom/vitest';
 
 // Stub browser APIs not available in jsdom
@@ -12,10 +12,12 @@ if (typeof window !== 'undefined') {
   } as unknown as typeof ResizeObserver;
   HTMLElement.prototype.scrollIntoView = vi.fn();
   HTMLElement.prototype.scrollTo = vi.fn();
-  // Plays nothing, and a test that listens mocks it (see mocks/audio.ts)
-  HTMLMediaElement.prototype.play = () => Promise.resolve();
-  HTMLMediaElement.prototype.pause = () => {};
 }
+
+// Audio is said by a voice in memory, and a test that listens mocks its own
+beforeEach(() => {
+  mockVoice();
+});
 
 // Tests answer their own requests, so that a mistake can never reach the live site
 const realFetch = globalThis.fetch;
@@ -29,6 +31,5 @@ globalThis.fetch = (input, init) => {
 };
 
 afterEach(() => {
-  stopSyllableAudio();
   cleanup();
 });

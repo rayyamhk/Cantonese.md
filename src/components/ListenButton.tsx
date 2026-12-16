@@ -5,18 +5,14 @@ import {
   IconVolumeOff,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
-import {
-  isRecorded,
-  useSyllableAudio,
-  type PlaybackMode,
-} from '@/lib/syllableAudio';
+import { isRecorded, useSyllableAudio, type Pace } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
 type ListenButtonProps = ComponentProps<typeof Button> & {
   syllables: string[];
   // character: 100ms pause between syllables, clicking again restarts
   // sentence: faster continuous flow, clicking while playing pauses
-  mode?: PlaybackMode;
+  mode?: Pace;
 };
 
 // Why there is nothing to play, when there are syllables but none recorded
@@ -39,9 +35,9 @@ export const ListenButton = ({
   onClick,
   ...props
 }: ListenButtonProps) => {
-  const { play, stop, playing } = useSyllableAudio();
-  const isPlaying = playing !== null;
-  const isSentence = mode === 'sentence';
+  const { play, stop, isPlaying } = useSyllableAudio();
+  const isPlayingNow = isPlaying();
+  const stops = mode === 'sentence';
   const syllablesKey = syllables.join(' ');
   const missingHint = getMissingHint(syllables);
 
@@ -51,20 +47,20 @@ export const ListenButton = ({
   return (
     <Button
       type="button"
-      data-playing={isPlaying ? '' : undefined}
-      aria-pressed={isSentence ? isPlaying : undefined}
+      data-playing={isPlayingNow ? '' : undefined}
+      aria-pressed={stops ? isPlayingNow : undefined}
       disabled={disabled || syllables.length === 0 || missingHint !== undefined}
       title={missingHint}
       onClick={(event) => {
-        if (isSentence && isPlaying) {
+        if (stops && isPlayingNow) {
           stop();
         } else {
-          play(syllables, 'listen', mode);
+          play(syllables, { pace: mode });
         }
         onClick?.(event);
       }}
       className={cn(
-        isPlaying &&
+        isPlayingNow &&
           'text-primary bg-primary/10 hover:bg-primary/15 hover:text-primary',
         className,
       )}
@@ -72,14 +68,14 @@ export const ListenButton = ({
     >
       {missingHint ? (
         <IconVolumeOff />
-      ) : isSentence && isPlaying ? (
+      ) : stops && isPlayingNow ? (
         <IconPlayerPause />
       ) : (
         <IconVolume />
       )}
       {children && missingHint
         ? '未有錄音'
-        : isSentence && isPlaying && children
+        : stops && isPlayingNow && children
           ? '暫停'
           : children}
     </Button>

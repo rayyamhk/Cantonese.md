@@ -4,9 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { FINAL_ROWS, INITIALS } from '@/features/jyutping/lib/jyutpingChart';
 import { splitSyllable, TONES } from '@/features/jyutping/lib/syllableParts';
-import { createPhrasePlayer } from '@/lib/syllableAudio';
-import { mockAudio } from '@/testing/mocks/audio';
-import { act, fireEvent, render, screen, within } from '@/testing/test-utils';
+import { useSyllableAudio } from '@/lib/syllableAudio';
+import { mockVoice } from '@/testing/mocks/voice';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@/testing/test-utils';
 import { JyutpingReference } from './JyutpingReference';
 
 const finals = FINAL_ROWS.flatMap(({ finals }) => finals);
@@ -106,11 +113,11 @@ describe('JyutpingReference', () => {
   });
 
   it('should play any tone, initial, or final tile and highlight only the active tile', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     const user = userEvent.setup();
     render(<JyutpingReference />);
 
-    expect(audio.getPlayed()).toEqual([]);
+    expect(voice.getSaid()).toEqual([]);
 
     const toneOne = screen.getByRole('button', {
       name: '聽「詩」第 1 聲 si1 讀音',
@@ -120,34 +127,35 @@ describe('JyutpingReference', () => {
 
     // Tone 1 and final i share si1, so only the clicked tile highlights
     await user.click(toneOne);
-    expect(audio.getPlayed()).toEqual(['si1']);
+    expect(voice.getSaid()).toEqual(['si1']);
     expect(toneOne).toHaveAttribute('data-playing', '');
     expect(finalI).not.toHaveAttribute('data-playing');
 
     // Clicking another tile stops the first and moves the highlight
     await user.click(initialB);
-    expect(audio.pause).toHaveBeenCalledOnce();
-    expect(audio.getPlayed()).toEqual(['si1', 'baa1']);
+    expect(voice.getCutShort()).toEqual(['si1']);
+    expect(voice.getSaid()).toEqual(['si1', 'baa1']);
     expect(toneOne).not.toHaveAttribute('data-playing');
     expect(initialB).toHaveAttribute('data-playing', '');
 
     // Highlight clears once the clip ends
-    act(() => audio.end());
+    act(() => voice.end());
     expect(initialB).not.toHaveAttribute('data-playing');
 
     // Clicking a final tile plays its example
     await user.click(finalI);
-    expect(audio.getPlayed()).toEqual(['si1', 'baa1', 'si1']);
+    expect(voice.getSaid()).toEqual(['si1', 'baa1', 'si1']);
     expect(finalI).toHaveAttribute('data-playing', '');
 
     // Audio started elsewhere on the page interrupts and clears the highlight
-    act(() => createPhrasePlayer().play(['hong4']));
+    const elsewhere = renderHook(() => useSyllableAudio());
+    act(() => elsewhere.result.current.play(['hong4']));
     expect(finalI).not.toHaveAttribute('data-playing');
   });
 
   it('should play all six tones in order with 聽聲調, lighting each tone tile in turn', () => {
     vi.useFakeTimers();
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingReference />);
 
     const playAll = screen.getByRole('button', { name: '聽聲調' });
@@ -160,7 +168,7 @@ describe('JyutpingReference', () => {
     fireEvent.click(playAll);
 
     for (let index = 0; index < TONES.length; index++) {
-      expect(audio.getPlayed()).toEqual(
+      expect(voice.getSaid()).toEqual(
         TONES.slice(0, index + 1).map(({ syllable }) => syllable),
       );
       toneButtons.forEach((button, buttonIndex) => {
@@ -172,7 +180,7 @@ describe('JyutpingReference', () => {
       });
 
       act(() => {
-        audio.end();
+        voice.end();
         if (index + 1 < TONES.length) {
           vi.advanceTimersByTime(100);
         }
@@ -186,7 +194,7 @@ describe('JyutpingReference', () => {
 
   it('should restart 聽聲調 from tone 1 when pressed again, and stop when interrupted', () => {
     vi.useFakeTimers();
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingReference />);
 
     const playAll = screen.getByRole('button', { name: '聽聲調' });
@@ -200,14 +208,14 @@ describe('JyutpingReference', () => {
 
     fireEvent.click(playAll);
     act(() => {
-      audio.end();
+      voice.end();
       vi.advanceTimersByTime(100);
     });
     expect(toneTwo).toHaveAttribute('data-playing', '');
 
     // Pressing 聽聲調 again restarts from tone 1
     fireEvent.click(playAll);
-    expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1']);
+    expect(voice.getSaid()).toEqual(['si1', 'si2', 'si1']);
     expect(toneOne).toHaveAttribute('data-playing', '');
     expect(toneTwo).not.toHaveAttribute('data-playing');
 
@@ -215,12 +223,12 @@ describe('JyutpingReference', () => {
     fireEvent.click(initialB);
     expect(toneOne).not.toHaveAttribute('data-playing');
     expect(initialB).toHaveAttribute('data-playing', '');
-    expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1', 'baa1']);
+    expect(voice.getSaid()).toEqual(['si1', 'si2', 'si1', 'baa1']);
   });
 
-  it('should stop 聽聲調 quietly and clear the highlight when a clip fails', async () => {
+  it('should stop 聽聲調 quietly and clear the highlight when a clip fails', () => {
     vi.useFakeTimers();
-    mockAudio({ fails: true });
+    const voice = mockVoice();
     render(<JyutpingReference />);
 
     const toneOne = screen.getByRole('button', {
@@ -228,11 +236,12 @@ describe('JyutpingReference', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: '聽聲調' }));
-    await act(async () => {
-      await vi.runAllTimersAsync();
-    });
+    expect(toneOne).toHaveAttribute('data-playing', '');
+    act(() => voice.fail());
+    act(() => vi.runAllTimers());
 
     expect(toneOne).not.toHaveAttribute('data-playing');
+    expect(voice.getSaid()).toEqual(['si1']);
   });
 
   // A typo in the table would teach a wrong spelling

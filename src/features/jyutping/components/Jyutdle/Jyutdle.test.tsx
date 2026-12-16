@@ -4,7 +4,7 @@ import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
-import { mockAudio } from '@/testing/mocks/audio';
+import { mockVoice } from '@/testing/mocks/voice';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
 import { Jyutdle } from './Jyutdle';
 
@@ -549,7 +549,7 @@ describe('Jyutdle', () => {
   });
 
   it('should show the guess character on the left and a playable audio button on the right of each submitted row', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     const user = userEvent.setup();
     render(<Jyutdle />);
 
@@ -571,6 +571,6 @@ describe('Jyutdle', () => {
     );
 
     await user.click(listen);
-    expect(audio.getPlayed()).toEqual(['saan1']);
+    expect(voice.getSaid()).toEqual(['saan1']);
   });
 });

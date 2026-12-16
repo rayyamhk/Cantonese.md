@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { lessons, teachingOf } from '@/features/jyutping/lib/warmUp';
-import { mockAudio } from '@/testing/mocks/audio';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
+import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 import { storageKeys } from './storageKeys';
@@ -198,17 +198,17 @@ describe('the warm-up of JyutpingPractice', () => {
   });
 
   it('should read the surname aloud while asking and after answering', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     render(<JyutpingPractice />);
     await user.click(getButton('熱身'));
     const syllable = syllables.get(getPhrase())!;
 
     await user.click(getButton('聽讀音'));
-    expect(audio.getPlayed()).toEqual([syllable]);
+    expect(voice.getSaid()).toEqual([syllable]);
 
     await user.click(screen.getByRole('textbox'));
     await answer(false);
     await user.click(getButton('聽讀音'));
-    expect(audio.getPlayed()).toEqual([syllable, syllable]);
+    expect(voice.getSaid()).toEqual([syllable, syllable]);
   });
 });

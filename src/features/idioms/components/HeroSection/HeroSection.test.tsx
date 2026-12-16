@@ -1,8 +1,8 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
-import { mockAudio } from '@/testing/mocks/audio';
 import { createTestIdiom } from '@/testing/mocks/idioms';
+import { mockVoice } from '@/testing/mocks/voice';
 import { act, render, screen } from '@/testing/test-utils';
 import { HeroSection } from './HeroSection';
 
@@ -74,7 +74,7 @@ it('should show the days on which the entry was added and last updated', () => {
 });
 
 it('should play the whole idiom reading in sentence mode and toggle to pause', async () => {
-  const audio = mockAudio();
+  const voice = mockVoice();
   onTestFinished(() => void vi.restoreAllMocks());
   const user = userEvent.setup();
   renderHero({
@@ -85,8 +85,8 @@ it('should play the whole idiom reading in sentence mode and toggle to pause', a
   });
 
   await user.click(screen.getByRole('button', { name: '聽讀音' }));
-  expect(audio.getPlayed()).toEqual(['aa3']);
-  expect(audio.getPlaybackRates()).toEqual([1.25]);
+  expect(voice.getSaid()).toEqual(['aa3']);
+  expect(voice.getRates()).toEqual([1.25]);
   expect(screen.getByRole('button', { name: '暫停' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -97,10 +97,10 @@ it('should play the whole idiom reading in sentence mode and toggle to pause', a
     ['aa3', 'mau6', 'zing2'],
     ['aa3', 'mau6', 'zing2', 'beng2'],
   ]) {
-    act(() => audio.end());
-    expect(audio.getPlayed()).toEqual(expected);
+    act(() => voice.end());
+    expect(voice.getSaid()).toEqual(expected);
   }
-  act(() => audio.end());
+  act(() => voice.end());
   expect(screen.getByRole('button', { name: '聽讀音' })).toHaveAttribute(
     'aria-pressed',
     'false',
@@ -109,6 +109,6 @@ it('should play the whole idiom reading in sentence mode and toggle to pause', a
   // Clicking while playing pauses
   await user.click(screen.getByRole('button', { name: '聽讀音' }));
   await user.click(screen.getByRole('button', { name: '暫停' }));
-  expect(audio.pause).toHaveBeenCalledOnce();
+  expect(voice.getCutShort()).toEqual(['aa3']);
   expect(screen.getByRole('button', { name: '聽讀音' })).toBeInTheDocument();
 });

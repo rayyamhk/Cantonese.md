@@ -12,7 +12,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
-import { mockAudio } from '@/testing/mocks/audio';
+import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
@@ -181,7 +181,7 @@ describe('LadderEnd', () => {
     });
 
     it('should keep rung audio buttons on the finished board and play the shortest route when shown', async () => {
-      const audio = mockAudio();
+      const voice = mockVoice();
       render(<JyutpingLadder />);
       await screen.findByRole('textbox');
       await add('交');
@@ -192,7 +192,7 @@ describe('LadderEnd', () => {
       );
       await user.click(screen.getByRole('button', { name: '聽最短路線讀音' }));
 
-      expect(audio.getPlayed()).toEqual(['maau1', 'gaau1']);
+      expect(voice.getSaid()).toEqual(['maau1', 'gaau1']);
     });
   });
 });

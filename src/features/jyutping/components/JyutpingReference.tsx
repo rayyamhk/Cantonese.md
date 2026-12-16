@@ -13,8 +13,9 @@ import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
 const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
-const ALL_TONES_KEY = 'all-tones';
 const TONE_SYLLABLES = TONES.map(({ syllable }) => syllable);
+// Each tone's tile, so that 聽聲調 lights each in turn
+const TONE_TILES = TONES.map(({ tone }) => `tone-${tone}`);
 
 // What names each box of the reference
 const titleClassName = 'text-muted-foreground mb-3 text-left text-sm';
@@ -33,7 +34,7 @@ const playingTileClassName =
 // finals, in two columns as the finals have ten rows. Too narrow for both,
 // the three stack.
 export const JyutpingReference = () => {
-  const { play, playing } = useSyllableAudio();
+  const { play, isPlaying } = useSyllableAudio();
 
   return (
     <Section
@@ -56,7 +57,7 @@ export const JyutpingReference = () => {
               variant="ghost"
               size="sm"
               className="text-muted-foreground hover:text-foreground -my-1.5"
-              onClick={() => play(TONE_SYLLABLES, ALL_TONES_KEY)}
+              onClick={() => play(TONE_SYLLABLES, { ids: TONE_TILES })}
             >
               <IconVolume />
               聽聲調
@@ -67,28 +68,26 @@ export const JyutpingReference = () => {
             className="grid grid-cols-6 gap-1 sm:gap-2"
           >
             {TONES.map(({ tone, character, syllable }, index) => {
-              const tileKey = `tone-${tone}`;
-              const isPlaying =
-                playing?.key === tileKey ||
-                (playing?.key === ALL_TONES_KEY && playing.index === index);
+              const tile = TONE_TILES[index]!;
+              const isPlayingTile = isPlaying(tile);
               return (
                 <li key={tone}>
                   <Button
                     type="button"
                     variant="ghost"
                     aria-label={`聽「${character}」第 ${tone} 聲 ${syllable} 讀音`}
-                    data-playing={isPlaying ? '' : undefined}
-                    onClick={() => play([syllable], tileKey)}
+                    data-playing={isPlayingTile ? '' : undefined}
+                    onClick={() => play([syllable], { ids: [tile] })}
                     className={cn(
                       tileClassName,
                       'gap-0.5 py-2',
-                      isPlaying && playingTileClassName,
+                      isPlayingTile && playingTileClassName,
                     )}
                   >
                     <span
                       className={cn(
                         'text-muted-foreground text-xs font-medium',
-                        isPlaying && 'text-primary/80',
+                        isPlayingTile && 'text-primary/80',
                       )}
                     >
                       {tone}
@@ -99,7 +98,7 @@ export const JyutpingReference = () => {
                     <span
                       className={cn(
                         'text-muted-foreground text-xs whitespace-nowrap',
-                        isPlaying && 'text-primary/80',
+                        isPlayingTile && 'text-primary/80',
                       )}
                     >
                       {syllable}
@@ -123,14 +122,14 @@ export const JyutpingReference = () => {
             className="grid grid-cols-4 gap-2 lg:grid-cols-2"
           >
             {INITIALS.map(({ initial, example }) => {
-              const tileKey = `initial-${initial || 'none'}`;
+              const tile = `initial-${initial || 'none'}`;
               return (
                 <li key={initial || 'none'}>
                   <Part
                     name={initial || '冇'}
                     example={example}
-                    isPlaying={playing?.key === tileKey}
-                    onPlay={() => play([example.syllable], tileKey)}
+                    isPlaying={isPlaying(tile)}
+                    onPlay={() => play([example.syllable], { ids: [tile] })}
                   />
                 </li>
               );
@@ -167,14 +166,16 @@ export const JyutpingReference = () => {
                     className="flex flex-1 flex-wrap gap-1"
                   >
                     {finals.map(({ final, example }) => {
-                      const tileKey = `final-${final}`;
+                      const tile = `final-${final}`;
                       return (
                         <li key={final} className="w-16">
                           <Part
                             name={final}
                             example={example}
-                            isPlaying={playing?.key === tileKey}
-                            onPlay={() => play([example.syllable], tileKey)}
+                            isPlaying={isPlaying(tile)}
+                            onPlay={() =>
+                              play([example.syllable], { ids: [tile] })
+                            }
                           />
                         </li>
                       );

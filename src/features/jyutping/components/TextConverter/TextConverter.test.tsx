@@ -5,7 +5,7 @@ import {
   loadJyutpingConverter,
   type JyutpingConverter,
 } from '@/lib/jyutpingConverter';
-import { mockAudio } from '@/testing/mocks/audio';
+import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen } from '@/testing/test-utils';
 import { TextConverter } from './TextConverter';
 
@@ -146,7 +146,7 @@ describe('TextConverter', () => {
   });
 
   it('should play the converted syllables, and disable 聽讀音 when there are none', async () => {
-    const audio = mockAudio();
+    const voice = mockVoice();
     onTestFinished(() => void vi.restoreAllMocks());
     render(<TextConverter />);
 
@@ -164,11 +164,11 @@ describe('TextConverter', () => {
     const listen = screen.getByRole('button', { name: '聽讀音' });
     expect(listen).toBeEnabled();
     await user.click(listen);
-    expect(audio.getPlayed()).toEqual(['ngo5']);
-    expect(audio.getPlaybackRates()).toEqual([1.25]);
+    expect(voice.getSaid()).toEqual(['ngo5']);
+    expect(voice.getRates()).toEqual([1.25]);
 
     await user.click(screen.getByRole('button', { name: '暫停' }));
-    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(voice.getCutShort()).toEqual(['ngo5']);
     expect(screen.getByRole('button', { name: '聽讀音' })).toBeInTheDocument();
   });
 
