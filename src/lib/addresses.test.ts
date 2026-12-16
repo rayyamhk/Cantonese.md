@@ -3,7 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { addresses, githubAddresses, staticPageAddresses } from './addresses';
+import {
+  addresses,
+  audioAddresses,
+  githubAddresses,
+  staticPageAddresses,
+} from './addresses';
 
 describe('addresses', () => {
   it('should give the home page a single slash', () => {
@@ -68,6 +73,17 @@ describe('addresses', () => {
     expect(jsonLdId('faq')).toBe(
       'https://cantonese.md/#idioms:%E9%9B%9E%20%3F%23%25%2F:faq',
     );
+  });
+});
+
+describe('audioAddresses', () => {
+  it('should file the clip of each syllable in the clip directory', () => {
+    expect(audioAddresses.clip('hong4')).toBe(
+      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+    );
+    expect(
+      audioAddresses.clip('hong4').startsWith(audioAddresses.clipDirectory),
+    ).toBe(true);
   });
 });
 

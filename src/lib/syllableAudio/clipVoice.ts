@@ -1,14 +1,15 @@
+import { audioAddresses } from '@/lib/addresses';
 import type { Voice } from './syllablePlayer';
 
 // The sound of each Jyutping syllable: one clip for each, read by 林璃蝶 for
-// 粵典 words.hk and hosted at https://cdn.cantonese.md/jyutping/. A clip is
-// filed under its syllable, so it always says that syllable, unlike a voice
-// reading characters, which may guess.
+// 粵典 words.hk and hosted at audioAddresses. A clip is filed under its
+// syllable, so it always says that syllable, unlike a voice reading
+// characters, which may guess.
 
 // Where a syllable's clip is, in the order to try: the CDN, or in development
 // first the copy in public/assets/jyutping/, which Git ignores, if there is one
 export const getSyllableAudioAddresses = (syllable: string) => {
-  const cdn = `https://cdn.cantonese.md/jyutping/${syllable}.mp3`;
+  const cdn = audioAddresses.clip(syllable);
   return process.env.NODE_ENV === 'development'
     ? [`/assets/jyutping/${syllable}.mp3`, cdn]
     : [cdn];

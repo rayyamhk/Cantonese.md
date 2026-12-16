@@ -91,6 +91,15 @@ export const githubAddresses = {
   profilePicture: (login: string) => `https://github.com/${login}.png?size=32`,
 };
 
+// The recorded clips of syllables, hosted apart from the site. Each is filed
+// under its syllable, such as hong4.mp3.
+const AUDIO_ORIGIN = 'https://cdn.cantonese.md';
+
+export const audioAddresses = {
+  clipDirectory: `${AUDIO_ORIGIN}/jyutping/`,
+  clip: (syllable: string) => `${AUDIO_ORIGIN}/jyutping/${syllable}.mp3`,
+};
+
 // The pictures that link previews show, each a PNG of 1200 × 630
 export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
 

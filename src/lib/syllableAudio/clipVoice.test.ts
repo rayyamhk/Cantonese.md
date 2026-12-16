@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { audioAddresses } from '@/lib/addresses';
 import {
   type ClipElement,
   createClipVoice,
@@ -54,9 +55,9 @@ const setUp = ({ loads = true } = {}) => {
 };
 
 describe('getSyllableAudioAddresses', () => {
-  it('should be the clip filed under the syllable on cdn.cantonese.md', () => {
+  it('should be the clip filed under the syllable on the CDN', () => {
     expect(getSyllableAudioAddresses('hong4')).toEqual([
-      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+      audioAddresses.clip('hong4'),
     ]);
   });
 
@@ -65,7 +66,7 @@ describe('getSyllableAudioAddresses', () => {
 
     expect(getSyllableAudioAddresses('hong4')).toEqual([
       '/assets/jyutping/hong4.mp3',
-      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+      audioAddresses.clip('hong4'),
     ]);
   });
 });
@@ -84,12 +85,12 @@ describe('createClipVoice', () => {
       })),
     ).toEqual([
       {
-        src: 'https://cdn.cantonese.md/jyutping/ngan4.mp3',
+        src: audioAddresses.clip('ngan4'),
         preload: 'auto',
         playbackRate: 1.25,
       },
       {
-        src: 'https://cdn.cantonese.md/jyutping/hong4.mp3',
+        src: audioAddresses.clip('hong4'),
         preload: 'auto',
         playbackRate: 1.25,
       },
@@ -151,7 +152,7 @@ describe('createClipVoice', () => {
 
     expect(clips[0]!.played).toEqual([
       { address: '/assets/jyutping/hong4.mp3', rate: 1.25 },
-      { address: 'https://cdn.cantonese.md/jyutping/hong4.mp3', rate: 1.25 },
+      { address: audioAddresses.clip('hong4'), rate: 1.25 },
     ]);
     expect(onFail).not.toHaveBeenCalled();
     clips[0]!.end();
