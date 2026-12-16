@@ -31,8 +31,60 @@ const MODE_OPTIONS: Record<
   sentence: { pauseMs: 0, playbackRate: 1.25 },
 };
 
-export const getSyllableAudioUrl = (syllable: string) =>
-  `https://cdn.cantonese.md/jyutping/${syllable}.mp3`;
+// Where a syllable's clip is, in the order to try: the CDN, or in development
+// first the copy in public/assets/jyutping/, which Git ignores, if there is one
+export const getSyllableAudioAddresses = (syllable: string) => {
+  const cdn = `https://cdn.cantonese.md/jyutping/${syllable}.mp3`;
+  return process.env.NODE_ENV === 'development'
+    ? [`/assets/jyutping/${syllable}.mp3`, cdn]
+    : [cdn];
+};
+
+// The clip of one syllable, loading from its first address. One that does not
+// load moves on to the next address; once none is left, the clip has failed.
+const createClip = (syllable: string, playbackRate: number) => {
+  const [first = '', ...fallbacks] = getSyllableAudioAddresses(syllable);
+  const audio = new Audio(first);
+  audio.preload = 'auto';
+  audio.playbackRate = playbackRate;
+  // Set only while the clip is wanted: from its turn until the playback stops
+  let onFail: (() => void) | undefined;
+
+  const start = () => {
+    const address = audio.src;
+    // Fails when the clip cannot load, or is paused before it starts. A clip
+    // that has moved on to another address is not done yet.
+    audio.play().catch(() => {
+      if (audio.src === address) {
+        onFail?.();
+      }
+    });
+  };
+
+  audio.addEventListener('error', () => {
+    const next = fallbacks.shift();
+    if (next === undefined) {
+      onFail?.();
+      return;
+    }
+    audio.src = next;
+    audio.playbackRate = playbackRate;
+    if (onFail) {
+      start();
+    }
+  });
+
+  return {
+    audio,
+    play: (whenFailed: () => void) => {
+      onFail = whenFailed;
+      start();
+    },
+    release: () => {
+      onFail = undefined;
+    },
+  };
+};
 
 export type Playback = {
   key: string;
@@ -70,12 +122,7 @@ const startPlayback = (
 
   const { pauseMs, playbackRate } = MODE_OPTIONS[mode];
   // All of them start loading at once, so that each is ready in its turn
-  const clips = syllables.map((syllable) => {
-    const clip = new Audio(getSyllableAudioUrl(syllable));
-    clip.preload = 'auto';
-    clip.playbackRate = playbackRate;
-    return clip;
-  });
+  const clips = syllables.map((syllable) => createClip(syllable, playbackRate));
   let playing: HTMLAudioElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let isStopped = false;
@@ -87,6 +134,7 @@ const startPlayback = (
     isStopped = true;
     clearTimeout(timer);
     playing?.pause();
+    clips.forEach((clip) => clip.release());
     if (activePlayback === handle) {
       activePlayback = null;
     }
@@ -102,9 +150,9 @@ const startPlayback = (
       stop();
       return;
     }
-    playing = clip;
+    playing = clip.audio;
     onStep?.(index);
-    clip.addEventListener(
+    clip.audio.addEventListener(
       'ended',
       () => {
         playing = undefined;
@@ -120,9 +168,7 @@ const startPlayback = (
       },
       { once: true },
     );
-    clip.addEventListener('error', stop, { once: true });
-    // Fails when the clip cannot load, or is paused before it starts
-    clip.play().catch(stop);
+    clip.play(stop);
   };
 
   playFrom(0);

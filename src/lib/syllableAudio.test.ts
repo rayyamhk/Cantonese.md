@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { mockAudio } from '@/testing/mocks/audio';
 import {
   createPhrasePlayer,
-  getSyllableAudioUrl,
+  getSyllableAudioAddresses,
   isRecorded,
   stopSyllableAudio,
   useSyllableAudio,
@@ -17,16 +17,26 @@ afterEach(() => {
   stopSyllableAudio();
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 // Lets the pause between two syllables go by
 const pause = () => vi.advanceTimersByTime(100);
 
-describe('getSyllableAudioUrl', () => {
+describe('getSyllableAudioAddresses', () => {
   it('should be the clip filed under the syllable on cdn.cantonese.md', () => {
-    expect(getSyllableAudioUrl('hong4')).toBe(
+    expect(getSyllableAudioAddresses('hong4')).toEqual([
       'https://cdn.cantonese.md/jyutping/hong4.mp3',
-    );
+    ]);
+  });
+
+  it('should try the local copy first in development', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+
+    expect(getSyllableAudioAddresses('hong4')).toEqual([
+      '/assets/jyutping/hong4.mp3',
+      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+    ]);
   });
 });
 
@@ -146,6 +156,49 @@ describe('createPhrasePlayer', () => {
 
     expect(audio.getPlayed()).toEqual(['jat1']);
     expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('should play the clip on the CDN in development when the local one does not load', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const audio = mockAudio();
+    const onEnd = vi.fn();
+
+    createPhrasePlayer().play(['hong4'], { onEnd });
+    audio.fail();
+
+    expect(audio.getAddresses()).toEqual([
+      '/assets/jyutping/hong4.mp3',
+      'https://cdn.cantonese.md/jyutping/hong4.mp3',
+    ]);
+    expect(onEnd).not.toHaveBeenCalled();
+    audio.end();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('should stop quietly in development when neither clip loads', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const audio = mockAudio();
+    const onEnd = vi.fn();
+
+    createPhrasePlayer().play(['hong4', 'kong2'], { onEnd });
+    audio.fail();
+    audio.fail();
+    pause();
+
+    expect(audio.getPlayed()).toEqual(['hong4', 'hong4']);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('should not move to the CDN once stopped', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const audio = mockAudio();
+    const player = createPhrasePlayer();
+    player.play(['hong4']);
+
+    player.stop();
+    audio.fail();
+
+    expect(audio.getAddresses()).toEqual(['/assets/jyutping/hong4.mp3']);
   });
 
   it('should play nothing for a phrase with no syllables', () => {
