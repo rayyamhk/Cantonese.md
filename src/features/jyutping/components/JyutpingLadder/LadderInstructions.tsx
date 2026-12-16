@@ -13,18 +13,18 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
+import { getKeys } from '@/features/jyutping/lib/dailyGame';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { partNames } from '@/features/jyutping/lib/ladderMessages';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
+import { ladderGame } from './ladderGame';
 import {
   findDifferentParts,
   partClassNames,
   SyllableParts,
 } from './SyllableParts';
-
-const seenKey = 'jyutping-ladder:instructions-seen';
 
 type Example = {
   part: Part | null; // The part it changes, or none for one too far
@@ -71,7 +71,9 @@ export const EXAMPLES: Example[] = [
 // shows them. It opens by itself on a first visit, and the 點樣玩 button opens
 // it again.
 export const LadderInstructions = () => {
-  const { open, onOpenChange } = useFirstVisitDialog(seenKey);
+  const { open, onOpenChange } = useFirstVisitDialog(
+    getKeys(ladderGame).instructionsSeen,
+  );
   const examplesId = useId();
 
   return (

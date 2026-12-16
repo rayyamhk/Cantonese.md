@@ -14,10 +14,7 @@ import {
 } from '@/features/jyutping/lib/ladderClimb';
 import type { LadderMap } from '@/features/jyutping/lib/ladderMap';
 import { explainRefusal } from '@/features/jyutping/lib/ladderMessages';
-import type {
-  DailyClimb,
-  FinishedClimb,
-} from '@/features/jyutping/lib/ladderSchedule';
+import type { DailyClimb } from '@/features/jyutping/lib/ladderSchedule';
 
 type LadderClimbOptions = {
   map: LadderMap;
@@ -26,11 +23,12 @@ type LadderClimbOptions = {
   isFocused: boolean; // Whether the board takes the focus as it shows
   onFocus: (target: ClimbFocusTarget) => void; // Moves the focus there
   onAnnounce: (announcement: string) => void; // For a screen reader to say
-  onOver: (climb: FinishedClimb) => void; // Once done or given up
+  onChange: (climb: DailyClimb) => void; // After each move
 };
 
 // One ladder as the reader climbs it: turns what the reader does into moves,
-// and does what each move says (announce, move the focus, tell it is over).
+// and does what each move says (announce, move the focus), telling how the
+// climb stands after each.
 export const useLadderClimb = ({
   map,
   readings,
@@ -38,7 +36,7 @@ export const useLadderClimb = ({
   isFocused,
   onFocus,
   onAnnounce,
-  onOver,
+  onChange,
 }: LadderClimbOptions) => {
   const [board, setBoard] = useState(() => startClimb(firstClimb));
   const [startedAt] = useState(() => Date.now()); // When the ladder showed
@@ -55,9 +53,7 @@ export const useLadderClimb = ({
     const time = Date.now() - startedAt;
     const move = climbLadder(board, action, { map, readings, time });
     setBoard(move.board);
-    if (move.over) {
-      onOver(move.over);
-    }
+    onChange(move.board.climb);
     onAnnounce(move.announcement);
     if (move.focus) {
       requestFocus(move.focus);

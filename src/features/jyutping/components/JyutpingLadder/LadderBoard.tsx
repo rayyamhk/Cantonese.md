@@ -4,54 +4,31 @@ import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
 import { useLadderClimb } from '@/features/jyutping/hooks/useLadderClimb';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import { getRoute } from '@/features/jyutping/lib/jyutpingLadder';
-import type { LadderMap, Rung } from '@/features/jyutping/lib/ladderMap';
 import {
   describeChange,
   describeHint,
 } from '@/features/jyutping/lib/ladderMessages';
-import type {
-  DailyClimb,
-  FinishedClimb,
-} from '@/features/jyutping/lib/ladderSchedule';
-import { DevBar } from '../DevBar';
+import type { DailyClimb } from '@/features/jyutping/lib/ladderSchedule';
+import type { DailyGameBoardProps } from '../DailyGame';
 import { CharacterField } from './CharacterField';
 import { GiveUpButton } from './GiveUpButton';
 import { LadderBranches } from './LadderBranches';
 import { LadderClock } from './LadderClock';
 import { LadderEnd } from './LadderEnd';
+import type { LadderData } from './ladderGame';
 import { RungRow } from './RungRow';
 
-const describeDevRoute = (route: Rung[]) =>
-  route.length > 0
-    ? `開發模式・最短路線：${route
-        .map(({ character, syllable }) => `${character} ${syllable}`)
-        .join(' → ')}`
-    : '開發模式・由呢度冇常用路線';
-
-type LadderBoardProps = {
-  map: LadderMap;
-  readings: AcceptedReadings;
-  firstClimb: DailyClimb; // Without steps or, from an earlier visit, over
-  isFocused: boolean; // Whether the board takes the focus as it shows
-  onAnnounce: (announcement: string) => void; // For a screen reader to say
-  onOver: (climb: FinishedClimb) => void; // Once done or given up
-  onNewDay: () => void; // Advances once Hong Kong midnight passes
-  onReplay: () => void; // Development only: clears saved finish and restarts
-};
-
-// One ladder, from its start to its target. Another takes a new board.
+// One ladder, from its start to its target. Another takes a new board. The
+// first climb is without steps or, from an earlier visit, over.
 export const LadderBoard = ({
-  map,
-  readings,
-  firstClimb,
+  firstGame,
+  prepared: { map, readings },
   isFocused,
   onAnnounce,
-  onOver,
-  onNewDay,
-  onReplay,
-}: LadderBoardProps) => {
+  onChange,
+  end,
+  devBar,
+}: DailyGameBoardProps<DailyClimb, LadderData>) => {
   const messageId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const choiceRef = useRef<HTMLButtonElement>(null);
@@ -75,14 +52,14 @@ export const LadderBoard = ({
   } = useLadderClimb({
     map,
     readings,
-    firstClimb,
+    firstClimb: firstGame,
     isFocused,
     onFocus: (target) => {
       const targets = { field: fieldRef, choice: choiceRef, end: endRef };
       targets[target].current?.focus();
     },
     onAnnounce,
-    onOver,
+    onChange,
   });
 
   const { ladder, time } = climb;
@@ -209,20 +186,12 @@ export const LadderBoard = ({
             climb={{ ...climb, time }}
             result={result}
             titleRef={endRef}
-            onAnnounce={onAnnounce}
-            onNewDay={onNewDay}
-          />
+          >
+            {end}
+          </LadderEnd>
         )
       )}
-      {/* Only in pnpm dev: the build leaves it out */}
-      {process.env.NODE_ENV === 'development' && (
-        <DevBar
-          hint={
-            isClimbing ? describeDevRoute(getRoute(ladder, map)) : undefined
-          }
-          onReplay={onReplay}
-        />
-      )}
+      {devBar}
     </Card>
   );
 };

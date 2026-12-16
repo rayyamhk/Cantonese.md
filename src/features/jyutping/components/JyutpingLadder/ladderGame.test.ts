@@ -1,7 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearFinished, getFinished, saveFinished } from './finishedLadder';
-import { createLadder, giveUp, type Ladder, takeStep } from './jyutpingLadder';
-import { createLadderMap } from './ladderMap';
+import {
+  clearGame,
+  restoreGame,
+  saveGame,
+} from '@/features/jyutping/lib/dailyGame';
+import {
+  createLadder,
+  giveUp,
+  type Ladder,
+  takeStep,
+} from '@/features/jyutping/lib/jyutpingLadder';
+import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
+import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
+import { ladderGame } from './ladderGame';
 
 const key = 'jyutping-ladder:finished';
 
@@ -14,6 +25,14 @@ const ladder = createLadder(
   { character: '貓', syllable: 'maau1' },
   { character: '狗', syllable: 'gau2' },
 )!;
+
+const readings = {};
+
+// As the daily game module keeps and reads back the ladder
+const saveFinished = (climb: FinishedClimb) => saveGame(ladderGame, climb);
+const getFinished = (fresh: { day: string; ladder: Ladder }) =>
+  restoreGame(ladderGame, fresh, { map, readings });
+const clearFinished = () => clearGame(ladderGame);
 
 const climb = (from: Ladder, character: string, syllable: string) =>
   takeStep(from, { character, syllable });
@@ -37,6 +56,20 @@ describe('the ladder finished last', () => {
     expect(getFinished({ day: '2026-12-11', ladder })).toEqual({
       day: '2026-12-11',
       ladder: over,
+      time: 83_000,
+    });
+  });
+
+  // As a reader's browser kept it before the daily game module
+  it('should come back from what the browser already keeps', () => {
+    localStorage.setItem(
+      key,
+      '{"day":"2026-12-11","steps":["交 gaau1","搞 gaau2","狗 gau2"],"time":83000,"hints":1}',
+    );
+
+    expect(getFinished({ day: '2026-12-11', ladder })).toEqual({
+      day: '2026-12-11',
+      ladder: { ...done, hintCount: 1 },
       time: 83_000,
     });
   });
