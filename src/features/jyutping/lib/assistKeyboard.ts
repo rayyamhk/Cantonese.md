@@ -1,11 +1,17 @@
 // Pure rules for 粵拼輔助鍵盤 (the Jyutping assist keyboard).
 // Reads the current text after the last tone digit and works out which step
 // (聲母, 韻母 nuclei/codas, or 聲調), which keys, and what ⌫ removes.
-// Built from 粵拼對照表's data so the keyboard and table can't drift, and
-// independent of any host page or game.
+// Built from the parts in syllableParts, as 粵拼對照表 is, so the keyboard and
+// table can't drift, and independent of any host page or game.
 
-import { FINAL_ROWS, INITIALS } from './jyutpingChart';
-import { TONES } from './syllableParts';
+import {
+  INITIALS,
+  INITIALS_LONGEST_FIRST,
+  NUCLEI,
+  NUCLEI_LONGEST_FIRST,
+  SYLLABIC_NASALS,
+  TONES,
+} from './syllableParts';
 
 export type AssistKeyStatus = 'correct' | 'present' | 'absent';
 export type AssistKeyStatuses = Readonly<Record<string, AssistKeyStatus>>;
@@ -61,37 +67,17 @@ export type AssistState = {
   backspaceClearsChoice: boolean;
 };
 
-const NASAL_ROW_VOWEL = '鼻音';
-
-const NON_EMPTY_INITIALS_LONGEST_FIRST = INITIALS.map(({ initial }) => initial)
-  .filter((initial) => initial.length > 0)
-  .sort((a, b) => b.length - a.length);
-
-const NUCLEUS_ROWS = FINAL_ROWS.filter(
-  ({ vowel }) => vowel !== NASAL_ROW_VOWEL,
-);
-
-const SYLLABIC_NASALS = (
-  FINAL_ROWS.find(({ vowel }) => vowel === NASAL_ROW_VOWEL)?.finals ?? []
-).map(({ final }) => final);
-
-const NUCLEI_LONGEST_FIRST = NUCLEUS_ROWS.map(({ vowel }) => vowel).sort(
-  (a, b) => b.length - a.length,
-);
-
 type NucleusSpec = {
   canStandAlone: boolean;
-  codas: { final: string; coda: string }[];
+  codas: string[];
 };
 
 const NUCLEUS_SPECS = new Map<string, NucleusSpec>(
-  NUCLEUS_ROWS.map(({ vowel, finals }) => [
-    vowel,
+  NUCLEI.map(({ nucleus, codas }) => [
+    nucleus,
     {
-      canStandAlone: finals.some(({ final }) => final === vowel),
-      codas: finals
-        .filter(({ final }) => final !== vowel)
-        .map(({ final }) => ({ final, coda: final.slice(vowel.length) })),
+      canStandAlone: codas.includes(''),
+      codas: codas.filter((coda) => coda !== ''),
     },
   ]),
 );
@@ -107,14 +93,14 @@ export const isPieceRuledOut = (
 // The table's initials in its order, but with no initial at the end, at the
 // keyboard's bottom right, instead of in the table's gap
 const KEYBOARD_INITIALS = [
-  ...INITIALS.filter(({ initial }) => initial !== ''),
-  ...INITIALS.filter(({ initial }) => initial === ''),
+  ...INITIALS.filter((initial) => initial !== ''),
+  ...INITIALS.filter((initial) => initial === ''),
 ];
 
 const buildInitialStep = (statuses?: AssistKeyStatuses): AssistStep => ({
   kind: 'initial',
   phase: 'initial',
-  keys: KEYBOARD_INITIALS.map(({ initial }) => ({
+  keys: KEYBOARD_INITIALS.map((initial) => ({
     kind: 'initial',
     piece: initial,
     label: initial || '無聲母',
@@ -126,11 +112,11 @@ const buildNucleusStep = (statuses?: AssistKeyStatuses): AssistStep => ({
   kind: 'nucleus',
   phase: 'final',
   keys: [
-    ...NUCLEUS_ROWS.map(({ vowel }) => ({
+    ...NUCLEI.map(({ nucleus }) => ({
       kind: 'nucleus' as const,
-      piece: vowel,
-      label: vowel,
-      ruledOut: isPieceRuledOut(vowel, statuses),
+      piece: nucleus,
+      label: nucleus,
+      ruledOut: isPieceRuledOut(nucleus, statuses),
     })),
     ...SYLLABIC_NASALS.map((nasal) => ({
       kind: 'nasal' as const,
@@ -146,10 +132,10 @@ const buildCodaStep = (
   spec: NucleusSpec,
   statuses?: AssistKeyStatuses,
 ): AssistStep => {
-  const keys: CodaKey[] = spec.codas.map(({ final, coda }) => ({
+  const keys: CodaKey[] = spec.codas.map((coda) => ({
     kind: 'coda',
     piece: coda,
-    label: final,
+    label: nucleus + coda,
     ruledOut: isPieceRuledOut(coda, statuses),
   }));
   if (spec.canStandAlone) {
@@ -220,9 +206,8 @@ export const getAssistState = (
   }
 
   const initial =
-    NON_EMPTY_INITIALS_LONGEST_FIRST.find((candidate) =>
-      tail.startsWith(candidate),
-    ) ?? '';
+    INITIALS_LONGEST_FIRST.find((candidate) => tail.startsWith(candidate)) ??
+    '';
   const afterInitial = tail.slice(initial.length);
 
   if (afterInitial === '') {
@@ -271,11 +256,10 @@ export const getAssistState = (
     };
   }
 
-  const matchingCoda = spec.codas.find(({ coda }) => coda === afterNucleus);
-  if (matchingCoda) {
+  if (spec.codas.includes(afterNucleus)) {
     return {
       step: buildToneStep(statuses),
-      backspaceCount: matchingCoda.coda.length,
+      backspaceCount: afterNucleus.length,
       backspaceClearsChoice: false,
     };
   }

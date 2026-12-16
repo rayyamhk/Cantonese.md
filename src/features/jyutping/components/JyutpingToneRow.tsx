@@ -3,7 +3,7 @@ import type {
   AssistKeyStatus,
   AssistKeyStatuses,
 } from '@/features/jyutping/lib/assistKeyboard';
-import { TONES } from '@/features/jyutping/lib/syllableParts';
+import { type ToneExample, TONES } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 
 export type KeyStatusColours = Record<
@@ -50,14 +50,14 @@ export const JyutpingToneRow = ({
   statusColours,
   onTone,
 }: JyutpingToneRowProps) => {
-  const yinTones = TONES.slice(0, 3);
-  const yangTones = TONES.slice(3, 6);
+  const yinTones = TONES.filter(({ group }) => group === 'yin');
+  const yangTones = TONES.filter(({ group }) => group === 'yang');
 
-  const renderToneKey = ({ tone, character }: (typeof TONES)[number]) => {
+  const renderToneKey = ({ tone, character, group }: ToneExample) => {
     const key = String(tone);
     const status = statuses?.[key];
     const colours = status && statusColours ? statusColours[status] : undefined;
-    const groupName = tone <= 3 ? '陰調' : '陽調';
+    const groupName = group === 'yin' ? '陰調' : '陽調';
     const label = status
       ? `第 ${key} 聲（${character}，${groupName}，${toneStatusLabels[status]}）`
       : `第 ${key} 聲（${character}，${groupName}）`;
