@@ -82,7 +82,7 @@ Read [How the daily 粵拼 games work](../src/features/jyutping/README.md) befor
 
 ## Browser Tests
 
-What a reader does is tested in a file for each part of the site in `tests/browser/`, and every page is opened in `pages.test.ts`. `fixtures.ts` gives every test a page that never reaches other sites, and the errors that page reports; `helpers.ts` holds what several files share. The first run downloads Chromium, and so does the first run after Playwright was upgraded.
+What a reader does is tested in a file for each part of the site in `tests/browser/`, and every page is opened in `pages.test.ts`. `fixtures.ts` gives every test a page that never reaches other sites, the errors that page reports, and the clips of syllables it asks for (a test fails when one is not recorded); `helpers.ts` holds what several files share. The first run downloads Chromium, and so does the first run after Playwright was upgraded.
 
 When a test fails, Playwright records a trace of it in `test-results/`, with every step, request and console message. For a failure in CI, download `browser-test-traces` from the run. This opens a trace, and needs Chrome or Edge on your computer:
 

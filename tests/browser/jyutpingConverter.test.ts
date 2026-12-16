@@ -14,6 +14,7 @@ test.describe('jyutping converter', () => {
 
   test('should read 行 by its context, over each character too', async ({
     page,
+    clips,
   }) => {
     await open(page, converterPath);
 
@@ -27,20 +28,10 @@ test.describe('jyutping converter', () => {
       'gaai1',
     ]);
 
-    // Answered here, so that no test reaches cdn.cantonese.md
-    const fetched = new Set<string>();
-    await page.route('https://cdn.cantonese.md/jyutping/**', (route) => {
-      fetched.add(new URL(route.request().url()).pathname);
-      return route.fulfill({ status: 404 });
-    });
-
     await page.getByRole('button', { name: '聽讀音' }).click();
+
     await expect
-      .poll(() =>
-        ['ngan4', 'hong4', 'haang4', 'gaai1'].map((syllable) =>
-          fetched.has(`/jyutping/${syllable}.mp3`),
-        ),
-      )
-      .toEqual([true, true, true, true]);
+      .poll(() => clips.requested)
+      .toEqual(['ngan4', 'hong4', 'haang4', 'gaai1']);
   });
 });

@@ -745,28 +745,18 @@ test.describe('jyutping practice', () => {
 
   test('should read the phrase aloud from cdn.cantonese.md, loading nothing until asked', async ({
     page,
+    clips,
   }) => {
-    // Answered here, so that no test reaches cdn.cantonese.md
-    const fetched = new Set<string>();
-    await page.route('https://cdn.cantonese.md/jyutping/**', (route) => {
-      fetched.add(new URL(route.request().url()).pathname);
-      return route.fulfill({ status: 404 });
-    });
     await open(page, practicePath);
     await expect(getField(page)).toBeVisible();
     const reading = readings.get(await getPhrase(page))!.split(' ');
-    expect([...fetched]).toEqual([]);
+    expect(clips.requested).toEqual([]);
 
     await page.getByRole('button', { name: '聽讀音' }).click();
 
-    // Every clip of the phrase at once, so that each is ready in its turn
     await expect
-      .poll(() => [...fetched].sort())
-      .toEqual(
-        [...new Set(reading)]
-          .map((syllable) => `/jyutping/${syllable}.mp3`)
-          .sort(),
-      );
+      .poll(() => [...new Set(clips.requested)].sort())
+      .toEqual([...new Set(reading)].sort());
   });
 
   test('should pop right syllables and shake wrong ones', async ({ page }) => {
@@ -1081,33 +1071,24 @@ test.describe('jyutping practice', () => {
 
   test('should play a syllable from 粵拼對照表 on click, loading nothing until asked', async ({
     page,
+    clips,
   }) => {
-    // Answered here, so that no test reaches cdn.cantonese.md
-    const fetched = new Set<string>();
-    await page.route('https://cdn.cantonese.md/jyutping/**', (route) => {
-      fetched.add(new URL(route.request().url()).pathname);
-      return route.fulfill({ status: 404 });
-    });
     await open(page, practicePath);
     const reference = getReference(page);
     await expect(
       reference.getByRole('list', { name: '六個聲調' }),
     ).toBeVisible();
-    expect([...fetched]).toEqual([]);
+    expect(clips.requested).toEqual([]);
 
     await reference.getByRole('button', { name: '聽「街」gaai1 讀音' }).click();
 
-    await expect.poll(() => fetched.has('/jyutping/gaai1.mp3')).toBe(true);
+    await expect.poll(() => clips.requested).toEqual(['gaai1']);
 
     await reference.getByRole('button', { name: '聽聲調' }).click();
 
     await expect
-      .poll(() =>
-        ['si1', 'si2', 'si3', 'si4', 'si5', 'si6'].map((syllable) =>
-          fetched.has(`/jyutping/${syllable}.mp3`),
-        ),
-      )
-      .toEqual([true, true, true, true, true, true]);
+      .poll(() => clips.requested.slice(1))
+      .toEqual(['si1', 'si2', 'si3', 'si4', 'si5', 'si6']);
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
