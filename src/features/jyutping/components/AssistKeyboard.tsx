@@ -59,9 +59,9 @@ const pieceKeyBaseClassName =
 // next: the text plus the piece it sent, or minus the letters ⌫ asked to
 // remove. Any other new text, such as the host clearing it after a guess or a
 // physical keyboard, counts as from outside and forgets every choice. So a host
-// must apply a piece or a removal exactly as asked, and before it changes the
-// text in any other way; one that rewrites the text, or lets another change
-// land first, makes the keyboard forget, and a lone m or ng then waits at 韻母.
+// must apply a piece or a removal exactly as asked, in the same update that
+// calls for it, or not at all; one that rewrites the text, or applies it later,
+// makes the keyboard forget, and a lone m or ng then waits at 韻母.
 export const AssistKeyboard = ({
   text,
   statuses,
@@ -83,6 +83,11 @@ export const AssistKeyboard = ({
     } else {
       setChoices([]);
     }
+  } else if (expected) {
+    // The host has had its turn, in the same update as the keyboard's, and the
+    // text did not change: it refused. Forget what was expected, or text typed
+    // later that happens to equal it would pass for the piece it refused.
+    setExpected(undefined);
   }
 
   const activeChoice = findChoiceAt(choices, text);

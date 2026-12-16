@@ -257,6 +257,23 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
+  it('should not treat text typed later as the piece the host refused', async () => {
+    const user = userEvent.setup();
+    render(<PlainHost refusePiece={(piece) => piece === 'm'} />);
+
+    const input = screen.getByLabelText('粵拼輸入');
+    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '韻母 m' }));
+    expect(input).toHaveValue('');
+
+    // Typed from outside, so a lone m may still be an initial and waits at 韻母
+    await user.type(input, 'm');
+    expect(input).toHaveValue('m');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeInTheDocument();
+  });
+
   it('should forget 無聲母 and 無韻尾 when the text changes from outside', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
