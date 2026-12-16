@@ -89,7 +89,7 @@ export const lessons = {
       '馬 Ma maa5, 譚 Tam taam4, 彭 Pang paang4, 賴 Lai laai6',
     ),
     spelling(
-      '「高」嗰個音寫 ou，「哥」嗰個音寫 o。',
+      '「高」嗰個音寫 ou，「歌」嗰個音寫 o。',
       '蘇 So sou1, 盧 Lo lou4, 陶 To tou4, 毛 Mo mou4',
     ),
   ],

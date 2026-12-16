@@ -153,7 +153,7 @@ describe('a final spelt another way', () => {
     ['書', 'su1', 'syu1', 'yu', 'u', 'yu 係一個音，兩個字母都要寫。'],
     ['魚', 'ju4', 'jyu4', 'jyu', 'ju', 'j 同 yu 都要寫：jyu。'],
     ['高', 'go1', 'gou1', 'ou', 'o', '「高」嗰個音，寫 ou。'],
-    ['我', 'ngou5', 'ngo5', 'o', 'ou', '「波」嗰個音，寫 o。'],
+    ['我', 'ngou5', 'ngo5', 'o', 'ou', '「歌」嗰個音，寫 o。'],
     ['飛', 'fi1', 'fei1', 'ei', 'i', '「飛」嗰個音，寫 ei。'],
     ['李', 'lai5', 'lei5', 'ei', 'ai', '「飛」嗰個音，寫 ei。'],
     ['詩', 'sei1', 'si1', 'i', 'ei', '「詩」嗰個音，寫 i。'],
@@ -190,7 +190,7 @@ describe('a final written as another', () => {
   const ik = '「色」嗰個音寫 ik，「石」寫 ek。';
   const ek = '「石」嗰個音寫 ek，「色」寫 ik。';
   const m = '「唔」嗰個音寫 m，「五」寫 ng。';
-  const au = '「口」嗰個音寫 au，「好」寫 ou。';
+  const au = '「口」嗰個音寫 au，「高」寫 ou。';
 
   itShouldExplain('misread', [
     ['水', 'sui2', 'seoi2', 'eoi', 'ui', eoi],

@@ -95,7 +95,7 @@ const SOUNDS: Record<string, string> = {
   ik: '色',
   ek: '石',
   au: '口',
-  ou: '好',
+  ou: '高',
   m: '唔',
   ng: '五',
 };
@@ -222,7 +222,7 @@ const targetLetterRules: readonly Rule[] = [
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^o$/, ['ou']),
-    explain: () => '「波」嗰個音，寫 o。',
+    explain: () => '「歌」嗰個音，寫 o。',
   },
   {
     kind: 'hearing',
