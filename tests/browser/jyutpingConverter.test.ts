@@ -26,5 +26,22 @@ test.describe('jyutping converter', () => {
       'haang4',
       'gaai1',
     ]);
+
+    const fetched = new Map<string, number>();
+    page.on('response', (response) => {
+      const { pathname } = new URL(response.url());
+      if (pathname.startsWith('/assets/jyutping/')) {
+        fetched.set(pathname, response.status());
+      }
+    });
+
+    await page.getByRole('button', { name: '聽讀音' }).click();
+    await expect
+      .poll(() =>
+        ['ngan4', 'hong4', 'haang4', 'gaai1'].map((syllable) =>
+          fetched.get(`/assets/jyutping/${syllable}.mp3`),
+        ),
+      )
+      .toEqual([200, 200, 200, 200]);
   });
 });

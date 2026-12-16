@@ -3,6 +3,7 @@ import { IconCopy, IconLanguage, IconX } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { CopyButton } from '@/components/CopyButton';
 import { JyutpingAccuracyNote } from '@/components/JyutpingAccuracyNote';
+import { ListenButton } from '@/components/ListenButton';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Button } from '@/components/ui/Button';
 import {
@@ -51,6 +52,11 @@ export const TextConverter = () => {
   } = useQuery(jyutpingConverterQuery);
 
   const conversion = converter && text ? convert(text, converter) : null;
+  const syllables = conversion
+    ? conversion.segments
+        .filter((segment) => segment.type === 'character')
+        .map(({ reading }) => reading)
+    : [];
 
   const clear = () => {
     setText('');
@@ -103,7 +109,15 @@ export const TextConverter = () => {
             轉換結果
           </Typography>
           {conversion && (
-            <CardAction>
+            <CardAction className="flex items-center gap-2">
+              <ListenButton
+                syllables={syllables}
+                mode="sentence"
+                variant="outline"
+                size="sm"
+              >
+                聽讀音
+              </ListenButton>
               <CopyButton
                 text={conversion.plainLine}
                 icon={<IconCopy />}

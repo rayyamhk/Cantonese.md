@@ -5,6 +5,7 @@ import {
   loadJyutpingConverter,
   type JyutpingConverter,
 } from '@/lib/jyutpingConverter';
+import { mockAudio } from '@/testing/mocks/audio';
 import { render, screen } from '@/testing/test-utils';
 import { TextConverter } from './TextConverter';
 
@@ -142,6 +143,33 @@ describe('TextConverter', () => {
 
     act(() => vi.advanceTimersByTime(2000));
     expect(screen.getByRole('button', { name: '複製' })).toBeInTheDocument();
+  });
+
+  it('should play the converted syllables, and disable 聽讀音 when there are none', async () => {
+    const audio = mockAudio();
+    onTestFinished(() => void vi.restoreAllMocks());
+    render(<TextConverter />);
+
+    expect(screen.queryByRole('button', { name: '聽讀音' })).toBeNull();
+
+    await user.type(getTextBox(), 'Hello');
+    expect(
+      await screen.findByRole('button', { name: '聽讀音' }),
+    ).toBeDisabled();
+
+    await user.clear(getTextBox());
+    await user.type(getTextBox(), '我哋');
+    await findPlainLine('ngo5 dei6');
+
+    const listen = screen.getByRole('button', { name: '聽讀音' });
+    expect(listen).toBeEnabled();
+    await user.click(listen);
+    expect(audio.getPlayed()).toEqual(['ngo5']);
+    expect(audio.getPlaybackRates()).toEqual([1.25]);
+
+    await user.click(screen.getByRole('button', { name: '暫停' }));
+    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: '聽讀音' })).toBeInTheDocument();
   });
 
   describe('loading to-jyutping', () => {
