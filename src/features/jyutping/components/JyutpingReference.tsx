@@ -2,6 +2,7 @@ import { IconVolume } from '@tabler/icons-react';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
+import { Typography } from '@/components/ui/Typography';
 import {
   type CharacterSyllable,
   FINAL_ROWS,
@@ -15,14 +16,14 @@ const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
 const ALL_TONES_KEY = 'all-tones';
 const TONE_SYLLABLES = TONES.map(({ syllable }) => syllable);
 
-// What names each box: the caption of its table, or the label of its list
+// What names each box of the reference
 const titleClassName = 'text-muted-foreground mb-3 text-left text-sm';
 
 const tileClassName =
-  'flex w-full cursor-pointer flex-col items-center rounded-lg px-1 py-1.5 transition-colors hover:bg-muted active:bg-muted/80 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none';
+  'h-auto w-full flex-col gap-0 rounded-lg px-1 py-1.5 text-base font-normal';
 
 const playingTileClassName =
-  'bg-primary/10 text-primary ring-1 ring-primary/30 hover:bg-primary/15';
+  'bg-primary/10 text-primary ring-1 ring-primary/30 hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20';
 
 // 粵拼對照表, always open under the board of 粵拼練習, 粵拼Ladder and Jyutdle,
 // so a reader can look a part up mid-question or tap any example to hear it.
@@ -37,23 +38,19 @@ export const JyutpingReference = () => {
   return (
     <Section
       title="粵拼對照表"
-      subtitle={
-        <span className="inline-flex items-center gap-1.5">
-          <IconVolume aria-hidden className="size-4" />
-          撳任何一個字聽讀音
-        </span>
-      }
+      subtitle="撳任何一個字聽讀音"
       className="space-y-6"
     >
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <Box className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p
+            <Typography
+              variant="muted"
               id="jyutping-tones"
-              className="text-muted-foreground text-left text-sm"
+              className="text-left text-sm"
             >
               六個聲調
-            </p>
+            </Typography>
             <Button
               type="button"
               variant="ghost"
@@ -62,7 +59,7 @@ export const JyutpingReference = () => {
               onClick={() => play(TONE_SYLLABLES, ALL_TONES_KEY)}
             >
               <IconVolume />
-              依次聽
+              聽聲調
             </Button>
           </div>
           <ul
@@ -76,8 +73,9 @@ export const JyutpingReference = () => {
                 (playing?.key === ALL_TONES_KEY && playing.index === index);
               return (
                 <li key={tone}>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     aria-label={`聽「${character}」第 ${tone} 聲 ${syllable} 讀音`}
                     data-playing={isPlaying ? '' : undefined}
                     onClick={() => play([syllable], tileKey)}
@@ -95,7 +93,9 @@ export const JyutpingReference = () => {
                     >
                       {tone}
                     </span>
-                    <span className="text-xl font-bold">{character}</span>
+                    <span className="text-xl leading-snug font-bold">
+                      {character}
+                    </span>
                     <span
                       className={cn(
                         'text-muted-foreground text-xs whitespace-nowrap',
@@ -104,16 +104,20 @@ export const JyutpingReference = () => {
                     >
                       {syllable}
                     </span>
-                  </button>
+                  </Button>
                 </li>
               );
             })}
           </ul>
         </Box>
         <Box>
-          <p id="jyutping-initials" className={titleClassName}>
+          <Typography
+            variant="muted"
+            id="jyutping-initials"
+            className={titleClassName}
+          >
             聲母
-          </p>
+          </Typography>
           <ul
             aria-labelledby="jyutping-initials"
             className="grid grid-cols-4 gap-2 lg:grid-cols-2"
@@ -134,41 +138,52 @@ export const JyutpingReference = () => {
           </ul>
         </Box>
         <Box>
-          <table className="w-full border-collapse text-left">
-            <caption className={titleClassName}>韻母</caption>
-            <tbody>
-              {FINAL_ROWS.map(({ vowel, finals }) => (
-                <tr
-                  key={vowel}
-                  className="border-border border-t first:border-t-0"
-                >
-                  <th
-                    scope="row"
-                    className="text-muted-foreground w-10 py-3 pe-2 align-top text-sm font-normal"
+          <Typography
+            variant="muted"
+            id="jyutping-finals"
+            className={titleClassName}
+          >
+            韻母
+          </Typography>
+          <div
+            role="group"
+            aria-labelledby="jyutping-finals"
+            className="divide-border divide-y"
+          >
+            {FINAL_ROWS.map(({ vowel, finals }) => {
+              const labelId = `jyutping-finals-${vowel}`;
+              return (
+                <div key={vowel} className="flex py-1 first:pt-0 last:pb-0">
+                  <Typography
+                    as="span"
+                    variant="muted"
+                    id={labelId}
+                    className="w-10 shrink-0 py-3 pe-2 text-left text-sm"
                   >
                     {vowel}
-                  </th>
-                  <td className="py-1">
-                    <ul className="flex flex-wrap gap-1">
-                      {finals.map(({ final, example }) => {
-                        const tileKey = `final-${final}`;
-                        return (
-                          <li key={final} className="w-16">
-                            <Part
-                              name={final}
-                              example={example}
-                              isPlaying={playing?.key === tileKey}
-                              onPlay={() => play([example.syllable], tileKey)}
-                            />
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </Typography>
+                  <ul
+                    aria-labelledby={labelId}
+                    className="flex flex-1 flex-wrap gap-1"
+                  >
+                    {finals.map(({ final, example }) => {
+                      const tileKey = `final-${final}`;
+                      return (
+                        <li key={final} className="w-16">
+                          <Part
+                            name={final}
+                            example={example}
+                            isPlaying={playing?.key === tileKey}
+                            onPlay={() => play([example.syllable], tileKey)}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         </Box>
       </div>
       <Link href={LSHK_CHART_URL} className="mx-auto flex w-fit text-sm">
@@ -207,8 +222,9 @@ const Part = ({
   isPlaying,
   onPlay,
 }: PartProps) => (
-  <button
+  <Button
     type="button"
+    variant="ghost"
     aria-label={`聽「${character}」${syllable} 讀音`}
     data-playing={isPlaying ? '' : undefined}
     onClick={onPlay}
@@ -223,5 +239,5 @@ const Part = ({
     >
       {`${character} ${syllable}`}
     </span>
-  </button>
+  </Button>
 );

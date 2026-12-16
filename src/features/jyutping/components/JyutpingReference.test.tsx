@@ -39,7 +39,7 @@ describe('JyutpingReference', () => {
 
     const tones = screen.getByRole('list', { name: '六個聲調' });
     const initials = screen.getByRole('list', { name: '聲母' });
-    const finals = screen.getByRole('table', { name: '韻母' });
+    const finals = screen.getByRole('group', { name: '韻母' });
     expect(tones.compareDocumentPosition(initials)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
@@ -78,20 +78,24 @@ describe('JyutpingReference', () => {
   it('should show the finals by their vowel, each with an example', () => {
     render(<JyutpingReference />);
 
-    const table = screen.getByRole('table', { name: '韻母' });
+    const finals = screen.getByRole('group', { name: '韻母' });
     expect(
-      within(table)
-        .getAllByRole('rowheader')
-        .map((header) => header.textContent),
+      within(finals)
+        .getAllByRole('list')
+        .map(
+          (group) =>
+            document.getElementById(group.getAttribute('aria-labelledby')!)
+              ?.textContent,
+        ),
     ).toEqual(['aa', 'a', 'e', 'i', 'o', 'u', 'oe', 'eo', 'yu', '鼻音']);
     expect(
-      within(table)
+      within(finals)
         .getAllByRole('listitem')
         .map((final) => final.textContent),
     ).toEqual(
       expect.arrayContaining(['aai街 gaai1', 'eoi水 seoi2', 'ng五 ng5']),
     );
-    expect(within(table).getAllByRole('listitem')).toHaveLength(53);
+    expect(within(finals).getAllByRole('listitem')).toHaveLength(53);
   });
 
   it('should show the six tones', () => {
@@ -145,12 +149,12 @@ describe('JyutpingReference', () => {
     expect(finalI).not.toHaveAttribute('data-playing');
   });
 
-  it('should play all six tones in order with 依次聽, lighting each tone tile in turn', () => {
+  it('should play all six tones in order with 聽聲調, lighting each tone tile in turn', () => {
     vi.useFakeTimers();
     const audio = mockAudio();
     render(<JyutpingReference />);
 
-    const playAll = screen.getByRole('button', { name: '依次聽' });
+    const playAll = screen.getByRole('button', { name: '聽聲調' });
     const toneButtons = TONES.map(({ tone, character, syllable }) =>
       screen.getByRole('button', {
         name: `聽「${character}」第 ${tone} 聲 ${syllable} 讀音`,
@@ -184,12 +188,12 @@ describe('JyutpingReference', () => {
     });
   });
 
-  it('should restart 依次聽 from tone 1 when pressed again, and stop when interrupted', () => {
+  it('should restart 聽聲調 from tone 1 when pressed again, and stop when interrupted', () => {
     vi.useFakeTimers();
     const audio = mockAudio();
     render(<JyutpingReference />);
 
-    const playAll = screen.getByRole('button', { name: '依次聽' });
+    const playAll = screen.getByRole('button', { name: '聽聲調' });
     const toneOne = screen.getByRole('button', {
       name: '聽「詩」第 1 聲 si1 讀音',
     });
@@ -205,7 +209,7 @@ describe('JyutpingReference', () => {
     });
     expect(toneTwo).toHaveAttribute('data-playing', '');
 
-    // Pressing 依次聽 again restarts from tone 1
+    // Pressing 聽聲調 again restarts from tone 1
     fireEvent.click(playAll);
     expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1']);
     expect(toneOne).toHaveAttribute('data-playing', '');
@@ -218,7 +222,7 @@ describe('JyutpingReference', () => {
     expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1', 'baa1']);
   });
 
-  it('should stop 依次聽 quietly and clear the highlight when a clip fails', async () => {
+  it('should stop 聽聲調 quietly and clear the highlight when a clip fails', async () => {
     vi.useFakeTimers();
     mockAudio({ fails: true });
     render(<JyutpingReference />);
@@ -227,7 +231,7 @@ describe('JyutpingReference', () => {
       name: '聽「詩」第 1 聲 si1 讀音',
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '依次聽' }));
+    fireEvent.click(screen.getByRole('button', { name: '聽聲調' }));
     await act(async () => {
       await vi.runAllTimersAsync();
     });

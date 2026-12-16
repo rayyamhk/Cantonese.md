@@ -1039,7 +1039,7 @@ test.describe('jyutping practice', () => {
       const parts = [
         reference.getByRole('list', { name: '六個聲調' }),
         reference.getByRole('list', { name: '聲母' }),
-        reference.getByRole('table', { name: '韻母' }),
+        reference.getByRole('group', { name: '韻母' }),
       ];
       await expect(parts[2]!).toBeAttached();
       // The box each part sits in, as its parent, all measured from where the
@@ -1104,7 +1104,7 @@ test.describe('jyutping practice', () => {
       .poll(() => fetched.get('/assets/jyutping/gaai1.mp3'))
       .toBe(200);
 
-    await reference.getByRole('button', { name: '依次聽' }).click();
+    await reference.getByRole('button', { name: '聽聲調' }).click();
 
     await expect
       .poll(() =>
