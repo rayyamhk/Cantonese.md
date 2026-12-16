@@ -24,6 +24,7 @@ import {
   wrongTonesMatching,
 } from './ruleHelpers';
 import type { Rule } from './types';
+import { writeBothLetters, writeSound } from './wordings';
 
 const isInitial = (letters: string) =>
   (INITIALS as readonly string[]).includes(letters);
@@ -204,7 +205,7 @@ const jyuRule: Rule = {
             : []),
         ]
       : [],
-  explain: () => 'j 同 yu 都要寫：jyu。',
+  explain: () => writeBothLetters.jyu,
 };
 
 const yuRule: Rule = {
@@ -212,14 +213,14 @@ const yuRule: Rule = {
   part: 'final',
   makeWrong: (right) =>
     right.initial === 'j' ? [] : swapNucleus('yu', YU_WRONGS)(right),
-  explain: () => 'yu 係一個音，兩個字母都要寫。',
+  explain: () => writeBothLetters.yu,
 };
 
 const eiAsIeRule: Rule = {
   kind: 'nonJyutping',
   part: 'final',
   makeWrong: swapInFinal(/^ei$/, ['ie']),
-  explain: () => '「飛」嗰個音，寫 ei。',
+  explain: () => writeSound('ei'),
 };
 
 const iAsIeRule: Rule = {
@@ -231,7 +232,7 @@ const iAsIeRule: Rule = {
       /^i$/,
       right.initial === 's' ? ['ie', ...S_I_WRONGS] : ['ie'],
     )(right),
-  explain: () => '「詩」嗰個音，寫 i。',
+  explain: () => writeSound('i'),
 };
 
 const nonJyutpingFinalRule: Rule = {
@@ -261,7 +262,7 @@ const aiAsYRule: Rule = {
   kind: 'nonJyutping',
   part: 'final',
   makeWrong: swapInFinal(/^ai$/, ['y']),
-  explain: () => '「米」嗰個音，寫 ai。',
+  explain: () => writeSound('ai'),
 };
 
 const stoppedCodaRule: Rule = {

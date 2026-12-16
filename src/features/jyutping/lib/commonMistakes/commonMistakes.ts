@@ -38,6 +38,7 @@ import type {
   RulePart,
   Wrong,
 } from './types';
+import { tellSoundsApart, writeBothLetters, writeSound } from './wordings';
 
 const saidAs = (from: string, to: string) => `好多人將 ${from} 讀成 ${to}。`;
 
@@ -79,29 +80,6 @@ const TWO_WAY_CONFUSABLE_FINALS: ReadonlyArray<readonly [string, string]> = [
   ['ing', 'eng'],
   ['ik', 'ek'],
 ];
-
-// Finals that people write as one another, each with a character everyone knows
-const SOUNDS: Record<string, string> = {
-  eoi: '水',
-  ui: '杯',
-  eon: '春',
-  un: '門',
-  eot: '出',
-  ut: '活',
-  ung: '風',
-  ong: '方',
-  ing: '英',
-  eng: '鏡',
-  ik: '色',
-  ek: '石',
-  au: '口',
-  ou: '高',
-  m: '唔',
-  ng: '五',
-};
-
-const tellApart = (from: string, to: string) =>
-  `「${SOUNDS[from]}」嗰個音寫 ${from}，「${SOUNDS[to]}」寫 ${to}。`;
 
 const swapFinal =
   (wrongs: Record<string, string>) =>
@@ -181,21 +159,21 @@ const targetLetterRules: readonly Rule[] = [
         ]),
       ]),
     ),
-    explain: tellApart,
+    explain: tellSoundsApart,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: (right) =>
       isSyllabic(right) ? swapFinal({ m: 'ng' })(right) : [],
-    explain: tellApart,
+    explain: tellSoundsApart,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: (right) =>
       right.initial === 'j' ? [] : swapNucleus('yu', ['u'])(right),
-    explain: () => 'yu 係一個音，兩個字母都要寫。',
+    explain: () => writeBothLetters.yu,
   },
   {
     kind: 'hearing',
@@ -210,31 +188,31 @@ const targetLetterRules: readonly Rule[] = [
             },
           ]
         : [],
-    explain: () => 'j 同 yu 都要寫：jyu。',
+    explain: () => writeBothLetters.jyu,
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^ou$/, ['o']),
-    explain: () => '「高」嗰個音，寫 ou。',
+    explain: () => writeSound('ou'),
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^o$/, ['ou']),
-    explain: () => '「歌」嗰個音，寫 o。',
+    explain: () => writeSound('o'),
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^ei$/, ['i', 'ai']),
-    explain: () => '「飛」嗰個音，寫 ei。',
+    explain: () => writeSound('ei'),
   },
   {
     kind: 'hearing',
     part: 'final',
     makeWrong: swapInFinal(/^i$/, ['ei']),
-    explain: () => '「詩」嗰個音，寫 i。',
+    explain: () => writeSound('i'),
   },
   {
     // From Mandarin, which has no -m. It isn't one of Hong Kong's 懶音.
