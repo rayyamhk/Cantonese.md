@@ -1,10 +1,5 @@
 export { explainSyllable, findMistakenForms } from './commonMistakes';
-export {
-  diagnoseNonJyutping,
-  explainKey,
-  explainNonJyutpingPrefix,
-  explainStoppedCodaTone,
-} from './nonJyutping';
+export { explainTyped, type Typed } from './nonJyutping';
 export type {
   Mistake,
   MistakeKind,

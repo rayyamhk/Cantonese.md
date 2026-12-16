@@ -2,9 +2,9 @@
 // its forward `makeWrong` (how a right syllable goes wrong) and its `explain`
 // (the Cantonese sentence). The Jyutping practice runs the rules forward from
 // the syllable it knows is right. Jyutdle knows no target, so the rules are run
-// once over every syllable the scheme can spell, and what is typed is looked
-// up among the wrong spellings they make. When letters could be more than one
-// mistake, `EXPLAIN_FIRST` decides which one Jyutdle names.
+// once over every syllable the scheme can spell, and `explainTyped` looks up
+// what is typed among the wrong spellings they make. When letters could be
+// more than one mistake, `EXPLAIN_FIRST` decides which one Jyutdle names.
 
 import {
   INITIALS,
@@ -24,7 +24,7 @@ import {
   swapNucleus,
   wrongTonesMatching,
 } from './ruleHelpers';
-import type { Rule } from './types';
+import type { Mistake, Rule } from './types';
 import { writeBothLetters, writeSound } from './wordings';
 
 const isInitial = (letters: string) =>
@@ -544,7 +544,7 @@ const comesFirst = (a: Candidate, b: Candidate): number => {
   return EXPLAIN_FIRST.indexOf(a.rule) - EXPLAIN_FIRST.indexOf(b.rule);
 };
 
-type Explained = { rule: Rule; explanation: string };
+type Explained = { rule: Rule; mistake: Mistake };
 
 // The mistake that comes first, naming each right part it could be with 或者,
 // such as c 或者 z for ch
@@ -560,7 +560,10 @@ const explainFirst = (candidates: readonly Candidate[]): Explained => {
   ]
     .sort()
     .join(' 或者 ');
-  return { rule, explanation: rule.explain(from, to) };
+  return {
+    rule,
+    mistake: { kind: rule.kind, from, to, explanation: rule.explain(from, to) },
+  };
 };
 
 // The mistake Jyutdle names for letters, if they are spelt outside Jyutping
@@ -597,47 +600,59 @@ for (const right of GRID) {
   }
 }
 
-// Explains a key that no syllable has, such as q, x or 7, pressed on its own
-export const explainKey = (key: string): string | undefined => {
-  const candidates =
-    keyCandidates.get(key) ?? wrongInitials.get(key)?.candidates;
-  return candidates && explainFirst(candidates).explanation;
-};
-
-// Explains a non-Jyutping initial prefix at the start of an unfinished spelling
-// (such as chaa or guaa when a player runs out of letter slots), without
-// trailing period.
-export const explainNonJyutpingPrefix = (
-  letters: string,
-): string | undefined => {
-  const explained = explainSpelling(letters.toLowerCase());
-  return explained && prefixRules.has(explained.rule)
-    ? explained.explanation.replace(/。$/, '')
-    : undefined;
-};
-
-// Explains a wrong tone on a valid stopped-coda (-p/-t/-k) letter base
-export const explainStoppedCodaTone = (
+// A tone that letters ending in -p, -t or -k don't take, when they take 1, 3
+// or 6, naming those they take
+const explainStoppedTone = (
   letters: string,
   tone: string,
-  validTones: readonly string[],
-): string | undefined => {
-  if (!isWrongStoppedCodaTone(letters, tone, validTones)) {
+  tones: readonly string[],
+): Mistake | undefined => {
+  if (!isWrongStoppedCodaTone(letters, tone, tones)) {
     return undefined;
   }
-  const from = validTones
-    .filter((t) => STOPPED_TONES.has(t))
+  const from = tones
+    .filter((each) => STOPPED_TONES.has(each))
     .sort()
     .join(' 或者 ');
-  return stoppedCodaToneRule.explain(from, tone);
+  const { kind, explain } = stoppedCodaToneRule;
+  return { kind, from, to: tone, explanation: explain(from, tone) };
 };
 
-// Diagnoses a typed toneless letter string directly against the shared LSHK
-// Jyutping scheme rules. Returns undefined for legal Jyutping and for
-// valid-looking phonological gaps.
-export const diagnoseNonJyutping = (rawLetters: string): string | undefined => {
-  const letters = rawLetters.toLowerCase();
+// What was typed, without the syllable that was meant
+export type Typed =
+  // All the letters of a syllable, without its tone
+  | { letters: string }
+  // The first letters of a syllable, which may not be all of them
+  | { start: string }
+  // A key pressed on its own, a letter or a tone
+  | { key: string }
+  // The letters of a syllable, which take these tones, and another tone
+  | { letters: string; tone: string; tones: readonly string[] };
+
+// Why what was typed is not 粵拼, without knowing the syllable that was meant.
+// The letters are spelt outside 粵拼; the start has an initial spelt outside
+// it, which can be told before the rest is typed; a key is one that no
+// syllable has, such as q, x or 7; and a tone is one that letters ending in -p,
+// -t or -k don't take. Letters that 粵拼 could spell get none, even when no
+// syllable is spelt with them, so finding none doesn't make them right.
+export const explainTyped = (typed: Typed): Mistake | undefined => {
+  if ('key' in typed) {
+    const { key } = typed;
+    const candidates =
+      keyCandidates.get(key) ?? wrongInitials.get(key)?.candidates;
+    return candidates && explainFirst(candidates).mistake;
+  }
+  if ('start' in typed) {
+    const explained = explainSpelling(typed.start.toLowerCase());
+    return explained && prefixRules.has(explained.rule)
+      ? explained.mistake
+      : undefined;
+  }
+  if ('tone' in typed) {
+    return explainStoppedTone(typed.letters, typed.tone, typed.tones);
+  }
+  const letters = typed.letters.toLowerCase();
   return /^[a-z]+$/.test(letters)
-    ? explainSpelling(letters)?.explanation
+    ? explainSpelling(letters)?.mistake
     : undefined;
 };

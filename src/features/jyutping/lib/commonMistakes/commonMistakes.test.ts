@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FINAL_ROWS, INITIALS } from '../jyutpingChart';
 import { findChange, splitSyllable } from '../syllableParts';
 import { explainSyllable, findMistakenForms } from './commonMistakes';
-import { diagnoseNonJyutping } from './nonJyutping';
+import { explainTyped } from './nonJyutping';
 import type { MistakeKind } from './types';
 
 // The mistakes of the letters, then of the tone
@@ -474,10 +474,10 @@ describe('every syllable', () => {
     expect(legal).toEqual([]);
   });
 
-  it('should return undefined from diagnoseNonJyutping for every legal Jyutping syllable', () => {
+  it('should explain no letters of any legal Jyutping syllable', () => {
     const legalBases = new Set(legalSyllables.map((s) => s.slice(0, -1)));
     const falsePositives = [...legalBases].filter(
-      (letters) => diagnoseNonJyutping(letters) !== undefined,
+      (letters) => explainTyped({ letters }) !== undefined,
     );
 
     expect(falsePositives).toEqual([]);
@@ -491,7 +491,7 @@ describe('every syllable', () => {
         .filter(
           (letters) =>
             letters !== right.slice(0, -1) &&
-            diagnoseNonJyutping(letters) === undefined,
+            explainTyped({ letters }) === undefined,
         )
         .map((letters) => `${letters} <- ${right}`),
     );

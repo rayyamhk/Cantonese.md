@@ -2,12 +2,7 @@
 // non-Jyutping scheme rules in commonMistakes/. Never receives or inspects
 // today's target answer, so nudges can never leak it.
 
-import {
-  diagnoseNonJyutping,
-  explainKey,
-  explainNonJyutpingPrefix,
-  explainStoppedCodaTone,
-} from './commonMistakes';
+import { explainTyped, type Typed } from './commonMistakes';
 import type {
   GuessRejection,
   InputRejection,
@@ -15,6 +10,8 @@ import type {
 } from './jyutdle';
 
 export const JYUTDLE_IME_NUDGE = '請先切換做英文輸入法。';
+
+const explain = (typed: Typed) => explainTyped(typed)?.explanation;
 
 export const explainJyutdleInputRejection = (
   reason: InputRejection,
@@ -24,16 +21,17 @@ export const explainJyutdleInputRejection = (
 ): string => {
   switch (reason) {
     case 'unusedLetter':
-      return explainKey(key) ?? `粵拼唔會用到 ${key}。`;
+      return explain({ key }) ?? `粵拼唔會用到 ${key}。`;
     case 'invalidTone':
       return (
-        explainKey(key) ??
+        explain({ key }) ??
         (key === '0' ? '粵拼只有 1–6 聲，冇第 0 聲。' : '粵拼只有 1–6 聲。')
       );
     case 'invalidKey':
       return '只可以打英文字母（a–z）同聲調（1–6）。';
     case 'needTone': {
-      const prefixHint = explainNonJyutpingPrefix(draft);
+      // The sentence about the initial runs on into the one about the tone
+      const prefixHint = explain({ start: draft })?.replace(/。$/, '');
       return prefixHint
         ? `${prefixHint}；最後一格要入聲調（1–6）。`
         : '最後一格要入聲調（1–6）。';
@@ -58,7 +56,7 @@ export const explainJyutdleSubmitRejection = (
   switch (reason) {
     case 'missingTone': {
       if (!dictionary.byLetters.has(draft)) {
-        const spellingHint = diagnoseNonJyutping(draft);
+        const spellingHint = explain({ letters: draft });
         if (spellingHint) {
           return `${spellingHint} 記得最後加聲調（1–6）。`;
         }
@@ -76,12 +74,12 @@ export const explainJyutdleSubmitRejection = (
 
       if (validTones) {
         return (
-          explainStoppedCodaTone(letters, tone, validTones) ??
+          explain({ letters, tone, tones: validTones }) ??
           `「${letters}」冇第 ${tone} 聲，試下其他聲調。`
         );
       }
 
-      const spellingHint = diagnoseNonJyutping(letters);
+      const spellingHint = explain({ letters });
       if (spellingHint) {
         return spellingHint;
       }
