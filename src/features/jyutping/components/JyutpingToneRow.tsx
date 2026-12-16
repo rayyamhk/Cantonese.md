@@ -32,12 +32,17 @@ export const handlePointerSafeClick = (
 
 type JyutpingToneRowProps = {
   toneMark?: (tone: number) => ToneMark | undefined;
+  disabled?: boolean;
   onTone: (tone: string) => void;
 };
 
 // Dedicated 1–6 tone row with 詩史試時市事 anchors and the 陰/陽 divider,
 // shared between Jyutdle's QWERTY keyboard and 粵拼輔助鍵盤.
-export const JyutpingToneRow = ({ toneMark, onTone }: JyutpingToneRowProps) => {
+export const JyutpingToneRow = ({
+  toneMark,
+  disabled,
+  onTone,
+}: JyutpingToneRowProps) => {
   const yinTones = TONES.filter(({ group }) => group === 'yin');
   const yangTones = TONES.filter(({ group }) => group === 'yang');
 
@@ -54,9 +59,10 @@ export const JyutpingToneRow = ({ toneMark, onTone }: JyutpingToneRowProps) => {
         key={key}
         type="button"
         aria-label={label}
+        disabled={disabled}
         onClick={(event) => handlePointerSafeClick(event, () => onTone(key))}
         className={cn(
-          'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
+          'focus-visible:ring-ring flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 leading-none font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40',
           mark ? mark.keyClassName : DEFAULT_KEY_CLASS_NAME,
         )}
       >

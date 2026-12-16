@@ -361,7 +361,7 @@ describe('getAssistState', () => {
       const ruledOutPieces = new Set(['b', 'gw', 'aa', 'ng']);
       const isRuledOut = (piece: string) => ruledOutPieces.has(piece);
 
-      const initialState = getAssistState('', undefined, isRuledOut);
+      const initialState = getAssistState('', undefined, { isRuledOut });
       if (initialState.step.kind !== 'initial')
         throw new Error('expected initial');
       const ruledOutInitials = initialState.step.keys
@@ -369,7 +369,7 @@ describe('getAssistState', () => {
         .map((key) => key.piece);
       expect(ruledOutInitials).toEqual(['b', 'ng', 'gw']);
 
-      const nucleusState = getAssistState('s', undefined, isRuledOut);
+      const nucleusState = getAssistState('s', undefined, { isRuledOut });
       if (nucleusState.step.kind !== 'nucleus')
         throw new Error('expected nucleus');
       expect(
@@ -380,7 +380,7 @@ describe('getAssistState', () => {
       ).toBe(false);
 
       // A coda is judged by its own letters, not by the nucleus before it
-      const codaState = getAssistState('saa', undefined, isRuledOut);
+      const codaState = getAssistState('saa', undefined, { isRuledOut });
       if (codaState.step.kind !== 'coda') throw new Error('expected coda');
       expect(
         codaState.step.keys.filter((k) => k.ruledOut).map((k) => k.piece),
@@ -394,11 +394,11 @@ describe('getAssistState', () => {
         return true;
       };
 
-      getAssistState('', undefined, isRuledOut);
-      getAssistState('saa', undefined, isRuledOut);
+      getAssistState('', undefined, { isRuledOut });
+      getAssistState('saa', undefined, { isRuledOut });
       expect(asked).not.toContain('');
       expect(
-        getAssistState('saa', undefined, isRuledOut).step.keys.find(
+        getAssistState('saa', undefined, { isRuledOut }).step.keys.find(
           (k) => k.piece === '',
         ),
       ).toMatchObject({ ruledOut: false });
@@ -410,6 +410,49 @@ describe('getAssistState', () => {
         if (step.kind === 'tone') throw new Error('expected a piece step');
         expect(step.keys.every((k) => !k.ruledOut)).toBe(true);
       }
+    });
+  });
+
+  describe('keys that fit the maximum length of the host', () => {
+    const piecesThatFit = (text: string, maxLength: number) => {
+      const { step } = getAssistState(text, undefined, { maxLength });
+      return step.keys.filter((key) => key.fits).map((key) => key.piece);
+    };
+
+    it('should offer no piece that takes the text past the length, leaving room for a tone', () => {
+      // Two letters in, with room for one more letter and a tone
+      expect(piecesThatFit('gw', 4)).toEqual(['a', 'e', 'i', 'o', 'u', 'm']);
+      // Room for a tone only, so no letters, but 無韻尾 still leads to it
+      expect(piecesThatFit('gwa', 4)).toEqual([]);
+      expect(piecesThatFit('gwaa', 5)).toEqual(['']);
+    });
+
+    it('should fit every key when the length leaves room for the longest piece and a tone', () => {
+      const { step } = getAssistState('', undefined, { maxLength: 3 });
+      if (step.kind !== 'initial') throw new Error('expected initial');
+      expect(step.keys.every((key) => key.fits)).toBe(true);
+    });
+
+    it('should offer a tone only while the text has room for it', () => {
+      const room = getAssistState('gwaang', undefined, { maxLength: 7 });
+      const full = getAssistState('gwaang', undefined, { maxLength: 6 });
+      if (room.step.kind !== 'tone' || full.step.kind !== 'tone')
+        throw new Error('expected tone');
+      expect(room.step.keys.every((key) => key.fits)).toBe(true);
+      expect(full.step.keys.every((key) => !key.fits)).toBe(true);
+    });
+
+    it('should fit every key when the host sets no length', () => {
+      for (const text of ['', 'gw', 'gwaa', 'gwaang']) {
+        const { step } = getAssistState(text);
+        expect(step.keys.every((key) => key.fits)).toBe(true);
+      }
+    });
+
+    it('should count the whole text, not only the syllable being typed', () => {
+      // maa1 gw is 7 long, so aa and a tone take it to 10
+      expect(piecesThatFit('maa1 gw', 10)).toContain('aa');
+      expect(piecesThatFit('maa1 gw', 9)).not.toContain('aa');
     });
   });
 });

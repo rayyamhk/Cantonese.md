@@ -266,6 +266,7 @@ export const JyutdleBoard = ({
           {isAssistOn ? (
             <AssistKeyboard
               text={draft}
+              maxLength={targetLength}
               isRuledOut={(piece) => isPieceRuledOut(piece, keyboardStatuses)}
               toneMark={getJyutdleToneMark(keyboardStatuses)}
               onPiece={pressPiece}

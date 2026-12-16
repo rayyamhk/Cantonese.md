@@ -16,6 +16,13 @@ import {
 // Whether the host rules a piece out, such as gw. The keyboard still offers it.
 export type IsPieceRuledOut = (piece: string) => boolean;
 
+// What the host asks of the keys: no piece that takes its text past maxLength
+// (no limit if left out), and which pieces to mark as ruled out
+export type AssistRules = {
+  maxLength?: number;
+  isRuledOut?: IsPieceRuledOut;
+};
+
 // The three phases shown in the step bar above the keys
 export type AssistPhase = 'initial' | 'final' | 'tone';
 
@@ -31,6 +38,7 @@ export type InitialKey = {
   piece: string;
   label: string;
   ruledOut: boolean;
+  fits: boolean; // Whether the host's text has room for the piece
 };
 
 export type NucleusKey = {
@@ -38,6 +46,7 @@ export type NucleusKey = {
   piece: string;
   label: string;
   ruledOut: boolean;
+  fits: boolean; // Whether the host's text has room for the piece
 };
 
 export type CodaKey = {
@@ -45,6 +54,7 @@ export type CodaKey = {
   piece: string;
   label: string;
   ruledOut: boolean;
+  fits: boolean; // Whether the host's text has room for the piece
 };
 
 export type ToneKey = {
@@ -52,6 +62,7 @@ export type ToneKey = {
   tone: number;
   piece: string;
   character: string;
+  fits: boolean;
 };
 
 export type AssistStep =
@@ -81,9 +92,26 @@ const NUCLEUS_SPECS = new Map<string, NucleusSpec>(
   ]),
 );
 
-// A piece that typed nothing, such as 無聲母, is never ruled out
-const ruledOut = (piece: string, isRuledOut?: IsPieceRuledOut) =>
-  piece !== '' && Boolean(isRuledOut?.(piece));
+// What the host's rules say of each key at the current text
+type KeyRules = {
+  ruledOut: (piece: string) => boolean;
+  fitsPiece: (piece: string) => boolean;
+  fitsTone: boolean;
+};
+
+const getKeyRules = (
+  text: string,
+  { maxLength = Infinity, isRuledOut }: AssistRules,
+): KeyRules => {
+  const room = maxLength - text.length;
+  return {
+    // A piece that types nothing, such as 無聲母, is never ruled out
+    ruledOut: (piece) => piece !== '' && Boolean(isRuledOut?.(piece)),
+    // A syllable ends with its tone, so what comes before it leaves room for one
+    fitsPiece: (piece) => piece.length < room,
+    fitsTone: room >= 1,
+  };
+};
 
 // The table's initials in its order, but with no initial at the end, at the
 // keyboard's bottom right, instead of in the table's gap
@@ -92,18 +120,19 @@ const KEYBOARD_INITIALS = [
   ...INITIALS.filter((initial) => initial === ''),
 ];
 
-const buildInitialStep = (isRuledOut?: IsPieceRuledOut): AssistStep => ({
+const buildInitialStep = (rules: KeyRules): AssistStep => ({
   kind: 'initial',
   phase: 'initial',
   keys: KEYBOARD_INITIALS.map((initial) => ({
     kind: 'initial',
     piece: initial,
     label: initial || '無聲母',
-    ruledOut: ruledOut(initial, isRuledOut),
+    ruledOut: rules.ruledOut(initial),
+    fits: rules.fitsPiece(initial),
   })),
 });
 
-const buildNucleusStep = (isRuledOut?: IsPieceRuledOut): AssistStep => ({
+const buildNucleusStep = (rules: KeyRules): AssistStep => ({
   kind: 'nucleus',
   phase: 'final',
   keys: [
@@ -111,13 +140,15 @@ const buildNucleusStep = (isRuledOut?: IsPieceRuledOut): AssistStep => ({
       kind: 'nucleus' as const,
       piece: nucleus,
       label: nucleus,
-      ruledOut: ruledOut(nucleus, isRuledOut),
+      ruledOut: rules.ruledOut(nucleus),
+      fits: rules.fitsPiece(nucleus),
     })),
     ...SYLLABIC_NASALS.map((nasal) => ({
       kind: 'nasal' as const,
       piece: nasal,
       label: nasal,
-      ruledOut: ruledOut(nasal, isRuledOut),
+      ruledOut: rules.ruledOut(nasal),
+      fits: rules.fitsPiece(nasal),
     })),
   ],
 });
@@ -125,13 +156,14 @@ const buildNucleusStep = (isRuledOut?: IsPieceRuledOut): AssistStep => ({
 const buildCodaStep = (
   nucleus: string,
   spec: NucleusSpec,
-  isRuledOut?: IsPieceRuledOut,
+  rules: KeyRules,
 ): AssistStep => {
   const keys: CodaKey[] = spec.codas.map((coda) => ({
     kind: 'coda',
     piece: coda,
     label: nucleus + coda,
-    ruledOut: ruledOut(coda, isRuledOut),
+    ruledOut: rules.ruledOut(coda),
+    fits: rules.fitsPiece(coda),
   }));
   if (spec.canStandAlone) {
     keys.push({
@@ -139,12 +171,13 @@ const buildCodaStep = (
       piece: '',
       label: '無韻尾',
       ruledOut: false,
+      fits: rules.fitsPiece(''),
     });
   }
   return { kind: 'coda', phase: 'final', nucleus, keys };
 };
 
-const buildToneStep = (): AssistStep => ({
+const buildToneStep = (rules: KeyRules): AssistStep => ({
   kind: 'tone',
   phase: 'tone',
   keys: TONES.map(({ tone, character }) => ({
@@ -152,6 +185,7 @@ const buildToneStep = (): AssistStep => ({
     tone,
     piece: String(tone),
     character,
+    fits: rules.fitsTone,
   })),
 });
 
@@ -166,21 +200,22 @@ const getActiveTail = (text: string): string => {
 export const getAssistState = (
   text: string,
   choice?: AssistChoice,
-  isRuledOut?: IsPieceRuledOut,
+  hostRules: AssistRules = {},
 ): AssistState => {
+  const rules = getKeyRules(text, hostRules);
   const activeChoice = choice && choice.atText === text ? choice : undefined;
   const tail = getActiveTail(text);
 
   if (tail === '') {
     if (activeChoice?.kind === 'noInitial') {
       return {
-        step: buildNucleusStep(isRuledOut),
+        step: buildNucleusStep(rules),
         backspaceCount: 0,
         backspaceClearsChoice: true,
       };
     }
     return {
-      step: buildInitialStep(isRuledOut),
+      step: buildInitialStep(rules),
       backspaceCount: text.length > 0 ? 1 : 0,
       backspaceClearsChoice: false,
     };
@@ -190,7 +225,7 @@ export const getAssistState = (
   // it could be an initial or nasal and stays at 韻母.
   if (SYLLABIC_NASALS.includes(tail) && activeChoice?.kind === 'nasalFinal') {
     return {
-      step: buildToneStep(),
+      step: buildToneStep(rules),
       backspaceCount: tail.length,
       backspaceClearsChoice: true,
     };
@@ -203,7 +238,7 @@ export const getAssistState = (
 
   if (afterInitial === '') {
     return {
-      step: buildNucleusStep(isRuledOut),
+      step: buildNucleusStep(rules),
       backspaceCount: initial.length,
       backspaceClearsChoice: false,
     };
@@ -212,7 +247,7 @@ export const getAssistState = (
   // Initial followed by a syllabic nasal (e.g. hm, hng) goes straight to 聲調
   if (initial !== '' && SYLLABIC_NASALS.includes(afterInitial)) {
     return {
-      step: buildToneStep(),
+      step: buildToneStep(rules),
       backspaceCount: afterInitial.length,
       backspaceClearsChoice: false,
     };
@@ -224,7 +259,7 @@ export const getAssistState = (
   const spec = nucleus ? NUCLEUS_SPECS.get(nucleus) : undefined;
   if (!nucleus || !spec) {
     return {
-      step: buildInitialStep(isRuledOut),
+      step: buildInitialStep(rules),
       backspaceCount: 1,
       backspaceClearsChoice: false,
     };
@@ -235,13 +270,13 @@ export const getAssistState = (
   if (afterNucleus === '') {
     if (activeChoice?.kind === 'noCoda' && spec.canStandAlone) {
       return {
-        step: buildToneStep(),
+        step: buildToneStep(rules),
         backspaceCount: 0,
         backspaceClearsChoice: true,
       };
     }
     return {
-      step: buildCodaStep(nucleus, spec, isRuledOut),
+      step: buildCodaStep(nucleus, spec, rules),
       backspaceCount: nucleus.length,
       backspaceClearsChoice: false,
     };
@@ -249,7 +284,7 @@ export const getAssistState = (
 
   if (spec.codas.includes(afterNucleus)) {
     return {
-      step: buildToneStep(),
+      step: buildToneStep(rules),
       backspaceCount: afterNucleus.length,
       backspaceClearsChoice: false,
     };
@@ -257,7 +292,7 @@ export const getAssistState = (
 
   // Unreadable as Jyutping: reset to 聲母 and let ⌫ remove one character
   return {
-    step: buildInitialStep(isRuledOut),
+    step: buildInitialStep(rules),
     backspaceCount: 1,
     backspaceClearsChoice: false,
   };

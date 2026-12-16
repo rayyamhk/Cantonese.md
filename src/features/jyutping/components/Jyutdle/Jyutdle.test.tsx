@@ -421,7 +421,7 @@ describe('Jyutdle', () => {
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
 
-  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, refuse a piece too long, and reset off on reload', async () => {
+  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, not offer a piece too long, and reset off on reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
 
@@ -443,8 +443,12 @@ describe('Jyutdle', () => {
       screen.getByRole('button', { name: '韻尾 ng（aang）' }),
     ).toBeVisible();
 
-    // A piece too long for the remaining 1 letter slot is refused whole
-    await user.click(screen.getByRole('button', { name: '韻尾 ng（aang）' }));
+    // A piece too long for the remaining 1 letter slot is not offered, while
+    // one that fits is
+    const longCoda = screen.getByRole('button', { name: '韻尾 ng（aang）' });
+    expect(longCoda).toBeDisabled();
+    expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeEnabled();
+    await user.click(longCoda);
     // Draft is unchanged, so step stays on codas of aa
     expect(screen.getByRole('button', { name: '韻尾 n（aan）' })).toBeVisible();
 

@@ -17,6 +17,7 @@ import {
 
 type AssistKeyboardProps = {
   text: string;
+  maxLength: number; // The keyboard offers no piece that takes text past this
   isRuledOut?: IsPieceRuledOut;
   toneMark?: (tone: number) => ToneMark | undefined;
   onPiece: (piece: string) => void;
@@ -52,7 +53,7 @@ const PHASE_LABELS: Record<AssistPhase, string> = {
 };
 
 const pieceKeyBaseClassName =
-  'focus-visible:ring-ring flex h-11 min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none';
+  'focus-visible:ring-ring flex h-11 min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
 
 // Game-agnostic 粵拼輔助鍵盤: builds a Jyutping syllable in three steps
 // (聲母 → 韻母 → 聲調). Fully controlled by `text`. Its only state is the
@@ -68,6 +69,7 @@ const pieceKeyBaseClassName =
 // makes the keyboard forget, and a lone m or ng then waits at 韻母.
 export const AssistKeyboard = ({
   text,
+  maxLength,
   isRuledOut,
   toneMark,
   onPiece,
@@ -99,7 +101,7 @@ export const AssistKeyboard = ({
   const { step, backspaceCount, backspaceClearsChoice } = getAssistState(
     text,
     activeChoice,
-    isRuledOut,
+    { maxLength, isRuledOut },
   );
 
   const sendPiece = (piece: string, choice?: AssistChoice) => {
@@ -175,6 +177,7 @@ export const AssistKeyboard = ({
                 key={key.piece || 'none'}
                 type="button"
                 aria-label={ariaLabel}
+                disabled={!key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoInitial) {
@@ -209,6 +212,7 @@ export const AssistKeyboard = ({
                 key={key.piece}
                 type="button"
                 aria-label={ariaLabel}
+                disabled={!key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     const isNasalAfterNoInitial =
@@ -249,6 +253,7 @@ export const AssistKeyboard = ({
                 key={key.label}
                 type="button"
                 aria-label={ariaLabel}
+                disabled={!key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoCoda) {
@@ -274,6 +279,7 @@ export const AssistKeyboard = ({
       {step.kind === 'tone' && (
         <JyutpingToneRow
           toneMark={toneMark}
+          disabled={!step.keys.every(({ fits }) => fits)}
           onTone={(tone) => sendPiece(tone)}
         />
       )}

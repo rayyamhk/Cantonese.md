@@ -25,6 +25,7 @@ const TONE_MARKS: Record<number, ToneMark> = {
 
 type PlainHostProps = {
   initialText?: string;
+  maxLength?: number;
   isRuledOut?: (piece: string) => boolean;
   toneMark?: (tone: number) => ToneMark | undefined;
   refusePiece?: (piece: string) => boolean;
@@ -34,6 +35,7 @@ type PlainHostProps = {
 // A plain text-box host with no game logic, so AssistKeyboard is tested on its own
 const PlainHost = ({
   initialText = '',
+  maxLength = 99,
   isRuledOut,
   toneMark,
   refusePiece,
@@ -50,6 +52,7 @@ const PlainHost = ({
       />
       <AssistKeyboard
         text={text}
+        maxLength={maxLength}
         isRuledOut={isRuledOut}
         toneMark={toneMark}
         onPiece={(piece) => {
@@ -422,6 +425,47 @@ describe('AssistKeyboard', () => {
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),
     ).toHaveClass(DEFAULT_KEY_CLASS_NAME);
+  });
+
+  it('should not offer a piece that takes the text past the maximum length', async () => {
+    const user = userEvent.setup();
+    render(<PlainHost maxLength={4} />);
+
+    const input = screen.getByLabelText('粵拼輸入');
+    await user.click(screen.getByRole('button', { name: '聲母 gw' }));
+
+    // Two letters in and a tone to come, so only one more letter fits
+    const aaKey = screen.getByRole('button', { name: '韻母 aa' });
+    expect(aaKey).toBeDisabled();
+    expect(screen.getByRole('button', { name: '韻母 a' })).toBeEnabled();
+    await user.click(aaKey);
+    expect(input).toHaveValue('gw');
+
+    // No letter fits after gwo, but 無韻尾 leads on to the tone
+    await user.click(screen.getByRole('button', { name: '韻母 o' }));
+    expect(screen.getByRole('button', { name: '無韻尾' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '韻尾 i（oi）' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: /^第 3 聲/ }));
+    expect(input).toHaveValue('gwo3');
+
+    // Nothing more fits, but ⌫ and 提交 still work
+    expect(screen.getByRole('button', { name: '聲母 b' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '刪除' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '提交' })).toBeEnabled();
+  });
+
+  it('should not offer a tone when the text is already at the maximum length', () => {
+    render(<PlainHost initialText="gwaang" maxLength={6} />);
+
+    const group = screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' });
+    const tones = within(group)
+      .getAllByRole('button')
+      .filter((button) => /^第 \d 聲/.test(button.ariaLabel ?? ''));
+    expect(tones).toHaveLength(6);
+    for (const tone of tones) {
+      expect(tone).toBeDisabled();
+    }
   });
 
   it('should show 提交 and 刪除 and the step indicator on every step', async () => {
