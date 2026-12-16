@@ -238,6 +238,10 @@ describe('DailyGame', () => {
 
     await user.click(getNextDay()!);
 
+    // The day before stays kept, until the new day's first move replaces it
+    expect(localStorage.getItem('counting:daily')).toBe(
+      '{"day":"2026-12-11","count":2}',
+    );
     expect(screen.getByText('數到 0')).toBeInTheDocument();
     expect(screen.getByText('2026-12-12・數到 3')).toBeInTheDocument();
     expect(getAnnouncement()).toHaveTextContent('新一日，數到 3');
