@@ -22,6 +22,7 @@ export const mockAudio = ({ fails = false } = {}) => {
       played.map(({ src }) => /\/([^/]+)\.mp3$/.exec(src)?.[1] ?? src),
     getAddresses: () =>
       played.map((clip) => clip.getAttribute('src') ?? clip.src),
+    getPlaybackRates: () => played.map(({ playbackRate }) => playbackRate),
     // Ends the clip playing now
     end: () => played.at(-1)!.dispatchEvent(new Event('ended')),
     pause,

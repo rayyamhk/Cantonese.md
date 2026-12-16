@@ -134,6 +134,24 @@ describe('createPhrasePlayer', () => {
 
     expect(audio.getPlayed()).toEqual([]);
   });
+
+  it('should play faster with no pause between syllables in sentence mode', () => {
+    const audio = mockAudio();
+    const player = createPhrasePlayer();
+    const onEnd = vi.fn();
+
+    player.play(['ngan4', 'hong4'], { mode: 'sentence', onEnd });
+    expect(audio.getPlayed()).toEqual(['ngan4']);
+    expect(audio.getPlaybackRates()).toEqual([1.25]);
+
+    // Advances immediately without waiting for the 100ms character pause
+    audio.end();
+    expect(audio.getPlayed()).toEqual(['ngan4', 'hong4']);
+    expect(audio.getPlaybackRates()).toEqual([1.25, 1.25]);
+
+    audio.end();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
 });
 
 describe('useSyllableAudio', () => {

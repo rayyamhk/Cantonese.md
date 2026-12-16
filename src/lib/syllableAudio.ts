@@ -5,8 +5,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // its syllable, so it always says that syllable, unlike a voice reading
 // characters, which may guess.
 
-// Between two syllables of a phrase, so that each is heard on its own
-const PAUSE_MS = 100;
+export type PlaybackMode = 'character' | 'sentence';
+
+const MODE_OPTIONS: Record<
+  PlaybackMode,
+  { pauseMs: number; playbackRate: number }
+> = {
+  // Between two syllables of a phrase, so that each is heard on its own
+  character: { pauseMs: 100, playbackRate: 1 },
+  // Faster, continuous flow for whole idioms and converted sentences
+  sentence: { pauseMs: 0, playbackRate: 1.25 },
+};
 
 export const getSyllableAudioUrl = (syllable: string) =>
   `/assets/jyutping/${syllable}.mp3`;
@@ -16,7 +25,8 @@ export type Playback = {
   index: number;
 };
 
-type PlayCallbacks = {
+type PlayOptions = {
+  mode?: PlaybackMode;
   onStep?: (index: number) => void;
   onEnd?: () => void;
 };
@@ -36,7 +46,7 @@ export const stopSyllableAudio = () => {
 
 const startPlayback = (
   syllables: string[],
-  { onStep, onEnd }: PlayCallbacks = {},
+  { mode = 'character', onStep, onEnd }: PlayOptions = {},
 ): ActivePlayback | null => {
   activePlayback?.stop();
 
@@ -44,10 +54,12 @@ const startPlayback = (
     return null;
   }
 
+  const { pauseMs, playbackRate } = MODE_OPTIONS[mode];
   // All of them start loading at once, so that each is ready in its turn
   const clips = syllables.map((syllable) => {
     const clip = new Audio(getSyllableAudioUrl(syllable));
     clip.preload = 'auto';
+    clip.playbackRate = playbackRate;
     return clip;
   });
   let playing: HTMLAudioElement | undefined;
@@ -86,7 +98,11 @@ const startPlayback = (
           stop();
           return;
         }
-        timer = setTimeout(() => playFrom(index + 1), PAUSE_MS);
+        if (pauseMs === 0) {
+          playFrom(index + 1);
+        } else {
+          timer = setTimeout(() => playFrom(index + 1), pauseMs);
+        }
       },
       { once: true },
     );
@@ -111,15 +127,16 @@ export const createPhrasePlayer = () => {
     current?.stop();
   };
 
-  const play = (syllables: string[], callbacks?: PlayCallbacks) => {
+  const play = (syllables: string[], options?: PlayOptions) => {
     let handle: ActivePlayback | null = null;
     handle = startPlayback(syllables, {
-      onStep: callbacks?.onStep,
+      mode: options?.mode,
+      onStep: options?.onStep,
       onEnd: () => {
         if (owned === handle) {
           owned = null;
         }
-        callbacks?.onEnd?.();
+        options?.onEnd?.();
       },
     });
     owned = handle;
@@ -143,7 +160,7 @@ export const useSyllableAudio = () => {
   }, [player]);
 
   const play = useCallback(
-    (syllables: string[], key = '') => {
+    (syllables: string[], key = '', mode: PlaybackMode = 'character') => {
       const token = ++activeToken.current;
       if (syllables.length === 0) {
         player.stop();
@@ -151,6 +168,7 @@ export const useSyllableAudio = () => {
         return;
       }
       player.play(syllables, {
+        mode,
         onStep: (index) => {
           if (activeToken.current === token) {
             setPlaying({ key, index });
