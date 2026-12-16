@@ -1,20 +1,20 @@
-// Context-free LSHK Jyutping scheme violations. Each SchemeRule co-locates its
-// forward `makeWrong` (used by commonMistakes when the target syllable is
-// known) with its direct `diagnoseRaw` / `diagnoseParts` (used by Jyutdle
-// directly on typed letters without knowing any target or inverting a
-// dictionary). Direct checks return only `{ from, to }`; the rule's own
-// `explain` produces the Cantonese sentence so both sides share one wording.
-//
-// List order in `nonJyutpingLetterRules` is Jyutdle's priority:
-// `diagnoseNonJyutping` runs every `diagnoseRaw` in list order first, then
-// splits off any legal initial and runs every `diagnoseParts` in list order,
-// returning the first match. Moving a rule can change what Jyutdle says — for
-// example, `gu`/`ku`/`qu` precedes lone `q`, `jyu` precedes `yu`, and `yu`
-// precedes the exact-final rule (so `guen` gets the `yu` nudge, not
-// `uen → eon`). Any rule Jyutdle should catch must provide `diagnoseRaw` or
-// `diagnoseParts`.
+// Context-free LSHK Jyutping scheme violations. Each rule is written once, as
+// its forward `makeWrong` (how a right syllable goes wrong) and its `explain`
+// (the Cantonese sentence). The Jyutping practice runs the rules forward from
+// the syllable it knows is right. Jyutdle knows no target, so the rules are run
+// once over every syllable the scheme can spell, and what is typed is looked
+// up among the wrong spellings they make. When letters could be more than one
+// mistake, `EXPLAIN_FIRST` decides which one Jyutdle names.
 
-import { isStopped, type Parts, splitSyllable } from '../syllableParts';
+import {
+  INITIALS,
+  isStopped,
+  joinParts,
+  NUCLEI,
+  type Parts,
+  splitSyllable,
+  SYLLABIC_NASALS,
+} from '../syllableParts';
 import {
   isSyllabic,
   swapEnding,
@@ -25,42 +25,11 @@ import {
 } from './ruleHelpers';
 import type { Rule } from './types';
 
-type DirectMatch = { from: string; to: string };
-
-type SchemeRule = Rule & {
-  // Runs on raw lowercase letters before splitting a legal Jyutping initial
-  // (for non-Jyutping initials like ch/y-/gu+vowel, and syllabic mm/hm).
-  diagnoseRaw?: (letters: string) => DirectMatch | undefined;
-  // Runs after splitting off any legal Jyutping initial into { initial, final }.
-  diagnoseParts?: (initial: string, final: string) => DirectMatch | undefined;
-};
+const isInitial = (letters: string) =>
+  (INITIALS as readonly string[]).includes(letters);
 
 const notInJyutping = (from: string, to: string) =>
   `粵拼冇 ${to}，寫 ${from}。`;
-
-// Groups a "right → wrong spellings" table into "wrong spelling → right
-// options joined with 或者" so direct checks can pass it to `notInJyutping`.
-const groupWrongSpellings = (
-  entries: ReadonlyArray<readonly [string, readonly string[]]>,
-): Map<string, string> => {
-  const byWrong = new Map<string, Set<string>>();
-  for (const [from, wrongs] of entries) {
-    for (const to of wrongs) {
-      let set = byWrong.get(to);
-      if (!set) {
-        set = new Set();
-        byWrong.set(to, set);
-      }
-      set.add(from);
-    }
-  }
-  return new Map(
-    [...byWrong.entries()].map(([to, fromSet]) => [
-      to,
-      [...fromSet].sort().join(' 或者 '),
-    ]),
-  );
-};
 
 // Initials spelt with letters outside Jyutping.
 const NON_JYUTPING_INITIALS: Record<string, readonly string[]> = {
@@ -69,34 +38,21 @@ const NON_JYUTPING_INITIALS: Record<string, readonly string[]> = {
   s: ['sh', 'x'],
 };
 
-// Longest prefix first for direct matching so tsz beats ts.
-const nonJyutpingInitialPrefixes: readonly DirectMatch[] = [
-  ...groupWrongSpellings(Object.entries(NON_JYUTPING_INITIALS)).entries(),
-]
-  .map(([to, from]) => ({ from, to }))
-  .sort((a, b) => b.to.length - a.to.length);
-
 const GW_KW_U_INITIALS: Record<string, readonly string[]> = {
   gw: ['gu', 'ku', 'qu'],
   kw: ['ku', 'gu', 'qu'],
 };
-const GW_KW_U_PATTERN = /^(?:(?:gu|ku)(?:[ao]|e(?![nt]$)|i.)|qu[aeiou])/;
 const GW_KW_BEFORE_U_INITIALS: Record<string, readonly string[]> = {
   g: ['gw', 'kw'],
   k: ['kw'],
 };
-const gwKwBeforeUInitials = groupWrongSpellings(
-  Object.entries(GW_KW_BEFORE_U_INITIALS),
-);
 const GW_KW_BEFORE_U_FINALS = new Set(['u', 'ui', 'un', 'ut']);
 
 const BARE_AA_WRONGS: readonly string[] = ['a', 'ah', 'ar'];
 const EO_BEFORE_INT_WRONGS: readonly string[] = ['oe', 'eu'];
 const OE_WRONGS: readonly string[] = ['eo', 'eu'];
 const YU_WRONGS: readonly string[] = ['ue', 'y', 'yue'];
-const BARE_YU_INITIALS = new Set(['c', 's', 'z']);
 const JYU_WRONGS: readonly string[] = ['yu', 'jy', 'y', 'yue'];
-const JYU_BARE_Y_PATTERN = /^(?:(yue|yu|y)[nt]?|(yua)n)$/;
 const S_I_WRONGS: readonly string[] = ['ze', 'z'];
 
 // Exact final → non-Jyutping spellings (e.g. ou → ow, oh).
@@ -125,22 +81,13 @@ const EXACT_NON_JYUTPING_FINALS: ReadonlyArray<
   ['o', ['uo']],
 ];
 
-const exactNonJyutpingFinals = groupWrongSpellings(EXACT_NON_JYUTPING_FINALS);
-
 const SYLLABIC_M_WRONGS: readonly string[] = ['mm', 'hm'];
-const OO_PATTERN = /^oo(?:[intk]|ng)?$/;
 
 const STOPPED_CODA_WRONGS: ReadonlyArray<readonly [string, string]> = [
   ['p', 'b'],
   ['t', 'd'],
   ['k', 'g'],
 ];
-const stoppedCodaFromWrong = new Map(
-  STOPPED_CODA_WRONGS.map(([from, to]) => [to, from]),
-);
-const STOPPED_CODA_WRONG_PATTERN = new RegExp(
-  `^[aeiouy]+[${STOPPED_CODA_WRONGS.map(([, to]) => to).join('')}]$`,
-);
 
 export const STOPPED_TONES = new Set(['1', '3', '6']);
 
@@ -160,252 +107,187 @@ export const isWrongStoppedToneForSyllable = (
   to: string,
 ): boolean => isWrongStoppedCodaTone(right.final, to, [right.tone]);
 
-const yInitialRule: SchemeRule = {
+const yInitialRule: Rule = {
   kind: 'nonJyutping',
   part: 'initial',
   // The j of jyu goes with its yu, below
   makeWrong: (right) =>
     right.final.startsWith('yu') ? [] : swapInitial({ j: ['y'] })(right),
   explain: () => '英文 y 嗰個音，粵拼寫 j。',
-  diagnoseRaw: (letters) =>
-    letters.startsWith('y') && !JYU_BARE_Y_PATTERN.test(letters)
-      ? { from: 'j', to: 'y' }
-      : undefined,
 };
 
-const gwKwUInitialRule: SchemeRule = {
+const gwKwUInitialRule: Rule = {
   kind: 'nonJyutping',
   part: 'initial',
-  // Placed before nonJyutpingInitialRule so qu+vowel (quong) beats lone q (qing).
   // Skip gu/ku before bare i, where gu+i would spell the legal syllable gui.
-  makeWrong: (right) =>
-    right.final === 'i'
+  // No syllable has gw or kw before u or yu, so there gu or ku could as well
+  // be g or k, then u or yu.
+  makeWrong: (right) => {
+    if (/^y?u/.test(right.final)) {
+      return [];
+    }
+    return right.final === 'i'
       ? swapInitial({ gw: ['qu'], kw: ['qu'] })(right)
-      : swapInitial(GW_KW_U_INITIALS)(right),
+      : swapInitial(GW_KW_U_INITIALS)(right);
+  },
   explain: (from) => `${from} 係一個聲母，寫 w，唔寫 u。`,
-  diagnoseRaw: (letters) =>
-    GW_KW_U_PATTERN.test(letters)
-      ? {
-          from: Object.keys(GW_KW_U_INITIALS).sort().join(' 或者 '),
-          to: letters.slice(0, 2),
-        }
-      : undefined,
 };
 
-const nonJyutpingInitialRule: SchemeRule = {
+const nonJyutpingInitialRule: Rule = {
   kind: 'nonJyutping',
   part: 'initial',
   makeWrong: swapInitial(NON_JYUTPING_INITIALS),
   explain: notInJyutping,
-  diagnoseRaw: (letters) =>
-    nonJyutpingInitialPrefixes.find(({ to }) => letters.startsWith(to)),
 };
 
-// Initial-prefix rules whose raw checks fire on unfinished spellings before a
-// tone is entered (excludes whole-syllable raw checks like syllabic mm/hm).
-const nonJyutpingInitialPrefixRules: readonly SchemeRule[] = [
+const gwKwBeforeURule: Rule = {
+  kind: 'nonJyutping',
+  part: 'initial',
+  makeWrong: (right) =>
+    GW_KW_BEFORE_U_FINALS.has(right.final)
+      ? swapInitial(GW_KW_BEFORE_U_INITIALS)(right)
+      : [],
+  explain: () => '後面係 u，唔使加 w。',
+};
+
+const bareAaRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapInFinal(/^aa$/, BARE_AA_WRONGS),
+  explain: () => '後面冇韻尾，一定寫 aa。',
+};
+
+const eoBeforeIntRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapNucleus('eo', EO_BEFORE_INT_WRONGS, (coda) =>
+    ['i', 'n', 't'].includes(coda),
+  ),
+  explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
+};
+
+const oeBeforeNgKRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapNucleus('oe', OE_WRONGS, (coda) => ['ng', 'k'].includes(coda)),
+  explain: () => 'ng、k 前面寫 oe。',
+};
+
+const bareOeRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapInFinal(/^oe$/, OE_WRONGS),
+  explain: () => '後面冇韻尾，寫 oe。',
+};
+
+const jyuRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'letters',
+  // The j and the yu run together, so it changes both parts
+  makeWrong: ({ initial, final }) =>
+    initial === 'j' && final.startsWith('yu')
+      ? [
+          ...JYU_WRONGS.map((to) => ({
+            parts: { initial: '', final: final.replace('yu', to) },
+            from: 'jyu',
+            to,
+          })),
+          // As in pinyin yuan (元/園/院)
+          ...(final === 'yun'
+            ? [
+                {
+                  parts: { initial: '', final: 'yuan' },
+                  from: 'jyu',
+                  to: 'yua',
+                },
+              ]
+            : []),
+        ]
+      : [],
+  explain: () => 'j 同 yu 都要寫：jyu。',
+};
+
+const yuRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: (right) =>
+    right.initial === 'j' ? [] : swapNucleus('yu', YU_WRONGS)(right),
+  explain: () => 'yu 係一個音，兩個字母都要寫。',
+};
+
+const eiAsIeRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapInFinal(/^ei$/, ['ie']),
+  explain: () => '「飛」嗰個音，寫 ei。',
+};
+
+const iAsIeRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  // Hong Kong romanization sze/sz applies to s + i (such as 詩), not other initials
+  makeWrong: (right) =>
+    swapInFinal(
+      /^i$/,
+      right.initial === 's' ? ['ie', ...S_I_WRONGS] : ['ie'],
+    )(right),
+  explain: () => '「詩」嗰個音，寫 i。',
+};
+
+const nonJyutpingFinalRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: (right) => [
+    ...EXACT_NON_JYUTPING_FINALS.flatMap(([from, wrongs]) =>
+      right.final === from
+        ? wrongs.map((to) => ({ parts: { final: to }, from, to }))
+        : [],
+    ),
+    ...swapNucleus('u', ['oo'], (coda) =>
+      ['', 'i', 'n', 't', 'k', 'ng'].includes(coda),
+    )(right),
+    ...(isSyllabic(right) && right.final === 'm'
+      ? SYLLABIC_M_WRONGS.map((to) => ({
+          parts: { final: to },
+          from: 'm',
+          to,
+        }))
+      : []),
+  ],
+  explain: notInJyutping,
+};
+
+const aiAsYRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: swapInFinal(/^ai$/, ['y']),
+  explain: () => '「米」嗰個音，寫 ai。',
+};
+
+const stoppedCodaRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: (right) =>
+    STOPPED_CODA_WRONGS.flatMap(([from, to]) => swapEnding(from, to)(right)),
+  explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
+};
+
+export const nonJyutpingLetterRules: readonly Rule[] = [
   yInitialRule,
   gwKwUInitialRule,
   nonJyutpingInitialRule,
-];
-
-export const nonJyutpingLetterRules: readonly SchemeRule[] = [
-  ...nonJyutpingInitialPrefixRules,
-  {
-    kind: 'nonJyutping',
-    part: 'initial',
-    makeWrong: (right) =>
-      GW_KW_BEFORE_U_FINALS.has(right.final)
-        ? swapInitial(GW_KW_BEFORE_U_INITIALS)(right)
-        : [],
-    explain: () => '後面係 u，唔使加 w。',
-    diagnoseParts: (initial, final) => {
-      const from = GW_KW_BEFORE_U_FINALS.has(final)
-        ? gwKwBeforeUInitials.get(initial)
-        : undefined;
-      return from ? { from, to: initial } : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapInFinal(/^aa$/, BARE_AA_WRONGS),
-    explain: () => '後面冇韻尾，一定寫 aa。',
-    diagnoseParts: (_, final) =>
-      BARE_AA_WRONGS.includes(final) ? { from: 'aa', to: final } : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapNucleus('eo', EO_BEFORE_INT_WRONGS, (coda) =>
-      ['i', 'n', 't'].includes(coda),
-    ),
-    explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
-    diagnoseParts: (_, final) => {
-      const match = /^(oe|eu)[int]$/.exec(final);
-      return match ? { from: 'eo', to: match[1]! } : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapNucleus('oe', OE_WRONGS, (coda) =>
-      ['ng', 'k'].includes(coda),
-    ),
-    explain: () => 'ng、k 前面寫 oe。',
-    diagnoseParts: (_, final) => {
-      const match = /^(eo|eu)(?:ng|k)$/.exec(final);
-      return match ? { from: 'oe', to: match[1]! } : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapInFinal(/^oe$/, OE_WRONGS),
-    explain: () => '後面冇韻尾，寫 oe。',
-    diagnoseParts: (_, final) =>
-      OE_WRONGS.includes(final) ? { from: 'oe', to: final } : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'letters',
-    // The j and the yu run together, so it changes both parts
-    makeWrong: ({ initial, final }) =>
-      initial === 'j' && final.startsWith('yu')
-        ? [
-            ...JYU_WRONGS.map((to) => ({
-              parts: { initial: '', final: final.replace('yu', to) },
-              from: 'jyu',
-              to,
-            })),
-            // As in pinyin yuan (元/園/院)
-            ...(final === 'yun'
-              ? [
-                  {
-                    parts: { initial: '', final: 'yuan' },
-                    from: 'jyu',
-                    to: 'yua',
-                  },
-                ]
-              : []),
-          ]
-        : [],
-    explain: () => 'j 同 yu 都要寫：jyu。',
-    diagnoseParts: (initial, final) => {
-      if (initial === '') {
-        const match = JYU_BARE_Y_PATTERN.exec(final);
-        return match ? { from: 'jyu', to: (match[1] ?? match[2])! } : undefined;
-      }
-      return initial === 'j' && /^y[nt]?$/.test(final)
-        ? { from: 'jyu', to: 'jy' }
-        : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: (right) =>
-      right.initial === 'j' ? [] : swapNucleus('yu', YU_WRONGS)(right),
-    explain: () => 'yu 係一個音，兩個字母都要寫。',
-    diagnoseParts: (initial, final) => {
-      if (initial === '' || initial === 'j') {
-        return undefined;
-      }
-      if (final === 'y') {
-        return BARE_YU_INITIALS.has(initial)
-          ? { from: 'yu', to: 'y' }
-          : undefined;
-      }
-      const match = /^(ue|yue)[nt]?$|^(y)[nt]$/.exec(final);
-      return match ? { from: 'yu', to: (match[1] ?? match[2])! } : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapInFinal(/^ei$/, ['ie']),
-    explain: () => '「飛」嗰個音，寫 ei。',
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    // Hong Kong romanization sze/sz applies to s + i (such as 詩), not other initials
-    makeWrong: (right) =>
-      swapInFinal(
-        /^i$/,
-        right.initial === 's' ? ['ie', ...S_I_WRONGS] : ['ie'],
-      )(right),
-    explain: () => '「詩」嗰個音，寫 i。',
-    diagnoseParts: (initial, final) =>
-      initial === 's' && S_I_WRONGS.includes(final)
-        ? { from: 'i', to: final }
-        : undefined,
-  },
-  {
-    // Direct-only check for ie: practice uses the ei and i rules above, whose
-    // wordings depend on the target sound, so Jyutdle names both options here.
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: () => [],
-    explain: notInJyutping,
-    diagnoseParts: (_, final) =>
-      final === 'ie' ? { from: 'ei 或者 i', to: 'ie' } : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: (right) => [
-      ...EXACT_NON_JYUTPING_FINALS.flatMap(([from, wrongs]) =>
-        right.final === from
-          ? wrongs.map((to) => ({ parts: { final: to }, from, to }))
-          : [],
-      ),
-      ...swapNucleus('u', ['oo'], (coda) =>
-        ['', 'i', 'n', 't', 'k', 'ng'].includes(coda),
-      )(right),
-      ...(isSyllabic(right) && right.final === 'm'
-        ? SYLLABIC_M_WRONGS.map((to) => ({
-            parts: { final: to },
-            from: 'm',
-            to,
-          }))
-        : []),
-    ],
-    explain: notInJyutping,
-    diagnoseRaw: (letters) =>
-      SYLLABIC_M_WRONGS.includes(letters)
-        ? { from: 'm', to: letters }
-        : undefined,
-    diagnoseParts: (_, final) => {
-      const from = exactNonJyutpingFinals.get(final);
-      if (from) {
-        return { from, to: final };
-      }
-      return OO_PATTERN.test(final) ? { from: 'u', to: 'oo' } : undefined;
-    },
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: swapInFinal(/^ai$/, ['y']),
-    explain: () => '「米」嗰個音，寫 ai。',
-    diagnoseParts: (_, final) =>
-      final === 'y' ? { from: 'ai', to: 'y' } : undefined,
-  },
-  {
-    kind: 'nonJyutping',
-    part: 'final',
-    makeWrong: (right) =>
-      STOPPED_CODA_WRONGS.flatMap(([from, to]) => swapEnding(from, to)(right)),
-    explain: () => '粵拼收 p、t、k，唔寫 b、d、g。',
-    diagnoseParts: (_, final) => {
-      if (!STOPPED_CODA_WRONG_PATTERN.test(final)) {
-        return undefined;
-      }
-      const wrong = final.slice(-1);
-      return { from: `-${stoppedCodaFromWrong.get(wrong)!}`, to: `-${wrong}` };
-    },
-  },
+  gwKwBeforeURule,
+  bareAaRule,
+  eoBeforeIntRule,
+  oeBeforeNgKRule,
+  bareOeRule,
+  jyuRule,
+  yuRule,
+  eiAsIeRule,
+  iAsIeRule,
+  nonJyutpingFinalRule,
+  aiAsYRule,
+  stoppedCodaRule,
 ];
 
 export const stoppedCodaToneRule: Rule = {
@@ -416,17 +298,248 @@ export const stoppedCodaToneRule: Rule = {
   explain: () => '收 p、t、k，通常係 1、3、6 聲。',
 };
 
-const runDirectChecks = (
-  rules: readonly SchemeRule[],
-  matchOf: (rule: SchemeRule) => DirectMatch | undefined,
-): string | undefined => {
-  for (const rule of rules) {
-    const match = matchOf(rule);
-    if (match) {
-      return rule.explain(match.from, match.to);
+// Without the right syllable, ie could be the ei of 飛 or the i of 詩, whose
+// rules each word it for their own sound. So Jyutdle names both, as one rule.
+const ieRule: Rule = {
+  kind: 'nonJyutping',
+  part: 'final',
+  makeWrong: () => [],
+  explain: notInJyutping,
+};
+
+// When letters could be more than one mistake, Jyutdle names the one whose
+// rule comes first here, as it can't know which syllable was meant. A spelling
+// outside Jyutping, such as the ch of cha or the gu of guaa, comes before
+// anything else wrong with the letters.
+const EXPLAIN_FIRST: readonly Rule[] = [
+  // yu, yun, yuen: the jyu of 魚 run together, before a j written y
+  jyuRule,
+  yInitialRule,
+  // quo, que: gw or kw written with a u, before a c written q
+  gwKwUInitialRule,
+  nonJyutpingInitialRule,
+  // by, my: the ai of 米 written y, before yu written y. ORDER_AFTER turns
+  // these two around after z, c and s.
+  aiAsYRule,
+  // suen: the yun of 孫 syun, before the eon of 信 seon written uen
+  yuRule,
+  bareAaRule,
+  eoBeforeIntRule,
+  oeBeforeNgKRule,
+  bareOeRule,
+  iAsIeRule,
+  ieRule,
+  nonJyutpingFinalRule,
+  stoppedCodaRule,
+  // kwoo: the oo of ku is named before the w
+  gwKwBeforeURule,
+];
+
+// Where `EXPLAIN_FIRST` turns around after some initials
+const ORDER_AFTER: readonly {
+  initials: readonly string[];
+  first: Rule;
+  then: Rule;
+}[] = [
+  // zy, cy, sy: the yu of 豬 zyu, 處 cyu and 書 syu, before ai written y
+  { initials: ['z', 'c', 's'], first: yuRule, then: aiAsYRule },
+];
+
+// A mistake that typed letters could be, made from a syllable with this initial
+type Candidate = { rule: Rule; initial: string; from: string; to: string };
+
+// Every initial, or none, before every final, and the syllabic m and ng
+const GRID: readonly Parts[] = [
+  ...INITIALS.flatMap((initial) =>
+    NUCLEI.flatMap(({ nucleus, codas }) =>
+      codas.map((coda) => ({ initial, final: nucleus + coda, tone: '' })),
+    ),
+  ),
+  ...SYLLABIC_NASALS.map((final) => ({ initial: '', final, tone: '' })),
+];
+
+// What the rules make of a syllable, each as a candidate for its letters. Both
+// rules that write ie name it as the one ie rule.
+const madeWrong = (right: Parts) =>
+  nonJyutpingLetterRules.flatMap((rule) =>
+    rule.makeWrong(right).map(({ parts, from, to }) => ({
+      parts,
+      part: rule.part,
+      candidate: {
+        rule:
+          (rule === eiAsIeRule || rule === iAsIeRule) && to === 'ie'
+            ? ieRule
+            : rule,
+        initial: right.initial,
+        from,
+        to,
+      },
+    })),
+  );
+
+// Every syllable the scheme can spell, without a tone, but for what a rule says
+// is written another way, such as yu with no initial (jyu) or gwu (gu)
+const SPELLABLE: readonly Parts[] = (() => {
+  const wrong = new Set(
+    GRID.flatMap((right) =>
+      madeWrong(right).map(({ parts }) => joinParts({ ...right, ...parts })),
+    ),
+  );
+  return GRID.filter((right) => !wrong.has(joinParts(right)));
+})();
+
+const spellable: ReadonlySet<string> = new Set(SPELLABLE.map(joinParts));
+
+const spellableStarts = new Set(
+  [...spellable].flatMap((each) =>
+    [...each].map((_, end) => each.slice(0, end + 1)),
+  ),
+);
+
+// What each wrong spelling of a spellable syllable could be: one mistake, or one
+// in the initial and one in the final, as `findMistakes` reads them
+const candidatesByLetters = new Map<string, Candidate[]>();
+
+// Each initial spelt outside Jyutping, such as ch or gu, with the mistakes it
+// could be and the first letter of each final it comes before
+const wrongInitials = new Map<
+  string,
+  { candidates: Candidate[]; before: Set<string> }
+>();
+
+for (const right of SPELLABLE) {
+  const made = madeWrong(right);
+  const inInitial = made.filter(({ part }) => part === 'initial');
+  const inFinal = made.filter(({ part }) => part === 'final');
+  const forms = [
+    ...made.map(({ parts, candidate }) => ({ parts, candidates: [candidate] })),
+    ...inInitial.flatMap((first) =>
+      inFinal.map((second) => ({
+        parts: { ...first.parts, ...second.parts },
+        candidates: [first.candidate, second.candidate],
+      })),
+    ),
+  ];
+  for (const { parts, candidates } of forms) {
+    const wrong = joinParts({ ...right, ...parts });
+    if (!spellable.has(wrong)) {
+      candidatesByLetters.set(wrong, [
+        ...(candidatesByLetters.get(wrong) ?? []),
+        ...candidates,
+      ]);
     }
   }
-  return undefined;
+  for (const { parts, candidate } of inInitial) {
+    const { initial } = parts;
+    if (initial !== undefined && !isInitial(initial)) {
+      const entry = wrongInitials.get(initial) ?? {
+        candidates: [],
+        before: new Set(),
+      };
+      entry.candidates.push(candidate);
+      entry.before.add(right.final.charAt(0));
+      wrongInitials.set(initial, entry);
+    }
+  }
+}
+
+for (const { rule } of [...candidatesByLetters.values()].flat()) {
+  if (!EXPLAIN_FIRST.includes(rule)) {
+    throw new Error(`Put each non-Jyutping rule in EXPLAIN_FIRST`);
+  }
+}
+
+const wrongInitialsLongestFirst = [...wrongInitials.keys()].toSorted(
+  (a, b) => b.length - a.length,
+);
+
+// The rules that spell an initial outside Jyutping, which can be told before
+// the rest of the letters are typed
+const prefixRules = new Set(
+  [...wrongInitials.values()].flatMap(({ candidates }) =>
+    candidates.map(({ rule }) => rule),
+  ),
+);
+
+// The vowels. The y of yu is not one on its own.
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+
+// For letters no rule makes whole, which start with an initial spelt outside
+// Jyutping: the longest one that comes before a final starting like the rest,
+// or that starts no syllable and comes before a vowel, such as the qu of quu.
+// Else the longest that starts no syllable, such as the ch of chzz.
+const prefixCandidates = (letters: string): Candidate[] | undefined => {
+  const starting = wrongInitialsLongestFirst.filter((initial) =>
+    letters.startsWith(initial),
+  );
+  const initial =
+    starting.find((each) => {
+      const next = letters.charAt(each.length);
+      return (
+        wrongInitials.get(each)!.before.has(next) ||
+        (!spellableStarts.has(each) && VOWELS.has(next))
+      );
+    }) ?? starting.find((each) => !spellableStarts.has(each));
+  return initial === undefined
+    ? undefined
+    : wrongInitials.get(initial)!.candidates;
+};
+
+// No syllable ends in b, d or g, whatever its final, so this names them also
+// after a final outside 粵拼對照表, such as the ep of 夾 gep6
+const voicedEndingCandidates = (letters: string): Candidate[] | undefined => {
+  const { initial, final } = splitSyllable(`${letters}1`);
+  const ending = /^[aeiouy]+([bdg])$/.exec(final)?.[1];
+  const coda = STOPPED_CODA_WRONGS.find(([, to]) => to === ending)?.[0];
+  return coda
+    ? [{ rule: stoppedCodaRule, initial, from: `-${coda}`, to: `-${ending}` }]
+    : undefined;
+};
+
+const comesFirst = (a: Candidate, b: Candidate): number => {
+  const turned = ORDER_AFTER.find(
+    ({ initials, first, then }) =>
+      a.initial === b.initial &&
+      initials.includes(a.initial) &&
+      [first, then].includes(a.rule) &&
+      [first, then].includes(b.rule) &&
+      a.rule !== b.rule,
+  );
+  if (turned) {
+    return a.rule === turned.first ? -1 : 1;
+  }
+  return EXPLAIN_FIRST.indexOf(a.rule) - EXPLAIN_FIRST.indexOf(b.rule);
+};
+
+type Explained = { rule: Rule; explanation: string };
+
+// The mistake that comes first, naming each right part it could be with 或者,
+// such as c 或者 z for ch
+const explainFirst = (candidates: readonly Candidate[]): Explained => {
+  const [first] = candidates.toSorted(comesFirst);
+  const { rule, to } = first!;
+  const from = [
+    ...new Set(
+      candidates
+        .filter((each) => each.rule === rule && each.to === to)
+        .map((each) => each.from),
+    ),
+  ]
+    .sort()
+    .join(' 或者 ');
+  return { rule, explanation: rule.explain(from, to) };
+};
+
+// The mistake Jyutdle names for letters, if they are spelt outside Jyutping
+const explainSpelling = (letters: string): Explained | undefined => {
+  if (spellable.has(letters)) {
+    return undefined;
+  }
+  const candidates =
+    candidatesByLetters.get(letters) ??
+    prefixCandidates(letters) ??
+    voicedEndingCandidates(letters);
+  return candidates ? explainFirst(candidates) : undefined;
 };
 
 // Explains a non-Jyutping single letter (such as q, x or y). Pressing q alone
@@ -435,23 +548,21 @@ export const explainUnusedLetter = (letter: string): string | undefined => {
   if (letter === 'q') {
     return '粵拼冇 q，試下用 c 或者 k。';
   }
-  if (letter === 'y') {
-    return yInitialRule.explain('j', 'y');
-  }
-  const match = nonJyutpingInitialPrefixes.find(({ to }) => to === letter);
-  return match
-    ? nonJyutpingInitialRule.explain(match.from, match.to)
-    : undefined;
+  const wrongInitial = wrongInitials.get(letter);
+  return wrongInitial && explainFirst(wrongInitial.candidates).explanation;
 };
 
 // Explains a non-Jyutping initial prefix at the start of an unfinished spelling
 // (such as chaa or guaa when a player runs out of letter slots), without
-// trailing period. Uses only initial-prefix raw checks so whole-syllable raw
-// checks like syllabic mm/hm do not fire here.
-export const explainNonJyutpingPrefix = (letters: string): string | undefined =>
-  runDirectChecks(nonJyutpingInitialPrefixRules, (rule) =>
-    rule.diagnoseRaw?.(letters.toLowerCase()),
-  )?.replace(/。$/, '');
+// trailing period.
+export const explainNonJyutpingPrefix = (
+  letters: string,
+): string | undefined => {
+  const explained = explainSpelling(letters.toLowerCase());
+  return explained && prefixRules.has(explained.rule)
+    ? explained.explanation.replace(/。$/, '')
+    : undefined;
+};
 
 // Explains a wrong tone on a valid stopped-coda (-p/-t/-k) letter base
 export const explainStoppedCodaTone = (
@@ -474,19 +585,7 @@ export const explainStoppedCodaTone = (
 // valid-looking phonological gaps.
 export const diagnoseNonJyutping = (rawLetters: string): string | undefined => {
   const letters = rawLetters.toLowerCase();
-  if (!/^[a-z]+$/.test(letters)) {
-    return undefined;
-  }
-
-  const rawHit = runDirectChecks(nonJyutpingLetterRules, (rule) =>
-    rule.diagnoseRaw?.(letters),
-  );
-  if (rawHit) {
-    return rawHit;
-  }
-
-  const { initial, final } = splitSyllable(`${letters}1`);
-  return runDirectChecks(nonJyutpingLetterRules, (rule) =>
-    rule.diagnoseParts?.(initial, final),
-  );
+  return /^[a-z]+$/.test(letters)
+    ? explainSpelling(letters)?.explanation
+    : undefined;
 };
