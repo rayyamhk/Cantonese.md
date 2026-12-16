@@ -61,7 +61,7 @@ describe('the site', () => {
     });
   });
 
-  it('should credit words.hk on 關於我哋 for the recordings 粵拼練習 plays', () => {
+  it('should credit words.hk on 關於我哋 for the recordings 粵拼練習 and 粵拼對照表 play', () => {
     const aboutUs = pages.find(
       ({ canonicalUrl }) => canonicalUrl === addresses.aboutUs.canonicalUrl,
     )!;
@@ -69,7 +69,7 @@ describe('the site', () => {
 
     expect(link?.textContent).toBe('粵典 words.hk');
     expect(link?.closest('p')?.textContent).toMatch(/林璃蝶女士/);
-    expect(link?.closest('p')?.textContent).toMatch(/粵拼練習/);
+    expect(link?.closest('p')?.textContent).toMatch(/粵拼練習同粵拼對照表/);
   });
 
   // A Chinese font comes in about a hundred ranges of characters, and the

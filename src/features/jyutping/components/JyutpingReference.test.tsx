@@ -1,18 +1,25 @@
 import { renderToString } from 'react-dom/server';
 import ToJyutping from 'to-jyutping';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import {
   FINAL_ROWS,
   INITIALS,
   TONES,
 } from '@/features/jyutping/lib/jyutpingChart';
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
-import { render, screen, within } from '@/testing/test-utils';
+import { createPhrasePlayer } from '@/lib/syllableAudio';
+import { mockAudio } from '@/testing/mocks/audio';
+import { act, render, screen, within } from '@/testing/test-utils';
 import { JyutpingReference } from './JyutpingReference';
 
 const finals = FINAL_ROWS.flatMap(({ finals }) => finals);
 
 describe('JyutpingReference', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   // Like every section of the site: found by its heading, not as a landmark
   it('should always show, under its own heading, with nothing to open', () => {
     render(<JyutpingReference />);
@@ -20,15 +27,16 @@ describe('JyutpingReference', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '粵拼對照表' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('撳任何一個字聽讀音')).toBeInTheDocument();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-expanded]')).not.toBeInTheDocument();
   });
 
   // So that on a phone, where they stack, the tones come first
   it('should show the tones, then the initials, then the finals', () => {
     render(<JyutpingReference />);
 
-    const tones = screen.getByRole('table', { name: '六個聲調' });
+    const tones = screen.getByRole('list', { name: '六個聲調' });
     const initials = screen.getByRole('list', { name: '聲母' });
     const finals = screen.getByRole('table', { name: '韻母' });
     expect(tones.compareDocumentPosition(initials)).toBe(
@@ -88,13 +96,52 @@ describe('JyutpingReference', () => {
   it('should show the six tones', () => {
     render(<JyutpingReference />);
 
-    const tones = screen.getByRole('table', { name: '六個聲調' });
-    const rows = within(tones).getAllByRole('row');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      '聲調123456',
-      '字詩史試時市事',
-      '粵拼si1si2si3si4si5si6',
-    ]);
+    const tones = screen.getByRole('list', { name: '六個聲調' });
+    expect(
+      within(tones)
+        .getAllByRole('listitem')
+        .map((tone) => tone.textContent),
+    ).toEqual(['1詩si1', '2史si2', '3試si3', '4時si4', '5市si5', '6事si6']);
+  });
+
+  it('should play any tone, initial, or final tile and highlight only the active tile', async () => {
+    const audio = mockAudio();
+    const user = userEvent.setup();
+    render(<JyutpingReference />);
+
+    expect(audio.getPlayed()).toEqual([]);
+
+    const toneOne = screen.getByRole('button', {
+      name: '聽「詩」第 1 聲 si1 讀音',
+    });
+    const finalI = screen.getByRole('button', { name: '聽「詩」si1 讀音' });
+    const initialB = screen.getByRole('button', { name: '聽「爸」baa1 讀音' });
+
+    // Tone 1 and final i share si1, so only the clicked tile highlights
+    await user.click(toneOne);
+    expect(audio.getPlayed()).toEqual(['si1']);
+    expect(toneOne).toHaveAttribute('data-playing', '');
+    expect(finalI).not.toHaveAttribute('data-playing');
+
+    // Clicking another tile stops the first and moves the highlight
+    await user.click(initialB);
+    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(audio.getPlayed()).toEqual(['si1', 'baa1']);
+    expect(toneOne).not.toHaveAttribute('data-playing');
+    expect(initialB).toHaveAttribute('data-playing', '');
+
+    // Highlight clears once the clip ends
+    act(() => audio.end());
+    expect(initialB).not.toHaveAttribute('data-playing');
+
+    // Clicking a final tile plays its example
+    await user.click(finalI);
+    expect(audio.getPlayed()).toEqual(['si1', 'baa1', 'si1']);
+    expect(finalI).toHaveAttribute('data-playing', '');
+
+    // Audio started elsewhere on the page interrupts and clears the highlight
+    act(() => createPhrasePlayer().play(['hong4']));
+    expect(finalI).not.toHaveAttribute('data-playing');
   });
 
   // A typo in the table would teach a wrong spelling

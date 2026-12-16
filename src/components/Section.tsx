@@ -4,7 +4,7 @@ import { Container } from './Container';
 
 type SectionProps = {
   title?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   actionButton?: React.ReactNode;
   children: React.ReactNode;
   className?: string;

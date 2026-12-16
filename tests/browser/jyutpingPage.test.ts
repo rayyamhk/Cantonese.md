@@ -1005,7 +1005,7 @@ test.describe('jyutping practice', () => {
     await expect(heading).toBeVisible();
     const reference = getReference(page);
     await expect(
-      reference.getByRole('table', { name: '六個聲調' }),
+      reference.getByRole('list', { name: '六個聲調' }),
     ).toBeVisible();
     const board = (await getBoard(page).boundingBox())!;
 
@@ -1037,7 +1037,7 @@ test.describe('jyutping practice', () => {
     const getBoxes = async (page: Page) => {
       const reference = getReference(page);
       const parts = [
-        reference.getByRole('table', { name: '六個聲調' }),
+        reference.getByRole('list', { name: '六個聲調' }),
         reference.getByRole('list', { name: '聲母' }),
         reference.getByRole('table', { name: '韻母' }),
       ];
@@ -1079,6 +1079,30 @@ test.describe('jyutping practice', () => {
         }
       });
     }
+  });
+
+  test('should play a syllable from 粵拼對照表 on click, loading nothing until asked', async ({
+    page,
+  }) => {
+    const fetched = new Map<string, number>();
+    page.on('response', (response) => {
+      const { pathname } = new URL(response.url());
+      if (pathname.startsWith('/assets/jyutping/')) {
+        fetched.set(pathname, response.status());
+      }
+    });
+    await open(page, practicePath);
+    const reference = getReference(page);
+    await expect(
+      reference.getByRole('list', { name: '六個聲調' }),
+    ).toBeVisible();
+    expect([...fetched.keys()]).toEqual([]);
+
+    await reference.getByRole('button', { name: '聽「街」gaai1 讀音' }).click();
+
+    await expect
+      .poll(() => fetched.get('/assets/jyutping/gaai1.mp3'))
+      .toBe(200);
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {
