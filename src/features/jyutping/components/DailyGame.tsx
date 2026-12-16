@@ -1,4 +1,10 @@
-import { type ComponentType, type ReactNode, useMemo, useState } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
 import { Card } from '@/components/ui/Card';
@@ -10,6 +16,7 @@ import {
   type DailyGameRules,
   restoreGame,
   saveGame,
+  watchOtherTabs,
 } from '@/features/jyutping/lib/dailyGame';
 import { getDay, getFirstDay } from '@/features/jyutping/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
@@ -117,7 +124,8 @@ const DailyGameDay = <Game extends { day: string }, Prepared, Schedule>({
     return fresh && (restoreGame(game, fresh, prepared) ?? fresh);
   };
   const [opened, setOpened] = useState(() => openDay(getFirstDay()));
-  // How often the day was replayed, so that each replay takes a new board
+  // How often the day's game was opened again, by a replay or from another
+  // tab, so that each time takes a new board
   const [run, setRun] = useState(0);
   // Not as the page opens: only 展開新一日 or 重玩 moves the focus onto the board
   const [isFocused, setIsFocused] = useState(false);
@@ -144,6 +152,23 @@ const DailyGameDay = <Game extends { day: string }, Prepared, Schedule>({
 
   // The game as the board last told, until another board opens
   const [changed, setChanged] = useState<{ key: string; game: Game }>();
+
+  // Where a second tab on the same day keeps its game, this one goes on from
+  // there, so that neither writes over the other's moves
+  const day = opened?.day;
+  useEffect(() => {
+    if (day === undefined) {
+      return;
+    }
+    return watchOtherTabs(game, () => {
+      const fresh = game.open(schedule, day, prepared);
+      const kept = fresh && restoreGame(game, fresh, prepared);
+      if (kept) {
+        setOpened(kept);
+        setRun((count) => count + 1);
+      }
+    });
+  }, [day, game, prepared, schedule]);
 
   if (!opened) {
     return (

@@ -89,6 +89,19 @@ export const clearGame = (rules: KeyedRules) => {
   keepGame(rules).remove();
 };
 
+// Calls back as another tab of the site keeps or clears a game of the rules,
+// but not as this one does
+export const watchOtherTabs = (rules: KeyedRules, onChange: () => void) => {
+  const { game: key } = getKeys(rules);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === key) {
+      onChange();
+    }
+  };
+  addEventListener('storage', onStorage);
+  return () => removeEventListener('storage', onStorage);
+};
+
 // The day's game as kept, from the one that starts it, or none
 export const restoreGame = <Game extends { day: string }, Prepared, Schedule>(
   rules: DailyGameRules<Game, Prepared, Schedule>,

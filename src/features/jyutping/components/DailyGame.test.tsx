@@ -128,6 +128,14 @@ const visitAgain = async (
   await screen.findByText(/^數到 /);
 };
 
+// As another tab of the site keeps a game: the browser tells this one
+const keepInAnotherTab = (key: string, kept: string) => {
+  localStorage.setItem(key, kept);
+  act(() => {
+    dispatchEvent(new StorageEvent('storage', { key, newValue: kept }));
+  });
+};
+
 describe('DailyGame', () => {
   it('should show a placeholder until the data arrives', () => {
     setReply('loading');
@@ -194,6 +202,43 @@ describe('DailyGame', () => {
     expect(localStorage.getItem('counting:finished')).toBe(
       '{"day":"2026-12-11","count":2}',
     );
+  });
+
+  it('should go on from what a second tab kept of the same day, rather than write over it', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    keepInAnotherTab('counting:daily', '{"day":"2026-12-11","count":1}');
+
+    expect(screen.getByText('數到 1')).toBeInTheDocument();
+
+    await countUp(1);
+
+    expect(localStorage.getItem('counting:daily')).toBe(
+      '{"day":"2026-12-11","count":2}',
+    );
+  });
+
+  it('should show the end a second tab kept of the same day, where only a game that is over is kept', async () => {
+    render(<DailyGame game={createGame('onceOver')} />);
+    await screen.findByText('數到 0');
+
+    keepInAnotherTab('counting:finished', '{"day":"2026-12-11","count":2}');
+
+    expect(screen.getByText('數到 2')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '加一' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should stay on its game where a second tab keeps another day', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    keepInAnotherTab('counting:daily', '{"day":"2026-12-12","count":2}');
+
+    expect(screen.getByText('數到 0')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-11・數到 2')).toBeInTheDocument();
   });
 
   it('should show the same end on a visit after it is over, and count down', async () => {
