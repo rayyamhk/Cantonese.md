@@ -164,13 +164,25 @@ _Avoid_: Reading table, syllable table
 The one character shown for a common syllable in the syllable dictionary (`shown`), chosen by a person. Used by the Jyutping ladder (starts, targets and routes) and Jyutdle (targets, previews and starter words). A step the reader types in a ladder keeps its own character.
 _Avoid_: Representative, default character
 
+**Acceptable syllable**:
+Any syllable in the syllable dictionary, which some accepted reading reaches. The Jyutping ladder and Jyutdle take any acceptable syllable that a reader types, and nothing else. Common, rare and most chart syllables are acceptable.
+_Avoid_: Valid syllable, dictionary syllable
+
+**Chart syllable**:
+An acceptable syllable that the Jyutping reference can build: one of its initials (or none), one of its finals, and a tone. A Jyutdle target must be one, so that it can be finished on the assist keyboard. Chart and common syllables overlap: meu1 喵 is common but not in the chart, and bon2 is in the chart but rare.
+_Avoid_: Standard syllable, legal syllable
+
 **Common syllable**:
 A syllable with a shown character. Starts, targets and routes are all common syllables, and par is counted through them.
 _Avoid_: Shown syllable, valid syllable
 
 **Rare syllable**:
-A syllable that some accepted reading reaches but that has no shown character. A reader may step onto one, but no ladder or route goes through it, and no ladder is given that a route through one would make shorter than par.
+An acceptable syllable that has no shown character. A reader may step onto one, but no ladder or route goes through it, and no ladder is given that a route through one would make shorter than par.
 _Avoid_: Hidden syllable, unknown syllable
+
+**Recorded syllable**:
+A syllable with a clip of its own, read for 粵典 words.hk, and so one that 聽讀音 can say. Not every chart syllable is recorded, and some syllables outside the syllable dictionary are. Where a phrase has a syllable that isn't recorded, 聽讀音 pauses instead; a 聽讀音 with none recorded is disabled.
+_Avoid_: Syllable with audio, playable syllable
 
 **Jyutdle**:
 The game at its own page, Jyutdle at /jyutping/jyutdle, in which a reader has six guesses to spell the full Jyutping syllable (letters plus mandatory tone 1–6) of one daily character on a variable-length grid (3–6 slots). Every guess must match an accepted reading.
