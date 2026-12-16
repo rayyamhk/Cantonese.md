@@ -57,6 +57,35 @@ describe('ListenButton', () => {
     expect(screen.getByRole('button', { name: '聽讀音' })).toBeDisabled();
   });
 
+  // meu1 and bon2 have no recording
+  it('should be disabled, and say why, when its syllable has no recording', () => {
+    render(
+      <ListenButton syllables={['meu1']} aria-label="聽「喵」meu1 讀音" />,
+    );
+
+    const button = screen.getByRole('button', { name: '聽「喵」meu1 讀音' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('未有 meu1 嘅錄音');
+  });
+
+  it('should say so in place of its label when none of its syllables has a recording', () => {
+    render(
+      <ListenButton syllables={['meu1', 'bon2']} mode="sentence">
+        聽讀音
+      </ListenButton>,
+    );
+
+    expect(screen.getByRole('button', { name: '未有錄音' })).toBeDisabled();
+  });
+
+  it('should stay enabled when some of its syllables have a recording', () => {
+    render(<ListenButton syllables={['ngan4', 'meu1']}>聽讀音</ListenButton>);
+
+    const button = screen.getByRole('button', { name: '聽讀音' });
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAccessibleDescription();
+  });
+
   it('should restart on repeat click in character mode', async () => {
     const audio = mockAudio();
     const user = userEvent.setup();
