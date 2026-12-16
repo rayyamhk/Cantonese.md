@@ -88,6 +88,20 @@ describe('saveGame and restoreGame', () => {
     expect(localStorage).toHaveLength(1);
   });
 
+  // As a tab left open on the day before goes on after midnight, while
+  // another has played the new day
+  it.each([
+    ['every move', everyMove, { ...fresh, count: 2 }],
+    ['only once it is over', onceOver, { ...fresh, count: 3 }],
+  ])('should never write over a later day, keeping %s', (_, rules, earlier) => {
+    const later = { day: '2026-12-12', count: 3, target: 3 };
+    saveGame(rules, later);
+
+    saveGame(rules, earlier);
+
+    expect(restoreGame(rules, { ...later, count: 0 }, prepared)).toEqual(later);
+  });
+
   // So that a change to what is kept needs nothing carried over
   it.each([
     ['not JSON', '2026-12-11', 9],

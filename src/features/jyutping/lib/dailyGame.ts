@@ -54,23 +54,6 @@ export const getKeys = ({ id, saves }: KeyedRules) => ({
 
 const keepGame = (rules: KeyedRules) => createKeptValue(getKeys(rules).game);
 
-// Keeps the game where the rules say to keep it now, replacing the last
-export const saveGame = <Game extends { day: string }, Prepared, Schedule>(
-  rules: DailyGameRules<Game, Prepared, Schedule>,
-  game: Game,
-) => {
-  if (rules.saves === 'onceOver' && !rules.isOver(game)) {
-    return;
-  }
-  keepGame(rules).write(
-    JSON.stringify({ day: game.day, ...rules.serialize(game) }),
-  );
-};
-
-export const clearGame = (rules: KeyedRules) => {
-  keepGame(rules).remove();
-};
-
 const readKept = (rules: KeyedRules) => {
   try {
     const parsed: unknown = JSON.parse(keepGame(rules).read() ?? 'null');
@@ -80,6 +63,30 @@ const readKept = (rules: KeyedRules) => {
   } catch {
     return undefined; // Not JSON
   }
+};
+
+// Keeps the game where the rules say to keep it now, replacing the last,
+// unless that is of a later day: a tab left open on the day before, as it goes
+// on past midnight, must not write over the new day's game. Days are written
+// as 2026-12-16, so they sort as text.
+export const saveGame = <Game extends { day: string }, Prepared, Schedule>(
+  rules: DailyGameRules<Game, Prepared, Schedule>,
+  game: Game,
+) => {
+  if (rules.saves === 'onceOver' && !rules.isOver(game)) {
+    return;
+  }
+  const { day } = readKept(rules) ?? {};
+  if (typeof day === 'string' && day > game.day) {
+    return;
+  }
+  keepGame(rules).write(
+    JSON.stringify({ day: game.day, ...rules.serialize(game) }),
+  );
+};
+
+export const clearGame = (rules: KeyedRules) => {
+  keepGame(rules).remove();
 };
 
 // The day's game as kept, from the one that starts it, or none
