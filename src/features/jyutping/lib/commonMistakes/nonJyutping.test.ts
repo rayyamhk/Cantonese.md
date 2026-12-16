@@ -89,6 +89,134 @@ describe('diagnoseNonJyutping', () => {
   });
 });
 
+// Letters that more than one mistake could make, from different syllables.
+// Without the target, Jyutdle names one of them, always the same one.
+describe('diagnoseNonJyutping when letters could be more than one mistake', () => {
+  const YU = 'yu 係一個音，兩個字母都要寫。';
+  const JYU = 'j 同 yu 都要寫：jyu。';
+  const GW_KW = 'gw 或者 kw 係一個聲母，寫 w，唔寫 u。';
+  const AI = '「米」嗰個音，寫 ai。';
+  const initials = [
+    ...['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'ng', 'h'],
+    ...['gw', 'kw', 'w', 'z', 'c', 's'],
+  ];
+
+  // Such as suen, from syun with ue or seon with uen
+  it.each(initials.map((initial) => `${initial}uen`))(
+    'should name yu, not eon, for %s',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBe(YU);
+    },
+  );
+
+  // Such as my, from mai with y or myu with y
+  it.each(
+    initials
+      .filter((initial) => !['z', 'c', 's'].includes(initial))
+      .map((initial) => `${initial}y`),
+  )('should name ai, not yu, for %s', (letters) => {
+    expect(diagnoseNonJyutping(letters)).toBe(AI);
+  });
+
+  it.each(['zy', 'cy', 'sy'])('should name yu, not ai, for %s', (letters) => {
+    expect(diagnoseNonJyutping(letters)).toBe(YU);
+  });
+
+  it.each(['y', 'jy', 'yu', 'yun', 'yut', 'yuen'])(
+    'should name jyu, not ai or a j written y, for %s',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBe(JYU);
+    },
+  );
+
+  it.each(['guo', 'kuo', 'quo', 'gue', 'kue', 'que', 'qui'])(
+    'should name gw or kw, not uo, yu or q, for %s',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBe(GW_KW);
+    },
+  );
+
+  it.each([
+    ['chaab', '粵拼冇 ch，寫 c 或者 z。'],
+    ['zhue', '粵拼冇 zh，寫 z。'],
+    ['chie', '粵拼冇 ch，寫 c 或者 z。'],
+    ['shz', '粵拼冇 sh，寫 s。'],
+    ['xz', '粵拼冇 x，寫 s。'],
+    ['guaab', GW_KW],
+    ['gueung', GW_KW],
+    ['yaab', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yie', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yeung', '英文 y 嗰個音，粵拼寫 j。'],
+  ])(
+    'should name the initial spelt outside Jyutping first in %s',
+    (letters, expected) => {
+      expect(diagnoseNonJyutping(letters)).toBe(expected);
+    },
+  );
+
+  it.each([
+    ['kwoo', '粵拼冇 oo，寫 u。'],
+    ['gwooi', '粵拼冇 oo，寫 u。'],
+    ['gwud', '粵拼收 p、t、k，唔寫 b、d、g。'],
+  ])('should name the final before the w of %s', (letters, expected) => {
+    expect(diagnoseNonJyutping(letters)).toBe(expected);
+  });
+
+  // gwyu is spelt like tyu, though no syllable has it. guyu could as well be g
+  // or k, then u and yu, so Jyutdle names nothing.
+  it.each(['gwyu', 'guyu', 'kuyu', 'guyun', 'kuyut'])(
+    'should name nothing for %s',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ['gwyn', YU],
+    ['kwuet', YU],
+    ['quyu', '粵拼冇 q，寫 c。'],
+  ])('should explain %s', (letters, expected) => {
+    expect(diagnoseNonJyutping(letters)).toBe(expected);
+  });
+});
+
+describe('diagnoseNonJyutping on letters no syllable is spelt with', () => {
+  it.each([
+    ['ch', '粵拼冇 ch，寫 c 或者 z。'],
+    ['chzz', '粵拼冇 ch，寫 c 或者 z。'],
+    ['tszz', '粵拼冇 tsz，寫 c 或者 z。'],
+    ['yzz', '英文 y 嗰個音，粵拼寫 j。'],
+    ['yuzz', '英文 y 嗰個音，粵拼寫 j。'],
+    ['quzz', '粵拼冇 q，寫 c。'],
+    ['quu', 'gw 或者 kw 係一個聲母，寫 w，唔寫 u。'],
+    ['quyz', '粵拼冇 q，寫 c。'],
+    ['guix', 'gw 或者 kw 係一個聲母，寫 w，唔寫 u。'],
+    ['guenx', 'gw 或者 kw 係一個聲母，寫 w，唔寫 u。'],
+  ])(
+    'should name an initial spelt outside Jyutping at the start of %s',
+    (letters, expected) => {
+      expect(diagnoseNonJyutping(letters)).toBe(expected);
+    },
+  );
+
+  it.each(['gu', 'guzz', 'gunx'])(
+    'should name nothing for %s, as gu starts syllables',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBeUndefined();
+    },
+  );
+
+  // Finals outside 粵拼對照表, such as 夾 gep6, end in p, t or k too
+  it.each(['geb', 'zeb', 'ped', 'wed', 'zoed', 'oed'])(
+    'should name the stopped coda of %s',
+    (letters) => {
+      expect(diagnoseNonJyutping(letters)).toBe(
+        '粵拼收 p、t、k，唔寫 b、d、g。',
+      );
+    },
+  );
+});
+
 describe('explainUnusedLetter', () => {
   it('should explain q and x and return undefined for r and v', () => {
     expect(explainUnusedLetter('q')).toBe('粵拼冇 q，試下用 c 或者 k。');
@@ -113,7 +241,17 @@ describe('explainNonJyutpingPrefix', () => {
     expect(explainNonJyutpingPrefix(letters)).toBe(expected);
   });
 
-  it.each(['caan', 'yu', 'mm', 'hm'])(
+  it.each([
+    ['cheung', '粵拼冇 ch，寫 c 或者 z'],
+    ['chzz', '粵拼冇 ch，寫 c 或者 z'],
+    ['quzz', '粵拼冇 q，寫 c'],
+    ['quo', 'gw 或者 kw 係一個聲母，寫 w，唔寫 u'],
+    ['guenx', 'gw 或者 kw 係一個聲母，寫 w，唔寫 u'],
+  ])('should explain the initial of %s', (letters, expected) => {
+    expect(explainNonJyutpingPrefix(letters)).toBe(expected);
+  });
+
+  it.each(['caan', 'yu', 'mm', 'hm', 'guen', 'kwoo', 'sab', 'guzz'])(
     'should return undefined for %s',
     (letters) => {
       expect(explainNonJyutpingPrefix(letters)).toBeUndefined();
