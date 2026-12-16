@@ -1,45 +1,21 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import {
-  appendKey,
-  appendPiece,
   getKeyboardStatuses,
   type JyutdleDictionary,
   type JyutdleState,
-  submitGuess,
 } from '@/features/jyutping/lib/jyutdle';
 import {
-  describeGuessAnnouncement,
   getDigraphPositions,
   getLivePreview,
 } from '@/features/jyutping/lib/jyutdleCues';
 import {
-  explainJyutdleInputRejection,
-  explainJyutdleSubmitRejection,
-  JYUTDLE_IME_NUDGE,
-} from '@/features/jyutping/lib/jyutdleNudges';
-import { pickStarterWord } from '@/features/jyutping/lib/jyutdleStarter';
-
-// Where focus moves when a day starts from 展開新一日 or when a game ends
-export type JyutdleFocusTarget = 'board' | 'end';
-
-type PlayState = {
-  state: JyutdleState;
-  draft: string;
-  message: string;
-  shakeCount: number;
-};
-
-// What a move changes. The game state and draft stay as they are unless given,
-// while any previous refusal message clears unless the move sets a new one.
-type Move = {
-  state?: JyutdleState;
-  draft?: string;
-  message?: string;
-  shake?: boolean;
-  announcement: string; // For a screen reader to say
-  focus?: JyutdleFocusTarget; // Stays where it is if omitted
-};
+  getJyutdleStarter,
+  type JyutdleAction,
+  type JyutdleFocusTarget,
+  playJyutdle,
+  startJyutdlePlay,
+} from '@/features/jyutping/lib/jyutdlePlay';
 
 type JyutdlePlayOptions = {
   initialState: JyutdleState;
@@ -87,8 +63,8 @@ const isImeKey = (event: KeyboardEvent) =>
   event.key === 'Process' ||
   (event.isComposing && !NON_CHARACTER_KEYS.has(event.key));
 
-// One day of Jyutdle as the reader plays it: guesses, draft, refusals,
-// announcements, physical keyboard input, and focus targets.
+// One day of Jyutdle as the reader plays it: turns key presses into moves,
+// and does what each move says (announce, save and move focus).
 export const useJyutdlePlay = ({
   initialState,
   dictionary,
@@ -98,12 +74,7 @@ export const useJyutdlePlay = ({
   onStateChange,
   onAnnounce,
 }: JyutdlePlayOptions) => {
-  const [play, setPlay] = useState<PlayState>({
-    state: initialState,
-    draft: '',
-    message: '',
-    shakeCount: 0,
-  });
+  const [play, setPlay] = useState(() => startJyutdlePlay(initialState));
   const wasOver = initialState.status !== 'playing';
   const requestFocus = useFocusRequest<JyutdleFocusTarget>(
     isFocused ? (wasOver ? 'end' : 'board') : null,
@@ -114,136 +85,26 @@ export const useJyutdlePlay = ({
   const targetLength = state.target.syllable.length;
   const letterSlots = targetLength - 1;
   const isOver = state.status !== 'playing';
-  const starter =
-    !isOver && state.guesses.length === 0
-      ? pickStarterWord(state.target.syllable, dictionary.shownCharacters)
-      : undefined;
 
-  // Every move goes through here so none forgets to clear a previous message,
-  // persist an accepted guess, announce itself, or move focus.
-  const applyMove = ({
-    announcement,
-    focus,
-    shake = false,
-    ...changes
-  }: Move) => {
-    setPlay((current) => ({
-      state: changes.state ?? current.state,
-      draft: changes.draft ?? current.draft,
-      message: changes.message ?? '',
-      shakeCount: shake ? current.shakeCount + 1 : current.shakeCount,
-    }));
-    if (changes.state) {
-      onStateChange(changes.state);
+  const act = (action: JyutdleAction) => {
+    const move = playJyutdle(play, action, dictionary);
+    setPlay(move.play);
+    if (move.save) {
+      onStateChange(move.play.state);
     }
-    onAnnounce(announcement);
-    if (focus) {
-      requestFocus(focus);
+    if (move.announcement !== undefined) {
+      onAnnounce(move.announcement);
+    }
+    if (move.focus) {
+      requestFocus(move.focus);
     }
   };
 
-  const refuse = (text: string) => {
-    if (!text) {
-      return;
-    }
-    applyMove({ message: text, shake: true, announcement: text });
-  };
-
-  const pressKey = (key: string) => {
-    if (isOver) {
-      return;
-    }
-    const result = appendKey(draft, key, targetLength);
-    if (result.ok) {
-      // Clear announcement so the same refusal twice is heard twice
-      applyMove({ draft: result.draft, announcement: '' });
-    } else {
-      refuse(
-        explainJyutdleInputRejection(result.reason, key, draft, letterSlots),
-      );
-    }
-  };
-
-  const pressPiece = (piece: string) => {
-    if (isOver) {
-      return;
-    }
-    const result = appendPiece(draft, piece, targetLength);
-    if (result.ok) {
-      applyMove({ draft: result.draft, announcement: '' });
-    } else {
-      refuse(
-        explainJyutdleInputRejection(
-          result.reason,
-          result.key,
-          draft,
-          letterSlots,
-        ),
-      );
-    }
-  };
-
-  const backspace = (count = 1) => {
-    if (isOver || draft.length === 0 || count <= 0) {
-      return;
-    }
-    applyMove({
-      draft: draft.slice(0, Math.max(0, draft.length - count)),
-      announcement: '',
-    });
-  };
-
-  const submit = () => {
-    if (isOver) {
-      return;
-    }
-    const result = submitGuess(state, draft, dictionary, {
-      assisted: isAssistOn,
-    });
-    if (!result.accepted) {
-      refuse(
-        explainJyutdleSubmitRejection(
-          result.reason,
-          draft,
-          targetLength,
-          dictionary,
-        ),
-      );
-      return;
-    }
-
-    if (result.state.status === 'won') {
-      applyMove({
-        state: result.state,
-        draft: '',
-        announcement: `估中咗！答案係${state.target.character} ${state.target.syllable}，用咗 ${result.state.guesses.length} 次。`,
-        focus: 'end',
-      });
-    } else if (result.state.status === 'lost') {
-      applyMove({
-        state: result.state,
-        draft: '',
-        announcement: `今次估唔中。答案係${state.target.character} ${state.target.syllable}。`,
-        focus: 'end',
-      });
-    } else {
-      applyMove({
-        state: result.state,
-        draft: '',
-        announcement: describeGuessAnnouncement(result.guess),
-      });
-    }
-  };
-
-  const fillStarter = () => {
-    if (!starter || isOver) {
-      return;
-    }
-    applyMove({
-      draft: starter.syllable,
-      announcement: `已填入起手字：${starter.character} ${starter.syllable}，按提交就可以試估。`,
-    });
-  };
+  const pressKey = (key: string) => act({ type: 'key', key });
+  const pressPiece = (piece: string) => act({ type: 'piece', piece });
+  const backspace = (count = 1) => act({ type: 'backspace', count });
+  const submit = () => act({ type: 'submit', assisted: isAssistOn });
+  const fillStarter = () => act({ type: 'starter' });
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (
@@ -259,7 +120,7 @@ export const useJyutdlePlay = ({
     if (isImeKey(event)) {
       event.preventDefault();
       onFocus('board');
-      refuse(JYUTDLE_IME_NUDGE);
+      act({ type: 'ime' });
       return;
     }
 
@@ -313,7 +174,7 @@ export const useJyutdlePlay = ({
       ? ({ stage: 'none' } as const)
       : getLivePreview(draft, targetLength, dictionary),
     activeDigraphs: getDigraphPositions(draft.slice(0, letterSlots)),
-    starter,
+    starter: getJyutdleStarter(play, dictionary),
     pressKey,
     pressPiece,
     backspace,
