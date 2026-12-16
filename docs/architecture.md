@@ -88,6 +88,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 粵拼Ladder                                             | `features/jyutping/lib/jyutpingLadder.ts`               |
 | The rules of Jyutdle                                                | `features/jyutping/lib/jyutdle.ts`                      |
 | Hong Kong calendar days, countdowns and daily schedule lookup       | `features/jyutping/lib/dailySchedule.ts`                |
+| What a daily game keeps in the browser, and under which keys        | `features/jyutping/lib/dailyGame.ts`                    |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutping/lib/jyutpingConversion.ts`           |
 | The parts of a Jyutping syllable                                    | `features/jyutping/lib/syllableParts.ts`                |
