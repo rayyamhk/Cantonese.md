@@ -1,7 +1,7 @@
 // High-information everyday starter words for Jyutdle, grouped by syllable
 // length. Always guaranteed never to match today's target.
 
-import type { JyutdleTarget } from './jyutdleSchedule';
+import type { JyutdleTarget } from './jyutdle';
 import { getShownCharacter, type ShownCharacters } from './syllables';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {

@@ -7,9 +7,10 @@ import {
   createJyutdle,
   type JyutdleDictionary,
   type JyutdleState,
+  type JyutdleTarget,
   submitGuess,
 } from './jyutdle';
-import { formatTarget, type JyutdleTarget } from './jyutdleSchedule';
+import { formatTarget } from './jyutdleSchedule';
 
 const kept = createKeptValue('jyutdle:daily');
 

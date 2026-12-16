@@ -6,9 +6,9 @@ import { describeDate } from './dailySchedule';
 import {
   JYUTDLE_MAX_GUESSES,
   type JyutdleState,
+  type JyutdleTarget,
   type TileStatus,
 } from './jyutdle';
-import type { JyutdleTarget } from './jyutdleSchedule';
 
 const SHARE_SQUARES: Record<TileStatus, string> = {
   correct: '🟩',

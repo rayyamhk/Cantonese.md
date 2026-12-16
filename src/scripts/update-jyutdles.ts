@@ -11,6 +11,7 @@ import {
   getDay,
   isDay,
 } from '@/features/jyutping/lib/dailySchedule';
+import type { JyutdleTarget } from '@/features/jyutping/lib/jyutdle';
 import {
   formatTarget,
   getEligibleTargets,
@@ -19,7 +20,6 @@ import {
   JYUTDLE_MAX_LENGTH,
   JYUTDLE_MIN_LENGTH,
   type JyutdleSchedule,
-  type JyutdleTarget,
   parseTarget,
 } from '@/features/jyutping/lib/jyutdleSchedule';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';

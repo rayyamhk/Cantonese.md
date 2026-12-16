@@ -2,7 +2,6 @@
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
-import type { JyutdleTarget } from './jyutdleSchedule';
 import { type ToneGroup, TONES } from './syllableParts';
 import type { ShownCharacters, SyllableDictionary } from './syllables';
 
@@ -28,6 +27,12 @@ export type TileEvaluation = {
 export type JyutdleGuess = {
   syllable: string;
   tiles: TileEvaluation[];
+};
+
+// A day's character and the syllable to spell, such as 餐 caan1
+export type JyutdleTarget = {
+  character: string;
+  syllable: string;
 };
 
 export type JyutdleStatus = 'playing' | 'won' | 'lost';

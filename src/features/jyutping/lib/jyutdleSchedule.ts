@@ -3,16 +3,12 @@
 // from today, so every reader gets the same target on the same day.
 
 import { getScheduledEntry } from './dailySchedule';
+import type { JyutdleTarget } from './jyutdle';
 import { isChartSyllable } from './jyutpingChart';
 import type { ShownCharacters } from './syllables';
 
 export const JYUTDLE_MIN_LENGTH = 3;
 export const JYUTDLE_MAX_LENGTH = 6;
-
-export type JyutdleTarget = {
-  character: string;
-  syllable: string;
-};
 
 // Each day mapped to a character and its syllable, such as "餐 caan1"
 export type JyutdleSchedule = Record<string, string>;
