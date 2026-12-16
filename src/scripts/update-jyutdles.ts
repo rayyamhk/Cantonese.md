@@ -174,27 +174,27 @@ export const main = ({
   today = getDay(Date.now()),
   random = Math.random,
 }: Options = {}) =>
-  runScheduleUpdate({
-    syllablesPath,
-    outputPath,
-    today,
-    prepare: (readings, shownCharacters) => ({ readings, shownCharacters }),
-    refresh: (schedule, { readings, shownCharacters }) =>
-      refreshJyutdleSchedule(
-        schedule,
-        readings,
-        shownCharacters,
-        random,
-        today,
-      ),
-    getTodaysEntry: (schedule, { readings }) =>
-      getTodaysTarget(schedule, readings, today),
-    formatEntry: (entry: string) => JSON.stringify(entry),
-    todayReplacedWarning:
-      "⚠️ Today's Jyutdle target no longer works, so it got another. Readers who played it start over.",
-    formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
-      `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today.`,
-  });
+  runScheduleUpdate(
+    { syllablesPath, outputPath, today },
+    {
+      prepare: (readings, shownCharacters) => ({ readings, shownCharacters }),
+      refresh: (schedule, { readings, shownCharacters }) =>
+        refreshJyutdleSchedule(
+          schedule,
+          readings,
+          shownCharacters,
+          random,
+          today,
+        ),
+      getTodaysEntry: (schedule, { readings }) =>
+        getTodaysTarget(schedule, readings, today),
+      formatEntry: (entry: string) => JSON.stringify(entry),
+      todayReplacedWarning:
+        "⚠️ Today's Jyutdle target no longer works, so it got another. Readers who played it start over.",
+      formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
+        `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today.`,
+    },
+  );
 
 const entryPointPath = process.argv[1];
 

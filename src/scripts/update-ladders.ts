@@ -194,38 +194,39 @@ export const main = ({
   today = getDay(Date.now()),
   random = Math.random,
 }: Options = {}) =>
-  runScheduleUpdate({
-    syllablesPath,
-    outputPath,
-    today,
-    prepare: (readings, shownCharacters) => ({
-      readings,
-      map: createLadderMap(readings, shownCharacters),
-    }),
-    refresh: (schedule, { readings, map }) =>
-      refreshSchedule(schedule, readings, map, random, today),
-    getTodaysEntry: (schedule, { readings, map }) =>
-      getTodaysEnds(schedule, readings, map, today),
-    formatEntry: formatEnds,
-    todayReplacedWarning:
-      "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
-    afterWrite: ({ refreshed, context: { map }, todaysKept }) => {
-      const shorter = Object.keys(refreshed).filter((day) => {
-        const [start, target] = refreshed[day]!.map(parseRung);
-        return (
-          !(day === today && todaysKept) &&
-          findPar(map, start!.syllable, target!.syllable)! < getDifficulty(day)
-        );
-      });
-      if (shorter.length > 0) {
-        console.log(
-          `⚠️ No ladder as long as their weekday asks for was left for these days, which got a shorter one: ${shorter.join(', ')}`,
-        );
-      }
+  runScheduleUpdate(
+    { syllablesPath, outputPath, today },
+    {
+      prepare: (readings, shownCharacters) => ({
+        readings,
+        map: createLadderMap(readings, shownCharacters),
+      }),
+      refresh: (schedule, { readings, map }) =>
+        refreshSchedule(schedule, readings, map, random, today),
+      getTodaysEntry: (schedule, { readings, map }) =>
+        getTodaysEnds(schedule, readings, map, today),
+      formatEntry: formatEnds,
+      todayReplacedWarning:
+        "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
+      afterWrite: ({ refreshed, context: { map }, todaysKept }) => {
+        const shorter = Object.keys(refreshed).filter((day) => {
+          const [start, target] = refreshed[day]!.map(parseRung);
+          return (
+            !(day === today && todaysKept) &&
+            findPar(map, start!.syllable, target!.syllable)! <
+              getDifficulty(day)
+          );
+        });
+        if (shorter.length > 0) {
+          console.log(
+            `⚠️ No ladder as long as their weekday asks for was left for these days, which got a shorter one: ${shorter.join(', ')}`,
+          );
+        }
+      },
+      formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
+        `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
     },
-    formatSuccess: ({ outputPath: out, today: from, lastDay }) =>
-      `✅ Refreshed ${out}, from today, ${from}, until ${lastDay}. Review the change, commit it, and deploy it today. On a later day, run this again first, or that day's ladder changes partway through it.`,
-  });
+  );
 
 const entryPointPath = process.argv[1];
 

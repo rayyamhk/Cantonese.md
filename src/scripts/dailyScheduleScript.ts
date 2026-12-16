@@ -104,10 +104,16 @@ export const formatSchedule = <T>(
     .map(([day, entry]) => `  ${JSON.stringify(day)}: ${formatEntry(entry)}`)
     .join(',\n')}\n}\n`;
 
-type RunScheduleUpdateOptions<T, Context> = {
+// Where a schedule update reads and writes, and the day it begins
+type ScheduleFiles = {
   syllablesPath: string;
   outputPath: string;
   today: string;
+};
+
+// What one game says about its schedule: how to refresh it, which entry of
+// today to keep, how to write an entry, and what to tell the person
+type ScheduleDescription<T, Context> = {
   prepare: (
     readings: AcceptedReadings,
     shownCharacters: ShownCharacters,
@@ -131,18 +137,18 @@ type RunScheduleUpdateOptions<T, Context> = {
   }) => string;
 };
 
-export const runScheduleUpdate = <T, Context>({
-  syllablesPath,
-  outputPath,
-  today,
-  prepare,
-  refresh,
-  getTodaysEntry,
-  formatEntry,
-  todayReplacedWarning,
-  afterWrite,
-  formatSuccess,
-}: RunScheduleUpdateOptions<T, Context>): number => {
+export const runScheduleUpdate = <T, Context>(
+  { syllablesPath, outputPath, today }: ScheduleFiles,
+  {
+    prepare,
+    refresh,
+    getTodaysEntry,
+    formatEntry,
+    todayReplacedWarning,
+    afterWrite,
+    formatSuccess,
+  }: ScheduleDescription<T, Context>,
+): number => {
   const { readings, shownCharacters } = indexSyllables(
     JSON.parse(fs.readFileSync(syllablesPath, 'utf8')) as SyllableDictionary,
   );

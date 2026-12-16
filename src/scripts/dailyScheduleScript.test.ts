@@ -152,19 +152,23 @@ describe('formatSchedule and runScheduleUpdate', () => {
     );
     const afterWrite = vi.fn();
 
-    const code = runScheduleUpdate<string, number>({
-      syllablesPath: path.join(directory, 'syllables.json'),
-      outputPath,
-      today: '2026-12-11',
-      prepare: (readings) => Object.keys(readings).length,
-      refresh: () => ({ '2026-12-11': 'fresh', '2026-12-12': 'next' }),
-      getTodaysEntry: () => undefined,
-      formatEntry: (entry) => JSON.stringify(entry),
-      todayReplacedWarning: '⚠️ replaced today',
-      afterWrite,
-      formatSuccess: ({ outputPath: out, today, lastDay }) =>
-        `✅ ${out} ${today}..${lastDay}`,
-    });
+    const code = runScheduleUpdate<string, number>(
+      {
+        syllablesPath: path.join(directory, 'syllables.json'),
+        outputPath,
+        today: '2026-12-11',
+      },
+      {
+        prepare: (readings) => Object.keys(readings).length,
+        refresh: () => ({ '2026-12-11': 'fresh', '2026-12-12': 'next' }),
+        getTodaysEntry: () => undefined,
+        formatEntry: (entry) => JSON.stringify(entry),
+        todayReplacedWarning: '⚠️ replaced today',
+        afterWrite,
+        formatSuccess: ({ outputPath: out, today, lastDay }) =>
+          `✅ ${out} ${today}..${lastDay}`,
+      },
+    );
 
     expect(code).toBe(0);
     expect(fs.readFileSync(outputPath, 'utf8')).toBe(
@@ -185,19 +189,23 @@ describe('formatSchedule and runScheduleUpdate', () => {
     const outputPath = path.join(directory, 'schedule.json');
     fs.writeFileSync(outputPath, '{"2026-12-11":"old"}\n', 'utf8');
 
-    const code = runScheduleUpdate<string, null>({
-      syllablesPath: path.join(directory, 'syllables.json'),
-      outputPath,
-      today: '2026-12-11',
-      prepare: () => null,
-      refresh: () => {
-        throw new Error('boom');
+    const code = runScheduleUpdate<string, null>(
+      {
+        syllablesPath: path.join(directory, 'syllables.json'),
+        outputPath,
+        today: '2026-12-11',
       },
-      getTodaysEntry: () => undefined,
-      formatEntry: (entry) => JSON.stringify(entry),
-      todayReplacedWarning: '⚠️ replaced',
-      formatSuccess: () => 'ok',
-    });
+      {
+        prepare: () => null,
+        refresh: () => {
+          throw new Error('boom');
+        },
+        getTodaysEntry: () => undefined,
+        formatEntry: (entry) => JSON.stringify(entry),
+        todayReplacedWarning: '⚠️ replaced',
+        formatSuccess: () => 'ok',
+      },
+    );
 
     expect(code).toBe(1);
     expect(fs.readFileSync(outputPath, 'utf8')).toBe('{"2026-12-11":"old"}\n');
