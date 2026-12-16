@@ -5,13 +5,13 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
-import { useDailyPuzzle } from '@/features/jyutping/hooks/useDailyPuzzle';
 import {
   clearGame,
   type DailyGameRules,
   restoreGame,
   saveGame,
 } from '@/features/jyutping/lib/dailyGame';
+import { getDay, getFirstDay } from '@/features/jyutping/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
@@ -111,28 +111,37 @@ const DailyGameDay = <Game extends { day: string }, Prepared, Schedule>({
   prepared,
   schedule,
 }: DailyGameDayProps<Game, Prepared, Schedule>) => {
-  const announce =
-    (say: ((opened: Game) => string) | undefined) =>
-    (opened: Game | undefined) => (opened && say ? say(opened) : '');
+  const openDay = (day: string) => {
+    const fresh = game.open(schedule, day, prepared);
+    // One kept on an earlier visit goes on as it was left
+    return fresh && (restoreGame(game, fresh, prepared) ?? fresh);
+  };
+  const [opened, setOpened] = useState(() => openDay(getFirstDay()));
+  // How often the day was replayed, so that each replay takes a new board
+  const [run, setRun] = useState(0);
+  // Not as the page opens: only 展開新一日 or 重玩 moves the focus onto the board
+  const [isFocused, setIsFocused] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
 
-  const {
-    opened,
-    boardKey,
-    isFocused,
-    announcement,
-    setAnnouncement,
-    startNewDay,
-    replay,
-  } = useDailyPuzzle({
-    openDay: (day) => {
-      const fresh = game.open(schedule, day, prepared);
-      // One kept on an earlier visit goes on as it was left
-      return fresh && (restoreGame(game, fresh, prepared) ?? fresh);
-    },
-    clearSaved: () => clearGame(game),
-    announceNewDay: announce(game.announceNewDay),
-    announceReplay: announce(game.announceReplay),
-  });
+  const startDay = (day: string, say: ((next: Game) => string) | undefined) => {
+    const next = openDay(day);
+    setOpened(next);
+    setIsFocused(true);
+    setAnnouncement(next && say ? say(next) : '');
+  };
+
+  const startNewDay = () => startDay(getDay(Date.now()), game.announceNewDay);
+
+  // In pnpm dev only: the day again, from the start
+  const replay = () => {
+    if (!opened) {
+      return;
+    }
+    clearGame(game);
+    setRun((count) => count + 1);
+    startDay(opened.day, game.announceReplay);
+  };
+
   // The game as the board last told, until another board opens
   const [changed, setChanged] = useState<{ key: string; game: Game }>();
 
@@ -144,6 +153,7 @@ const DailyGameDay = <Game extends { day: string }, Prepared, Schedule>({
     );
   }
 
+  const boardKey = `${opened.day}:${run}`;
   const current = changed?.key === boardKey ? changed.game : opened;
   const { Board } = game;
   return (
