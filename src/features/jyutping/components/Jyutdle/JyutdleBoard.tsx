@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { IconKeyboard, IconSparkles } from '@tabler/icons-react';
+import { ListenButton } from '@/components/ListenButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toggle } from '@/components/ui/Toggle';
@@ -122,6 +123,19 @@ export const JyutdleBoard = ({
                 isActive && shakeCount > 0 && 'motion-safe:animate-shake',
               )}
             >
+              {/* Positioned outside the flex row so the tiles stay centered at every width */}
+              {guessCharacter && (
+                <span
+                  className={cn(
+                    'text-muted-foreground absolute right-full me-1 flex w-5 items-center justify-center font-medium select-none min-[375px]:me-1.5 sm:me-2 sm:w-6',
+                    targetLength >= 6
+                      ? 'text-sm sm:text-base'
+                      : 'text-base sm:text-lg',
+                  )}
+                >
+                  {guessCharacter}
+                </span>
+              )}
               {Array.from({ length: targetLength }, (_, colIndex) => {
                 const isToneSlot = colIndex === targetLength - 1;
                 const digraph = isToneSlot ? undefined : rowDigraphs[colIndex];
@@ -152,18 +166,23 @@ export const JyutdleBoard = ({
                   />
                 );
               })}
-              {/* Positioned outside the flex row so the tiles stay centered at every width */}
-              {guessCharacter && (
-                <span
-                  className={cn(
-                    'text-muted-foreground absolute left-full ms-1 flex w-5 items-center justify-center font-medium select-none min-[375px]:ms-1.5 sm:ms-2 sm:w-6',
-                    targetLength >= 6
-                      ? 'text-sm sm:text-base'
-                      : 'text-base sm:text-lg',
-                  )}
-                >
-                  {guessCharacter}
-                </span>
+              {submitted && (
+                <ListenButton
+                  syllables={[submitted.syllable]}
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={
+                    guessCharacter
+                      ? `聽「${guessCharacter}」${submitted.syllable} 讀音`
+                      : `聽 ${submitted.syllable} 讀音`
+                  }
+                  onClick={(event) => {
+                    if (event.detail > 0) {
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  className="text-muted-foreground hover:text-foreground absolute left-full ms-0.5 min-[375px]:ms-1.5 sm:ms-2 sm:size-7"
+                />
               )}
             </div>
           );

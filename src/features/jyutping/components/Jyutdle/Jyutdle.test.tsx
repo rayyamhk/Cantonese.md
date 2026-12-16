@@ -4,6 +4,7 @@ import { addDays, getDay } from '@/features/jyutping/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
+import { mockAudio } from '@/testing/mocks/audio';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
 import { Jyutdle } from './Jyutdle';
 
@@ -591,5 +592,31 @@ describe('Jyutdle', () => {
     const shared = await navigator.clipboard.readText();
     expect(shared).toContain('・2/6');
     expect(shared).not.toContain('輔助');
+  });
+
+  it('should show the guess character on the left and a playable audio button on the right of each submitted row', async () => {
+    const audio = mockAudio();
+    const user = userEvent.setup();
+    render(<Jyutdle />);
+
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+    await user.keyboard('saan1{Enter}');
+
+    const row1 = screen.getByRole('group', { name: '第 1 次估' });
+    const character = within(row1).getByText('山');
+    const firstTile = within(row1).getAllByRole('img')[0]!;
+    const listen = within(row1).getByRole('button', {
+      name: '聽「山」saan1 讀音',
+    });
+
+    expect(character.compareDocumentPosition(firstTile)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(firstTile.compareDocumentPosition(listen)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+
+    await user.click(listen);
+    expect(audio.getPlayed()).toEqual(['saan1']);
   });
 });
