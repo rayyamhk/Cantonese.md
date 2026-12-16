@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { mockVoice } from '@/testing/mocks/voice';
-import { act, render, screen } from '@/testing/test-utils';
+import { act, fireEvent, render, screen } from '@/testing/test-utils';
 import { ListenButton } from './ListenButton';
 
 describe('ListenButton', () => {
@@ -70,7 +70,11 @@ describe('ListenButton', () => {
 
   it('should say so in place of its label when none of its syllables has a recording', () => {
     render(
-      <ListenButton syllables={['meu1', 'bon2']} mode="sentence">
+      <ListenButton
+        syllables={['meu1', 'bon2']}
+        pace="sentence"
+        pressAgain="stop"
+      >
         聽讀音
       </ListenButton>,
     );
@@ -86,14 +90,10 @@ describe('ListenButton', () => {
     expect(button).not.toHaveAccessibleDescription();
   });
 
-  it('should restart on repeat click in character mode', async () => {
+  it('should start again from the first syllable when pressed again', async () => {
     const voice = mockVoice();
     const user = userEvent.setup();
-    render(
-      <ListenButton syllables={['aa3', 'mau6']} mode="character">
-        聽讀音
-      </ListenButton>,
-    );
+    render(<ListenButton syllables={['aa3', 'mau6']}>聽讀音</ListenButton>);
 
     const button = screen.getByRole('button', { name: '聽讀音' });
     await user.click(button);
@@ -105,11 +105,46 @@ describe('ListenButton', () => {
     expect(button).toHaveAttribute('data-playing', '');
   });
 
-  it('should play faster and toggle to pause on a second click in sentence mode', async () => {
+  it('should play a syllable at a time, with a pause between them, by default', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const voice = mockVoice();
+    render(<ListenButton syllables={['aa3', 'mau6']}>聽讀音</ListenButton>);
+
+    fireEvent.click(screen.getByRole('button', { name: '聽讀音' }));
+    act(() => voice.end());
+    expect(voice.getSaid()).toEqual(['aa3']);
+
+    act(() => vi.advanceTimersByTime(100));
+    expect(voice.getSaid()).toEqual(['aa3', 'mau6']);
+    expect(voice.getRates()).toEqual([1, 1]);
+  });
+
+  it('should play faster, with no pause, at the pace of a sentence', async () => {
     const voice = mockVoice();
     const user = userEvent.setup();
     render(
-      <ListenButton syllables={['aa3', 'mau6']} mode="sentence">
+      <ListenButton syllables={['aa3', 'mau6']} pace="sentence">
+        聽讀音
+      </ListenButton>,
+    );
+
+    const button = screen.getByRole('button', { name: '聽讀音' });
+    await user.click(button);
+    act(() => voice.end());
+    expect(voice.getSaid()).toEqual(['aa3', 'mau6']);
+    expect(voice.getRates()).toEqual([1.25, 1.25]);
+
+    // Pressing it again still starts again
+    await user.click(button);
+    expect(voice.getSaid()).toEqual(['aa3', 'mau6', 'aa3']);
+  });
+
+  it('should toggle to 暫停 and stop on a second press when pressing again stops', async () => {
+    const voice = mockVoice();
+    const user = userEvent.setup();
+    render(
+      <ListenButton syllables={['aa3', 'mau6']} pressAgain="stop">
         聽讀音
       </ListenButton>,
     );
@@ -119,7 +154,7 @@ describe('ListenButton', () => {
 
     await user.click(playButton);
     expect(voice.getSaid()).toEqual(['aa3']);
-    expect(voice.getRates()).toEqual([1.25]);
+    expect(voice.getRates()).toEqual([1]);
     const pauseButton = screen.getByRole('button', { name: '暫停' });
     expect(pauseButton).toHaveAttribute('aria-pressed', 'true');
     expect(pauseButton).toHaveAttribute('data-playing', '');
@@ -137,7 +172,11 @@ describe('ListenButton', () => {
     const voice = mockVoice();
     const user = userEvent.setup();
     const { rerender } = render(
-      <ListenButton syllables={['aa3', 'mau6']} mode="sentence">
+      <ListenButton
+        syllables={['aa3', 'mau6']}
+        pace="sentence"
+        pressAgain="stop"
+      >
         聽讀音
       </ListenButton>,
     );
@@ -146,7 +185,11 @@ describe('ListenButton', () => {
     expect(screen.getByRole('button', { name: '暫停' })).toBeInTheDocument();
 
     rerender(
-      <ListenButton syllables={['ngan4', 'hong4']} mode="sentence">
+      <ListenButton
+        syllables={['ngan4', 'hong4']}
+        pace="sentence"
+        pressAgain="stop"
+      >
         聽讀音
       </ListenButton>,
     );

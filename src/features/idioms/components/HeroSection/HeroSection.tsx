@@ -53,7 +53,12 @@ export const HeroSection = ({
           編輯
         </ButtonLink>
         <JyutpingToggle jyutping={jyutping} />
-        <ListenButton syllables={syllables} mode="sentence" variant="outline">
+        <ListenButton
+          syllables={syllables}
+          pace="sentence"
+          pressAgain="stop"
+          variant="outline"
+        >
           聽讀音
         </ListenButton>
       </div>

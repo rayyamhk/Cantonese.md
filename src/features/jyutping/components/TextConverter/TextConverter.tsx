@@ -112,7 +112,8 @@ export const TextConverter = () => {
             <CardAction className="flex items-center gap-2">
               <ListenButton
                 syllables={syllables}
-                mode="sentence"
+                pace="sentence"
+                pressAgain="stop"
                 variant="outline"
                 size="sm"
               >

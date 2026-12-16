@@ -10,9 +10,10 @@ import { cn } from '@/lib/utils';
 
 type ListenButtonProps = ComponentProps<typeof Button> & {
   syllables: string[];
-  // character: 100ms pause between syllables, clicking again restarts
-  // sentence: faster continuous flow, clicking while playing pauses
-  mode?: Pace;
+  pace?: Pace;
+  // What pressing it while it plays does: start again from the first
+  // syllable, or stop, showing 暫停 while it plays
+  pressAgain?: 'restart' | 'stop';
 };
 
 // Why there is nothing to play, when there are syllables but none recorded
@@ -28,7 +29,8 @@ const getMissingHint = (syllables: string[]) => {
 // is disabled and says why.
 export const ListenButton = ({
   syllables,
-  mode = 'character',
+  pace = 'character',
+  pressAgain = 'restart',
   children,
   className,
   disabled,
@@ -37,7 +39,7 @@ export const ListenButton = ({
 }: ListenButtonProps) => {
   const { play, stop, isPlaying } = useSyllableAudio();
   const isPlayingNow = isPlaying();
-  const stops = mode === 'sentence';
+  const stops = pressAgain === 'stop';
   const syllablesKey = syllables.join(' ');
   const missingHint = getMissingHint(syllables);
 
@@ -55,7 +57,7 @@ export const ListenButton = ({
         if (stops && isPlayingNow) {
           stop();
         } else {
-          play(syllables, { pace: mode });
+          play(syllables, { pace });
         }
         onClick?.(event);
       }}
