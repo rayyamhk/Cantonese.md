@@ -2,7 +2,7 @@
 // nothing about the grade, which jyutpingGame.ts gives.
 
 import type { AcceptedReadings } from './acceptedReadings';
-import { findMistakes } from './commonMistakes';
+import { explainSyllable } from './commonMistakes';
 import type { Mark, Phrase } from './jyutpingGame';
 
 const nameCharacters = (characters: string[]) => {
@@ -11,15 +11,23 @@ const nameCharacters = (characters: string[]) => {
   return others.length > 0 ? `${named}等` : named;
 };
 
+// The letters first, then the tone
+const explainMistakes = (typed: string, expected: string) => {
+  const { letters, tone } = explainSyllable(typed, expected);
+  return [...letters, ...(tone ? [tone] : [])].map(
+    ({ explanation }) => explanation,
+  );
+};
+
 // What went wrong in one syllable. Another reading of its character is no
 // mistake in spelling, so no rule explains it.
-const explainSyllable = (
+const explainMark = (
   { typed, expected, isRight }: Mark,
   ownReadings: string[] = [],
 ): string[] =>
   !isRight && ownReadings.includes(typed)
     ? [`都讀得 ${typed}，不過呢度讀 ${expected}。`]
-    : findMistakes(typed, expected).map(({ explanation }) => explanation);
+    : explainMistakes(typed, expected);
 
 // Such as 有、人：英文 y 嗰個音，粵拼寫 j。 The lines follow the characters, and
 // one explanation shows once, at the first character it is about. A syllable
@@ -33,7 +41,7 @@ export const explainAnswer = (
   const characters = [...text];
   const explanations = marks.flatMap((mark, index) => {
     const character = characters[index]!;
-    return explainSyllable(mark, readings[character]).map((explanation) => ({
+    return explainMark(mark, readings[character]).map((explanation) => ({
       character,
       explanation,
     }));

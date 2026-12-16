@@ -3,7 +3,7 @@
 // give only the data.
 
 import { githubAddresses } from '@/lib/addresses';
-import { findMistakes } from './commonMistakes';
+import { explainSyllable } from './commonMistakes';
 import { describeDate } from './dailySchedule';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
@@ -46,7 +46,10 @@ export const explainRefusal = (refusal: Refusal, last: string) => {
     case 'closeTone':
     case 'misread': {
       const { character, reading, form } = refusal;
-      const why = findMistakes(form, reading).map((each) => each.explanation);
+      const { letters, tone } = explainSyllable(form, reading);
+      const why = [...letters, ...(tone ? [tone] : [])].map(
+        (each) => each.explanation,
+      );
       return `${character}讀 ${reading}，唔係 ${form}。${why.join('')}`;
     }
     case 'tooFar':

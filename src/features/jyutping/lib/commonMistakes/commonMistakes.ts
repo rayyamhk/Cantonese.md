@@ -37,6 +37,7 @@ import type {
   MistakenForm,
   Rule,
   RulePart,
+  SyllableExplanation,
   Wrong,
 } from './types';
 import { tellSoundsApart, writeBothLetters, writeSound } from './wordings';
@@ -388,44 +389,28 @@ const explainLetters = (letters: string, right: Parts): Mistake[] => {
   return [];
 };
 
-const explainTone = (tone: string, right: Parts): Mistake[] => {
-  if (!tone || tone === right.tone) {
-    return [];
-  }
-  const match = makeWrongs(right, toneRules).find(
-    ({ parts }) => parts.tone === tone,
-  );
-  return match ? [match.mistake] : [];
-};
+const explainTone = (tone: string, right: Parts): Mistake | undefined =>
+  tone && tone !== right.tone
+    ? makeWrongs(right, toneRules).find(({ parts }) => parts.tone === tone)
+        ?.mistake
+    : undefined;
 
-// Why what was typed is not the right syllable: the letters first, then the
-// tone. The right one is well formed, and what was typed may be anything. It
-// leaves out what no rule explains, so finding none doesn't make it right.
-export const findMistakes = (typed: string, right: string): Mistake[] => {
-  const [, letters, tone] = /^([a-z]+)([1-9]?)$/.exec(typed) ?? [];
-  if (!letters) {
-    return [];
-  }
-  const parts = splitSyllable(right);
-  return [...explainLetters(letters, parts), ...explainTone(tone ?? '', parts)];
-};
-
-// Explains how a close syllable differs from the right one: its letters are the
-// same, or common mistakes explain how they differ. A tone alone explains
-// nothing when the letters differ in a way no rule explains.
-export const explainCloseSyllable = (
+// Why what was typed is not the right syllable: the mistakes that explain its
+// letters, and the one that explains its tone. The right one is well formed,
+// and what was typed may be anything. It leaves out what no rule explains, so
+// finding none doesn't make it right: letters that differ from the right ones
+// in a way that no rule explains have no mistakes.
+export const explainSyllable = (
   typed: string,
   right: string,
-): Mistake[] => {
-  const [, letters, tone] = /^([a-z]+)([1-9]?)$/.exec(typed) ?? [];
+): SyllableExplanation => {
+  const [, letters, tone = ''] = /^([a-z]+)([1-9]?)$/.exec(typed) ?? [];
   if (!letters) {
-    return [];
+    return { letters: [], tone: undefined };
   }
   const parts = splitSyllable(right);
-  const sameLetters = letters === right.slice(0, -1);
-  const letterMistakes = sameLetters ? [] : explainLetters(letters, parts);
-  if (!sameLetters && letterMistakes.length === 0) {
-    return [];
-  }
-  return [...letterMistakes, ...explainTone(tone ?? '', parts)];
+  return {
+    letters: explainLetters(letters, parts),
+    tone: explainTone(tone, parts),
+  };
 };

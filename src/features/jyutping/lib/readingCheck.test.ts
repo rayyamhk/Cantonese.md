@@ -98,6 +98,28 @@ describe('findUnknownReadings', () => {
     });
   });
 
+  describe('the explanations', () => {
+    const explanationsOf = (reading: string, known: string) =>
+      findUnknownReadings('字', reading, sourcesOf({ 字: [known] }))[0]
+        ?.explanations;
+
+    it('should explain letters that differ by common mistakes, and the tone', () => {
+      expect(explanationsOf('lei5', 'nei5')).toEqual(['好多人將 n 讀成 l。']);
+      expect(explanationsOf('nei2', 'nei5')).toEqual([
+        '2 升到高（史），5 升到中（市）。',
+      ]);
+      expect(explanationsOf('lei2', 'nei5')).toEqual([
+        '好多人將 n 讀成 l。',
+        '2 升到高（史），5 升到中（市）。',
+      ]);
+    });
+
+    it('should explain no tone when no rule explains the letters', () => {
+      expect(explanationsOf('hou2', 'nei5')).toEqual([]);
+      expect(explanationsOf('hou5', 'jat1')).toEqual([]);
+    });
+  });
+
   it('should explain nothing when only the tone can be explained', () => {
     const sources = sourcesOf({ 篋: ['haap6'] });
     expect(findUnknownReadings('篋', 'gip1', sources)).toEqual([

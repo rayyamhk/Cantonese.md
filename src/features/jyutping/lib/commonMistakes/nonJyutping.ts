@@ -430,7 +430,7 @@ const spellableStarts = new Set(
 );
 
 // What each wrong spelling of a spellable syllable could be: one mistake, or one
-// in the initial and one in the final, as `findMistakes` reads them
+// in the initial and one in the final, as `explainSyllable` reads them
 const candidatesByLetters = new Map<string, Candidate[]>();
 
 // Each initial spelt outside Jyutping, such as ch or gu, with the mistakes it

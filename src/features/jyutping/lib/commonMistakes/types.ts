@@ -17,6 +17,13 @@ export type Mistake = {
   explanation: string; // In Cantonese, such as 英文 y 嗰個音，粵拼寫 j。
 };
 
+// How a syllable typed differs from the right one: the mistakes in its letters,
+// one or one in the initial and one in the final, and the one in its tone
+export type SyllableExplanation = {
+  letters: Mistake[];
+  tone: Mistake | undefined;
+};
+
 // A wrong form of a syllable, and the mistake that makes it
 export type MistakenForm = { form: string; mistake: Mistake };
 

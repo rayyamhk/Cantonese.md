@@ -6,7 +6,7 @@
 
 import type { JyutpingConverter } from '@/lib/jyutpingConverter';
 import type { AcceptedReadings } from './acceptedReadings';
-import { explainCloseSyllable } from './commonMistakes';
+import { explainSyllable } from './commonMistakes';
 
 export type ReadingSources = {
   acceptedReadings: AcceptedReadings;
@@ -36,9 +36,17 @@ const matchReadings = ({ text, jyutping }: ReadText) => {
 
 const lettersOf = (syllable: string) => syllable.slice(0, -1);
 
-// A tone alone explains nothing when the letters differ too
-const explain = (reading: string, known: string) =>
-  explainCloseSyllable(reading, known).map(({ explanation }) => explanation);
+// A tone alone explains nothing when the letters differ in a way that no rule
+// explains
+const explain = (reading: string, known: string) => {
+  const { letters, tone } = explainSyllable(reading, known);
+  if (letters.length === 0 && lettersOf(reading) !== lettersOf(known)) {
+    return [];
+  }
+  return [...letters, ...(tone ? [tone] : [])].map(
+    ({ explanation }) => explanation,
+  );
+};
 
 // Same letters first, then the fewest mistakes, then the first
 const findNearest = (reading: string, known: string[]) => {

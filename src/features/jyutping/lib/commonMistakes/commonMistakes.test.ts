@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { FINAL_ROWS, INITIALS } from '../jyutpingChart';
 import { findChange, splitSyllable } from '../syllableParts';
-import {
-  explainCloseSyllable,
-  findMistakenForms,
-  findMistakes,
-} from './commonMistakes';
+import { explainSyllable, findMistakenForms } from './commonMistakes';
 import { diagnoseNonJyutping } from './nonJyutping';
 import type { MistakeKind } from './types';
+
+// The mistakes of the letters, then of the tone
+const findMistakes = (typed: string, right: string) => {
+  const { letters, tone } = explainSyllable(typed, right);
+  return [...letters, ...(tone ? [tone] : [])];
+};
 
 const KINDS: MistakeKind[] = [
   'nonJyutping',
@@ -305,12 +307,34 @@ describe('a wrong tone', () => {
   ]);
 });
 
-describe('findMistakes', () => {
+describe('explainSyllable', () => {
   const explain = (typed: string, right: string) =>
     findMistakes(typed, right).map(({ explanation }) => explanation);
 
   it('should find none in the right syllable', () => {
-    expect(findMistakes('jau5', 'jau5')).toEqual([]);
+    expect(explainSyllable('jau5', 'jau5')).toEqual({
+      letters: [],
+      tone: undefined,
+    });
+  });
+
+  it('should keep the mistakes of the letters apart from that of the tone', () => {
+    expect(explainSyllable('lei2', 'nei5')).toEqual({
+      letters: [
+        {
+          kind: 'lazySound',
+          from: 'n',
+          to: 'l',
+          explanation: '好多人將 n 讀成 l。',
+        },
+      ],
+      tone: {
+        kind: 'closeTone',
+        from: '5',
+        to: '2',
+        explanation: '2 升到高（史），5 升到中（市）。',
+      },
+    });
   });
 
   it('should explain the initial, the final and the tone, in that order', () => {
@@ -346,25 +370,6 @@ describe('findMistakes', () => {
       expect(findMistakes(typed, 'jau5')).toEqual([]);
     },
   );
-});
-
-describe('explainCloseSyllable', () => {
-  const explain = (typed: string, right: string) =>
-    explainCloseSyllable(typed, right).map(({ explanation }) => explanation);
-
-  it('should explain a syllable whose letters match or differ by common mistakes, and drop tone-only matches when letters are unrelated', () => {
-    expect(explain('lei5', 'nei5')).toEqual(['好多人將 n 讀成 l。']);
-    expect(explain('nei2', 'nei5')).toEqual([
-      '2 升到高（史），5 升到中（市）。',
-    ]);
-    expect(explain('lei2', 'nei5')).toEqual([
-      '好多人將 n 讀成 l。',
-      '2 升到高（史），5 升到中（市）。',
-    ]);
-    expect(explain('hou2', 'nei5')).toEqual([]);
-    expect(explain('hou5', 'jat1')).toEqual([]);
-    expect(explain('nei5', 'nei5')).toEqual([]);
-  });
 });
 
 describe('findMistakenForms', () => {

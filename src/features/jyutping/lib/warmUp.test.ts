@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findMistakes } from './commonMistakes';
+import { explainSyllable } from './commonMistakes';
 import { lessons, startWarmUp, teachingOf, type Lesson } from './warmUp';
 
 const { easy, medium, hard } = lessons;
@@ -103,7 +103,10 @@ describe('the lessons', () => {
     const { spelling, syllable } = surname;
     const typed = `${spelling.toLowerCase()}${syllable.at(-1)}`;
 
-    expect(findMistakes(typed, syllable)).not.toEqual([]);
+    expect(explainSyllable(typed, syllable)).not.toEqual({
+      letters: [],
+      tone: undefined,
+    });
   });
 });
 
