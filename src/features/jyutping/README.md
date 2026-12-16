@@ -1,6 +1,6 @@
 # How the daily 粵拼 games work
 
-This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[Jyutdle](#jyutdle)** (`/jyutping/jyutdle`). They share Hong Kong daily scheduling (`lib/dailySchedule.ts`), the **syllable dictionary** (`public/api/syllables.json`), `NextDay`, `ShareButton`, and yearly schedule tooling (`src/scripts/dailyScheduleScript.ts`). The daily game module (`components/DailyGame.tsx`, with what it keeps in `lib/dailyGame.ts`) runs a game's day, from loading to sharing and the next day, from the game's definition and board; 粵拼Ladder's is `components/JyutpingLadder/ladderGame.ts`.
+This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[Jyutdle](#jyutdle)** (`/jyutping/jyutdle`). They share Hong Kong daily scheduling (`lib/dailySchedule.ts`), the **syllable dictionary** (`public/api/syllables.json`), `NextDay`, `ShareButton`, and yearly schedule tooling (`src/scripts/dailyScheduleScript.ts`). The daily game module (`components/DailyGame.tsx`, with what it keeps in `lib/dailyGame.ts`) runs a game's day, from loading to sharing and the next day, from the game's definition and board; 粵拼Ladder's is `components/JyutpingLadder/ladderGame.ts`, and Jyutdle's `components/Jyutdle/jyutdleGame.ts`.
 
 ## 粵拼Ladder
 
