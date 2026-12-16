@@ -31,6 +31,10 @@ const MODE_OPTIONS: Record<
   sentence: { pauseMs: 0, playbackRate: 1.25 },
 };
 
+// In place of a syllable with no recording, about as long as one, so that the
+// reader hears that one is missing
+const MISSING_PAUSE_MS = 400;
+
 // Where a syllable's clip is, in the order to try: the CDN, or in development
 // first the copy in public/assets/jyutping/, which Git ignores, if there is one
 export const getSyllableAudioAddresses = (syllable: string) => {
@@ -116,13 +120,15 @@ const startPlayback = (
 ): ActivePlayback | null => {
   activePlayback?.stop();
 
-  if (syllables.length === 0) {
+  if (!syllables.some(isRecorded)) {
     return null;
   }
 
   const { pauseMs, playbackRate } = MODE_OPTIONS[mode];
   // All of them start loading at once, so that each is ready in its turn
-  const clips = syllables.map((syllable) => createClip(syllable, playbackRate));
+  const clips = syllables.map((syllable) =>
+    isRecorded(syllable) ? createClip(syllable, playbackRate) : undefined,
+  );
   let playing: HTMLAudioElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let isStopped = false;
@@ -134,7 +140,7 @@ const startPlayback = (
     isStopped = true;
     clearTimeout(timer);
     playing?.pause();
-    clips.forEach((clip) => clip.release());
+    clips.forEach((clip) => clip?.release());
     if (activePlayback === handle) {
       activePlayback = null;
     }
@@ -145,13 +151,17 @@ const startPlayback = (
   activePlayback = handle;
 
   const playFrom = (index: number) => {
-    const clip = clips[index];
-    if (isStopped || !clip) {
+    if (isStopped || index >= clips.length) {
       stop();
       return;
     }
-    playing = clip.audio;
     onStep?.(index);
+    const clip = clips[index];
+    if (!clip) {
+      timer = setTimeout(() => playFrom(index + 1), MISSING_PAUSE_MS);
+      return;
+    }
+    playing = clip.audio;
     clip.audio.addEventListener(
       'ended',
       () => {
@@ -176,8 +186,9 @@ const startPlayback = (
 };
 
 // Plays the syllables of a phrase one after another. Each play stops whatever
-// else is playing on the page and starts from its first syllable; a clip that
-// does not load ends the phrase quietly.
+// else is playing on the page and starts from its first syllable. A syllable
+// with no recording is a short pause, and a clip that does not load ends the
+// phrase quietly.
 export const createPhrasePlayer = () => {
   let owned: ActivePlayback | null = null;
 

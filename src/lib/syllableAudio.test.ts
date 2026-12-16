@@ -201,6 +201,58 @@ describe('createPhrasePlayer', () => {
     expect(audio.getAddresses()).toEqual(['/assets/jyutping/hong4.mp3']);
   });
 
+  // meu1 and bon2 have no recording
+  it('should pause about a syllable long for a syllable with no recording, then go on', () => {
+    const audio = mockAudio();
+    const steps: number[] = [];
+
+    createPhrasePlayer().play(['ngan4', 'meu1', 'hong4'], {
+      mode: 'sentence',
+      onStep: (index) => steps.push(index),
+    });
+    audio.end();
+    expect(steps).toEqual([0, 1]);
+    vi.advanceTimersByTime(399);
+    expect(audio.getPlayed()).toEqual(['ngan4']);
+
+    vi.advanceTimersByTime(1);
+    expect(audio.getPlayed()).toEqual(['ngan4', 'hong4']);
+    expect(steps).toEqual([0, 1, 2]);
+  });
+
+  it('should end after the pause when the last syllable has no recording', () => {
+    const audio = mockAudio();
+    const onEnd = vi.fn();
+
+    createPhrasePlayer().play(['ngan4', 'meu1'], { mode: 'sentence', onEnd });
+    audio.end();
+    vi.advanceTimersByTime(399);
+    expect(onEnd).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('should load no clip for a syllable with no recording', () => {
+    mockAudio();
+    const loaded = vi.spyOn(window, 'Audio');
+
+    createPhrasePlayer().play(['meu1', 'hong4']);
+
+    expect(loaded.mock.calls).toEqual([
+      ['https://cdn.cantonese.md/jyutping/hong4.mp3'],
+    ]);
+  });
+
+  it('should play nothing when no syllable has a recording', () => {
+    const audio = mockAudio();
+
+    createPhrasePlayer().play(['meu1', 'bon2']);
+    vi.runAllTimers();
+
+    expect(audio.getPlayed()).toEqual([]);
+  });
+
   it('should play nothing for a phrase with no syllables', () => {
     const audio = mockAudio();
 
