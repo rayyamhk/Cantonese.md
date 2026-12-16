@@ -4,6 +4,7 @@
 
 import { sample } from '@/lib/sample';
 import { startRoundOf, type Phrase, type Round } from './jyutpingGame';
+import { TONES } from './syllableParts';
 
 type Surname = {
   character: string;
@@ -28,11 +29,15 @@ const surnames = (list: string): Surname[] =>
     };
   });
 
-const tone = (takeaway: string, list: string): Lesson => ({
-  tip: '串法一樣，淨係揀聲調：似下面邊個字？',
-  takeaway,
-  surnames: surnames(list),
-});
+// A tone, with its character and how it sounds, such as 高而平 for 1
+const tone = (number: number, sound: string, list: string): Lesson => {
+  const { character } = TONES.find((example) => example.tone === number)!;
+  return {
+    tip: '串法一樣，淨係揀聲調：似下面邊個字？',
+    takeaway: `第 ${number} 聲：同「${character}」一樣，${sound}。`,
+    surnames: surnames(list),
+  };
+};
 
 const spelling = (tip: string, list: string): Lesson => ({
   tip,
@@ -46,22 +51,18 @@ const spelling = (tip: string, list: string): Lesson => ({
 export const lessons = {
   // Spelt the same, so that only the tone is new. One for each tone, in order.
   easy: [
+    tone(1, '高而平', '方 Fong fong1, 蕭 Siu siu1, 溫 Wan wan1'),
+    tone(2, '升到高', '孔 Hung hung2, 冼 Sin sin2'),
+    tone(3, '中而平', '宋 Sung sung3, 霍 Fok fok3, 薛 Sit sit3'),
     tone(
-      '第 1 聲：同「詩」一樣，高而平。',
-      '方 Fong fong1, 蕭 Siu siu1, 溫 Wan wan1',
-    ),
-    tone('第 2 聲：同「史」一樣，升到高。', '孔 Hung hung2, 冼 Sin sin2'),
-    tone(
-      '第 3 聲：同「試」一樣，中而平。',
-      '宋 Sung sung3, 霍 Fok fok3, 薛 Sit sit3',
-    ),
-    tone(
-      '第 4 聲：同「時」一樣，最低。',
+      4,
+      '最低',
       '林 Lam lam4, 何 Ho ho4, 黃 Wong wong4, 劉 Lau lau4, 羅 Lo lo4, 吳 Ng ng4, 王 Wong wong4, 洪 Hung hung4, 黎 Lai lai4, 馮 Fung fung4, 胡 Wu wu4',
     ),
-    tone('第 5 聲：同「市」一樣，升到中。', '伍 Ng ng5, 尹 Wan wan5'),
+    tone(5, '升到中', '伍 Ng ng5, 尹 Wan wan5'),
     tone(
-      '第 6 聲：同「事」一樣，低而平。',
+      6,
+      '低而平',
       '賀 Ho ho6, 麥 Mak mak6, 項 Hong hong6, 莫 Mok mok6, 陸 Luk luk6',
     ),
   ],
