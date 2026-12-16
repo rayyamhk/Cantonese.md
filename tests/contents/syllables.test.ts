@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
-import { getSyllableAudioUrl } from '@/features/jyutping/lib/syllableAudio';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
+import { getSyllableAudioUrl } from '@/lib/syllableAudio';
 
 describe('the syllable dictionary in public/api/syllables.json', () => {
   const syllables = JSON.parse(

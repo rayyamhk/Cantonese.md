@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo } from 'react';
 import { IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
@@ -21,7 +21,6 @@ import {
   explainProblem,
   getReportUrl,
 } from '@/features/jyutping/lib/messages';
-import { createPhrasePlayer } from '@/features/jyutping/lib/syllableAudio';
 import {
   indexSyllables,
   type SyllableDictionary,
@@ -29,6 +28,7 @@ import {
 import type { Teaching } from '@/features/jyutping/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
+import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 import { AnswerFooter } from './AnswerFooter';
 import { BoardCard } from './Board';
@@ -61,9 +61,9 @@ export const QuestionBoard = ({
   const tipId = useId();
   // Reads the phrase aloud. It stops once the reader moves on, switches rounds,
   // or leaves.
-  const [player] = useState(createPhrasePlayer);
+  const { play: playAudio, stop: stopAudio } = useSyllableAudio();
   const currentPhraseId = getPhraseId(round.question);
-  useEffect(() => player.stop, [player, currentPhraseId]);
+  useEffect(() => stopAudio, [stopAudio, currentPhraseId]);
   // Only for explaining an answer, so the game goes on without them
   const { state: syllables } = useDataFile<SyllableDictionary>(
     dataAddresses.syllables,
@@ -78,7 +78,7 @@ export const QuestionBoard = ({
 
   // Moves on, to the next phrase or to the score
   const next = () => {
-    player.stop();
+    stopAudio();
     const nextRound = moveOn(round);
     play(moveOn);
     requestFocus(
@@ -103,7 +103,7 @@ export const QuestionBoard = ({
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
   const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
-  const listen = () => player.play(readingOf(phrase));
+  const listen = () => playAudio(readingOf(phrase));
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
   const currentIndex = round.phase === 'asking' ? round.asking.current : -1;

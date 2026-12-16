@@ -1,5 +1,6 @@
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { stopSyllableAudio } from '@/lib/syllableAudio';
 import '@testing-library/jest-dom/vitest';
 
 // Stub browser APIs not available in jsdom
@@ -28,5 +29,6 @@ globalThis.fetch = (input, init) => {
 };
 
 afterEach(() => {
+  stopSyllableAudio();
   cleanup();
 });
