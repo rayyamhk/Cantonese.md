@@ -1103,6 +1103,16 @@ test.describe('jyutping practice', () => {
     await expect
       .poll(() => fetched.get('/assets/jyutping/gaai1.mp3'))
       .toBe(200);
+
+    await reference.getByRole('button', { name: '依次聽' }).click();
+
+    await expect
+      .poll(() =>
+        ['si1', 'si2', 'si3', 'si4', 'si5', 'si6'].map((syllable) =>
+          fetched.get(`/assets/jyutping/${syllable}.mp3`),
+        ),
+      )
+      .toEqual([200, 200, 200, 200, 200, 200]);
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {

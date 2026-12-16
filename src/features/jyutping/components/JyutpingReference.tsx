@@ -1,5 +1,6 @@
 import { IconVolume } from '@tabler/icons-react';
 import { Section } from '@/components/Section';
+import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import {
   type CharacterSyllable,
@@ -11,6 +12,8 @@ import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
 const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
+const ALL_TONES_KEY = 'all-tones';
+const TONE_SYLLABLES = TONES.map(({ syllable }) => syllable);
 
 // What names each box: the caption of its table, or the label of its list
 const titleClassName = 'text-muted-foreground mb-3 text-left text-sm';
@@ -44,16 +47,33 @@ export const JyutpingReference = () => {
     >
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <Box className="lg:col-span-2">
-          <p id="jyutping-tones" className={titleClassName}>
-            六個聲調
-          </p>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p
+              id="jyutping-tones"
+              className="text-muted-foreground text-left text-sm"
+            >
+              六個聲調
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground -my-1.5"
+              onClick={() => play(TONE_SYLLABLES, ALL_TONES_KEY)}
+            >
+              <IconVolume />
+              依次聽
+            </Button>
+          </div>
           <ul
             aria-labelledby="jyutping-tones"
             className="grid grid-cols-6 gap-1 sm:gap-2"
           >
-            {TONES.map(({ tone, character, syllable }) => {
+            {TONES.map(({ tone, character, syllable }, index) => {
               const tileKey = `tone-${tone}`;
-              const isPlaying = playing?.key === tileKey;
+              const isPlaying =
+                playing?.key === tileKey ||
+                (playing?.key === ALL_TONES_KEY && playing.index === index);
               return (
                 <li key={tone}>
                   <button

@@ -10,13 +10,14 @@ import {
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 import { createPhrasePlayer } from '@/lib/syllableAudio';
 import { mockAudio } from '@/testing/mocks/audio';
-import { act, render, screen, within } from '@/testing/test-utils';
+import { act, fireEvent, render, screen, within } from '@/testing/test-utils';
 import { JyutpingReference } from './JyutpingReference';
 
 const finals = FINAL_ROWS.flatMap(({ finals }) => finals);
 
 describe('JyutpingReference', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -142,6 +143,96 @@ describe('JyutpingReference', () => {
     // Audio started elsewhere on the page interrupts and clears the highlight
     act(() => createPhrasePlayer().play(['hong4']));
     expect(finalI).not.toHaveAttribute('data-playing');
+  });
+
+  it('should play all six tones in order with 依次聽, lighting each tone tile in turn', () => {
+    vi.useFakeTimers();
+    const audio = mockAudio();
+    render(<JyutpingReference />);
+
+    const playAll = screen.getByRole('button', { name: '依次聽' });
+    const toneButtons = TONES.map(({ tone, character, syllable }) =>
+      screen.getByRole('button', {
+        name: `聽「${character}」第 ${tone} 聲 ${syllable} 讀音`,
+      }),
+    );
+
+    fireEvent.click(playAll);
+
+    for (let index = 0; index < TONES.length; index++) {
+      expect(audio.getPlayed()).toEqual(
+        TONES.slice(0, index + 1).map(({ syllable }) => syllable),
+      );
+      toneButtons.forEach((button, buttonIndex) => {
+        if (buttonIndex === index) {
+          expect(button).toHaveAttribute('data-playing', '');
+        } else {
+          expect(button).not.toHaveAttribute('data-playing');
+        }
+      });
+
+      act(() => {
+        audio.end();
+        if (index + 1 < TONES.length) {
+          vi.advanceTimersByTime(100);
+        }
+      });
+    }
+
+    toneButtons.forEach((button) => {
+      expect(button).not.toHaveAttribute('data-playing');
+    });
+  });
+
+  it('should restart 依次聽 from tone 1 when pressed again, and stop when interrupted', () => {
+    vi.useFakeTimers();
+    const audio = mockAudio();
+    render(<JyutpingReference />);
+
+    const playAll = screen.getByRole('button', { name: '依次聽' });
+    const toneOne = screen.getByRole('button', {
+      name: '聽「詩」第 1 聲 si1 讀音',
+    });
+    const toneTwo = screen.getByRole('button', {
+      name: '聽「史」第 2 聲 si2 讀音',
+    });
+    const initialB = screen.getByRole('button', { name: '聽「爸」baa1 讀音' });
+
+    fireEvent.click(playAll);
+    act(() => {
+      audio.end();
+      vi.advanceTimersByTime(100);
+    });
+    expect(toneTwo).toHaveAttribute('data-playing', '');
+
+    // Pressing 依次聽 again restarts from tone 1
+    fireEvent.click(playAll);
+    expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1']);
+    expect(toneOne).toHaveAttribute('data-playing', '');
+    expect(toneTwo).not.toHaveAttribute('data-playing');
+
+    // Tapping an individual tile interrupts the sequence
+    fireEvent.click(initialB);
+    expect(toneOne).not.toHaveAttribute('data-playing');
+    expect(initialB).toHaveAttribute('data-playing', '');
+    expect(audio.getPlayed()).toEqual(['si1', 'si2', 'si1', 'baa1']);
+  });
+
+  it('should stop 依次聽 quietly and clear the highlight when a clip fails', async () => {
+    vi.useFakeTimers();
+    mockAudio({ fails: true });
+    render(<JyutpingReference />);
+
+    const toneOne = screen.getByRole('button', {
+      name: '聽「詩」第 1 聲 si1 讀音',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '依次聽' }));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(toneOne).not.toHaveAttribute('data-playing');
   });
 
   // A typo in the table would teach a wrong spelling
