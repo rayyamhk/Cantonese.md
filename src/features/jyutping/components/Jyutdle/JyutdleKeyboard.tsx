@@ -6,7 +6,7 @@ import {
 } from '@/features/jyutping/components/JyutpingToneRow';
 import type { TileStatus } from '@/features/jyutping/lib/jyutdle';
 import { cn } from '@/lib/utils';
-import { jyutdleStatusColours } from './jyutdleColours';
+import { getJyutdleToneMark, jyutdleStatusColours } from './jyutdleColours';
 
 type JyutdleKeyboardProps = {
   statuses: Record<string, TileStatus>;
@@ -62,11 +62,7 @@ export const JyutdleKeyboard = ({
       className="flex w-full flex-col gap-1.5"
     >
       {/* Dedicated top tone row: 陰 1–3 | 陽 4–6 with 詩史試時市事 anchors */}
-      <JyutpingToneRow
-        statuses={statuses}
-        statusColours={jyutdleStatusColours}
-        onTone={onKey}
-      />
+      <JyutpingToneRow toneMark={getJyutdleToneMark(statuses)} onTone={onKey} />
 
       {/* QWERTY Row 1 */}
       <div className="flex w-full gap-0.5 min-[375px]:gap-1 sm:gap-1.5">

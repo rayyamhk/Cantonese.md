@@ -4,17 +4,21 @@ import {
   type AssistChoice,
   type AssistPhase,
   getAssistState,
+  type IsPieceRuledOut,
 } from '@/features/jyutping/lib/assistKeyboard';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_KEY_CLASS_NAME,
   handlePointerSafeClick,
   JyutpingToneRow,
-  type KeyStatusProps,
+  RULED_OUT_KEY_CLASS_NAME,
+  type ToneMark,
 } from './JyutpingToneRow';
 
-type AssistKeyboardProps = KeyStatusProps & {
+type AssistKeyboardProps = {
   text: string;
+  isRuledOut?: IsPieceRuledOut;
+  toneMark?: (tone: number) => ToneMark | undefined;
   onPiece: (piece: string) => void;
   onBackspace: (count: number) => void;
   onSubmit: () => void;
@@ -64,8 +68,8 @@ const pieceKeyBaseClassName =
 // makes the keyboard forget, and a lone m or ng then waits at 韻母.
 export const AssistKeyboard = ({
   text,
-  statuses,
-  statusColours,
+  isRuledOut,
+  toneMark,
   onPiece,
   onBackspace,
   onSubmit,
@@ -91,13 +95,11 @@ export const AssistKeyboard = ({
   }
 
   const activeChoice = findChoiceAt(choices, text);
-  const statusProps: KeyStatusProps =
-    statuses && statusColours ? { statuses, statusColours } : {};
 
   const { step, backspaceCount, backspaceClearsChoice } = getAssistState(
     text,
     activeChoice,
-    statuses,
+    isRuledOut,
   );
 
   const sendPiece = (piece: string, choice?: AssistChoice) => {
@@ -125,9 +127,7 @@ export const AssistKeyboard = ({
     ruledOut ? `${base}（唔喺入面）` : base;
 
   const keyToneClassName = (ruledOut: boolean) =>
-    ruledOut && statusColours
-      ? statusColours.absent.key
-      : DEFAULT_KEY_CLASS_NAME;
+    ruledOut ? RULED_OUT_KEY_CLASS_NAME : DEFAULT_KEY_CLASS_NAME;
 
   return (
     <div
@@ -272,7 +272,10 @@ export const AssistKeyboard = ({
       )}
 
       {step.kind === 'tone' && (
-        <JyutpingToneRow {...statusProps} onTone={(tone) => sendPiece(tone)} />
+        <JyutpingToneRow
+          toneMark={toneMark}
+          onTone={(tone) => sendPiece(tone)}
+        />
       )}
 
       {/* Action row: 提交 and ⌫ appear on every step */}

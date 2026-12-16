@@ -1,25 +1,32 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import type { AssistKeyStatuses } from '@/features/jyutping/lib/assistKeyboard';
 import { render, screen, within } from '@/testing/test-utils';
 import { AssistKeyboard } from './AssistKeyboard';
 import {
   DEFAULT_KEY_CLASS_NAME,
-  type KeyStatusColours,
-  type KeyStatusProps,
+  RULED_OUT_KEY_CLASS_NAME,
+  type ToneMark,
 } from './JyutpingToneRow';
 
-// The host's own colours, which a status map always comes with
-const STATUS_COLOURS: KeyStatusColours = {
-  correct: { key: 'host-correct', subtext: 'host-correct-subtext' },
-  present: { key: 'host-present', subtext: 'host-present-subtext' },
-  absent: { key: 'host-absent', subtext: 'host-absent-subtext' },
+// The host's own marks for some tones
+const TONE_MARKS: Record<number, ToneMark> = {
+  1: {
+    label: 'host-one',
+    keyClassName: 'host-one-key',
+    subtextClassName: 'host-one-subtext',
+  },
+  2: {
+    label: 'host-two',
+    keyClassName: 'host-two-key',
+    subtextClassName: 'host-two-subtext',
+  },
 };
 
 type PlainHostProps = {
   initialText?: string;
-  statuses?: AssistKeyStatuses;
+  isRuledOut?: (piece: string) => boolean;
+  toneMark?: (tone: number) => ToneMark | undefined;
   refusePiece?: (piece: string) => boolean;
   onSubmit?: (text: string) => void;
 };
@@ -27,14 +34,12 @@ type PlainHostProps = {
 // A plain text-box host with no game logic, so AssistKeyboard is tested on its own
 const PlainHost = ({
   initialText = '',
-  statuses,
+  isRuledOut,
+  toneMark,
   refusePiece,
   onSubmit = vi.fn(),
 }: PlainHostProps) => {
   const [text, setText] = useState(initialText);
-  const statusProps: KeyStatusProps = statuses
-    ? { statuses, statusColours: STATUS_COLOURS }
-    : {};
 
   return (
     <div>
@@ -45,7 +50,8 @@ const PlainHost = ({
       />
       <AssistKeyboard
         text={text}
-        {...statusProps}
+        isRuledOut={isRuledOut}
+        toneMark={toneMark}
         onPiece={(piece) => {
           if (refusePiece?.(piece)) return;
           setText((current) => current + piece);
@@ -344,26 +350,23 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
-  it('should show ruled-out piece styling and full tone colours from a status map, and stay plain without one', async () => {
+  it('should style the pieces the host rules out, and mark the tones as the host says, and stay plain without them', async () => {
     const user = userEvent.setup();
-    const statuses: AssistKeyStatuses = {
-      g: 'absent',
-      b: 'correct',
-      a: 'absent',
-      n: 'absent',
-      '1': 'correct',
-      '2': 'present',
-      '6': 'absent',
-    };
+    const ruledOutPieces = new Set(['gw', 'aa', 'ng']);
 
-    const { unmount } = render(<PlainHost statuses={statuses} />);
+    const { unmount } = render(
+      <PlainHost
+        isRuledOut={(piece) => ruledOutPieces.has(piece)}
+        toneMark={(tone) => TONE_MARKS[tone]}
+      />,
+    );
 
-    // Initial step: gw is ruled out and still tappable; b stays plain (never green)
+    // Initial step: gw is ruled out and still tappable; g is plain
     const gwKey = screen.getByRole('button', { name: '聲母 gw（唔喺入面）' });
-    expect(gwKey).toHaveClass(STATUS_COLOURS.absent.key);
-    const bKey = screen.getByRole('button', { name: '聲母 b' });
-    expect(bKey).toHaveClass(DEFAULT_KEY_CLASS_NAME);
-    expect(bKey).not.toHaveClass(STATUS_COLOURS.correct.key);
+    expect(gwKey).toHaveClass(RULED_OUT_KEY_CLASS_NAME);
+    expect(screen.getByRole('button', { name: '聲母 g' })).toHaveClass(
+      DEFAULT_KEY_CLASS_NAME,
+    );
 
     // Tapping a ruled-out key still works
     await user.click(gwKey);
@@ -371,7 +374,7 @@ describe('AssistKeyboard', () => {
 
     // Nucleus step: aa is ruled out, e is plain
     const aaKey = screen.getByRole('button', { name: '韻母 aa（唔喺入面）' });
-    expect(aaKey).toHaveClass(STATUS_COLOURS.absent.key);
+    expect(aaKey).toHaveClass(RULED_OUT_KEY_CLASS_NAME);
     expect(screen.getByRole('button', { name: '韻母 e' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
@@ -382,7 +385,7 @@ describe('AssistKeyboard', () => {
     const aangKey = screen.getByRole('button', {
       name: '韻尾 ng（aang）（唔喺入面）',
     });
-    expect(aangKey).toHaveClass(STATUS_COLOURS.absent.key);
+    expect(aangKey).toHaveClass(RULED_OUT_KEY_CLASS_NAME);
     expect(screen.getByRole('button', { name: '韻尾 i（aai）' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
@@ -392,30 +395,29 @@ describe('AssistKeyboard', () => {
 
     await user.click(aangKey);
 
-    // Tone step: tones take full colour from the map
+    // Tone step: the tones the host marks take its words and classes
+    const oneKey = screen.getByRole('button', {
+      name: '第 1 聲（詩，陰調，host-one）',
+    });
+    expect(oneKey).toHaveClass(TONE_MARKS[1]!.keyClassName);
+    expect(within(oneKey).getByText('詩')).toHaveClass(
+      TONE_MARKS[1]!.subtextClassName,
+    );
     expect(
-      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
-    ).toHaveClass(STATUS_COLOURS.correct.key);
-    expect(
-      screen.getByRole('button', { name: '第 2 聲（史，陰調，同組聲調）' }),
-    ).toHaveClass(STATUS_COLOURS.present.key);
+      screen.getByRole('button', { name: '第 2 聲（史，陰調，host-two）' }),
+    ).toHaveClass(TONE_MARKS[2]!.keyClassName);
     expect(
       screen.getByRole('button', { name: '第 3 聲（試，陰調）' }),
     ).toHaveClass(DEFAULT_KEY_CLASS_NAME);
-    expect(
-      screen.getByRole('button', {
-        name: '第 6 聲（事，陽調，唔係呢組聲調）',
-      }),
-    ).toHaveClass(STATUS_COLOURS.absent.key);
 
     unmount();
 
-    // Without a status map, every key is plain
+    // Without a predicate or tone marks, every key is plain
     render(<PlainHost initialText="gwaang" />);
     const group = screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' });
     for (const button of within(group).getAllByRole('button')) {
       expect(button.getAttribute('aria-label')).not.toContain('唔喺入面');
-      expect(button.getAttribute('aria-label')).not.toContain('聲調正確');
+      expect(button.getAttribute('aria-label')).not.toContain('host-');
     }
     expect(
       screen.getByRole('button', { name: '第 1 聲（詩，陰調）' }),

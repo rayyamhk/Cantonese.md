@@ -7,6 +7,7 @@ import {
   evaluateGuess,
   getKeyboardStatuses,
   getToneGroup,
+  isPieceRuledOut,
   submitGuess,
 } from './jyutdle';
 import { buildSyllableDictionary } from './syllables';
@@ -320,5 +321,27 @@ describe('appendPiece', () => {
       reason: 'full',
       key: '2',
     });
+  });
+});
+
+describe('isPieceRuledOut', () => {
+  const statuses = {
+    b: 'absent',
+    g: 'correct',
+    w: 'absent',
+    a: 'present',
+    n: 'present',
+  } as const;
+
+  it('should rule out a piece when any letter of it is absent', () => {
+    expect(isPieceRuledOut('b', statuses)).toBe(true);
+    expect(isPieceRuledOut('gw', statuses)).toBe(true);
+  });
+
+  it('should not rule out a piece whose letters are right, misplaced or not tried', () => {
+    expect(isPieceRuledOut('g', statuses)).toBe(false);
+    expect(isPieceRuledOut('ng', statuses)).toBe(false);
+    expect(isPieceRuledOut('aa', statuses)).toBe(false);
+    expect(isPieceRuledOut('', statuses)).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import { Confetti } from '@/features/games/components/Confetti';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
 import {
+  isPieceRuledOut,
   JYUTDLE_MAX_GUESSES,
   type JyutdleDictionary,
 } from '@/features/jyutping/lib/jyutdle';
@@ -19,7 +20,7 @@ import {
 import type { DailyJyutdle } from '@/features/jyutping/lib/jyutdleSchedule';
 import { cn } from '@/lib/utils';
 import type { DailyGameBoardProps } from '../DailyGame';
-import { jyutdleStatusColours } from './jyutdleColours';
+import { getJyutdleToneMark } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
 import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
@@ -265,8 +266,8 @@ export const JyutdleBoard = ({
           {isAssistOn ? (
             <AssistKeyboard
               text={draft}
-              statuses={keyboardStatuses}
-              statusColours={jyutdleStatusColours}
+              isRuledOut={(piece) => isPieceRuledOut(piece, keyboardStatuses)}
+              toneMark={getJyutdleToneMark(keyboardStatuses)}
               onPiece={pressPiece}
               onBackspace={backspace}
               onSubmit={submit}

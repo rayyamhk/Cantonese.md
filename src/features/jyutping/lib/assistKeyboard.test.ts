@@ -3,12 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  type AssistChoice,
-  type AssistKeyStatuses,
-  getAssistState,
-  isPieceRuledOut,
-} from './assistKeyboard';
+import { type AssistChoice, getAssistState } from './assistKeyboard';
 import { splitSyllable } from './syllableParts';
 import type { SyllableDictionary } from './syllables';
 
@@ -361,77 +356,60 @@ describe('getAssistState', () => {
     });
   });
 
-  describe('ruled-out piece keys and tone statuses', () => {
-    it('should mark one-letter and two-letter pieces ruled out when any letter is absent', () => {
-      const statuses: AssistKeyStatuses = {
-        b: 'absent',
-        g: 'correct',
-        w: 'absent',
-        a: 'present',
-        n: 'present',
-        '3': 'correct',
-        '4': 'present',
-        '6': 'absent',
-      };
+  describe('ruled-out piece keys', () => {
+    it("should mark the pieces the host's predicate rules out, and no piece that types nothing", () => {
+      const ruledOutPieces = new Set(['b', 'gw', 'aa', 'ng']);
+      const isRuledOut = (piece: string) => ruledOutPieces.has(piece);
 
-      expect(isPieceRuledOut('b', statuses)).toBe(true);
-      expect(isPieceRuledOut('g', statuses)).toBe(false);
-      expect(isPieceRuledOut('gw', statuses)).toBe(true);
-      expect(isPieceRuledOut('ng', statuses)).toBe(false);
-      expect(isPieceRuledOut('aa', statuses)).toBe(false);
-      expect(isPieceRuledOut('', statuses)).toBe(false);
-
-      const initialState = getAssistState('', undefined, statuses);
+      const initialState = getAssistState('', undefined, isRuledOut);
       if (initialState.step.kind !== 'initial')
         throw new Error('expected initial');
-      expect(
-        initialState.step.keys.find((k) => k.piece === 'b')?.ruledOut,
-      ).toBe(true);
-      expect(
-        initialState.step.keys.find((k) => k.piece === 'gw')?.ruledOut,
-      ).toBe(true);
-      expect(
-        initialState.step.keys.find((k) => k.piece === 'g')?.ruledOut,
-      ).toBe(false);
-      expect(initialState.step.keys.find((k) => k.piece === '')?.ruledOut).toBe(
-        false,
-      );
+      const ruledOutInitials = initialState.step.keys
+        .filter((key) => key.ruledOut)
+        .map((key) => key.piece);
+      expect(ruledOutInitials).toEqual(['b', 'ng', 'gw']);
 
-      const toneState = getAssistState('gwaang', undefined, statuses);
-      if (toneState.step.kind !== 'tone') throw new Error('expected tone');
-      expect(toneState.step.keys.map((k) => k.status)).toEqual([
-        undefined,
-        undefined,
-        'correct',
-        'present',
-        undefined,
-        'absent',
-      ]);
-    });
-
-    it('should never mark pieces ruled out or set tone statuses without a status map', () => {
-      expect(isPieceRuledOut('b')).toBe(false);
-      expect(isPieceRuledOut('gw')).toBe(false);
-
-      const initialState = getAssistState('');
-      if (initialState.step.kind !== 'initial')
-        throw new Error('expected initial');
-      expect(initialState.step.keys.every((k) => !k.ruledOut)).toBe(true);
-
-      const nucleusState = getAssistState('s');
+      const nucleusState = getAssistState('s', undefined, isRuledOut);
       if (nucleusState.step.kind !== 'nucleus')
         throw new Error('expected nucleus');
-      expect(nucleusState.step.keys.every((k) => !k.ruledOut)).toBe(true);
+      expect(
+        nucleusState.step.keys.find((k) => k.piece === 'aa')?.ruledOut,
+      ).toBe(true);
+      expect(
+        nucleusState.step.keys.find((k) => k.piece === 'a')?.ruledOut,
+      ).toBe(false);
 
-      const codaState = getAssistState('saa');
+      // A coda is judged by its own letters, not by the nucleus before it
+      const codaState = getAssistState('saa', undefined, isRuledOut);
       if (codaState.step.kind !== 'coda') throw new Error('expected coda');
-      expect(codaState.step.keys.every((k) => !k.ruledOut)).toBe(true);
+      expect(
+        codaState.step.keys.filter((k) => k.ruledOut).map((k) => k.piece),
+      ).toEqual(['ng']);
+    });
 
-      const toneState = getAssistState('gwaang');
-      if (toneState.step.kind !== 'tone') throw new Error('expected tone');
-      expect(toneState.step.keys.every((k) => k.status === undefined)).toBe(
-        true,
-      );
+    it('should never ask the predicate about a piece that types nothing', () => {
+      const asked: string[] = [];
+      const isRuledOut = (piece: string) => {
+        asked.push(piece);
+        return true;
+      };
+
+      getAssistState('', undefined, isRuledOut);
+      getAssistState('saa', undefined, isRuledOut);
+      expect(asked).not.toContain('');
+      expect(
+        getAssistState('saa', undefined, isRuledOut).step.keys.find(
+          (k) => k.piece === '',
+        ),
+      ).toMatchObject({ ruledOut: false });
+    });
+
+    it('should never mark a piece ruled out without a predicate', () => {
+      for (const text of ['', 's', 'saa']) {
+        const { step } = getAssistState(text);
+        if (step.kind === 'tone') throw new Error('expected a piece step');
+        expect(step.keys.every((k) => !k.ruledOut)).toBe(true);
+      }
     });
   });
 });

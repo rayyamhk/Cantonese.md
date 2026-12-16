@@ -295,6 +295,13 @@ export const getKeyboardStatuses = (
   return map;
 };
 
+// Whether a piece of the assist keyboard, such as gw, has a letter that the
+// guesses showed is not in the target
+export const isPieceRuledOut = (
+  piece: string,
+  statuses: Record<string, TileStatus>,
+) => [...piece].some((letter) => statuses[letter] === 'absent');
+
 export type InputRejection =
   | 'unusedLetter'
   | 'invalidTone'
