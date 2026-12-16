@@ -74,6 +74,24 @@ describe('the ladder finished last', () => {
     });
   });
 
+  // As after pnpm update:readings drops a reading the reader had climbed by:
+  // each step is climbed again by its syllable alone
+  it('should come back with a step whose reading the data no longer has', () => {
+    saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 });
+    const without = createLadderMap(
+      { 貓: ['maau1'], 狗: ['gau2'] },
+      { maau1: '貓', gau2: '狗' },
+    );
+
+    expect(
+      restoreGame(
+        ladderGame,
+        { day: '2026-12-11', ladder },
+        { map: without, readings: { 貓: ['maau1'], 狗: ['gau2'] } },
+      ),
+    ).toEqual({ day: '2026-12-11', ladder: done, time: 83_000 });
+  });
+
   it('should be only the last, and only for its own day', () => {
     expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
 
