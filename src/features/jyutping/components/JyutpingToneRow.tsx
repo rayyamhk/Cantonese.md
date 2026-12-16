@@ -3,7 +3,7 @@ import type {
   AssistKeyStatus,
   AssistKeyStatuses,
 } from '@/features/jyutping/lib/assistKeyboard';
-import { TONES } from '@/features/jyutping/lib/jyutpingChart';
+import { TONES } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 
 export type KeyStatusColours = Record<

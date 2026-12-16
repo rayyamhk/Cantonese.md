@@ -2,12 +2,8 @@ import { renderToString } from 'react-dom/server';
 import ToJyutping from 'to-jyutping';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import {
-  FINAL_ROWS,
-  INITIALS,
-  TONES,
-} from '@/features/jyutping/lib/jyutpingChart';
-import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
+import { FINAL_ROWS, INITIALS } from '@/features/jyutping/lib/jyutpingChart';
+import { splitSyllable, TONES } from '@/features/jyutping/lib/syllableParts';
 import { createPhrasePlayer } from '@/lib/syllableAudio';
 import { mockAudio } from '@/testing/mocks/audio';
 import { act, fireEvent, render, screen, within } from '@/testing/test-utils';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findChange, splitSyllable } from './syllableParts';
+import { findChange, splitFinal, splitSyllable } from './syllableParts';
 
 describe('splitSyllable', () => {
   it.each([
@@ -15,6 +15,22 @@ describe('splitSyllable', () => {
     ['hm4', { initial: 'h', final: 'm', tone: '4' }],
   ])('should split %s', (syllable, parts) => {
     expect(splitSyllable(syllable)).toEqual(parts);
+  });
+});
+
+describe('splitFinal', () => {
+  it.each([
+    ['aang', { nucleus: 'aa', coda: 'ng' }],
+    ['ang', { nucleus: 'a', coda: 'ng' }],
+    ['aa', { nucleus: 'aa', coda: '' }],
+    ['eoi', { nucleus: 'eo', coda: 'i' }],
+    ['oek', { nucleus: 'oe', coda: 'k' }],
+    ['yut', { nucleus: 'yu', coda: 't' }],
+    ['eu', { nucleus: 'e', coda: 'u' }],
+    ['m', { nucleus: 'm', coda: '' }],
+    ['ng', { nucleus: 'ng', coda: '' }],
+  ])('should split %s', (final, parts) => {
+    expect(splitFinal(final)).toEqual(parts);
   });
 });
 

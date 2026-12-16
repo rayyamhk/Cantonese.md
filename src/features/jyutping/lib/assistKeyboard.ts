@@ -4,7 +4,8 @@
 // Built from 粵拼對照表's data so the keyboard and table can't drift, and
 // independent of any host page or game.
 
-import { FINAL_ROWS, INITIALS, TONES } from './jyutpingChart';
+import { FINAL_ROWS, INITIALS } from './jyutpingChart';
+import { TONES } from './syllableParts';
 
 export type AssistKeyStatus = 'correct' | 'present' | 'absent';
 export type AssistKeyStatuses = Readonly<Record<string, AssistKeyStatus>>;

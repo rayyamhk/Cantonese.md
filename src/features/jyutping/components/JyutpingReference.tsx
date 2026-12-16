@@ -7,8 +7,8 @@ import {
   type CharacterSyllable,
   FINAL_ROWS,
   INITIALS,
-  TONES,
 } from '@/features/jyutping/lib/jyutpingChart';
+import { TONES } from '@/features/jyutping/lib/syllableParts';
 import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
