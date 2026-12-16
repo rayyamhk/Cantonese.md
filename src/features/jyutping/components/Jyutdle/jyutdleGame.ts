@@ -39,14 +39,21 @@ const isKept = (kept: KeptGame): kept is Kept & KeptGame => {
   );
 };
 
+// Each guess was taken as it was made, so one that pnpm update:readings has
+// since dropped from the dictionary is played again all the same: the reader
+// keeps every guess they made, and a game that was over ends as it did
 const replay = (
   fresh: JyutdleState,
   guesses: string[],
   dictionary: JyutdleDictionary,
 ) => {
+  const taken = {
+    ...dictionary,
+    validSyllables: new Set([...dictionary.validSyllables, ...guesses]),
+  };
   let state = fresh;
   for (const guess of guesses) {
-    const result = submitGuess(state, guess, dictionary);
+    const result = submitGuess(state, guess, taken);
     if (!result.accepted) {
       return undefined;
     }

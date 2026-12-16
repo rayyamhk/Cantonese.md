@@ -99,6 +99,29 @@ describe("the day's Jyutdle as kept", () => {
     expect(getSaved('2026-12-14')).toBeUndefined();
   });
 
+  // As after pnpm update:readings drops a syllable the reader had guessed
+  it('should play again a guess the dictionary no longer has, as it was taken when made', () => {
+    localStorage.setItem(
+      key,
+      '{"day":"2026-12-14","target":"餐 caan1","guesses":["saan1","caan1"]}',
+    );
+    const without = buildJyutdleDictionary({
+      caan1: { shown: '餐', characters: '餐' },
+    });
+
+    const restored = restoreGame(
+      jyutdleGame,
+      { day: '2026-12-14', state: createJyutdle(target) },
+      without,
+    )?.state;
+
+    expect(restored?.guesses.map((g) => g.syllable)).toEqual([
+      'saan1',
+      'caan1',
+    ]);
+    expect(restored?.status).toBe('won');
+  });
+
   // So that a change to what is kept needs nothing carried over: the day's
   // Jyutdle starts over
   it.each([
