@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   add,
   finish,
@@ -12,6 +12,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
+import { mockAudio } from '@/testing/mocks/audio';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
@@ -172,5 +173,26 @@ describe('LadderEnd', () => {
     ]);
     expect(screen.getByRole('button', { name: '已複製' })).toBeInTheDocument();
     expect(getAnnouncement()).toHaveTextContent('已複製');
+  });
+
+  describe('end-game audio', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should keep rung audio buttons on the finished board and play the shortest route when shown', async () => {
+      const audio = mockAudio();
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      await add('交');
+      await giveUp();
+
+      await user.click(
+        screen.getByRole('button', { name: '聽「貓」maau1 讀音' }),
+      );
+      await user.click(screen.getByRole('button', { name: '聽最短路線讀音' }));
+
+      expect(audio.getPlayed()).toEqual(['maau1', 'gaau1']);
+    });
   });
 });

@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
+import { ListenButton } from '@/components/ListenButton';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
@@ -68,7 +69,16 @@ export const LadderEnd = ({
       </div>
       {isRouteShown && (
         <div className="flex flex-col items-center gap-1">
-          <Typography variant="muted">最短路線</Typography>
+          <div className="flex items-center gap-1">
+            <Typography variant="muted">最短路線</Typography>
+            <ListenButton
+              syllables={route.map(({ syllable }) => syllable)}
+              variant="ghost"
+              size="icon-xs"
+              aria-label="聽最短路線讀音"
+              className="text-muted-foreground hover:text-foreground"
+            />
+          </div>
           <ol
             aria-label="最短路線"
             className="flex flex-wrap justify-center gap-x-1 gap-y-1 text-sm"

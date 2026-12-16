@@ -228,6 +228,10 @@ test.describe('jyutping ladder', () => {
     const next = page.getByRole('button', { name: '展開新一日' });
     await expect(next).toBeVisible();
     await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: '聽最短路線讀音' }),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: '分享成績' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(next).toBeFocused();

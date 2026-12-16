@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/react';
 import {
   add,
@@ -13,6 +13,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
+import { mockAudio } from '@/testing/mocks/audio';
 import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
@@ -484,5 +485,32 @@ describe('LadderBoard', () => {
     await startNextDay();
 
     expect(getClock()).toHaveTextContent('0:00');
+  });
+
+  describe('rung audio', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should play start, step, and target syllables without triggering go-back', async () => {
+      const audio = mockAudio();
+      render(<JyutpingLadder />);
+      await screen.findByRole('textbox');
+      await add('交');
+
+      await user.click(
+        screen.getByRole('button', { name: '聽「貓」maau1 讀音' }),
+      );
+      await user.click(
+        screen.getByRole('button', { name: '聽「交」gaau1 讀音' }),
+      );
+      await user.click(
+        screen.getByRole('button', { name: '聽「狗」gau2 讀音' }),
+      );
+
+      expect(audio.getPlayed()).toEqual(['maau1', 'gaau1', 'gau2']);
+      // Pressing the start rung's audio button did not undo 交
+      expect(getRows()).toHaveLength(4);
+    });
   });
 });
