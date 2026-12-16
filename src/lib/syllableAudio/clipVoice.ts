@@ -79,19 +79,49 @@ const createClip = (
   };
 };
 
-// Says each syllable with its clip. All the clips of a phrase start loading at
-// once, so that each is ready in its turn.
+// How many clips load ahead of the one being said. A phrase can have hundreds,
+// such as a converted paragraph, and the clips are short, so a few are ready in
+// their turn, and nothing is downloaded that a reader stops before.
+const CLIPS_AHEAD = 2;
+
+// Says each syllable with its clip, made as the phrase reaches it, with the
+// next few loading already. A clip that is said is let go.
 export const createClipVoice = (
   createElement: (address: string) => ClipElement = (address) =>
     new Audio(address),
 ): Voice => ({
   prepare: (syllables, rate) => {
-    const clips = syllables.map((syllable) =>
-      createClip(syllable, rate, createElement),
-    );
+    const clips = new Map<number, ReturnType<typeof createClip>>();
+    let isStopped = false;
+
+    const load = (from: number) => {
+      const last = Math.min(from + CLIPS_AHEAD, syllables.length - 1);
+      for (let index = from; index <= last; index++) {
+        if (!clips.has(index)) {
+          clips.set(index, createClip(syllables[index]!, rate, createElement));
+        }
+      }
+    };
+    load(0);
+
     return {
-      say: (index, onEnd, onFail) => clips[index]?.say(onEnd, onFail),
-      stop: () => clips.forEach((clip) => clip.stop()),
+      say: (index, onEnd, onFail) => {
+        if (isStopped) {
+          return;
+        }
+        load(index);
+        for (const said of clips.keys()) {
+          if (said < index) {
+            clips.delete(said);
+          }
+        }
+        clips.get(index)?.say(onEnd, onFail);
+      },
+      stop: () => {
+        isStopped = true;
+        clips.forEach((clip) => clip.stop());
+        clips.clear();
+      },
     };
   },
 });

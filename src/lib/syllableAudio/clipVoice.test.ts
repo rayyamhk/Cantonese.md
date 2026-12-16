@@ -72,7 +72,7 @@ describe('getSyllableAudioAddresses', () => {
 });
 
 describe('createClipVoice', () => {
-  it('should start loading every clip of a phrase at once, at its rate', () => {
+  it('should start loading the first clips of a phrase, at its rate', () => {
     const { clips, voice } = setUp();
 
     voice.prepare(['ngan4', 'hong4'], 1.25);
@@ -95,6 +95,50 @@ describe('createClipVoice', () => {
         playbackRate: 1.25,
       },
     ]);
+  });
+
+  it('should load only the next few clips of a long phrase', () => {
+    const { clips, voice, onEnd, onFail } = setUp();
+    const phrase = Array.from({ length: 500 }, () => 'jat1');
+
+    const utterance = voice.prepare(phrase, 1);
+    expect(clips).toHaveLength(3);
+
+    utterance.say(0, onEnd, onFail);
+    expect(clips).toHaveLength(3);
+    clips[0]!.end();
+    utterance.say(1, onEnd, onFail);
+    expect(clips).toHaveLength(4);
+    clips[1]!.end();
+    utterance.say(2, onEnd, onFail);
+    expect(clips).toHaveLength(5);
+  });
+
+  it('should play each clip from the one made for it as the phrase goes on', () => {
+    const { clips, voice, onEnd, onFail } = setUp();
+    const utterance = voice.prepare(['a1', 'b1', 'c1', 'd1', 'e1'], 1);
+
+    for (const index of [0, 1, 2, 3, 4]) {
+      utterance.say(index, onEnd, onFail);
+      clips[index]!.end();
+    }
+
+    expect(clips.map(({ src }) => src)).toEqual(
+      ['a1', 'b1', 'c1', 'd1', 'e1'].map(audioAddresses.clip),
+    );
+    expect(clips.map(({ played }) => played.length)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it('should load no more clips once stopped', () => {
+    const { clips, voice, onEnd, onFail } = setUp();
+    const utterance = voice.prepare(['a1', 'b1', 'c1', 'd1', 'e1'], 1);
+    utterance.say(0, onEnd, onFail);
+
+    utterance.stop();
+    utterance.say(1, onEnd, onFail);
+
+    expect(clips).toHaveLength(3);
+    expect(clips[1]!.played).toEqual([]);
   });
 
   it('should play a syllable’s clip, and call back once it ends', () => {
