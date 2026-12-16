@@ -104,7 +104,7 @@ export default function AboutUsPage() {
           字表，以 CC BY 4.0 授權使用。呢啲讀音唔屬於本站以 CC0 釋出嘅資料。
         </Typography>
         <Typography variant="body" className="text-muted-foreground">
-          粵拼練習同粵拼對照表嘅讀音錄音由林璃蝶女士為{' '}
+          本站嘅讀音錄音由林璃蝶女士為{' '}
           <Link
             href="https://words.hk/"
             className="underline underline-offset-4"
