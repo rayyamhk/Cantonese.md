@@ -7,19 +7,27 @@
 // syllable to the wrong ones, and must never make the right one nor duplicate
 // another rule: commonMistakes.test.ts checks every syllable of the scheme.
 
-import { joinParts, type Parts, splitSyllable } from '../syllableParts';
+import {
+  isStopped,
+  joinParts,
+  type Parts,
+  splitFinal,
+  splitSyllable,
+  TONES,
+} from '../syllableParts';
 import {
   isWrongStoppedToneForSyllable,
   nonJyutpingLetterRules,
-  STOPPED_CODA,
   STOPPED_TONES,
   stoppedCodaToneRule,
 } from './nonJyutping';
 import {
   isSyllabic,
+  hasCoda,
   swapEnding,
   swapInFinal,
   swapInitial,
+  swapNucleus,
   wrongTonesMatching,
 } from './ruleHelpers';
 import type {
@@ -49,8 +57,8 @@ const puffPairs = Object.fromEntries(
   ]),
 );
 
-const LONG_A = /^aa(?=.)/;
-const SHORT_A = /^a(?=[^a])/;
+// The codas after which the a of English sum is written a, as in sam1
+const NASAL_AND_STOPPED_CODAS = ['m', 'n', 'ng', 'p', 't', 'k'];
 
 const NL_INITIAL_PAIR = ['n', 'l'] as const;
 const MANDARIN_CODA_PAIR = ['m', 'n'] as const;
@@ -116,8 +124,10 @@ const isCloseToneParts = (right: Parts, to: string) => {
   if (!findCloseTones(right.tone, to)) {
     return false;
   }
-  const isStopped = STOPPED_CODA.test(right.final);
-  return !isStopped || (STOPPED_TONES.has(right.tone) && STOPPED_TONES.has(to));
+  return (
+    !isStopped(right.final) ||
+    (STOPPED_TONES.has(right.tone) && STOPPED_TONES.has(to))
+  );
 };
 
 const targetLetterRules: readonly Rule[] = [
@@ -146,15 +156,17 @@ const targetLetterRules: readonly Rule[] = [
     kind: 'misread',
     part: 'final',
     makeWrong: (right) => [
-      ...swapInFinal(LONG_A, ['a'])(right),
-      ...swapInFinal(SHORT_A, ['aa'])(right),
+      ...swapNucleus('aa', ['a'], hasCoda)(right),
+      ...swapNucleus('a', ['aa'], hasCoda)(right),
     ],
     explain: () => 'aa 長（三），a 短（心）。',
   },
   {
     kind: 'hearing',
     part: 'final',
-    makeWrong: swapInFinal(/^a(?=[mnptk])/, ['u']),
+    makeWrong: swapNucleus('a', ['u'], (coda) =>
+      NASAL_AND_STOPPED_CODAS.includes(coda),
+    ),
     explain: () => '英文 sum 嗰個 u，粵拼寫 a。',
   },
   {
@@ -182,7 +194,7 @@ const targetLetterRules: readonly Rule[] = [
     kind: 'hearing',
     part: 'final',
     makeWrong: (right) =>
-      right.initial === 'j' ? [] : swapInFinal(/^yu/, ['u'])(right),
+      right.initial === 'j' ? [] : swapNucleus('yu', ['u'])(right),
     explain: () => 'yu 係一個音，兩個字母都要寫。',
   },
   {
@@ -235,12 +247,12 @@ const targetLetterRules: readonly Rule[] = [
     kind: 'hearing',
     part: 'final',
     makeWrong: ({ final }) => {
-      const [, vowel, ending] = /^(.+)([ptk])$/.exec(final) ?? [];
-      return vowel && ending
+      const { nucleus, coda } = splitFinal(final);
+      return nucleus && isStopped(coda)
         ? // A short a left alone is often written aa, as in jaa for 一
-          (vowel === 'a' ? ['a', 'aa'] : [vowel]).map((to) => ({
+          (nucleus === 'a' ? ['a', 'aa'] : [nucleus]).map((to) => ({
             parts: { final: to },
-            from: `-${ending}`,
+            from: `-${coda}`,
             to: '',
           }))
         : [];
@@ -299,15 +311,8 @@ const targetLetterRules: readonly Rule[] = [
   },
 ];
 
-// Each tone with a character that everyone knows, all read si
-const TONE_EXAMPLES: Readonly<Record<string, string>> = {
-  1: '詩',
-  2: '史',
-  3: '試',
-  4: '時',
-  5: '市',
-  6: '事',
-};
+const toneCharacter = (tone: string) =>
+  TONES.find((example) => String(example.tone) === tone)?.character;
 
 // Tone rules partition the 5 wrong tones of every syllable:
 // stopped-coda violation > close tone pair > any other wrong tone.
@@ -335,7 +340,7 @@ const toneRules: readonly Rule[] = [
           !isWrongStoppedToneForSyllable(parts, to) &&
           !isCloseToneParts(parts, to),
       ),
-    explain: (from) => `同「${TONE_EXAMPLES[from]}」一樣，係第 ${from} 聲。`,
+    explain: (from) => `同「${toneCharacter(from)}」一樣，係第 ${from} 聲。`,
   },
 ];
 

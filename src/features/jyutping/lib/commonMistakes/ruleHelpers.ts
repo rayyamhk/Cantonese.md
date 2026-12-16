@@ -1,9 +1,9 @@
 // Shared part-transformation and tone-matching helpers for commonMistakes rules.
 
-import type { Parts } from '../syllableParts';
+import { type Parts, splitFinal, TONES } from '../syllableParts';
 import type { Wrong } from './types';
 
-const ALL_TONES = ['1', '2', '3', '4', '5', '6'] as const;
+const ALL_TONES = TONES.map(({ tone }) => String(tone));
 
 export const isSyllabic = ({ initial, final }: Parts) =>
   initial === '' && (final === 'm' || final === 'ng');
@@ -16,6 +16,27 @@ export const swapInitial =
       from: initial,
       to,
     }));
+
+export const hasCoda = (coda: string) => coda !== '';
+
+// Swaps the nucleus of the final when it is this one and its coda passes,
+// keeping the coda, such as the aa of aam
+export const swapNucleus =
+  (
+    nucleus: string,
+    wrongs: readonly string[],
+    withCoda: (coda: string) => boolean = () => true,
+  ) =>
+  ({ final }: Parts): Wrong[] => {
+    const parts = splitFinal(final);
+    return parts.nucleus === nucleus && withCoda(parts.coda)
+      ? wrongs.map((to) => ({
+          parts: { final: to + parts.coda },
+          from: nucleus,
+          to,
+        }))
+      : [];
+  };
 
 // Swaps the letters of the final that match. The same letters may come in many
 // finals, such as the a of both am and at.
@@ -35,9 +56,9 @@ export const swapInFinal =
 export const swapEnding =
   (from: string, to: string) =>
   (right: Parts): Wrong[] => {
-    const [, vowel, ending] = /^([aeiouy]+)(.+)$/.exec(right.final) ?? [];
-    return ending === from
-      ? [{ parts: { final: vowel + to }, from: `-${from}`, to: `-${to}` }]
+    const { nucleus, coda } = splitFinal(right.final);
+    return coda === from
+      ? [{ parts: { final: nucleus + to }, from: `-${from}`, to: `-${to}` }]
       : [];
   };
 

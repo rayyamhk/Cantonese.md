@@ -14,12 +14,13 @@
 // `uen → eon`). Any rule Jyutdle should catch must provide `diagnoseRaw` or
 // `diagnoseParts`.
 
-import { type Parts, splitSyllable } from '../syllableParts';
+import { isStopped, type Parts, splitSyllable } from '../syllableParts';
 import {
   isSyllabic,
   swapEnding,
   swapInFinal,
   swapInitial,
+  swapNucleus,
   wrongTonesMatching,
 } from './ruleHelpers';
 import type { Rule } from './types';
@@ -141,7 +142,6 @@ const STOPPED_CODA_WRONG_PATTERN = new RegExp(
   `^[aeiouy]+[${STOPPED_CODA_WRONGS.map(([, to]) => to).join('')}]$`,
 );
 
-export const STOPPED_CODA = /[ptk]$/;
 export const STOPPED_TONES = new Set(['1', '3', '6']);
 
 const isWrongStoppedCodaTone = (
@@ -149,7 +149,7 @@ const isWrongStoppedCodaTone = (
   tone: string,
   validTones: readonly string[],
 ): boolean =>
-  STOPPED_CODA.test(letters) &&
+  isStopped(letters) &&
   !STOPPED_TONES.has(tone) &&
   validTones.some((t) => STOPPED_TONES.has(t));
 
@@ -237,7 +237,9 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^eo(?=[int]$)/, EO_BEFORE_INT_WRONGS),
+    makeWrong: swapNucleus('eo', EO_BEFORE_INT_WRONGS, (coda) =>
+      ['i', 'n', 't'].includes(coda),
+    ),
     explain: (_, to) => `i、n、t 前面寫 eo，唔寫 ${to}。`,
     diagnoseParts: (_, final) => {
       const match = /^(oe|eu)[int]$/.exec(final);
@@ -247,7 +249,9 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
   {
     kind: 'nonJyutping',
     part: 'final',
-    makeWrong: swapInFinal(/^oe(?=ng|k)/, OE_WRONGS),
+    makeWrong: swapNucleus('oe', OE_WRONGS, (coda) =>
+      ['ng', 'k'].includes(coda),
+    ),
     explain: () => 'ng、k 前面寫 oe。',
     diagnoseParts: (_, final) => {
       const match = /^(eo|eu)(?:ng|k)$/.exec(final);
@@ -301,7 +305,7 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
     kind: 'nonJyutping',
     part: 'final',
     makeWrong: (right) =>
-      right.initial === 'j' ? [] : swapInFinal(/^yu/, YU_WRONGS)(right),
+      right.initial === 'j' ? [] : swapNucleus('yu', YU_WRONGS)(right),
     explain: () => 'yu 係一個音，兩個字母都要寫。',
     diagnoseParts: (initial, final) => {
       if (initial === '' || initial === 'j') {
@@ -356,7 +360,9 @@ export const nonJyutpingLetterRules: readonly SchemeRule[] = [
           ? wrongs.map((to) => ({ parts: { final: to }, from, to }))
           : [],
       ),
-      ...swapInFinal(/^u(?=([intk]|ng)?$)/, ['oo'])(right),
+      ...swapNucleus('u', ['oo'], (coda) =>
+        ['', 'i', 'n', 't', 'k', 'ng'].includes(coda),
+      )(right),
       ...(isSyllabic(right) && right.final === 'm'
         ? SYLLABIC_M_WRONGS.map((to) => ({
             parts: { final: to },
