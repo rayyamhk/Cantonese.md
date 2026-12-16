@@ -135,7 +135,7 @@ Most files are named after what they hold. These are the ones to know first:
 
 - **The rules** are in `lib/syllableParts.ts`, `commonMistakes/`, `ladderMap.ts`, `jyutpingLadder.ts` and `ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
 - **What the game says** of each move and ending, on the page and to screen readers, is in `lib/ladderMessages.ts`.
-- **What each move does** to the focus, the announcements and the timer is in `hooks/useLadderClimb.ts`. `LadderBoard.tsx` only draws the board.
+- **What each move does** to the board, the focus, the announcements and the timer is decided in `lib/ladderClimb.ts`, from the board and an action. `hooks/useLadderClimb.ts` turns what the reader does into actions and carries out those effects; `LadderBoard.tsx` only draws the board.
 - **What is wrong with a scheduled day** is worked out in `src/scripts/update-ladders.ts`, and the contents test asks it.
 
 ### Changing it
