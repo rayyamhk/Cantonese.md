@@ -123,7 +123,7 @@ export const announceEnd = (
   const steps = isFewest
     ? '用咗最少步數'
     : `用咗 ${stepCount} 步，最少 ${par} 步`;
-  return `成功完成！${steps}，所需時間 ${sayTime(time)}。`;
+  return `成功完成！${steps}，花咗 ${sayTime(time)}。`;
 };
 
 // An issue that lists every character the ladder showed with its reading, for

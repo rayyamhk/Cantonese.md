@@ -54,7 +54,7 @@ export const LadderEnd = ({
           <>
             <Typography variant="muted">{describeResult(result)}</Typography>
             <Typography variant="muted" className="tabular-nums">
-              {`所需時間：${describeTime(time)}`}
+              {`時間：${describeTime(time)}`}
             </Typography>
             <Typography variant="muted">
               {describeHintCount(ladder.hintCount)}

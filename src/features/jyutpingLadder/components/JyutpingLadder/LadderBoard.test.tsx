@@ -224,7 +224,7 @@ describe('LadderBoard', () => {
     [
       'the step added last, and the end of a ladder',
       ['交', '搞'],
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 0 秒。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，花咗 0 秒。',
     ],
   ])('should announce %s', async (_, characters, announcement) => {
     render(<JyutpingLadder />);
@@ -312,7 +312,7 @@ describe('LadderBoard', () => {
       '狗gau2韻母 aau → au',
     ]);
     expect(getAnnouncement()).toHaveTextContent(
-      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 0 秒。',
+      '㐂，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，花咗 0 秒。',
     );
     expect(screen.getByText('成功完成')).toHaveFocus();
   });
@@ -437,8 +437,8 @@ describe('LadderBoard', () => {
     wait(10_000);
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.getByText('所需時間：1:23')).toBeInTheDocument();
-    expect(getAnnouncement()).toHaveTextContent('所需時間 1 分 23 秒。');
+    expect(screen.getByText('時間：1:23')).toBeInTheDocument();
+    expect(getAnnouncement()).toHaveTextContent('花咗 1 分 23 秒。');
   });
 
   it('should show no time for a ladder given up', async () => {

@@ -216,7 +216,7 @@ test.describe('jyutping ladder', () => {
     await page.keyboard.type('搞');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText(
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗 4 步，最少 3 步，所需時間 0 秒。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗 4 步，最少 3 步，花咗 0 秒。',
     );
     // Done in more than par steps, so a shorter route shows
     await expect(

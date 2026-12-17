@@ -273,8 +273,8 @@ describe('announcements', () => {
   });
 
   it.each([
-    [3, true, '成功完成！用咗最少步數，所需時間 1 分 23 秒。'],
-    [5, false, '成功完成！用咗 5 步，最少 3 步，所需時間 1 分 23 秒。'],
+    [3, true, '成功完成！用咗最少步數，花咗 1 分 23 秒。'],
+    [5, false, '成功完成！用咗 5 步，最少 3 步，花咗 1 分 23 秒。'],
   ])(
     'should announce a ladder done in %i steps',
     (stepCount, isFewest, announcement) => {

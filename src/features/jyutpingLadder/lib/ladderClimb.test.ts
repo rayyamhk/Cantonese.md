@@ -153,7 +153,7 @@ describe('climbLadder', () => {
     expect(ladder.state).toBe('done');
     expect(syllables(move)).toEqual(['gaau1', 'gaau2', 'gau2']);
     expect(move.announcement).toBe(
-      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，所需時間 1 分 23 秒。',
+      '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，花咗 1 分 23 秒。',
     );
     expect(move.focus).toBe('end');
     expect(move.over).toEqual({ ...climb, ladder, time: 83_000 });
