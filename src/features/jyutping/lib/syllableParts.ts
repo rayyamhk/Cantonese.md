@@ -75,21 +75,23 @@ export const isStopped = (letters: string) =>
 // 陰調 1–3 and 陽調 4–6
 export type ToneGroup = 'yin' | 'yang';
 
-// A tone, with a character that everyone knows. All six read si.
+// A tone, with a character that everyone knows. All six read si. Its name is
+// its group and 平, 上 or 去, as 陰平 for tone 1.
 export type ToneExample = {
   tone: number;
   character: string;
   syllable: string;
   group: ToneGroup;
+  name: string;
 };
 
 export const TONES: readonly ToneExample[] = [
-  { tone: 1, character: '詩', syllable: 'si1', group: 'yin' },
-  { tone: 2, character: '史', syllable: 'si2', group: 'yin' },
-  { tone: 3, character: '試', syllable: 'si3', group: 'yin' },
-  { tone: 4, character: '時', syllable: 'si4', group: 'yang' },
-  { tone: 5, character: '市', syllable: 'si5', group: 'yang' },
-  { tone: 6, character: '事', syllable: 'si6', group: 'yang' },
+  { tone: 1, character: '詩', syllable: 'si1', group: 'yin', name: '陰平' },
+  { tone: 2, character: '史', syllable: 'si2', group: 'yin', name: '陰上' },
+  { tone: 3, character: '試', syllable: 'si3', group: 'yin', name: '陰去' },
+  { tone: 4, character: '時', syllable: 'si4', group: 'yang', name: '陽平' },
+  { tone: 5, character: '市', syllable: 'si5', group: 'yang', name: '陽上' },
+  { tone: 6, character: '事', syllable: 'si6', group: 'yang', name: '陽去' },
 ];
 
 const longestFirst = (pieces: readonly string[]) =>

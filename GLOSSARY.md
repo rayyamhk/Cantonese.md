@@ -80,6 +80,10 @@ _Avoid_: Jyutping lookup, transliterator
 The tables under the Jyutping practice, the Jyutping ladder and Jyutdle, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
 _Avoid_: Cheat sheet, help
 
+**Tone group**:
+Tones 1–3 (陰調) or tones 4–6 (陽調). Each tone is named by its group and by 平, 上 or 去, so tone 1 is 陰平 and tone 6 is 陽去. The tone row of the keyboards, Jyutdle's tone cues and the Jyutping reference all use them.
+_Avoid_: Register, tone class
+
 **Round**:
 One play of the guessing game or the Jyutping practice: 10 questions about different entries or phrases, then a score. A round of the mistake bank asks only what the bank holds, so it may be shorter. The Jyutping ladder and Jyutdle have none.
 _Avoid_: Game, session, level

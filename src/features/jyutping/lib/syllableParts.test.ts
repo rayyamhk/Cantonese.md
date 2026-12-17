@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findChange, splitFinal, splitSyllable } from './syllableParts';
+import { findChange, splitFinal, splitSyllable, TONES } from './syllableParts';
 
 describe('splitSyllable', () => {
   it.each([
@@ -53,5 +53,18 @@ describe('findChange', () => {
     ['ng4', 'ngo4', 'two parts, as syllabic ng is a final'],
   ])('should find none from %s to %s: %s', (from, to) => {
     expect(findChange(from, to)).toBeUndefined();
+  });
+});
+
+describe('TONES', () => {
+  it('should name each tone by its group and 平, 上 or 去', () => {
+    expect(TONES.map(({ tone, group, name }) => [tone, group, name])).toEqual([
+      [1, 'yin', '陰平'],
+      [2, 'yin', '陰上'],
+      [3, 'yin', '陰去'],
+      [4, 'yang', '陽平'],
+      [5, 'yang', '陽上'],
+      [6, 'yang', '陽去'],
+    ]);
   });
 });
