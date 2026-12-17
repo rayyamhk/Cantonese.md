@@ -43,7 +43,7 @@ export const JyutdleBoard = ({
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
   // One setting for every game, kept for the reader's next visit
-  const { isOn: isAssistOn, onChange: setIsAssistOn } = useAssistSwitch();
+  const assist = useAssistSwitch();
 
   const {
     state,
@@ -67,7 +67,7 @@ export const JyutdleBoard = ({
     initialState: firstGame.state,
     dictionary,
     isFocused,
-    isAssistOn,
+    isAssistOn: assist.isOn,
     onFocus: (target) => {
       if (target === 'end') {
         endTitleRef.current?.focus();
@@ -251,9 +251,9 @@ export const JyutdleBoard = ({
       {!isOver ? (
         <div className="flex w-full flex-col gap-2">
           <div className="flex justify-end">
-            <AssistKeyboardSwitch isOn={isAssistOn} onChange={setIsAssistOn} />
+            <AssistKeyboardSwitch {...assist} />
           </div>
-          {isAssistOn ? (
+          {assist.isOn ? (
             <AssistKeyboard
               text={draft}
               maxLength={targetLength}

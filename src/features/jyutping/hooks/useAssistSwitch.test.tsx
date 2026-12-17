@@ -5,14 +5,11 @@ import { render, screen, within } from '@/testing/test-utils';
 import { useAssistSwitch } from './useAssistSwitch';
 
 // A host of the switch, such as a game, named so two can be told apart
-const Host = ({ name }: { name: string }) => {
-  const { isOn, onChange } = useAssistSwitch();
-  return (
-    <section aria-label={name}>
-      <AssistKeyboardSwitch isOn={isOn} onChange={onChange} />
-    </section>
-  );
-};
+const Host = ({ name }: { name: string }) => (
+  <section aria-label={name}>
+    <AssistKeyboardSwitch {...useAssistSwitch()} />
+  </section>
+);
 
 const getSwitch = (host: string) =>
   within(screen.getByRole('region', { name: host })).getByRole('button', {

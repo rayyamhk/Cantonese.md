@@ -316,7 +316,7 @@ export const QuestionBoard = ({
       {/* Below the board, so that the board keeps its size */}
       <div className="mx-auto flex w-full max-w-md flex-col gap-2">
         <div className="flex justify-end">
-          <AssistKeyboardSwitch isOn={assist.isOn} onChange={assist.onChange} />
+          <AssistKeyboardSwitch {...assist} />
         </div>
         {assist.isOn && (
           // Types under the current character, and the focus follows it from

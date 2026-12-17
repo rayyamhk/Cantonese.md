@@ -1,17 +1,10 @@
 import { IconKeyboard } from '@tabler/icons-react';
 import { Toggle } from '@/components/ui/Toggle';
-
-type AssistKeyboardSwitchProps = {
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-};
+import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 
 // The 輔助鍵盤 switch that a host shows above its keyboard, to swap in the
 // assist keyboard
-export const AssistKeyboardSwitch = ({
-  isOn,
-  onChange,
-}: AssistKeyboardSwitchProps) => (
+export const AssistKeyboardSwitch = ({ isOn, onChange }: AssistSwitch) => (
   <Toggle
     variant="outline"
     size="sm"
