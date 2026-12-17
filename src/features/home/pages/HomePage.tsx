@@ -32,20 +32,19 @@ const features = [
   {
     icon: <IconArchive />,
     title: '保育粵語文化',
-    description:
-      '記錄粵語嘅歇後語、俗語同文化，唔好等依啲珍貴嘅語言遺產靜靜咁消失。',
+    description: '記低粵語嘅歇後語、俗語同文化，唔好由得呢啲寶貴嘅嘢慢慢消失。',
   },
   {
     icon: <IconBook />,
-    title: '開源 — 每個人都可以貢獻',
+    title: '開源 — 人人都可以幫手',
     description:
-      '所有內容完全開源，任何人都可以透過 GitHub 出一分力，一齊充實依個資料庫。',
+      '所有內容都係開源，人人都可以上 GitHub 出一分力，一齊充實呢個資料庫。',
   },
   {
     icon: <IconRobot />,
     title: '高質素 AI 訓練數據',
     description:
-      '所有內容用結構化嘅 Markdown 格式保存，可以直接攞嚟做高質素嘅粵語 AI 訓練數據。',
+      '所有內容都用格式統一嘅 Markdown 寫，可以直接攞嚟訓練粵語 AI。',
   },
 ];
 
@@ -62,14 +61,14 @@ const HeroSection = () => {
           傳承計劃
         </Typography>
         <Typography variant="lead" className="text-center md:text-left">
-          我哋用心記低、整理同傳承粵語最精彩嘅部分。由老一輩嘅民間智慧到而家嘅潮語，為下一代留住最地道嘅粵語印記。
+          我哋用心記低、整理粵語最精彩嘅部分。由老一輩嘅民間智慧到而家嘅潮語，將最地道嘅粵語留俾下一代。
         </Typography>
         <div className="flex flex-wrap items-center gap-4">
           <ButtonLink href={addresses.idioms.path} size="xl">
-            開始探索
+            去睇歇後語
           </ButtonLink>
           <ButtonLink href={addresses.aboutUs.path} variant="outline" size="xl">
-            暸解更多
+            了解多啲
           </ButtonLink>
         </div>
       </div>

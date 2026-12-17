@@ -6,5 +6,5 @@ export const homePageSeo = () =>
     address: addresses.home,
     title: '開源粵語知識庫',
     description:
-      '一個開源嘅粵語知識庫，收錄歇後語、俗語同文化。所有內容用 Markdown 格式保存，為粵語保育同 AI 訓練提供高質素嘅數據。',
+      '一個開源嘅粵語知識庫，收錄歇後語、俗語同文化。所有內容都用 Markdown 寫，可以用嚟保育粵語，亦可以攞嚟訓練 AI。',
   });

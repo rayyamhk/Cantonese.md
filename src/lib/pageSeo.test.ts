@@ -12,7 +12,7 @@ const findNode = (seo: SeoMeta, type: string): any =>
 const aboutUs = pageSeo({
   address: addresses.aboutUs,
   title: '關於我哋',
-  description: '暸解 Cantonese.md 嘅理念。',
+  description: '了解 Cantonese.md 嘅理念。',
 });
 
 describe('pageSeo', () => {
@@ -22,7 +22,7 @@ describe('pageSeo', () => {
 
   it('should describe the page as a website, not an article', () => {
     expect(aboutUs).toMatchObject({
-      description: '暸解 Cantonese.md 嘅理念。',
+      description: '了解 Cantonese.md 嘅理念。',
       ogType: 'website',
     });
   });
@@ -47,7 +47,7 @@ describe('pageSeo', () => {
       '@id': addresses.aboutUs.canonicalUrl,
       url: addresses.aboutUs.canonicalUrl,
       name: '關於我哋 | Cantonese.md',
-      description: '暸解 Cantonese.md 嘅理念。',
+      description: '了解 Cantonese.md 嘅理念。',
       inLanguage: 'yue-Hant',
     });
   });

@@ -20,23 +20,23 @@ const contributions = [
   {
     icon: <IconBook />,
     title: '內容貢獻',
-    subtitle: '擴展粵語資料庫',
+    subtitle: '充實粵語資料庫',
     description:
-      '你可以透過 GitHub 加入新內容，例如未收錄嘅歇後語、老一輩成日講嘅俗語、又或者最新嘅網絡潮語。改正錯漏、豐富現有內容，幫我哋建立最齊全嘅粵語資料庫。',
+      '你可以上 GitHub 加新內容，例如未收錄嘅歇後語、老一輩成日講嘅俗語，又或者最新嘅網絡潮語。亦可以改正錯漏、補充現有內容，幫我哋整一個最齊全嘅粵語資料庫。',
   },
   {
     icon: <IconPalette />,
     title: '用戶體驗',
     subtitle: '幫手改善網站設計',
     description:
-      '如果你擅長設計或者網頁開發，歡迎你嚟幫手改善網站嘅介面同使用體驗，令大家用得更加舒服、流暢。',
+      '如果你識設計或者寫網頁，歡迎你嚟幫手改善網站嘅介面同使用體驗，等大家用得更舒服、更順。',
   },
   {
     icon: <IconSparkles />,
     title: '任何貢獻',
     subtitle: '你嘅諗法好重要',
     description:
-      '無論係發現 Bug、建議新功能、改善網站內容，定係幫手同身邊嘅人宣傳依個計劃，只要你覺得對保育粵語有幫助嘅嘢，我哋都非常歡迎。',
+      '唔理係報 Bug、建議新功能、改善網站內容，定係同身邊嘅人宣傳呢個計劃，只要你覺得幫到保育粵語，我哋都好歡迎。',
   },
 ];
 
@@ -47,19 +47,18 @@ export default function ContributePage() {
         address: addresses.contribute,
         title: '點樣貢獻',
         description:
-          '暸解點樣為 Cantonese.md 出一分力。歡迎任何人一齊參與，用開源方式保育粵語文化。',
+          '睇吓點樣為 Cantonese.md 出一分力。歡迎任何人一齊參與，用開源嘅方式保育粵語文化。',
       })}
     >
       <Section className="flex max-w-full flex-col items-center gap-6 text-center md:max-w-lg">
         <Backdrop />
         <Typography variant="h1">點樣貢獻</Typography>
         <Typography variant="lead">
-          Cantonese.md 係一個開源計劃，以下幾個方向都歡迎你嚟幫手
+          Cantonese.md 係一個開源計劃，下面幾方面都歡迎你嚟幫手
         </Typography>
         <div className="flex flex-col gap-4 md:flex-row">
           <ButtonLink href={githubAddresses.repository} size="xl">
-            <IconBrandGithub className="mr-2 size-5" />
-            前往 GitHub 貢獻
+            <IconBrandGithub className="mr-2 size-5" />去 GitHub 幫手
           </ButtonLink>
           <ButtonLink
             href="mailto:rayyamhkdev@duck.com"

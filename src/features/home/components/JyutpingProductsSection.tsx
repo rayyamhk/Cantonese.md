@@ -19,7 +19,7 @@ export const JyutpingProductsSection = ({
   products = jyutpingProducts,
 }: JyutpingProductsSectionProps) => {
   return (
-    <Section title="玩下粵拼" subtitle="每日一題，邊玩邊學識拼粵語。">
+    <Section title="玩下粵拼" subtitle="每日一題，邊玩邊學粵拼。">
       <ul className="grid grid-flow-row-dense gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {products
           .filter(({ onHome }) => onHome)
