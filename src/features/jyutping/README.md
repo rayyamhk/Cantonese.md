@@ -4,7 +4,7 @@ This folder holds the Jyutping knowledge and UI that the Jyutping products share
 
 | Product                                      | What it takes from here                                                                           |
 | :------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [粵拼練習](../jyutpingPractice/README.md)    | The same as 粵拼Ladder, and the assist keyboard                                                   |
+| [粵拼練習](../jyutpingPractice/README.md)    | The same as 粵拼Ladder, and the assist keyboard and the tone row                                  |
 | [粵拼Ladder](../jyutpingLadder/README.md)    | The syllable parts, the dictionary, the accepted readings and the common mistakes, and 粵拼對照表 |
 | [Jyutdle](../jyutdle/README.md)              | The same, and the chart, the assist keyboard and the tone row                                     |
 | [粵拼轉換器](../jyutpingConverter/README.md) | Nothing                                                                                           |
