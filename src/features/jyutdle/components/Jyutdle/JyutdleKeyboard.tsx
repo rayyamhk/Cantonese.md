@@ -1,4 +1,8 @@
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
+import {
+  getJyutdleToneMark,
+  jyutdleStatusColours,
+} from '@/features/jyutdle/components/jyutdleColours';
 import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
 import {
   DEFAULT_KEY_CLASS_NAME,
@@ -6,7 +10,6 @@ import {
   JyutpingToneRow,
 } from '@/features/jyutping/components/JyutpingToneRow';
 import { cn } from '@/lib/utils';
-import { getJyutdleToneMark, jyutdleStatusColours } from './jyutdleColours';
 
 type JyutdleKeyboardProps = {
   statuses: Record<string, TileStatus>;

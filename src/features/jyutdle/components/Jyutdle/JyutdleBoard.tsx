@@ -7,6 +7,11 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
 import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
+import { getJyutdleToneMark } from '@/features/jyutdle/components/jyutdleColours';
+import {
+  getBoardTileSize,
+  JyutdleTile,
+} from '@/features/jyutdle/components/JyutdleTile';
 import { useJyutdlePlay } from '@/features/jyutdle/hooks/useJyutdlePlay';
 import {
   isPieceRuledOut,
@@ -20,10 +25,8 @@ import {
 import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { cn } from '@/lib/utils';
-import { getJyutdleToneMark } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
-import { getBoardTileSize, JyutdleTile } from './JyutdleTile';
 
 // One day's grid, from its first guess to its end. Another day takes a new
 // board. The first game is without guesses or, from an earlier visit, as kept.

@@ -1,11 +1,9 @@
 import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Layout } from '@/features/appShell/components/Layout';
-import {
-  Jyutdle,
-  JyutdleHeading,
-  JyutdleInstructions,
-} from '@/features/jyutdle/components/Jyutdle';
+import { Jyutdle } from '@/features/jyutdle/components/Jyutdle';
+import { JyutdleHeading } from '@/features/jyutdle/components/JyutdleHeading';
+import { JyutdleInstructions } from '@/features/jyutdle/components/JyutdleInstructions';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
 import { jyutdlePageSeo } from './JyutdlePageSeo';
 

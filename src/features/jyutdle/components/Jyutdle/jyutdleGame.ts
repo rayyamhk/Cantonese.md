@@ -12,6 +12,7 @@ import {
   submitGuess,
 } from '@/features/jyutdle/lib/jyutdle';
 import { getJyutdleShareText } from '@/features/jyutdle/lib/jyutdleBreakdown';
+import { jyutdleKeeping } from '@/features/jyutdle/lib/jyutdleKeys';
 import {
   type DailyJyutdle,
   formatTarget,
@@ -67,8 +68,7 @@ export const jyutdleGame: DailyGameDefinition<
   JyutdleDictionary,
   JyutdleSchedule
 > = {
-  id: 'jyutdle',
-  saves: 'everyMove',
+  ...jyutdleKeeping,
   scheduleAddress: dataAddresses.jyutdleSchedule,
   prepare: buildJyutdleDictionary,
   open: (schedule, day) => {
