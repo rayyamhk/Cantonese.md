@@ -42,7 +42,7 @@ export const INITIALS = [
 export type Initial = (typeof INITIALS)[number];
 
 // A final is a nucleus, then a coda or none, as aa and ng in aang
-export type FinalParts = { nucleus: string; coda: string };
+type FinalParts = { nucleus: string; coda: string };
 
 // Each vowel nucleus with the codas it takes, in the order none, -i, -u, -m,
 // -n, -ng, -p, -t, -k. No coda is the empty string, as in 家 gaa1.

@@ -18,7 +18,7 @@ export type IsPieceRuledOut = (piece: string) => boolean;
 
 // What the host asks of the keys: no piece that takes its text past maxLength
 // (no limit if left out), and which pieces to mark as ruled out
-export type AssistRules = {
+type AssistRules = {
   maxLength?: number;
   isRuledOut?: IsPieceRuledOut;
 };
@@ -33,7 +33,7 @@ export type AssistChoice =
   | { kind: 'noCoda'; atText: string }
   | { kind: 'nasalFinal'; atText: string };
 
-export type InitialKey = {
+type InitialKey = {
   kind: 'initial';
   piece: string;
   label: string;
@@ -41,7 +41,7 @@ export type InitialKey = {
   fits: boolean; // Whether the host's text has room for the piece
 };
 
-export type NucleusKey = {
+type NucleusKey = {
   kind: 'nucleus' | 'nasal';
   piece: string;
   label: string;
@@ -49,7 +49,7 @@ export type NucleusKey = {
   fits: boolean; // Whether the host's text has room for the piece
 };
 
-export type CodaKey = {
+type CodaKey = {
   kind: 'coda';
   piece: string;
   label: string;
@@ -57,7 +57,7 @@ export type CodaKey = {
   fits: boolean; // Whether the host's text has room for the piece
 };
 
-export type ToneKey = {
+type ToneKey = {
   kind: 'tone';
   tone: number;
   piece: string;
@@ -65,13 +65,13 @@ export type ToneKey = {
   fits: boolean;
 };
 
-export type AssistStep =
+type AssistStep =
   | { kind: 'initial'; phase: 'initial'; keys: InitialKey[] }
   | { kind: 'nucleus'; phase: 'final'; keys: NucleusKey[] }
   | { kind: 'coda'; phase: 'final'; nucleus: string; keys: CodaKey[] }
   | { kind: 'tone'; phase: 'tone'; keys: ToneKey[] };
 
-export type AssistState = {
+type AssistState = {
   step: AssistStep;
   backspaceCount: number;
   backspaceClearsChoice: boolean;

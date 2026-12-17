@@ -4,7 +4,7 @@
 
 import type { AcceptedReadings } from './acceptedReadings';
 
-export type SyllableEntry = {
+type SyllableEntry = {
   shown: string | null;
   characters: string;
 };

@@ -8,7 +8,7 @@ import type { ShownCharacters, SyllableDictionary } from './syllables';
 export const JYUTDLE_MAX_GUESSES = 6;
 
 // The four English letters that never appear in LSHK Jyutping
-export const UNUSED_LETTERS = new Set(['q', 'r', 'v', 'x']);
+const UNUSED_LETTERS = new Set(['q', 'r', 'v', 'x']);
 
 export const TONE_GROUP_LABELS: Record<ToneGroup, string> = {
   yin: '陰',
@@ -17,7 +17,7 @@ export const TONE_GROUP_LABELS: Record<ToneGroup, string> = {
 
 export type TileStatus = 'correct' | 'present' | 'absent';
 
-export type TileEvaluation = {
+type TileEvaluation = {
   char: string;
   status: TileStatus;
   isTone: boolean;
@@ -35,7 +35,7 @@ export type JyutdleTarget = {
   syllable: string;
 };
 
-export type JyutdleStatus = 'playing' | 'won' | 'lost';
+type JyutdleStatus = 'playing' | 'won' | 'lost';
 
 export type JyutdleState = {
   target: JyutdleTarget;
@@ -197,7 +197,7 @@ export const createJyutdle = (target: JyutdleTarget): JyutdleState => ({
 export type GuessRejection =
   'gameOver' | 'incomplete' | 'missingTone' | 'duplicate' | 'invalid';
 
-export type SubmitResult =
+type SubmitResult =
   | { accepted: true; state: JyutdleState; guess: JyutdleGuess }
   | { accepted: false; state: JyutdleState; reason: GuessRejection };
 
@@ -311,7 +311,7 @@ export type InputRejection =
   | 'pieceTooLong'
   | 'full';
 
-export type AppendKeyResult =
+type AppendKeyResult =
   | { ok: true; draft: string }
   | { ok: false; draft: string; reason: InputRejection; key: string };
 

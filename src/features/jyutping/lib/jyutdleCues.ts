@@ -12,13 +12,13 @@ import {
 } from './syllableParts';
 import { getShownCharacter, type ShownCharacters } from './syllables';
 
-export type PreviewToneOption = {
+type PreviewToneOption = {
   tone: string;
   syllable: string;
   character: string;
 };
 
-export type LivePreview =
+type LivePreview =
   | { stage: 'none' }
   | { stage: 'tones'; letters: string; options: PreviewToneOption[] }
   | { stage: 'syllable'; syllable: string; character: string };
@@ -74,7 +74,7 @@ export const getLivePreview = (
   return { stage: 'none' };
 };
 
-export type DigraphSpan = [start: number, end: number];
+type DigraphSpan = [start: number, end: number];
 export type DigraphPosition = 'start' | 'end';
 
 const isDigraph = (piece: string) => piece.length === 2;

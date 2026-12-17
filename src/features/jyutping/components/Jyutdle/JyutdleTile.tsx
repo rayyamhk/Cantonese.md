@@ -10,7 +10,7 @@ import type { ToneGroup } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { jyutdleStatusColours } from './jyutdleColours';
 
-export type JyutdleTileSize = 'sm' | 'md' | 'board-4' | 'board-5' | 'board-6';
+type JyutdleTileSize = 'sm' | 'md' | 'board-4' | 'board-5' | 'board-6';
 
 const sizeClassNames: Record<JyutdleTileSize, string> = {
   sm: 'size-10 text-base',

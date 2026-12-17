@@ -17,13 +17,13 @@ import {
 export type CharacterSyllable = { character: string; syllable: string };
 
 // No initial is the empty string, as in 鴉 aa1
-export type InitialExample = { initial: string; example: CharacterSyllable };
+type InitialExample = { initial: string; example: CharacterSyllable };
 
-export type FinalExample = { final: string; example: CharacterSyllable };
+type FinalExample = { final: string; example: CharacterSyllable };
 
 // The finals that start with one vowel, by their ending: none, -i, -u, -m,
 // -n, -ng, -p, -t, -k. The last row is the syllabic nasals.
-export type FinalRow = { vowel: string; finals: FinalExample[] };
+type FinalRow = { vowel: string; finals: FinalExample[] };
 
 const example = (character: string, syllable: string): CharacterSyllable => ({
   character,
