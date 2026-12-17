@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { IconKeyboard, IconSparkles } from '@tabler/icons-react';
+import { IconSparkles } from '@tabler/icons-react';
 import { ListenButton } from '@/components/ListenButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
 import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
@@ -24,6 +23,7 @@ import {
 } from '@/features/jyutdle/lib/jyutdleCues';
 import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
+import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
 import { cn } from '@/lib/utils';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
@@ -250,21 +250,7 @@ export const JyutdleBoard = ({
       {!isOver ? (
         <div className="flex w-full flex-col gap-2">
           <div className="flex justify-end">
-            <Toggle
-              variant="outline"
-              size="sm"
-              pressed={isAssistOn}
-              onPressedChange={setIsAssistOn}
-              onClick={(event) => {
-                if (event.detail > 0) {
-                  event.currentTarget.blur();
-                }
-              }}
-              className="h-7 gap-1.5 px-2.5 text-xs"
-            >
-              <IconKeyboard className="size-3.5" aria-hidden />
-              輔助鍵盤
-            </Toggle>
+            <AssistKeyboardSwitch isOn={isAssistOn} onChange={setIsAssistOn} />
           </div>
           {isAssistOn ? (
             <AssistKeyboard
