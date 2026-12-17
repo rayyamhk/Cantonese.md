@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { useRounds, type RoundKind } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
+import { useAssistSwitch } from '@/features/jyutpingPractice/hooks/useAssistSwitch';
 import {
   phraseId,
   startRound,
@@ -42,9 +43,8 @@ export const JyutpingPractice = () => {
   const startWarmUp = () => setWarmUpKey((key) => (key ?? 0) + 1);
   // Chosen over a warm-up on a first visit, so the round on takes the focus
   const [isChosen, setIsChosen] = useState(false);
-  // The 輔助鍵盤 switch, the same for the warm-up and every round
-  const [isAssistOn, setIsAssistOn] = useState(false);
-  const assist = { isOn: isAssistOn, onChange: setIsAssistOn };
+  // The same for the warm-up and every round
+  const assist = useAssistSwitch();
   // The round dropped for the warm-up does not come back
   const leaveFor = (kind: RoundKind) => {
     setWarmUpKey(null);

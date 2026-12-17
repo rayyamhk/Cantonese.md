@@ -4,4 +4,5 @@ export const storageKeys = {
   bestScore: 'jyutping-best-score',
   mistakes: 'jyutping-mistakes',
   warmUpOffered: 'jyutping-practice:warm-up-offered',
+  assistKeyboard: 'jyutping-practice:assist-keyboard',
 };

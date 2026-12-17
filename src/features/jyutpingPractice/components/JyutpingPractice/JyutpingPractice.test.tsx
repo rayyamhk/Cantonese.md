@@ -1342,6 +1342,51 @@ describe('JyutpingPractice with the assist keyboard', () => {
     }
   });
 
+  describe('kept for the next visit', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should be on at the next visit once turned on, and off once turned off', async () => {
+      const { unmount } = render(<JyutpingPractice />);
+      await findPhrase();
+      await user.click(getSwitch());
+      unmount();
+
+      const { unmount: unmountAgain } = render(<JyutpingPractice />);
+      await findPhrase();
+      expect(getSwitch()).toHaveAttribute('aria-pressed', 'true');
+      expect(getAssistKeyboard()).toBeInTheDocument();
+      expect(localStorage.getItem(storageKeys.assistKeyboard)).not.toBeNull();
+
+      await user.click(getSwitch());
+      unmountAgain();
+      render(<JyutpingPractice />);
+      await findPhrase();
+      expect(getSwitch()).toHaveAttribute('aria-pressed', 'false');
+      expect(queryAssistKeyboard()).not.toBeInTheDocument();
+    });
+
+    it.each(['getItem', 'setItem'] as const)(
+      'should be off, and still turn on for the visit, where %s is blocked',
+      async (method) => {
+        vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+          throw new Error('Blocked');
+        });
+        render(<JyutpingPractice />);
+        await findPhrase();
+        expect(getSwitch()).toHaveAttribute('aria-pressed', 'false');
+
+        await user.click(getSwitch());
+        expect(getSwitch()).toHaveAttribute('aria-pressed', 'true');
+        expect(getAssistKeyboard()).toBeInTheDocument();
+
+        await user.click(getSwitch());
+        expect(getSwitch()).toHaveAttribute('aria-pressed', 'false');
+      },
+    );
+  });
+
   it('should show neither the switch nor the keyboard with the score', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
