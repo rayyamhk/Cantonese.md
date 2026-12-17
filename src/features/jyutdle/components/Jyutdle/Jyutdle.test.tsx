@@ -421,6 +421,24 @@ describe('Jyutdle', () => {
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
 
+  it('should leave an empty draft as it is on ⌫ of 輔助鍵盤', async () => {
+    const user = userEvent.setup();
+    render(<Jyutdle />);
+
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+    await user.click(screen.getByRole('button', { name: '輔助鍵盤' }));
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '聲母 s' }));
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeVisible();
+  });
+
   it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, not offer a piece too long, and reset off on reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);

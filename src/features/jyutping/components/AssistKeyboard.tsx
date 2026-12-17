@@ -17,10 +17,14 @@ import {
 
 type AssistKeyboardProps = {
   text: string;
-  maxLength: number; // The keyboard offers no piece that takes text past this
+  // The keyboard offers no piece that takes text past this; no limit if left out
+  maxLength?: number;
   isRuledOut?: IsPieceRuledOut;
   toneMark?: (tone: number) => ToneMark | undefined;
+  disabled?: boolean; // Every key, 提交 and ⌫ too
   onPiece: (piece: string) => void;
+  // The letters to remove from the end of the text, or 0 when ⌫ has nothing
+  // to remove, so that the host may step back itself
   onBackspace: (count: number) => void;
   onSubmit: () => void;
 };
@@ -67,11 +71,16 @@ const pieceKeyBaseClassName =
 // must apply a piece or a removal exactly as asked, in the same update that
 // calls for it, or not at all; one that rewrites the text, or applies it later,
 // makes the keyboard forget, and a lone m or ng then waits at 韻母.
+//
+// ⌫ with nothing to remove, no letter and no choice, as on empty text, calls
+// onBackspace(0), so that a host may step back further itself, such as to the
+// syllable before.
 export const AssistKeyboard = ({
   text,
   maxLength,
   isRuledOut,
   toneMark,
+  disabled = false,
   onPiece,
   onBackspace,
   onSubmit,
@@ -118,6 +127,8 @@ export const AssistKeyboard = ({
         text: text.slice(0, Math.max(0, text.length - backspaceCount)),
       });
       onBackspace(backspaceCount);
+    } else if (!backspaceClearsChoice) {
+      onBackspace(0);
     }
   };
 
@@ -177,7 +188,7 @@ export const AssistKeyboard = ({
                 key={key.piece || 'none'}
                 type="button"
                 aria-label={ariaLabel}
-                disabled={!key.fits}
+                disabled={disabled || !key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoInitial) {
@@ -212,7 +223,7 @@ export const AssistKeyboard = ({
                 key={key.piece}
                 type="button"
                 aria-label={ariaLabel}
-                disabled={!key.fits}
+                disabled={disabled || !key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     const isNasalAfterNoInitial =
@@ -253,7 +264,7 @@ export const AssistKeyboard = ({
                 key={key.label}
                 type="button"
                 aria-label={ariaLabel}
-                disabled={!key.fits}
+                disabled={disabled || !key.fits}
                 onClick={(event) =>
                   handlePointerSafeClick(event, () => {
                     if (isNoCoda) {
@@ -279,7 +290,7 @@ export const AssistKeyboard = ({
       {step.kind === 'tone' && (
         <JyutpingToneRow
           toneMark={toneMark}
-          disabled={!step.keys.every(({ fits }) => fits)}
+          disabled={disabled || !step.keys.every(({ fits }) => fits)}
           onTone={(tone) => sendPiece(tone)}
         />
       )}
@@ -289,13 +300,14 @@ export const AssistKeyboard = ({
         <button
           type="button"
           aria-label="提交"
+          disabled={disabled}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && event.repeat) {
               event.preventDefault();
             }
           }}
           onClick={(event) => handlePointerSafeClick(event, onSubmit)}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
         >
           <IconCornerDownLeft className="size-4" aria-hidden />
           <span className="ms-1">提交</span>
@@ -303,9 +315,10 @@ export const AssistKeyboard = ({
         <button
           type="button"
           aria-label="刪除"
+          disabled={disabled}
           onClick={(event) => handlePointerSafeClick(event, handleBackspace)}
           className={cn(
-            'focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none',
+            'focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40',
             DEFAULT_KEY_CLASS_NAME,
           )}
         >

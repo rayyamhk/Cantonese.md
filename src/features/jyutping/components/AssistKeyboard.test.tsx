@@ -29,6 +29,7 @@ type PlainHostProps = {
   isRuledOut?: (piece: string) => boolean;
   toneMark?: (tone: number) => ToneMark | undefined;
   refusePiece?: (piece: string) => boolean;
+  onBackspace?: (count: number) => void;
   onSubmit?: (text: string) => void;
 };
 
@@ -39,6 +40,7 @@ const PlainHost = ({
   isRuledOut,
   toneMark,
   refusePiece,
+  onBackspace,
   onSubmit = vi.fn(),
 }: PlainHostProps) => {
   const [text, setText] = useState(initialText);
@@ -60,6 +62,7 @@ const PlainHost = ({
           setText((current) => current + piece);
         }}
         onBackspace={(count) => {
+          onBackspace?.(count);
           setText((current) =>
             current.slice(0, Math.max(0, current.length - count)),
           );
@@ -206,6 +209,34 @@ describe('AssistKeyboard', () => {
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
     ).toBeInTheDocument();
+  });
+
+  it('should tell the host when ⌫ has nothing to remove, and not when it steps back over 無聲母 or 無韻尾', async () => {
+    const user = userEvent.setup();
+    const onBackspace = vi.fn();
+    render(<PlainHost onBackspace={onBackspace} />);
+
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(onBackspace).toHaveBeenCalledExactlyOnceWith(0);
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeInTheDocument();
+
+    onBackspace.mockClear();
+    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(onBackspace).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '聲母 s' }));
+    await user.click(screen.getByRole('button', { name: '韻母 i' }));
+    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    onBackspace.mockClear();
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(onBackspace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
   });
 
   it('should go back one step with ⌫ after a tone on a syllable with 無韻尾', async () => {
@@ -466,6 +497,50 @@ describe('AssistKeyboard', () => {
     for (const tone of tones) {
       expect(tone).toBeDisabled();
     }
+  });
+
+  it('should offer every piece and tone when the host sets no maximum length', () => {
+    render(
+      <AssistKeyboard
+        text={'gwaang3 '.repeat(20)}
+        onPiece={vi.fn()}
+        onBackspace={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toBeEnabled();
+    }
+  });
+
+  it('should do nothing on any key, 提交 or 刪除 while disabled, and still show its step', async () => {
+    const user = userEvent.setup();
+    const onPiece = vi.fn();
+    const onBackspace = vi.fn();
+    const onSubmit = vi.fn();
+    render(
+      <AssistKeyboard
+        text="gw"
+        disabled
+        onPiece={onPiece}
+        onBackspace={onBackspace}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    expect(
+      screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
+    ).toBeInTheDocument();
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toBeDisabled();
+    }
+    await user.click(screen.getByRole('button', { name: '韻母 aa' }));
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    await user.click(screen.getByRole('button', { name: '提交' }));
+    expect(onPiece).not.toHaveBeenCalled();
+    expect(onBackspace).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('should show 提交 and 刪除 and the step indicator on every step', async () => {
