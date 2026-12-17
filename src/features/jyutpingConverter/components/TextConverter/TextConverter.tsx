@@ -19,7 +19,7 @@ import { Typography } from '@/components/ui/Typography';
 import {
   convert,
   type Conversion,
-} from '@/features/jyutping/lib/jyutpingConversion';
+} from '@/features/jyutpingConverter/lib/jyutpingConversion';
 import { jyutpingConverterQuery } from '@/lib/jyutpingConverterQuery';
 import { RubyView } from './RubyView';
 

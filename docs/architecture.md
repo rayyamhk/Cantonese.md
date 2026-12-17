@@ -34,15 +34,16 @@ tests/
 
 The code is organized by feature. Read a feature's README before you change it:
 
-| Feature                                          | What it holds                                                                                 |
-| :----------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| [`appShell`](../src/features/appShell/README.md) | What frames every page: header, footer, SEO tags. How to add a page                           |
-| [`idioms`](../src/features/idioms/README.md)     | Reading and checking entries, the list and entry pages, 估一估                                |
-| [`jyutping`](../src/features/jyutping/README.md) | Jyutdle, 粵拼Ladder, 粵拼練習, 粵拼轉換器 and 粵拼對照表. Its README is about the daily games |
-| [`games`](../src/features/games/README.md)       | What every game shares: rounds, best scores, mistake banks, the daily game                    |
-| [`search`](../src/features/search/README.md)     | The search dialog, and which entries match                                                    |
-| [`theme`](../src/features/theme/README.md)       | Light and dark                                                                                |
-| [`home`](../src/features/home/README.md)         | The home page                                                                                 |
+| Feature                                                            | What it holds                                                                     |
+| :----------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
+| [`appShell`](../src/features/appShell/README.md)                   | What frames every page: header, footer, SEO tags. How to add a page               |
+| [`idioms`](../src/features/idioms/README.md)                       | Reading and checking entries, the list and entry pages, 估一估                    |
+| [`jyutping`](../src/features/jyutping/README.md)                   | Jyutdle, 粵拼Ladder, 粵拼練習 and 粵拼對照表. Its README is about the daily games |
+| [`games`](../src/features/games/README.md)                         | What every game shares: rounds, best scores, mistake banks, the daily game        |
+| [`jyutpingConverter`](../src/features/jyutpingConverter/README.md) | 粵拼轉換器                                                                        |
+| [`search`](../src/features/search/README.md)                       | The search dialog, and which entries match                                        |
+| [`theme`](../src/features/theme/README.md)                         | Light and dark                                                                    |
+| [`home`](../src/features/home/README.md)                           | The home page                                                                     |
 
 Where new code and its tests go is in the [style guide](./style-guide.md#folders-and-tests).
 
@@ -91,7 +92,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Hong Kong calendar days, countdowns and daily schedule lookup       | `features/games/lib/dailySchedule.ts`                   |
 | What a daily game keeps in the browser, and under which keys        | `features/games/lib/dailyGame.ts`                       |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
-| What 粵拼轉換器 makes of any text                                   | `features/jyutping/lib/jyutpingConversion.ts`           |
+| What 粵拼轉換器 makes of any text                                   | `features/jyutpingConverter/lib/jyutpingConversion.ts`  |
 | The parts of a Jyutping syllable                                    | `features/jyutping/lib/syllableParts.ts`                |
 | Common Jyutping mistakes and non-Jyutping spelling rules            | `features/jyutping/lib/commonMistakes/`                 |
 | Which readings typed in an entry a person must look up              | `features/jyutping/lib/readingCheck.ts`                 |

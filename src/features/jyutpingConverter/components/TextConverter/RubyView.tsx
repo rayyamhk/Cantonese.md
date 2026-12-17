@@ -1,6 +1,6 @@
 import { Ruby, RubyReading } from '@/components/Ruby';
 import { Typography } from '@/components/ui/Typography';
-import type { Segment } from '@/features/jyutping/lib/jyutpingConversion';
+import type { Segment } from '@/features/jyutpingConverter/lib/jyutpingConversion';
 
 // The text as typed, line breaks and all, with a reading over each character.
 // Screen readers read the characters, and find the readings in the plain line.

@@ -2,7 +2,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
-import { TextConverter } from '@/features/jyutping/components/TextConverter';
+import { TextConverter } from '@/features/jyutpingConverter/components/TextConverter';
 import { jyutpingConverterPageSeo } from './JyutpingConverterPageSeo';
 
 export const JyutpingConverterPage = () => {
