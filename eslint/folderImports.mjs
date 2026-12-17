@@ -1,5 +1,7 @@
 // Which folders of src may import which, as docs/style-guide.md says
 
+import { readdirSync } from 'node:fs';
+
 // What several features share imports no feature, so that the features depend
 // on it and never the other way round. Its tests too, as they test it alone.
 const features = {
@@ -34,7 +36,7 @@ const shared = ['src/components', 'src/lib'];
 
 // The jyutping family imports one way, as ADR 0004 says: the products import
 // `games` and `jyutping`, `games` imports `jyutping`, and `jyutping` imports
-// nothing. A feature may import itself.
+// no other feature. A feature may import itself.
 const products = [
   'jyutpingPractice',
   'jyutpingConverter',
@@ -43,18 +45,28 @@ const products = [
 ];
 const family = ['games', 'jyutping', ...products];
 
+// Every feature, as a relative path from inside one names another by its
+// folder alone (`../../games/...`)
+const allFeatures = readdirSync(new URL('../src/features', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map(({ name }) => name);
+
 // The features a family member may import. The shared ones import no feature
 // else at all; a product only keeps clear of the rest of the family.
 const familyRules = [
   {
     feature: 'jyutping',
     allowed: [],
+    forbidden: allFeatures,
     message:
       'The shared Jyutping code imports no other feature, as ADR 0004 says.',
   },
   {
     feature: 'games',
     allowed: ['jyutping'],
+    forbidden: allFeatures,
     message: 'What the games share imports only jyutping, as ADR 0004 says.',
   },
   ...products.map((feature) => ({
@@ -71,10 +83,12 @@ const familyImports = familyRules.flatMap(
     const kept = [feature, ...allowed].join('|');
     // The names of the features not allowed: any but the kept ones, or the
     // family but the kept ones
-    const names = forbidden
-      ? `(?!(${kept})(/|$))(${forbidden.join('|')})(/|$)`
-      : `(?!(${kept})(/|$))`;
-    const pattern = { regex: `^(@/|(\\.\\./)+)features/${names}`, message };
+    const names = `(?!(${kept})(/|$))(${forbidden.join('|')})(/|$)`;
+    // Through the features folder, or straight to a sibling feature's folder
+    const pattern = {
+      regex: `^((@/|(\\.\\./)+)features/|(\\.\\./)+)${names}`,
+      message,
+    };
     return [
       {
         files: [`src/features/${feature}/**`],

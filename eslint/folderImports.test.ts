@@ -95,6 +95,13 @@ describe('the lint rules on importing across folders', () => {
       'src/features/jyutdle/lib/probe.ts',
       '@/features/jyutpingConverter/lib/probe',
     ],
+    ['src/features/jyutping/lib/probe.ts', '../../games/lib/dailyGame'],
+    ['src/features/jyutping/probe.ts', '../idioms/lib/idiomSchema'],
+    ['src/features/games/lib/probe.test.ts', '../../jyutdle/lib/probe'],
+    [
+      'src/features/jyutdle/components/Jyutdle/probe.tsx',
+      '../../../jyutpingLadder/lib/probe',
+    ],
   ])(
     'should reject the import in the jyutping family by %s: %s',
     async (filePath, from) => {
@@ -164,6 +171,10 @@ describe('the lint rules on importing across folders', () => {
     ['src/features/jyutpingPractice/lib/probe.test.ts', '@/testing/test-utils'],
     ['src/features/idioms/lib/probe.ts', '@/features/jyutping/lib/syllables'],
     ['src/features/idioms/lib/probe.ts', '@/features/jyutdle/lib/probe'],
+    ['src/features/jyutdle/lib/probe.ts', '../../games/lib/round'],
+    ['src/features/jyutdle/lib/probe.ts', '../../idioms/lib/idiomSchema'],
+    ['src/features/jyutping/lib/probe.ts', '../components/Probe'],
+    ['src/features/jyutping/lib/probe.ts', '../../jyutping/lib/syllables'],
   ])('should allow %s to import %s', async (filePath, from) => {
     expect(await isRejected(filePath, from)).toBe(false);
   });
