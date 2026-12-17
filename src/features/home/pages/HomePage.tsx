@@ -11,6 +11,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
+import { JyutpingProductsSection } from '@/features/home/components/JyutpingProductsSection';
 import { IdiomSuggestions } from '@/features/idioms/components/IdiomSuggestions';
 import { addresses } from '@/lib/addresses';
 import { homePageSeo } from './HomePageSeo';
@@ -20,6 +21,7 @@ export const HomePage = ({ suggestions }: HomePageProps) => {
   return (
     <Layout seo={homePageSeo()}>
       <HeroSection />
+      <JyutpingProductsSection />
       <IntroductionSection />
       <IdiomSuggestions initialEntries={suggestions} />
     </Layout>

@@ -72,6 +72,10 @@ _Avoid_: Pronunciation, romanisation
 The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
+**Jyutping product**:
+A game or tool with its own page under /jyutping/: the Jyutping ladder, Jyutdle, the Jyutping practice and the Jyutping converter. The 粵拼 menu of the header lists every one; the home page has a tile for those it is told to show.
+_Avoid_: Jyutping page, Jyutping tool, Jyutping app
+
 **Jyutping converter**:
 The tool at its own page, 粵拼轉換器 at /jyutping/converter, which turns any text a reader types into Jyutping with to-jyutping. It shows the one reading to-jyutping picks for each character in context, and notes that it may be wrong.
 _Avoid_: Jyutping lookup, transliterator

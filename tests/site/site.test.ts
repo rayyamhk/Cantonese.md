@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { jyutpingProducts } from '@/features/jyutping/lib/jyutpingProducts';
 import { addresses, staticPageAddresses } from '@/lib/addresses';
 import {
   fontFaces,
@@ -70,6 +71,22 @@ describe('the site', () => {
     expect(link?.textContent).toBe('粵典 words.hk');
     expect(link?.closest('p')?.textContent).toMatch(/林璃蝶女士/);
     expect(link?.closest('p')?.textContent).toMatch(/本站嘅讀音錄音/);
+  });
+
+  it('should lead from the home page to every product of 粵拼 on it', () => {
+    const home = pages.find(
+      ({ canonicalUrl }) => canonicalUrl === addresses.home.canonicalUrl,
+    )!;
+    // Outside the header, whose menu of 粵拼 lists every product
+    const paths = [...home.document.querySelectorAll('main a[href]')]
+      .map((link) => link.getAttribute('href')!)
+      .filter((path) => path.startsWith('/jyutping/'));
+
+    expect(paths).toEqual(
+      jyutpingProducts
+        .filter(({ onHome }) => onHome)
+        .map(({ address }) => address.path),
+    );
   });
 
   // A Chinese font comes in about a hundred ranges of characters, and the
