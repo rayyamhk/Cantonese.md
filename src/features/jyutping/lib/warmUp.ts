@@ -93,12 +93,20 @@ export const lessons = {
       '陳 Chan can4, 趙 Chiu ziu6, 蔡 Choi coi3, 謝 Tse ze6, 程 Ching cing4, 鍾 Chung zung1, 鄭 Cheng zeng6',
     ),
     ruleLesson([['yip6', 'jip6']], '葉 Yip jip6, 邱 Yau jau1, 翁 Yung jung1'),
-    spelling(
-      'k、t、p 噴氣，唔噴氣就寫 g、d、b。',
+    ruleLesson(
+      [
+        ['kong1', 'gong1'],
+        ['tang6', 'dang6'],
+        ['kwok3', 'gwok3'],
+      ],
       '江 Kong gong1, 鄧 Tang dang6, 郭 Kwok gwok3, 甘 Kam gam1',
     ),
-    spelling(
-      '粵拼冇 ee、oo 同 sh：ee 寫 ei，oo 寫 u，sh 寫 s。',
+    ruleLesson(
+      [
+        ['lee5', 'lei5'],
+        ['poon1', 'pun1'],
+        ['shek6', 'sek6'],
+      ],
       '李 Lee lei5, 潘 Poon pun1, 石 Shek sek6',
     ),
     ruleLesson(
