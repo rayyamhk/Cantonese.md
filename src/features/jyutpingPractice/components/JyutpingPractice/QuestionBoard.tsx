@@ -96,15 +96,20 @@ export const QuestionBoard = ({
     );
   };
 
-  // Typing or pasting fills the fields from this one on, and the focus follows
-  // the syllables typed
-  const type = (index: number, text: string) => {
-    const typed = typeSyllables(round, index, text);
-    play((round) => typeSyllables(round, index, text));
-    if (typed.phase === 'asking' && typed.asking.current !== index) {
-      requestFocus({ target: 'field', index: typed.asking.current });
+  // Plays a move in the fields made from field `from`, and the focus follows
+  // it to another field
+  const playInFields = (move: (round: Round) => Round, from: number) => {
+    const moved = move(round);
+    play(move);
+    if (moved.phase === 'asking' && moved.asking.current !== from) {
+      requestFocus({ target: 'field', index: moved.asking.current });
     }
   };
+
+  // Typing or pasting fills the fields from this one on, and the focus follows
+  // the syllables typed
+  const type = (index: number, text: string) =>
+    playInFields((round) => typeSyllables(round, index, text), index);
 
   const { question: phrase, progress } = round;
   const characters = [...phrase.text];
@@ -314,15 +319,17 @@ export const QuestionBoard = ({
           <AssistKeyboardSwitch isOn={assist.isOn} onChange={assist.onChange} />
         </div>
         {assist.isOn && (
-          // Types under the current character. Its keys leave the focus
-          // where it is, so a reader on a keyboard stays on them. Once
-          // answered, it stays in place, doing nothing until the next phrase.
+          // Types under the current character, and the focus follows it from
+          // field to field, as typing does. Once answered, it stays in place,
+          // doing nothing until the next phrase.
           <AssistKeyboard
             text={typedSyllables?.[currentIndex]?.typed ?? ''}
             disabled={isAnswered}
-            onPiece={(piece) => play((round) => typePiece(round, piece))}
+            onPiece={(piece) =>
+              playInFields((round) => typePiece(round, piece), currentIndex)
+            }
             onBackspace={(count) =>
-              play((round) => deleteLetters(round, count))
+              playInFields((round) => deleteLetters(round, count), currentIndex)
             }
             onSubmit={() => formRef.current?.requestSubmit()}
           />

@@ -1326,6 +1326,20 @@ describe('JyutpingPractice with the assist keyboard', () => {
     expect(getAssistKeyboard()).toHaveAccessibleName('粵拼輔助鍵盤：聲調');
   });
 
+  it('should move the focus with its keys from field to field', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getSwitch());
+
+    // A tone moves on to the next field
+    await tapSyllables(user, 'mai4');
+    expect(getField(1)).toHaveFocus();
+
+    // ⌫ on an empty field goes back to the one before
+    await tapAssistKey(user, '刪除');
+    expect(getField(0)).toHaveFocus();
+  });
+
   it('should stay in place but do nothing once a phrase is answered, until the next', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
