@@ -101,10 +101,10 @@ export const audioAddresses = {
 };
 
 // The pictures that link previews show, each a PNG of 1200 × 630
-export const bannerImageUrl = `${ORIGIN}/assets/brand_banner.png`;
+export const bannerImageUrl = `${ORIGIN}/assets/banner_default.png`;
 
-export const ladderBannerImageUrl = `${ORIGIN}/assets/jyutping_ladder_banner.png`;
+export const ladderBannerImageUrl = `${ORIGIN}/assets/banner_jyutping_ladder.png`;
 
-export const jyutdleBannerImageUrl = `${ORIGIN}/assets/jyutdle_banner.png`;
+export const jyutdleBannerImageUrl = `${ORIGIN}/assets/banner_jyutdle.png`;
 
 export const logoImageUrl = `${ORIGIN}/assets/brand.webp`;

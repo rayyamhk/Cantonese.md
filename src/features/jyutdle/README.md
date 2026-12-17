@@ -19,7 +19,7 @@ It shares the **syllable dictionary** (`public/api/syllables.json`) with 粵拼L
 - **Two-stage live preview:** Filling the letter slots shows matching tone chips; adding the tone shows a matching character. Previews always prefer each syllable's `shown` character and fall back to its `characters` list only when `shown` is `null` or absent.
 - **Daily save only:** Today's in-progress or finished game is kept in `localStorage` under `jyutdle:daily` (with no rounds, best score or mistake bank). If the saved target no longer matches the day's schedule, it starts over.
 
-Every link to the page previews with one picture, `public/assets/jyutdle_banner.png`, which `JyutdlePageSeo.ts` names. Its board solves the 玩法 example, 餐 `caan1`, so it never goes out of date.
+Every link to the page previews with one picture, `public/assets/banner_jyutdle.png`, which `JyutdlePageSeo.ts` names. Its board solves the 玩法 example, 餐 `caan1`, so it never goes out of date.
 
 ## Testing it by hand
 
