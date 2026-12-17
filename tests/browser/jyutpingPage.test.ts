@@ -1088,7 +1088,10 @@ test.describe('jyutping practice', () => {
 
     await expect
       .poll(() => clips.requested.slice(1))
-      .toEqual(['si1', 'si2', 'si3', 'si4', 'si5', 'si6']);
+      .toEqual([
+        ...['si1', 'si2', 'si3', 'si4', 'si5', 'si6'],
+        ...['sik1', 'sek3', 'sik6'],
+      ]);
   });
 
   test('should fit the longest phrases, answered wrong', async ({ page }) => {

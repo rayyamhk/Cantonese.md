@@ -17,9 +17,16 @@ import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
 const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
-const TONE_SYLLABLES = TONES.map(({ syllable }) => syllable);
-// Each tone's tile, so that 聽聲調 lights each in turn
+// Each tone's tile and each 入聲's, so that 聽聲調 lights each in turn
 const TONE_TILES = TONES.map(({ tone }) => `tone-${tone}`);
+const ENTERING_TONE_TILES = ENTERING_TONES.map(
+  ({ tone }) => `entering-${tone}`,
+);
+// 聽聲調 plays the six tones, then the three 入聲
+const ALL_TONE_SYLLABLES = [...TONES, ...ENTERING_TONES].map(
+  ({ syllable }) => syllable,
+);
+const ALL_TONE_TILES = [...TONE_TILES, ...ENTERING_TONE_TILES];
 
 // Each 入聲 sits under the tone it shares its pitch with
 const ENTERING_TONE_COLUMNS: Record<number, string> = {
@@ -68,7 +75,7 @@ export const JyutpingReference = () => {
               variant="ghost"
               size="sm"
               className="text-muted-foreground hover:text-foreground -my-1.5"
-              onClick={() => play(TONE_SYLLABLES, { ids: TONE_TILES })}
+              onClick={() => play(ALL_TONE_SYLLABLES, { ids: ALL_TONE_TILES })}
             >
               <IconVolume />
               聽聲調
@@ -109,8 +116,8 @@ export const JyutpingReference = () => {
             aria-labelledby="jyutping-entering-tones"
             className="grid grid-cols-6 gap-1 sm:gap-2"
           >
-            {ENTERING_TONES.map((example) => {
-              const tile = `entering-${example.tone}`;
+            {ENTERING_TONES.map((example, index) => {
+              const tile = ENTERING_TONE_TILES[index]!;
               return (
                 <li
                   key={example.tone}

@@ -3,7 +3,11 @@ import ToJyutping from 'to-jyutping';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { FINAL_ROWS, INITIALS } from '@/features/jyutping/lib/jyutpingChart';
-import { splitSyllable, TONES } from '@/features/jyutping/lib/syllableParts';
+import {
+  ENTERING_TONES,
+  splitSyllable,
+  TONES,
+} from '@/features/jyutping/lib/syllableParts';
 import { useSyllableAudio } from '@/lib/syllableAudio';
 import { mockVoice } from '@/testing/mocks/voice';
 import {
@@ -212,13 +216,14 @@ describe('JyutpingReference', () => {
     expect(finalI).not.toHaveAttribute('data-playing');
   });
 
-  it('should play all six tones in order with 聽聲調, lighting each tone tile in turn', () => {
+  it('should play the six tones, then the three 入聲, with 聽聲調, lighting each tile in turn', () => {
     vi.useFakeTimers();
     const voice = mockVoice();
     render(<JyutpingReference />);
 
     const playAll = screen.getByRole('button', { name: '聽聲調' });
-    const toneButtons = TONES.map(
+    const allTones = [...TONES, ...ENTERING_TONES];
+    const toneButtons = allTones.map(
       ({ tone, character, syllable, name, pitch }) =>
         screen.getByRole('button', {
           name: `聽「${character}」第 ${tone} 聲，${name}，${pitch}，${syllable} 讀音`,
@@ -227,9 +232,9 @@ describe('JyutpingReference', () => {
 
     fireEvent.click(playAll);
 
-    for (let index = 0; index < TONES.length; index++) {
+    for (let index = 0; index < allTones.length; index++) {
       expect(voice.getSaid()).toEqual(
-        TONES.slice(0, index + 1).map(({ syllable }) => syllable),
+        allTones.slice(0, index + 1).map(({ syllable }) => syllable),
       );
       toneButtons.forEach((button, buttonIndex) => {
         if (buttonIndex === index) {
@@ -241,7 +246,7 @@ describe('JyutpingReference', () => {
 
       act(() => {
         voice.end();
-        if (index + 1 < TONES.length) {
+        if (index + 1 < allTones.length) {
           vi.advanceTimersByTime(100);
         }
       });
