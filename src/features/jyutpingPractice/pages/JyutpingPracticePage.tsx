@@ -2,8 +2,8 @@ import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
-import { JyutpingPractice } from '@/features/jyutping/components/JyutpingPractice';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
+import { JyutpingPractice } from '@/features/jyutpingPractice/components/JyutpingPractice';
 import { jyutpingPracticePageSeo } from './JyutpingPracticePageSeo';
 
 export const JyutpingPracticePage = () => {

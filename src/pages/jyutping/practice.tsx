@@ -1,1 +1,1 @@
-export { JyutpingPracticePage as default } from '@/features/jyutping/pages/JyutpingPracticePage';
+export { JyutpingPracticePage as default } from '@/features/jyutpingPractice/pages/JyutpingPracticePage';

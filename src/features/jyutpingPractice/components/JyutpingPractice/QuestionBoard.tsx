@@ -3,8 +3,12 @@ import { IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
-import type { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
-import { explainAnswer } from '@/features/jyutping/lib/answerExplanations';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
+import type { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
+import { explainAnswer } from '@/features/jyutpingPractice/lib/answerExplanations';
 import {
   moveOn,
   moveTo,
@@ -15,17 +19,13 @@ import {
   submit,
   typeSyllables,
   type Round,
-} from '@/features/jyutping/lib/jyutpingGame';
+} from '@/features/jyutpingPractice/lib/jyutpingGame';
 import {
   announceResult,
   explainProblem,
   getReportUrl,
-} from '@/features/jyutping/lib/messages';
-import {
-  indexSyllables,
-  type SyllableDictionary,
-} from '@/features/jyutping/lib/syllables';
-import type { Teaching } from '@/features/jyutping/lib/warmUp';
+} from '@/features/jyutpingPractice/lib/messages';
+import type { Teaching } from '@/features/jyutpingPractice/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
 import { useSyllableAudio } from '@/lib/syllableAudio';

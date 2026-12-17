@@ -1,6 +1,6 @@
 import { Typography } from '@/components/ui/Typography';
 import { TONES } from '@/features/jyutping/lib/syllableParts';
-import type { Teaching } from '@/features/jyutping/lib/warmUp';
+import type { Teaching } from '@/features/jyutpingPractice/lib/warmUp';
 
 type TeachingNoteProps = {
   id: string;

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Mark } from '@/features/jyutping/lib/jyutpingGame';
+import type { Mark } from '@/features/jyutpingPractice/lib/jyutpingGame';
 import { cn } from '@/lib/utils';
 import { ResultMark } from './ResultMark';
 

@@ -7,7 +7,7 @@ import {
   indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
-import { lessons } from '@/features/jyutping/lib/warmUp';
+import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 
 const { readings: accepted } = indexSyllables(

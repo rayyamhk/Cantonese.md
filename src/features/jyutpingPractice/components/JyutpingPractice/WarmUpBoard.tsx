@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
-import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
-import { startWarmUp, teachingOf } from '@/features/jyutping/lib/warmUp';
+import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
+import {
+  startWarmUp,
+  teachingOf,
+} from '@/features/jyutpingPractice/lib/warmUp';
 import { BoardCard } from './Board';
 import { QuestionBoard } from './QuestionBoard';
 

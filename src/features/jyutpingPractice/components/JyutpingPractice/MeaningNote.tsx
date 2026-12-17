@@ -1,6 +1,6 @@
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import type { Meaning } from '@/features/jyutping/lib/jyutpingGame';
+import type { Meaning } from '@/features/jyutpingPractice/lib/jyutpingGame';
 
 // What an answered phrase means, with the rest of the saying it is a part of.
 // The status leaves it out, as it would hold up the result.

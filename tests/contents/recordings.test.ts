@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
 import { FINAL_ROWS, INITIALS } from '@/features/jyutping/lib/jyutpingChart';
 import { TONES } from '@/features/jyutping/lib/syllableParts';
-import { lessons } from '@/features/jyutping/lib/warmUp';
+import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { isRecorded } from '@/lib/syllableAudio';
 
 describe('the recordings', () => {

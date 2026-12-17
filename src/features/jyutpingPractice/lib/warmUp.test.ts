@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { explainSyllable } from './commonMistakes';
+import { explainSyllable } from '@/features/jyutping/lib/commonMistakes';
 import { lessons, startWarmUp, teachingOf, type Lesson } from './warmUp';
 
 const { easy, medium, hard } = lessons;

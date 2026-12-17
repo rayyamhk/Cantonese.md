@@ -1,8 +1,8 @@
 // Why an answer in 粵拼練習 is wrong, as the lines that the board shows. It says
 // nothing about the grade, which jyutpingGame.ts gives.
 
-import type { AcceptedReadings } from './acceptedReadings';
-import { explainSyllable } from './commonMistakes';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { explainSyllable } from '@/features/jyutping/lib/commonMistakes';
 import type { Mark, Phrase } from './jyutpingGame';
 
 const nameCharacters = (characters: string[]) => {

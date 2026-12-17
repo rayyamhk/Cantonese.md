@@ -5,8 +5,11 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { useRounds, type RoundKind } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
-import { phraseId, startRound } from '@/features/jyutping/lib/jyutpingGame';
-import { phrasesFromIdioms } from '@/features/jyutping/lib/jyutpingPhrases';
+import {
+  phraseId,
+  startRound,
+} from '@/features/jyutpingPractice/lib/jyutpingGame';
+import { phrasesFromIdioms } from '@/features/jyutpingPractice/lib/jyutpingPhrases';
 import { Board, BoardCard } from './Board';
 import { RoundBoard } from './RoundBoard';
 import { storageKeys } from './storageKeys';

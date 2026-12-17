@@ -34,16 +34,17 @@ tests/
 
 The code is organized by feature. Read a feature's README before you change it:
 
-| Feature                                                            | What it holds                                                                     |
-| :----------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| [`appShell`](../src/features/appShell/README.md)                   | What frames every page: header, footer, SEO tags. How to add a page               |
-| [`idioms`](../src/features/idioms/README.md)                       | Reading and checking entries, the list and entry pages, 估一估                    |
-| [`jyutping`](../src/features/jyutping/README.md)                   | Jyutdle, 粵拼Ladder, 粵拼練習 and 粵拼對照表. Its README is about the daily games |
-| [`games`](../src/features/games/README.md)                         | What every game shares: rounds, best scores, mistake banks, the daily game        |
-| [`jyutpingConverter`](../src/features/jyutpingConverter/README.md) | 粵拼轉換器                                                                        |
-| [`search`](../src/features/search/README.md)                       | The search dialog, and which entries match                                        |
-| [`theme`](../src/features/theme/README.md)                         | Light and dark                                                                    |
-| [`home`](../src/features/home/README.md)                           | The home page                                                                     |
+| Feature                                                            | What it holds                                                              |
+| :----------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| [`appShell`](../src/features/appShell/README.md)                   | What frames every page: header, footer, SEO tags. How to add a page        |
+| [`idioms`](../src/features/idioms/README.md)                       | Reading and checking entries, the list and entry pages, 估一估             |
+| [`jyutping`](../src/features/jyutping/README.md)                   | Jyutdle, 粵拼Ladder and 粵拼對照表. Its README is about the daily games    |
+| [`games`](../src/features/games/README.md)                         | What every game shares: rounds, best scores, mistake banks, the daily game |
+| [`jyutpingConverter`](../src/features/jyutpingConverter/README.md) | 粵拼轉換器                                                                 |
+| [`jyutpingPractice`](../src/features/jyutpingPractice/README.md)   | 粵拼練習, with its warm-up                                                 |
+| [`search`](../src/features/search/README.md)                       | The search dialog, and which entries match                                 |
+| [`theme`](../src/features/theme/README.md)                         | Light and dark                                                             |
+| [`home`](../src/features/home/README.md)                           | The home page                                                              |
 
 Where new code and its tests go is in the [style guide](./style-guide.md#folders-and-tests).
 
@@ -86,7 +87,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | What goes in and out of a mistake bank (錯題庫)                     | `features/games/lib/mistakeBank.ts`                     |
 | Running a game's rounds on the page, and saving the score and bank  | `features/games/hooks/useRounds/`                       |
 | The rules of 估一估                                                 | `features/idioms/lib/guessingGame.ts`                   |
-| The rules of 粵拼練習                                               | `features/jyutping/lib/jyutpingGame.ts`                 |
+| The rules of 粵拼練習                                               | `features/jyutpingPractice/lib/jyutpingGame.ts`         |
 | The rules of 粵拼Ladder                                             | `features/jyutping/lib/jyutpingLadder.ts`               |
 | The rules of Jyutdle                                                | `features/jyutping/lib/jyutdle.ts`                      |
 | Hong Kong calendar days, countdowns and daily schedule lookup       | `features/games/lib/dailySchedule.ts`                   |

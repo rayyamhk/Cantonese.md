@@ -1,11 +1,11 @@
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
-import { useBoardFocus } from '@/features/jyutping/hooks/useBoardFocus';
+import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import {
   getScoreMessage,
   type Round,
-} from '@/features/jyutping/lib/jyutpingGame';
+} from '@/features/jyutpingPractice/lib/jyutpingGame';
 import { BoardCard } from './Board';
 import { QuestionBoard } from './QuestionBoard';
 

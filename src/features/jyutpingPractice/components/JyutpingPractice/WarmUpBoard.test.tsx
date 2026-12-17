@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { lessons, teachingOf } from '@/features/jyutping/lib/warmUp';
+import { lessons, teachingOf } from '@/features/jyutpingPractice/lib/warmUp';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { mockVoice } from '@/testing/mocks/voice';

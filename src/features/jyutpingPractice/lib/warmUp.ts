@@ -2,14 +2,14 @@
 // Kong that show it. Readers know how their surnames are
 // spelt in English, so each question is about how 粵拼 differs.
 
-import { sample } from '@/lib/sample';
 import {
   explainSyllable,
   tellSoundsApart,
   writeBothLetters,
-} from './commonMistakes';
+} from '@/features/jyutping/lib/commonMistakes';
+import { TONES } from '@/features/jyutping/lib/syllableParts';
+import { sample } from '@/lib/sample';
 import { startRoundOf, type Phrase, type Round } from './jyutpingGame';
-import { TONES } from './syllableParts';
 
 type Surname = {
   character: string;

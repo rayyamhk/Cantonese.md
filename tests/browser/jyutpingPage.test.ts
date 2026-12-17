@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { lessons } from '@/features/jyutping/lib/warmUp';
+import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from './acceptedReadings';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { explainAnswer } from './answerExplanations';
 
 // The lines under an answer to a phrase, typed with the reading given
