@@ -3,10 +3,8 @@ import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
-import {
-  JyutpingLadder,
-  LadderInstructions,
-} from '@/features/jyutpingLadder/components/JyutpingLadder';
+import { JyutpingLadder } from '@/features/jyutpingLadder/components/JyutpingLadder';
+import { LadderInstructions } from '@/features/jyutpingLadder/components/LadderInstructions';
 import { jyutpingLadderPageSeo } from './JyutpingLadderPageSeo';
 
 export const JyutpingLadderPage = () => {

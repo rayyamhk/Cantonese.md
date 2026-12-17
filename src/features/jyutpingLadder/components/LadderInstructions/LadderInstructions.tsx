@@ -13,13 +13,12 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/games/hooks/useFirstVisitDialog';
-import { getKeys } from '@/features/games/lib/dailyGame';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
+import { ladderKeys } from '@/features/jyutpingLadder/lib/ladderKeys';
 import type { Rung } from '@/features/jyutpingLadder/lib/ladderMap';
 import { partNames } from '@/features/jyutpingLadder/lib/ladderMessages';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
-import { ladderGame } from './ladderGame';
 import {
   findDifferentParts,
   partClassNames,
@@ -72,7 +71,7 @@ export const EXAMPLES: Example[] = [
 // it again.
 export const LadderInstructions = () => {
   const { open, onOpenChange } = useFirstVisitDialog(
-    getKeys(ladderGame).instructionsSeen,
+    ladderKeys.instructionsSeen,
   );
   const examplesId = useId();
 

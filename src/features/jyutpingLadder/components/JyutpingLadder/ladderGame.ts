@@ -13,6 +13,7 @@ import {
   giveUp,
   takeStep,
 } from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import { ladderKeeping } from '@/features/jyutpingLadder/lib/ladderKeys';
 import {
   createLadderMap,
   type LadderMap,
@@ -75,8 +76,7 @@ export const ladderGame: DailyGameDefinition<
   LadderData,
   LadderSchedule
 > = {
-  id: 'jyutping-ladder',
-  saves: 'onceOver',
+  ...ladderKeeping,
   scheduleAddress: dataAddresses.ladderSchedule,
   prepare: (syllables) => {
     const { readings, shownCharacters } = indexSyllables(syllables);
