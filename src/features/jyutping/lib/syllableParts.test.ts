@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { findChange, splitFinal, splitSyllable, TONES } from './syllableParts';
+import {
+  ENTERING_TONES,
+  findChange,
+  splitFinal,
+  splitSyllable,
+  TONES,
+} from './syllableParts';
 
 describe('splitSyllable', () => {
   it.each([
@@ -77,6 +83,25 @@ describe('TONES', () => {
       '21',
       '23',
       '22',
+    ]);
+  });
+});
+
+// 入聲 have the pitch of tones 1, 3 and 6, only cut short by -p, -t or -k
+describe('ENTERING_TONES', () => {
+  it('should give the three 入聲, each with the pitch of its tone', () => {
+    expect(
+      ENTERING_TONES.map(({ tone, character, syllable, name, pitch }) => [
+        tone,
+        character,
+        syllable,
+        name,
+        pitch,
+      ]),
+    ).toEqual([
+      [1, '色', 'sik1', '陰入', '5'],
+      [3, '錫', 'sek3', '中入', '3'],
+      [6, '食', 'sik6', '陽入', '2'],
     ]);
   });
 });

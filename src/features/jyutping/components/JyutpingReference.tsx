@@ -8,7 +8,11 @@ import {
   FINAL_ROWS,
   INITIALS,
 } from '@/features/jyutping/lib/jyutpingChart';
-import { TONES } from '@/features/jyutping/lib/syllableParts';
+import {
+  ENTERING_TONES,
+  type ToneExample,
+  TONES,
+} from '@/features/jyutping/lib/syllableParts';
 import { useSyllableAudio } from '@/lib/syllableAudio';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +20,13 @@ const LSHK_CHART_URL = 'https://lshk.org/jyutping-scheme/';
 const TONE_SYLLABLES = TONES.map(({ syllable }) => syllable);
 // Each tone's tile, so that 聽聲調 lights each in turn
 const TONE_TILES = TONES.map(({ tone }) => `tone-${tone}`);
+
+// Each 入聲 sits under the tone it shares its pitch with
+const ENTERING_TONE_COLUMNS: Record<number, string> = {
+  1: 'col-start-1',
+  3: 'col-start-3',
+  6: 'col-start-6',
+};
 
 // What names each box of the reference
 const titleClassName = 'text-muted-foreground mb-3 text-left text-sm';
@@ -67,59 +78,49 @@ export const JyutpingReference = () => {
             aria-labelledby="jyutping-tones"
             className="grid grid-cols-6 gap-1 sm:gap-2"
           >
-            {TONES.map(({ tone, character, syllable, name, pitch }, index) => {
+            {TONES.map((example, index) => {
               const tile = TONE_TILES[index]!;
-              const isPlayingTile = isPlaying(tile);
               return (
                 <li
-                  key={tone}
+                  key={example.tone}
                   className={cn(
                     // The divider between 陰調 1–3 and 陽調 4–6, in the gap
-                    tone === 4 &&
+                    example.tone === 4 &&
                       'before:bg-border relative before:absolute before:inset-y-2 before:-left-0.5 before:w-px sm:before:-left-1',
                   )}
                 >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label={`聽「${character}」第 ${tone} 聲，${name}，${pitch}，${syllable} 讀音`}
-                    data-playing={isPlayingTile ? '' : undefined}
-                    onClick={() => play([syllable], { ids: [tile] })}
-                    className={cn(
-                      tileClassName,
-                      'gap-0.5 py-2',
-                      isPlayingTile && playingTileClassName,
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'text-muted-foreground text-xs font-medium',
-                        isPlayingTile && 'text-primary/80',
-                      )}
-                    >
-                      {tone}
-                    </span>
-                    <PitchLine pitch={pitch} isPlaying={isPlayingTile} />
-                    <span className="text-xl leading-snug font-bold">
-                      {character}
-                    </span>
-                    <span
-                      className={cn(
-                        'text-muted-foreground text-xs whitespace-nowrap',
-                        isPlayingTile && 'text-primary/80',
-                      )}
-                    >
-                      {syllable}
-                    </span>
-                    <span
-                      className={cn(
-                        'text-muted-foreground text-xs whitespace-nowrap',
-                        isPlayingTile && 'text-primary/80',
-                      )}
-                    >
-                      {name}
-                    </span>
-                  </Button>
+                  <ToneTile
+                    example={example}
+                    isPlaying={isPlaying(tile)}
+                    onPlay={() => play([example.syllable], { ids: [tile] })}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+          <Typography
+            variant="muted"
+            className="mt-4 mb-2 text-left text-xs sm:mt-6"
+          >
+            <span id="jyutping-entering-tones">入聲</span>
+            ：-p、-t、-k 收尾，音高同第 1、3、6 聲，只係短促啲
+          </Typography>
+          <ul
+            aria-labelledby="jyutping-entering-tones"
+            className="grid grid-cols-6 gap-1 sm:gap-2"
+          >
+            {ENTERING_TONES.map((example) => {
+              const tile = `entering-${example.tone}`;
+              return (
+                <li
+                  key={example.tone}
+                  className={ENTERING_TONE_COLUMNS[example.tone]}
+                >
+                  <ToneTile
+                    example={example}
+                    isPlaying={isPlaying(tile)}
+                    onPlay={() => play([example.syllable], { ids: [tile] })}
+                  />
                 </li>
               );
             })}
@@ -225,6 +226,52 @@ const Box = ({ children, className }: BoxProps) => (
   </div>
 );
 
+type ToneTileProps = {
+  example: ToneExample;
+  isPlaying: boolean;
+  onPlay: () => void;
+};
+
+// A tone, or a 入聲: its number, a line of its pitch, its character and
+// syllable, and its name
+const ToneTile = ({
+  example: { tone, character, syllable, name, pitch },
+  isPlaying,
+  onPlay,
+}: ToneTileProps) => {
+  const subtextClassName = cn(
+    'text-muted-foreground text-xs whitespace-nowrap',
+    isPlaying && 'text-primary/80',
+  );
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      aria-label={`聽「${character}」第 ${tone} 聲，${name}，${pitch}，${syllable} 讀音`}
+      data-playing={isPlaying ? '' : undefined}
+      onClick={onPlay}
+      className={cn(
+        tileClassName,
+        'gap-0.5 py-2',
+        isPlaying && playingTileClassName,
+      )}
+    >
+      <span
+        className={cn(
+          'text-muted-foreground text-xs font-medium',
+          isPlaying && 'text-primary/80',
+        )}
+      >
+        {tone}
+      </span>
+      <PitchLine pitch={pitch} isPlaying={isPlaying} />
+      <span className="text-xl leading-snug font-bold">{character}</span>
+      <span className={subtextClassName}>{syllable}</span>
+      <span className={subtextClassName}>{name}</span>
+    </Button>
+  );
+};
+
 // How high each pitch from 1 (low) to 5 (high) sits in a pitch line
 const PITCH_HEIGHTS: Record<string, number> = {
   '1': 18,
@@ -236,11 +283,14 @@ const PITCH_HEIGHTS: Record<string, number> = {
 
 type PitchLineProps = { pitch: string; isPlaying: boolean };
 
-// How a tone's pitch moves, as a line from where it starts to where it ends.
+// How a tone's pitch moves, as a line from where it starts to where it ends,
+// or a short flat one for a 入聲.
 // Every line shares one scale, so tone 1 sits above tone 3 and tone 3 above
 // tone 6. A screen reader skips it: the label gives the pitch.
 const PitchLine = ({ pitch, isPlaying }: PitchLineProps) => {
   const [start, end] = [...pitch].map((level) => PITCH_HEIGHTS[level]);
+  const points =
+    end === undefined ? `4,${start} 14,${start}` : `4,${start} 26,${end}`;
   return (
     <svg
       viewBox="0 0 30 20"
@@ -252,7 +302,7 @@ const PitchLine = ({ pitch, isPlaying }: PitchLineProps) => {
       )}
     >
       <polyline
-        points={`4,${start} 26,${end}`}
+        points={points}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"

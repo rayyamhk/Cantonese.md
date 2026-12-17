@@ -59,6 +59,7 @@ describe('JyutpingReference', () => {
     expect(html).toContain('gaai1');
     expect(html).toContain('詩');
     expect(html).toContain('陰平');
+    expect(html).toContain('陰入');
     expect(html).toContain('<svg');
     expect(html).toContain('https://lshk.org/jyutping-scheme/');
   });
@@ -115,6 +116,45 @@ describe('JyutpingReference', () => {
       ...['1詩si1陰平', '2史si2陰上', '3試si3陰去'],
       ...['4時si4陽平', '5市si5陽上', '6事si6陽去'],
     ]);
+  });
+
+  // Under the tone of the same pitch, so that 色 sik1 sits under 詩 si1
+  it('should show the three 入聲 under tones 1, 3 and 6', () => {
+    render(<JyutpingReference />);
+
+    const tones = screen.getByRole('list', { name: '六個聲調' });
+    const entering = screen.getByRole('list', { name: '入聲' });
+    expect(tones.compareDocumentPosition(entering)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(
+      within(entering)
+        .getAllByRole('listitem')
+        .map((tone) => tone.textContent),
+    ).toEqual(['1色sik1陰入', '3錫sek3中入', '6食sik6陽入']);
+    within(entering)
+      .getAllByRole('listitem')
+      .forEach((tone) => {
+        expect(tone.querySelector('svg')).toHaveAttribute(
+          'aria-hidden',
+          'true',
+        );
+      });
+    expect(screen.getByText(/-p、-t、-k 收尾/)).toBeInTheDocument();
+  });
+
+  it('should play a 入聲 tile and highlight it', async () => {
+    const voice = mockVoice();
+    const user = userEvent.setup();
+    render(<JyutpingReference />);
+
+    const sik1 = screen.getByRole('button', {
+      name: '聽「色」第 1 聲，陰入，5，sik1 讀音',
+    });
+    await user.click(sik1);
+
+    expect(voice.getSaid()).toEqual(['sik1']);
+    expect(sik1).toHaveAttribute('data-playing', '');
   });
 
   // The line is a picture of the pitch, which the label already says

@@ -77,7 +77,8 @@ export type ToneGroup = 'yin' | 'yang';
 
 // A tone, with a character that everyone knows. All six read si. Its name is
 // its group and 平, 上 or 去, as 陰平 for tone 1. Its pitch is where it starts
-// and ends from 1 (low) to 5 (high), in the common modern Hong Kong values;
+// and ends from 1 (low) to 5 (high), in the common modern Hong Kong values,
+// or one level for a 入聲, which is too short to move;
 // some sources give 25 for tone 2 and 13 for tone 5.
 export type ToneExample = {
   tone: number;
@@ -136,6 +137,35 @@ export const TONES: readonly ToneExample[] = [
     group: 'yang',
     name: '陽去',
     pitch: '22',
+  },
+];
+
+// The 入聲, which end in -p, -t or -k: written with tones 1, 3 and 6 and
+// sharing their pitch, only cut short
+export const ENTERING_TONES: readonly ToneExample[] = [
+  {
+    tone: 1,
+    character: '色',
+    syllable: 'sik1',
+    group: 'yin',
+    name: '陰入',
+    pitch: '5',
+  },
+  {
+    tone: 3,
+    character: '錫',
+    syllable: 'sek3',
+    group: 'yin',
+    name: '中入',
+    pitch: '3',
+  },
+  {
+    tone: 6,
+    character: '食',
+    syllable: 'sik6',
+    group: 'yang',
+    name: '陽入',
+    pitch: '2',
   },
 ];
 

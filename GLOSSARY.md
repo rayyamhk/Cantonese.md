@@ -77,7 +77,7 @@ The tool at its own page, 粵拼轉換器 at /jyutping/converter, which turns an
 _Avoid_: Jyutping lookup, transliterator
 
 **Jyutping reference**:
-The tables under the Jyutping practice, the Jyutping ladder and Jyutdle, 粵拼對照表: every initial, the everyday finals and the six tones, each with an example character and its syllable.
+The tables under the Jyutping practice, the Jyutping ladder and Jyutdle, 粵拼對照表: every initial, the everyday finals, the six tones and the three 入聲, each with an example character and its syllable.
 _Avoid_: Cheat sheet, help
 
 **Tone group**:
