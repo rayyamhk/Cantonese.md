@@ -14,9 +14,9 @@ import {
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/games/hooks/useFirstVisitDialog';
 import { getKeys } from '@/features/games/lib/dailyGame';
-import type { Rung } from '@/features/jyutping/lib/ladderMap';
-import { partNames } from '@/features/jyutping/lib/ladderMessages';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
+import type { Rung } from '@/features/jyutpingLadder/lib/ladderMap';
+import { partNames } from '@/features/jyutpingLadder/lib/ladderMessages';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
 import { ladderGame } from './ladderGame';

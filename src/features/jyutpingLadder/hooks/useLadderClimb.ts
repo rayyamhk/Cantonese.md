@@ -5,16 +5,16 @@ import {
   getLastRung,
   getResult,
   type Step,
-} from '@/features/jyutping/lib/jyutpingLadder';
+} from '@/features/jyutpingLadder/lib/jyutpingLadder';
 import {
   type ClimbAction,
   type ClimbFocusTarget,
   climbLadder,
   startClimb,
-} from '@/features/jyutping/lib/ladderClimb';
-import type { LadderMap } from '@/features/jyutping/lib/ladderMap';
-import { explainRefusal } from '@/features/jyutping/lib/ladderMessages';
-import type { DailyClimb } from '@/features/jyutping/lib/ladderSchedule';
+} from '@/features/jyutpingLadder/lib/ladderClimb';
+import type { LadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
+import { explainRefusal } from '@/features/jyutpingLadder/lib/ladderMessages';
+import type { DailyClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 
 type LadderClimbOptions = {
   map: LadderMap;

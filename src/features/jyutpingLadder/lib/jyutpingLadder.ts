@@ -4,12 +4,17 @@
 // move turns into the next. The readings and the map of syllables come in as
 // arguments.
 
-import type { AcceptedReadings } from './acceptedReadings';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   findMistakenForms,
   type Mistake,
   type MistakeKind,
-} from './commonMistakes';
+} from '@/features/jyutping/lib/commonMistakes';
+import {
+  type Change,
+  findChange,
+  type Part,
+} from '@/features/jyutping/lib/syllableParts';
 import {
   findPar,
   findPath,
@@ -18,7 +23,6 @@ import {
   type LadderMap,
   type Rung,
 } from './ladderMap';
-import { type Change, findChange, type Part } from './syllableParts';
 
 // A rung one part from the syllable above it: a character the reader typed,
 // with that reading, or the target, which the game adds last

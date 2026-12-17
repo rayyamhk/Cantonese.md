@@ -1,12 +1,12 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { Typography } from '@/components/ui/Typography';
-import type { Step } from '@/features/jyutping/lib/jyutpingLadder';
-import type { Rung } from '@/features/jyutping/lib/ladderMap';
+import { findChange, type Part } from '@/features/jyutping/lib/syllableParts';
+import type { Step } from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import type { Rung } from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   characterPrompt,
   describeChange,
-} from '@/features/jyutping/lib/ladderMessages';
-import { findChange, type Part } from '@/features/jyutping/lib/syllableParts';
+} from '@/features/jyutpingLadder/lib/ladderMessages';
 import { cn } from '@/lib/utils';
 import { SyllableParts } from './SyllableParts';
 

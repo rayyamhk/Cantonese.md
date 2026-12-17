@@ -4,7 +4,7 @@ import {
   getBranches,
   type Ladder,
   type Step,
-} from '@/features/jyutping/lib/jyutpingLadder';
+} from '@/features/jyutpingLadder/lib/jyutpingLadder';
 
 type LadderBranchesProps = {
   ladder: Ladder;

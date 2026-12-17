@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from './acceptedReadings';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import type { Ladder } from './jyutpingLadder';
 import { createLadderMap } from './ladderMap';
 import { pickLadder } from './ladderPicking';
-import type { ShownCharacters } from './syllables';
 
 describe('pickLadder', () => {
   // A row of syllables, each one part from the next and two from any other:

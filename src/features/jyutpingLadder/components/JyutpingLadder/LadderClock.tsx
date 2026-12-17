@@ -1,7 +1,7 @@
 import { IconClock } from '@tabler/icons-react';
 import { Typography } from '@/components/ui/Typography';
 import { useNow } from '@/features/games/hooks/useNow';
-import { describeTime } from '@/features/jyutping/lib/ladderMessages';
+import { describeTime } from '@/features/jyutpingLadder/lib/ladderMessages';
 
 type LadderClockProps = {
   startedAt: number; // When the ladder showed, as from Date.now

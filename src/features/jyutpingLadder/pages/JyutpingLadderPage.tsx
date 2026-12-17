@@ -2,11 +2,11 @@ import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
+import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
 import {
   JyutpingLadder,
   LadderInstructions,
-} from '@/features/jyutping/components/JyutpingLadder';
-import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
+} from '@/features/jyutpingLadder/components/JyutpingLadder';
 import { jyutpingLadderPageSeo } from './JyutpingLadderPageSeo';
 
 export const JyutpingLadderPage = () => {

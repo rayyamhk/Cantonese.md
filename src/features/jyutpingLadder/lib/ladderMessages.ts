@@ -3,10 +3,10 @@
 // give only the data.
 
 import { describeDate } from '@/features/games/lib/dailySchedule';
+import type { Change, Part } from '@/features/jyutping/lib/syllableParts';
 import { githubAddresses } from '@/lib/addresses';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
-import type { Change, Part } from './syllableParts';
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',

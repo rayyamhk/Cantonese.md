@@ -3,7 +3,7 @@
 // who to tell that the ladder is over). Pure, so that the climb hook only
 // turns what the reader does into actions and does what a move says.
 
-import type { AcceptedReadings } from './acceptedReadings';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   followPath,
   getLastRung,

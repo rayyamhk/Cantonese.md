@@ -2,7 +2,7 @@
 
 估一估 (the guessing game) and 粵拼練習 (the Jyutping practice) both play in **rounds**: up to 10 questions, then a score. This folder holds everything about a round that is not about idioms or Jyutping, so each game keeps only its own questions, rules and layout.
 
-粵拼Ladder and Jyutdle have no rounds. They are **daily games**, and use the small pieces (the focus, the confetti and the announcements) and the [daily game module](#daily-games). See [How the daily 粵拼 games work](../jyutping/README.md).
+粵拼Ladder and Jyutdle have no rounds. They are **daily games**, and use the small pieces (the focus, the confetti and the announcements) and the [daily game module](#daily-games). See [粵拼Ladder](../jyutpingLadder/README.md) and [How the daily 粵拼 games work](../jyutping/README.md).
 
 The words in bold are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file says how the pieces fit together. The comments in the code say how each one works.
 

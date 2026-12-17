@@ -17,18 +17,18 @@ import {
   findPar,
   type LadderMap,
   type Rung,
-} from '@/features/jyutping/lib/ladderMap';
+} from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   DIFFICULTIES,
   type Difficulty,
   pickLadder,
-} from '@/features/jyutping/lib/ladderPicking';
+} from '@/features/jyutpingLadder/lib/ladderPicking';
 import {
   formatRung,
   getScheduledEnds,
   type LadderSchedule,
   parseRung,
-} from '@/features/jyutping/lib/ladderSchedule';
+} from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import {
   buildYearSchedule,

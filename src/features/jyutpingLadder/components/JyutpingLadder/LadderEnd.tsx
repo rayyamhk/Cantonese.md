@@ -4,14 +4,14 @@ import { ListenButton } from '@/components/ListenButton';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import type { LadderResult } from '@/features/jyutping/lib/jyutpingLadder';
+import type { LadderResult } from '@/features/jyutpingLadder/lib/jyutpingLadder';
 import {
   describeHintCount,
   describeResult,
   describeTime,
   getLadderReportUrl,
-} from '@/features/jyutping/lib/ladderMessages';
-import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
+} from '@/features/jyutpingLadder/lib/ladderMessages';
+import type { FinishedClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { addresses } from '@/lib/addresses';
 
 type LadderEndProps = {

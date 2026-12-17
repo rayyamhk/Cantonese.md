@@ -5,22 +5,23 @@
 import type { DailyGameDefinition } from '@/features/games/components/DailyGame';
 import type { KeptGame } from '@/features/games/lib/dailyGame';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { indexSyllables } from '@/features/jyutping/lib/syllables';
 import {
   createLadder,
   getResult,
   getRoute,
   giveUp,
   takeStep,
-} from '@/features/jyutping/lib/jyutpingLadder';
+} from '@/features/jyutpingLadder/lib/jyutpingLadder';
 import {
   createLadderMap,
   type LadderMap,
   type Rung,
-} from '@/features/jyutping/lib/ladderMap';
+} from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   announceLadder,
   describeDay,
-} from '@/features/jyutping/lib/ladderMessages';
+} from '@/features/jyutpingLadder/lib/ladderMessages';
 import {
   type DailyClimb,
   type FinishedClimb,
@@ -28,9 +29,8 @@ import {
   getScheduledEnds,
   type LadderSchedule,
   parseRung,
-} from '@/features/jyutping/lib/ladderSchedule';
-import { getShareText } from '@/features/jyutping/lib/ladderShare';
-import { indexSyllables } from '@/features/jyutping/lib/syllables';
+} from '@/features/jyutpingLadder/lib/ladderSchedule';
+import { getShareText } from '@/features/jyutpingLadder/lib/ladderShare';
 import { dataAddresses } from '@/lib/addresses';
 import { LadderBoard } from './LadderBoard';
 

@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countDays, getDay } from '@/features/games/lib/dailySchedule';
-import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
-import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import {
   indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
+import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
+import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { findScheduleProblems, getRunningLow } from '@/scripts/update-ladders';
 
 const read = (name: string) =>
@@ -26,7 +26,7 @@ describe('the schedule of 粵拼Ladder', () => {
   );
 
   // To fix the days this names, run `pnpm update:ladders`.
-  // See "The daily schedule" in src/features/jyutping/README.md.
+  // See "The daily schedule" in src/features/jyutpingLadder/README.md.
   it('should give every day a ladder that still works', () => {
     const map = createLadderMap(readings, shownCharacters);
 

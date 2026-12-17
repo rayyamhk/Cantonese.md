@@ -3,15 +3,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
-import {
-  DIFFICULTIES,
-  pickLadder,
-} from '@/features/jyutping/lib/ladderPicking';
 import {
   indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
+import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
+import {
+  DIFFICULTIES,
+  pickLadder,
+} from '@/features/jyutpingLadder/lib/ladderPicking';
 
 // The syllable dictionary against the rules of 粵拼Ladder, as the page uses it
 describe('the syllables of 粵拼Ladder', () => {

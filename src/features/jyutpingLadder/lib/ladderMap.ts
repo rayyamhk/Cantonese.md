@@ -1,9 +1,13 @@
 // The syllables a ladder can go through, and the shortest ways between them.
 // Two syllables one part apart are neighbours.
 
-import type { AcceptedReadings } from './acceptedReadings';
-import { joinParts, PARTS, splitSyllable } from './syllableParts';
-import type { ShownCharacters } from './syllables';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import {
+  joinParts,
+  PARTS,
+  splitSyllable,
+} from '@/features/jyutping/lib/syllableParts';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 
 // A character with one of its readings: the start, the target, or a step of
 // a route

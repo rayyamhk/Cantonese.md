@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { findMistakenForms, type MistakeKind } from './commonMistakes';
+import {
+  findMistakenForms,
+  type MistakeKind,
+} from '@/features/jyutping/lib/commonMistakes';
 import type { Judgement, Ladder, Step } from './jyutpingLadder';
 import {
   announceChoice,

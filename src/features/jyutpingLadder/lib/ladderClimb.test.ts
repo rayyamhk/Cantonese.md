@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
-import type { AcceptedReadings } from './acceptedReadings';
 import { newLadder } from './jyutpingLadder';
 import {
   type ClimbAction,

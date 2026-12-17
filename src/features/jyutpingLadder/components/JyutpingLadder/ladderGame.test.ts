@@ -9,9 +9,9 @@ import {
   giveUp,
   type Ladder,
   takeStep,
-} from '@/features/jyutping/lib/jyutpingLadder';
-import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
-import type { FinishedClimb } from '@/features/jyutping/lib/ladderSchedule';
+} from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
+import type { FinishedClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { ladderGame } from './ladderGame';
 
 const key = 'jyutping-ladder:finished';

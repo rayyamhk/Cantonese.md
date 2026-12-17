@@ -1,6 +1,6 @@
 import { type ComponentProps, useRef } from 'react';
 import { Input } from '@/components/ui/Input';
-import { characterPrompt } from '@/features/jyutping/lib/ladderMessages';
+import { characterPrompt } from '@/features/jyutpingLadder/lib/ladderMessages';
 import { cn } from '@/lib/utils';
 
 // Where the reader types the character of the next step. Most type it with an

@@ -4,12 +4,12 @@ import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
 import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
-import { useLadderClimb } from '@/features/jyutping/hooks/useLadderClimb';
+import { useLadderClimb } from '@/features/jyutpingLadder/hooks/useLadderClimb';
 import {
   describeChange,
   describeHint,
-} from '@/features/jyutping/lib/ladderMessages';
-import type { DailyClimb } from '@/features/jyutping/lib/ladderSchedule';
+} from '@/features/jyutpingLadder/lib/ladderMessages';
+import type { DailyClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { CharacterField } from './CharacterField';
 import { GiveUpButton } from './GiveUpButton';
 import { LadderBranches } from './LadderBranches';

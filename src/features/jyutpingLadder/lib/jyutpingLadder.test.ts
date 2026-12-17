@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
-import type { AcceptedReadings } from './acceptedReadings';
 import {
   createLadder,
   followPath,
@@ -17,7 +18,6 @@ import {
   undoStep,
 } from './jyutpingLadder';
 import { createLadderMap } from './ladderMap';
-import type { ShownCharacters } from './syllables';
 
 // The accepted readings of the characters in the spec's examples, as
 // rime-cantonese's list and the site's additions give them

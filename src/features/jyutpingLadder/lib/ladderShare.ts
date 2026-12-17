@@ -3,12 +3,12 @@
 // went by: a square for each step, coloured by the part that changed.
 
 import { describeDate } from '@/features/games/lib/dailySchedule';
+import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { addresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
 import type { LadderResult } from './jyutpingLadder';
 import { describeTime } from './ladderMessages';
 import type { FinishedClimb } from './ladderSchedule';
-import type { Part } from './syllableParts';
 
 const squares: Record<Part, string> = {
   initial: '🟦',

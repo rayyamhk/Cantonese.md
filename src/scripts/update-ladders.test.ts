@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createLadderMap } from '@/features/jyutping/lib/ladderMap';
-import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
+import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
+import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
 import {
   findScheduleProblems,

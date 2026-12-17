@@ -1,8 +1,8 @@
-import type { LadderSchedule } from '@/features/jyutping/lib/ladderSchedule';
 import {
   buildSyllableDictionary,
   type ShownCharacters,
 } from '@/features/jyutping/lib/syllables';
+import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
 
 // A small syllable dictionary in place of the real one, in which 貓 maau1 is 3
 // steps from 狗 gau2.
