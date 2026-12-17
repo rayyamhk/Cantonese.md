@@ -5,7 +5,7 @@ import {
   Jyutdle,
   JyutdleHeading,
   JyutdleInstructions,
-} from '@/features/jyutping/components/Jyutdle';
+} from '@/features/jyutdle/components/Jyutdle';
 import { JyutpingReference } from '@/features/jyutping/components/JyutpingReference';
 import { jyutdlePageSeo } from './JyutdlePageSeo';
 

@@ -3,14 +3,17 @@
 //    falling back to accepted characters when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
-import type { JyutdleDictionary, JyutdleGuess, TileStatus } from './jyutdle';
 import {
   INITIALS,
   NUCLEI,
   SYLLABIC_NASALS,
   type ToneGroup,
-} from './syllableParts';
-import { getShownCharacter, type ShownCharacters } from './syllables';
+} from '@/features/jyutping/lib/syllableParts';
+import {
+  getShownCharacter,
+  type ShownCharacters,
+} from '@/features/jyutping/lib/syllables';
+import type { JyutdleDictionary, JyutdleGuess, TileStatus } from './jyutdle';
 
 type PreviewToneOption = {
   tone: string;

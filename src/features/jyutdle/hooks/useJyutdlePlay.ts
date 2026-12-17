@@ -4,18 +4,18 @@ import {
   getKeyboardStatuses,
   type JyutdleDictionary,
   type JyutdleState,
-} from '@/features/jyutping/lib/jyutdle';
+} from '@/features/jyutdle/lib/jyutdle';
 import {
   getDigraphPositions,
   getLivePreview,
-} from '@/features/jyutping/lib/jyutdleCues';
+} from '@/features/jyutdle/lib/jyutdleCues';
 import {
   getJyutdleStarter,
   type JyutdleAction,
   type JyutdleFocusTarget,
   playJyutdle,
   startJyutdlePlay,
-} from '@/features/jyutping/lib/jyutdlePlay';
+} from '@/features/jyutdle/lib/jyutdlePlay';
 
 type JyutdlePlayOptions = {
   initialState: JyutdleState;

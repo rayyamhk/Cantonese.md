@@ -1,10 +1,10 @@
 import { IconBackspace, IconCornerDownLeft } from '@tabler/icons-react';
+import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
 import {
   DEFAULT_KEY_CLASS_NAME,
   handlePointerSafeClick,
   JyutpingToneRow,
 } from '@/features/jyutping/components/JyutpingToneRow';
-import type { TileStatus } from '@/features/jyutping/lib/jyutdle';
 import { cn } from '@/lib/utils';
 import { getJyutdleToneMark, jyutdleStatusColours } from './jyutdleColours';
 

@@ -3,11 +3,11 @@
 // one place. Every foreground/background pair meets WCAG AA (≥ 4.5:1) in both
 // light and dark mode, including hover states and small tone marks.
 
+import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
 import {
   RULED_OUT_KEY_CLASS_NAME,
   type ToneMark,
 } from '@/features/jyutping/components/JyutpingToneRow';
-import type { TileStatus } from '@/features/jyutping/lib/jyutdle';
 
 type StatusColours = {
   tile: string;

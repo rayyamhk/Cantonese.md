@@ -2,8 +2,11 @@
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
-import { type ToneGroup, TONES } from './syllableParts';
-import type { ShownCharacters, SyllableDictionary } from './syllables';
+import { type ToneGroup, TONES } from '@/features/jyutping/lib/syllableParts';
+import type {
+  ShownCharacters,
+  SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 
 export const JYUTDLE_MAX_GUESSES = 6;
 

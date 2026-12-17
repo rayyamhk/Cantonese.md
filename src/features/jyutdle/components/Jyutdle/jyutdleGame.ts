@@ -10,14 +10,14 @@ import {
   type JyutdleDictionary,
   type JyutdleState,
   submitGuess,
-} from '@/features/jyutping/lib/jyutdle';
-import { getJyutdleShareText } from '@/features/jyutping/lib/jyutdleBreakdown';
+} from '@/features/jyutdle/lib/jyutdle';
+import { getJyutdleShareText } from '@/features/jyutdle/lib/jyutdleBreakdown';
 import {
   type DailyJyutdle,
   formatTarget,
   getScheduledTarget,
   type JyutdleSchedule,
-} from '@/features/jyutping/lib/jyutdleSchedule';
+} from '@/features/jyutdle/lib/jyutdleSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import { JyutdleBoard } from './JyutdleBoard';
 

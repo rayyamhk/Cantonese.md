@@ -2,7 +2,10 @@
 // non-Jyutping scheme rules in commonMistakes/. Never receives or inspects
 // today's target answer, so nudges can never leak it.
 
-import { explainTyped, type Typed } from './commonMistakes';
+import {
+  explainTyped,
+  type Typed,
+} from '@/features/jyutping/lib/commonMistakes';
 import type {
   GuessRejection,
   InputRejection,

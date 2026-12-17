@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  buildSyllableDictionary,
+  type ShownCharacters,
+} from '@/features/jyutping/lib/syllables';
 import { buildJyutdleDictionary } from './jyutdle';
 import {
   getDigraphPositions,
@@ -6,7 +10,6 @@ import {
   getLivePreview,
   getPreviewCharacter,
 } from './jyutdleCues';
-import { buildSyllableDictionary, type ShownCharacters } from './syllables';
 
 const readings = {
   餐: ['caan1'],

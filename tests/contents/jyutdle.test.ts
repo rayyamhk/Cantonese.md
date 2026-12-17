@@ -3,12 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { buildJyutdleDictionary } from '@/features/jyutdle/lib/jyutdle';
+import { explainJyutdleSubmitRejection } from '@/features/jyutdle/lib/jyutdleNudges';
 import {
   findMistakenForms,
   type Mistake,
 } from '@/features/jyutping/lib/commonMistakes';
-import { buildJyutdleDictionary } from '@/features/jyutping/lib/jyutdle';
-import { explainJyutdleSubmitRejection } from '@/features/jyutping/lib/jyutdleNudges';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 
 const syllables = JSON.parse(

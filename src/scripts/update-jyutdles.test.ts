@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import {
   buildSyllableDictionary,
   type ShownCharacters,

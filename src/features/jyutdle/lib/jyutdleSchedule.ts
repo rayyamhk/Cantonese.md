@@ -3,9 +3,9 @@
 // from today, so every reader gets the same target on the same day.
 
 import { getScheduledEntry } from '@/features/games/lib/dailySchedule';
+import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
+import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import type { JyutdleState, JyutdleTarget } from './jyutdle';
-import { isChartSyllable } from './jyutpingChart';
-import type { ShownCharacters } from './syllables';
 
 export const JYUTDLE_MIN_LENGTH = 3;
 export const JYUTDLE_MAX_LENGTH = 6;

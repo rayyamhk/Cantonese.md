@@ -6,8 +6,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import type { JyutdleTarget } from '@/features/jyutping/lib/jyutdle';
+import type { JyutdleTarget } from '@/features/jyutdle/lib/jyutdle';
 import {
   formatTarget,
   getEligibleTargets,
@@ -17,7 +16,8 @@ import {
   JYUTDLE_MIN_LENGTH,
   type JyutdleSchedule,
   parseTarget,
-} from '@/features/jyutping/lib/jyutdleSchedule';
+} from '@/features/jyutdle/lib/jyutdleSchedule';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';

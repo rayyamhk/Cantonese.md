@@ -1,8 +1,8 @@
 import type { ReactNode, RefObject } from 'react';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import type { JyutdleState } from '@/features/jyutping/lib/jyutdle';
-import { getJyutdleReportUrl } from '@/features/jyutping/lib/jyutdleBreakdown';
+import type { JyutdleState } from '@/features/jyutdle/lib/jyutdle';
+import { getJyutdleReportUrl } from '@/features/jyutdle/lib/jyutdleBreakdown';
 import { splitSyllable } from '@/features/jyutping/lib/syllableParts';
 
 type JyutdleEndProps = {

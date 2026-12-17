@@ -1,5 +1,5 @@
 import { Typography } from '@/components/ui/Typography';
-import type { TileStatus } from '@/features/jyutping/lib/jyutdle';
+import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
 import { cn } from '@/lib/utils';
 import { jyutdleStatusColours } from './jyutdleColours';
 

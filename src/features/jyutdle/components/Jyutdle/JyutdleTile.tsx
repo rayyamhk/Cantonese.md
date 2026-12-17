@@ -1,11 +1,11 @@
 import {
   type TileStatus,
   TONE_GROUP_LABELS,
-} from '@/features/jyutping/lib/jyutdle';
+} from '@/features/jyutdle/lib/jyutdle';
 import {
   describeTileAriaLabel,
   type DigraphPosition,
-} from '@/features/jyutping/lib/jyutdleCues';
+} from '@/features/jyutdle/lib/jyutdleCues';
 import type { ToneGroup } from '@/features/jyutping/lib/syllableParts';
 import { cn } from '@/lib/utils';
 import { jyutdleStatusColours } from './jyutdleColours';

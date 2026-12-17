@@ -3,7 +3,7 @@ import {
   buildJyutdleDictionary,
   createJyutdle,
   submitGuess,
-} from '@/features/jyutping/lib/jyutdle';
+} from '@/features/jyutdle/lib/jyutdle';
 import { render, screen } from '@/testing/test-utils';
 import { JyutdleEnd } from './JyutdleEnd';
 

@@ -7,18 +7,18 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
 import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
-import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
-import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
+import { useJyutdlePlay } from '@/features/jyutdle/hooks/useJyutdlePlay';
 import {
   isPieceRuledOut,
   JYUTDLE_MAX_GUESSES,
   type JyutdleDictionary,
-} from '@/features/jyutping/lib/jyutdle';
+} from '@/features/jyutdle/lib/jyutdle';
 import {
   getDigraphPositions,
   getPreviewCharacter,
-} from '@/features/jyutping/lib/jyutdleCues';
-import type { DailyJyutdle } from '@/features/jyutping/lib/jyutdleSchedule';
+} from '@/features/jyutdle/lib/jyutdleCues';
+import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
+import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { cn } from '@/lib/utils';
 import { getJyutdleToneMark } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';

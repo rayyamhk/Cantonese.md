@@ -78,7 +78,7 @@ Before you open a pull request, run `pnpm check`. It runs the same checks as CI,
 | `pnpm update:readings <commit>` | Write the syllable dictionary from rime-cantonese's list at that commit, keeping each syllable's shown character |
 | `pnpm update:recordings`        | List the recorded syllables from the clips in `public/assets/jyutping/`, which Git ignores                       |
 
-Read [粵拼Ladder](../src/features/jyutpingLadder/README.md) before running `update:ladders`, and [How the daily 粵拼 games work](../src/features/jyutping/README.md) before running `update:jyutdles` or `update:readings`.
+Read [粵拼Ladder](../src/features/jyutpingLadder/README.md) before running `update:ladders`, [Jyutdle](../src/features/jyutdle/README.md) before running `update:jyutdles`, and [How the daily 粵拼 games work](../src/features/jyutping/README.md) before running `update:readings`.
 
 ## Browser Tests
 

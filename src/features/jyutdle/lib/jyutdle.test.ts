@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 import {
   appendKey,
   appendPiece,
@@ -10,7 +11,6 @@ import {
   isPieceRuledOut,
   submitGuess,
 } from './jyutdle';
-import { buildSyllableDictionary } from './syllables';
 
 const sampleReadings = {
   餐: ['caan1'],

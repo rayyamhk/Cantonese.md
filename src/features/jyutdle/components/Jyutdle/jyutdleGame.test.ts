@@ -9,7 +9,7 @@ import {
   createJyutdle,
   type JyutdleState,
   submitGuess,
-} from '@/features/jyutping/lib/jyutdle';
+} from '@/features/jyutdle/lib/jyutdle';
 import { jyutdleGame } from './jyutdleGame';
 
 const key = 'jyutdle:daily';

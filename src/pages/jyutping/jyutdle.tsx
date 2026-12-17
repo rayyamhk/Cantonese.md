@@ -1,1 +1,1 @@
-export { JyutdlePage as default } from '@/features/jyutping/pages/JyutdlePage';
+export { JyutdlePage as default } from '@/features/jyutdle/pages/JyutdlePage';

@@ -3,8 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  indexSyllables,
+  type SyllableDictionary,
+} from '@/features/jyutping/lib/syllables';
 import { pickStarterWord, STARTER_CANDIDATES } from './jyutdleStarter';
-import { indexSyllables, type SyllableDictionary } from './syllables';
 
 const { shownCharacters } = indexSyllables(
   JSON.parse(
