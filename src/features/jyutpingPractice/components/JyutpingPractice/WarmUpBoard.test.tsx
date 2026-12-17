@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { lessons, teachingOf } from '@/features/jyutpingPractice/lib/warmUp';
-import { tapAssistKey, tapSyllables } from '@/testing/assistKeyboard';
+import {
+  queryAssistKeyboard,
+  tapAssistKey,
+  tapSyllables,
+} from '@/testing/assistKeyboard';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { mockVoice } from '@/testing/mocks/voice';
@@ -226,5 +230,20 @@ describe('the warm-up of JyutpingPractice', () => {
 
     await user.click(getButton('全部題目'));
     expect(getButton('輔助鍵盤')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('should show neither the assist keyboard nor its switch with the score', async () => {
+    render(<JyutpingPractice />);
+    await screen.findByText(/^第 1\/2 題$/);
+    await user.click(getButton('輔助鍵盤'));
+    await user.click(getButton('熱身'));
+
+    await playAll(10);
+
+    expect(getStatus()).toHaveTextContent(/熱身完成！$/);
+    expect(
+      screen.queryByRole('button', { name: '輔助鍵盤' }),
+    ).not.toBeInTheDocument();
+    expect(queryAssistKeyboard()).not.toBeInTheDocument();
   });
 });
