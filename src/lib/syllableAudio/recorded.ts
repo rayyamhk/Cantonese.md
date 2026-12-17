@@ -1,4 +1,4 @@
-import recordedSyllables from '../recordedSyllables.json';
+import recordedSyllables from './recordedSyllables.json';
 
 // The tones recorded for each spelling, listed from the clips at cdn.cantonese.md
 const recordedTones: Readonly<Record<string, string>> = recordedSyllables;
