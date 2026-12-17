@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/Sheet';
 import { Typography } from '@/components/ui/Typography';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
+import { jyutpingProducts } from '@/features/jyutping/lib/jyutpingProducts';
 import { SearchBar } from '@/features/search/components/SearchBar';
 import { SearchModal } from '@/features/search/components/SearchModal';
 import { ThemeSwitch } from '@/features/theme/components/ThemeSwitch';
@@ -77,12 +78,10 @@ const menus = [
   },
   {
     label: '粵拼',
-    items: [
-      { label: '粵拼Jyutdle', href: addresses.jyutdle.path },
-      { label: '粵拼Ladder', href: addresses.jyutpingLadder.path },
-      { label: '粵拼練習', href: addresses.jyutpingPractice.path },
-      { label: '粵拼轉換器', href: addresses.jyutpingConverter.path },
-    ],
+    items: jyutpingProducts.map(({ label, address }) => ({
+      label,
+      href: address.path,
+    })),
   },
 ];
 

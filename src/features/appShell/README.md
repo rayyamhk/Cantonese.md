@@ -6,7 +6,7 @@
 
 1. **Write the page** in its feature's `pages/`, with its `<Page>Seo.ts`, and re-export it from `src/pages/`. See [Folders and Tests](../../../docs/style-guide.md#folders-and-tests).
 2. **Add its address** to `addresses` and `staticPageAddresses` in `src/lib/addresses.ts`. This puts it in the sitemap and gives it its cache headers. A unit test fails until you do.
-3. **Link to it** from `menus` or `navItems` in `Header.tsx`. The wide and the phone header both use them.
+3. **Link to it** from `menus` or `navItems` in `Header.tsx`. The wide and the phone header both use them. A Jyutping page goes in `jyutpingProducts` in [`jyutping`](../jyutping/lib/jyutpingProducts.ts) instead, which the 粵拼 menu lists.
 4. **Add it** to `tests/browser/pages.test.ts`, which opens each page and looks for errors. No test notices if you forget.
 
 `pnpm test:site` then checks the built page, such as its title, its one `h1` and its links.
