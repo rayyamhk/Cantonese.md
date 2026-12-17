@@ -4,7 +4,7 @@ Date: 2026-12-10
 
 ## Status
 
-Accepted. Supersedes the part of [ADR 0001](./0001-content-types-own-their-pages.md) that keeps a shared data layer through the registry. Its decision that each content type owns its pages stands.
+Accepted. Supersedes the part of [ADR 0001](./0001-content-types-own-their-pages.md) that keeps a shared data layer through the registry. Its decision that each content type owns its pages stands. [ADR 0004](./0004-split-jyutping-by-product.md) supersedes this ADR's list of features where it names `jyutping` and `games`.
 
 ## Context
 

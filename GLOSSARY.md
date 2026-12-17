@@ -192,6 +192,10 @@ _Avoid_: spelling puzzle, guessing puzzle
 The character and syllable Jyutdle gives each day, checked in a year at a time. Like the ladder schedule, a day begins at midnight in Hong Kong, and one past the end repeats the same date from an earlier year.
 _Avoid_: Word list, answer bank
 
+**Daily game**:
+A game that gives one puzzle a day, the same for everyone, with no rounds: the Jyutping ladder gives a ladder, and Jyutdle a character to spell.
+_Avoid_: Daily challenge, daily puzzle game
+
 **Assist keyboard**:
 An optional on-screen keyboard, 粵拼輔助鍵盤, that builds a Jyutping syllable in three steps — initial (聲母), final (韻母), then tone (聲調) — from the same parts as the Jyutping reference. It is game-agnostic and controlled by its host's text; Jyutdle is its first host, via the 輔助鍵盤 switch.
 _Avoid_: Beginner keyboard, phonetic keyboard, helper keyboard
