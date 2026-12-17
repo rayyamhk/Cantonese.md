@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
+import { ASSIST_KEYBOARD_NAME } from '@/testing/assistKeys';
 import { expect, test } from './fixtures';
 import { open, skipFirstVisits } from './helpers';
 
@@ -648,7 +649,7 @@ test.describe('jyutdle', () => {
       page.getByRole('button', { name: '輔助鍵盤' }),
     ).toHaveAttribute('aria-pressed', 'true');
     await expect(
-      page.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
+      page.getByRole('group', { name: ASSIST_KEYBOARD_NAME }),
     ).toBeVisible();
 
     expect(problems).toEqual([]);

@@ -1,13 +1,13 @@
 import type { UserEvent } from '@testing-library/user-event';
-import { assistKeysOf } from './assistKeys';
+import { ASSIST_KEYBOARD_NAME, assistKeysOf } from './assistKeys';
 import { screen, within } from './test-utils';
 
 // The assist keyboard, whatever step it is on
 export const getAssistKeyboard = () =>
-  screen.getByRole('group', { name: /^粵拼輔助鍵盤：/ });
+  screen.getByRole('group', { name: ASSIST_KEYBOARD_NAME });
 
 export const queryAssistKeyboard = () =>
-  screen.queryByRole('group', { name: /^粵拼輔助鍵盤：/ });
+  screen.queryByRole('group', { name: ASSIST_KEYBOARD_NAME });
 
 // Taps a key of the assist keyboard by its name
 export const tapAssistKey = (user: UserEvent, name: string | RegExp) =>

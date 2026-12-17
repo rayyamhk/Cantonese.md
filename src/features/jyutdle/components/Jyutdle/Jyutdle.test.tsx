@@ -4,6 +4,7 @@ import { addDays, getDay } from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
+import { getAssistKeyboard } from '@/testing/assistKeyboard';
 import { mockVoice } from '@/testing/mocks/voice';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
 import { Jyutdle } from './Jyutdle';
@@ -508,9 +509,7 @@ describe('Jyutdle', () => {
       'aria-pressed',
       'true',
     );
-    expect(
-      screen.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
-    ).toBeVisible();
+    expect(getAssistKeyboard()).toBeVisible();
   });
 
   it('should start with 輔助鍵盤 on once the reader turned it on in another game', async () => {
@@ -522,9 +521,7 @@ describe('Jyutdle', () => {
       'aria-pressed',
       'true',
     );
-    expect(
-      screen.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
-    ).toBeVisible();
+    expect(getAssistKeyboard()).toBeVisible();
   });
 
   it('should mark the share text with ・輔助 when any guess was submitted while 輔助鍵盤 was on, even after turning it off and reloading', async () => {

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { addresses } from '@/lib/addresses';
-import { assistKeysOf } from '@/testing/assistKeys';
+import { ASSIST_KEYBOARD_NAME, assistKeysOf } from '@/testing/assistKeys';
 import { expect, test } from './fixtures';
 import {
   countMovements,
@@ -352,7 +352,7 @@ test.describe('jyutping practice', () => {
     const height = await getBoardHeight(page);
 
     await page.getByRole('button', { name: '輔助鍵盤' }).click();
-    const keyboard = page.getByRole('group', { name: /^粵拼輔助鍵盤：/ });
+    const keyboard = page.getByRole('group', { name: ASSIST_KEYBOARD_NAME });
     await expect(keyboard).toBeVisible();
     await expect(getField(page)).toHaveAttribute('inputmode', 'none');
     const { x, width } = (await keyboard.boundingBox())!;
@@ -383,7 +383,7 @@ test.describe('jyutping practice', () => {
     await open(page, practicePath);
     await expect(getField(page)).toBeVisible();
     await page.getByRole('button', { name: '輔助鍵盤' }).click();
-    const keyboard = page.getByRole('group', { name: /^粵拼輔助鍵盤：/ });
+    const keyboard = page.getByRole('group', { name: ASSIST_KEYBOARD_NAME });
 
     // The keyboard's height, and where 提交 and ⌫ are within it
     const measure = async () => {
