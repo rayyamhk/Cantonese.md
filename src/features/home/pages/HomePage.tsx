@@ -22,8 +22,8 @@ export const HomePage = ({ suggestions }: HomePageProps) => {
     <Layout seo={homePageSeo()}>
       <HeroSection />
       <JyutpingProductsSection />
-      <IntroductionSection />
       <IdiomSuggestions initialEntries={suggestions} />
+      <IntroductionSection />
     </Layout>
   );
 };

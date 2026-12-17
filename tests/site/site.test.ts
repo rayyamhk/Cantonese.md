@@ -73,6 +73,17 @@ describe('the site', () => {
     expect(link?.closest('p')?.textContent).toMatch(/本站嘅讀音錄音/);
   });
 
+  it('should show the games of 粵拼 first on the home page, then idioms, then why', () => {
+    const home = pages.find(
+      ({ canonicalUrl }) => canonicalUrl === addresses.home.canonicalUrl,
+    )!;
+    const headings = [...home.document.querySelectorAll('main h2')].map(
+      ({ textContent }) => textContent,
+    );
+
+    expect(headings).toEqual(['玩下粵拼', '歇後語', '點解要搞 Cantonese.md？']);
+  });
+
   it('should lead from the home page to every product of 粵拼 on it', () => {
     const home = pages.find(
       ({ canonicalUrl }) => canonicalUrl === addresses.home.canonicalUrl,
