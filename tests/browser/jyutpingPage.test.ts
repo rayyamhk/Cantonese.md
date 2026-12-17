@@ -376,6 +376,43 @@ test.describe('jyutping practice', () => {
     expect(await getBoardHeight(page)).toBe(height);
   });
 
+  // On the phone and on a desktop, which have different gaps between keys
+  test('should keep 提交 and ⌫ of the assist keyboard in place on every step', async ({
+    page,
+  }) => {
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    await page.getByRole('button', { name: '輔助鍵盤' }).click();
+    const keyboard = page.getByRole('group', { name: /^粵拼輔助鍵盤：/ });
+
+    // The keyboard's height, and where 提交 and ⌫ are within it
+    const measure = async () => {
+      const box = (await keyboard.boundingBox())!;
+      const tops = await Promise.all(
+        ['提交', '刪除'].map(
+          async (name) =>
+            (await keyboard.getByRole('button', { name }).boundingBox())!.y -
+            box.y,
+        ),
+      );
+      return { height: box.height, tops };
+    };
+
+    const first = await measure();
+    // 聲母 has the most rows, then 韻母, then the one row of codas after yu,
+    // then the tones
+    for (const [name, step] of [
+      ['聲母 j', '韻母'],
+      ['韻母 yu', '韻母'],
+      ['無韻尾', '聲調'],
+      [/^第 4 聲/, '聲母'],
+    ] as const) {
+      await keyboard.getByRole('button', { name, exact: true }).click();
+      await expect(keyboard).toHaveAccessibleName(`粵拼輔助鍵盤：${step}`);
+      expect(await measure()).toEqual(first);
+    }
+  });
+
   test.describe('the warm-up', () => {
     test.skip(({ isMobile }) => isMobile, ownWidth);
 

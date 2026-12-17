@@ -3,7 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { type AssistChoice, getAssistState } from './assistKeyboard';
+import {
+  type AssistChoice,
+  getAssistState,
+  KEY_COLUMNS,
+  MOST_KEY_ROWS,
+} from './assistKeyboard';
 import { splitSyllable } from './syllableParts';
 import type { SyllableDictionary } from './syllables';
 
@@ -454,5 +459,37 @@ describe('getAssistState', () => {
       expect(piecesThatFit('maa1 gw', 10)).toContain('aa');
       expect(piecesThatFit('maa1 gw', 9)).not.toContain('aa');
     });
+  });
+});
+
+describe('MOST_KEY_ROWS', () => {
+  const rowsOf = (text: string, choice?: AssistChoice) => {
+    const { step } = getAssistState(text, choice);
+    const columns =
+      step.kind === 'initial'
+        ? KEY_COLUMNS.initial
+        : step.kind === 'tone'
+          ? step.keys.length
+          : KEY_COLUMNS.final;
+    return Math.ceil(step.keys.length / columns);
+  };
+
+  it('should be the rows of the initials, the step with the most', () => {
+    expect(rowsOf('')).toBe(5);
+    expect(MOST_KEY_ROWS).toBe(5);
+  });
+
+  it('should leave room for every step', () => {
+    const steps = [
+      rowsOf('g'), // 韻母
+      ...['aa', 'a', 'e', 'i', 'o', 'u', 'oe', 'eo', 'yu'].map((nucleus) =>
+        rowsOf(`g${nucleus}`),
+      ), // 韻尾
+      rowsOf('gaa', { kind: 'noCoda', atText: 'gaa' }), // 聲調
+    ];
+
+    for (const rows of steps) {
+      expect(rows).toBeLessThanOrEqual(MOST_KEY_ROWS);
+    }
   });
 });

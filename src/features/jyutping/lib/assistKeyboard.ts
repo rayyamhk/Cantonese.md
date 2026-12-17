@@ -120,6 +120,19 @@ const KEYBOARD_INITIALS = [
   ...INITIALS.filter((initial) => initial === ''),
 ];
 
+// How many keys a row has: the initials, and the nuclei or the codas
+export const KEY_COLUMNS = { initial: 4, final: 3 } as const;
+
+// The rows of the step with the most, the initials, so that the keyboard keeps
+// one height and its 提交 and ⌫ never move under a reader's thumb. The tones
+// take one row.
+export const MOST_KEY_ROWS = Math.max(
+  Math.ceil(KEYBOARD_INITIALS.length / KEY_COLUMNS.initial),
+  Math.ceil((NUCLEI.length + SYLLABIC_NASALS.length) / KEY_COLUMNS.final),
+  ...NUCLEI.map(({ codas }) => Math.ceil(codas.length / KEY_COLUMNS.final)),
+  1,
+);
+
 const buildInitialStep = (rules: KeyRules): AssistStep => ({
   kind: 'initial',
   phase: 'initial',

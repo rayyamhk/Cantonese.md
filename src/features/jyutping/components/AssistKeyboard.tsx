@@ -5,6 +5,8 @@ import {
   type AssistPhase,
   getAssistState,
   type IsPieceRuledOut,
+  KEY_COLUMNS,
+  MOST_KEY_ROWS,
 } from '@/features/jyutping/lib/assistKeyboard';
 import { cn } from '@/lib/utils';
 import {
@@ -56,8 +58,18 @@ const PHASE_LABELS: Record<AssistPhase, string> = {
   tone: '聲調',
 };
 
+// A grid of piece keys, as many to a row as the lib says
+const keyGridStyle = (columns: number) => ({
+  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+});
+
+// As tall as the step with the most rows, with fewer rows at its top
+const keyAreaStyle = {
+  minHeight: `calc(${MOST_KEY_ROWS} * var(--key-height) + ${MOST_KEY_ROWS - 1} * var(--key-gap))`,
+};
+
 const pieceKeyBaseClassName =
-  'focus-visible:ring-ring flex h-11 min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
+  'focus-visible:ring-ring flex h-(--key-height) min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
 
 // Game-agnostic 粵拼輔助鍵盤: builds a Jyutping syllable in three steps
 // (聲母 → 韻母 → 聲調). Fully controlled by `text`. Its only state is the
@@ -175,125 +187,140 @@ export const AssistKeyboard = ({
         })}
       </div>
 
-      {/* Step keys */}
-      {step.kind === 'initial' && (
-        <div className="grid w-full grid-cols-4 gap-1 sm:gap-1.5">
-          {step.keys.map((key) => {
-            const isNoInitial = key.piece === '';
-            const ariaLabel = isNoInitial
-              ? '無聲母'
-              : withRuledOutLabel(`聲母 ${key.piece}`, key.ruledOut);
-            return (
-              <button
-                key={key.piece || 'none'}
-                type="button"
-                aria-label={ariaLabel}
-                disabled={disabled || !key.fits}
-                onClick={(event) =>
-                  handlePointerSafeClick(event, () => {
-                    if (isNoInitial) {
-                      addChoice({ kind: 'noInitial', atText: text });
-                    } else {
-                      sendPiece(key.piece);
-                    }
-                  })
-                }
-                className={cn(
-                  pieceKeyBaseClassName,
-                  isNoInitial && 'text-xs font-medium',
-                  keyToneClassName(key.ruledOut),
-                )}
-              >
-                {key.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Step keys, in an area of one height, so that the action row below
+          never moves */}
+      <div
+        className="flex w-full flex-col [--key-gap:--spacing(1)] [--key-height:--spacing(11)] sm:[--key-gap:--spacing(1.5)]"
+        style={keyAreaStyle}
+      >
+        {step.kind === 'initial' && (
+          <div
+            className="grid w-full gap-(--key-gap)"
+            style={keyGridStyle(KEY_COLUMNS.initial)}
+          >
+            {step.keys.map((key) => {
+              const isNoInitial = key.piece === '';
+              const ariaLabel = isNoInitial
+                ? '無聲母'
+                : withRuledOutLabel(`聲母 ${key.piece}`, key.ruledOut);
+              return (
+                <button
+                  key={key.piece || 'none'}
+                  type="button"
+                  aria-label={ariaLabel}
+                  disabled={disabled || !key.fits}
+                  onClick={(event) =>
+                    handlePointerSafeClick(event, () => {
+                      if (isNoInitial) {
+                        addChoice({ kind: 'noInitial', atText: text });
+                      } else {
+                        sendPiece(key.piece);
+                      }
+                    })
+                  }
+                  className={cn(
+                    pieceKeyBaseClassName,
+                    isNoInitial && 'text-xs font-medium',
+                    keyToneClassName(key.ruledOut),
+                  )}
+                >
+                  {key.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-      {step.kind === 'nucleus' && (
-        <div className="grid w-full grid-cols-3 gap-1 sm:gap-1.5">
-          {step.keys.map((key) => {
-            const ariaLabel = withRuledOutLabel(
-              `韻母 ${key.piece}`,
-              key.ruledOut,
-            );
-            return (
-              <button
-                key={key.piece}
-                type="button"
-                aria-label={ariaLabel}
-                disabled={disabled || !key.fits}
-                onClick={(event) =>
-                  handlePointerSafeClick(event, () => {
-                    const isNasalAfterNoInitial =
-                      key.kind === 'nasal' &&
-                      activeChoice?.kind === 'noInitial';
-                    sendPiece(
-                      key.piece,
-                      isNasalAfterNoInitial
-                        ? { kind: 'nasalFinal', atText: text + key.piece }
-                        : undefined,
-                    );
-                  })
-                }
-                className={cn(
-                  pieceKeyBaseClassName,
-                  keyToneClassName(key.ruledOut),
-                )}
-              >
-                {key.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+        {step.kind === 'nucleus' && (
+          <div
+            className="grid w-full gap-(--key-gap)"
+            style={keyGridStyle(KEY_COLUMNS.final)}
+          >
+            {step.keys.map((key) => {
+              const ariaLabel = withRuledOutLabel(
+                `韻母 ${key.piece}`,
+                key.ruledOut,
+              );
+              return (
+                <button
+                  key={key.piece}
+                  type="button"
+                  aria-label={ariaLabel}
+                  disabled={disabled || !key.fits}
+                  onClick={(event) =>
+                    handlePointerSafeClick(event, () => {
+                      const isNasalAfterNoInitial =
+                        key.kind === 'nasal' &&
+                        activeChoice?.kind === 'noInitial';
+                      sendPiece(
+                        key.piece,
+                        isNasalAfterNoInitial
+                          ? { kind: 'nasalFinal', atText: text + key.piece }
+                          : undefined,
+                      );
+                    })
+                  }
+                  className={cn(
+                    pieceKeyBaseClassName,
+                    keyToneClassName(key.ruledOut),
+                  )}
+                >
+                  {key.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-      {step.kind === 'coda' && (
-        <div className="grid w-full grid-cols-3 gap-1 sm:gap-1.5">
-          {step.keys.map((key) => {
-            const isNoCoda = key.piece === '';
-            const ariaLabel = isNoCoda
-              ? '無韻尾'
-              : withRuledOutLabel(
-                  `韻尾 ${key.piece}（${key.label}）`,
-                  key.ruledOut,
-                );
-            return (
-              <button
-                key={key.label}
-                type="button"
-                aria-label={ariaLabel}
-                disabled={disabled || !key.fits}
-                onClick={(event) =>
-                  handlePointerSafeClick(event, () => {
-                    if (isNoCoda) {
-                      addChoice({ kind: 'noCoda', atText: text });
-                    } else {
-                      sendPiece(key.piece);
-                    }
-                  })
-                }
-                className={cn(
-                  pieceKeyBaseClassName,
-                  isNoCoda && 'text-xs font-medium',
-                  keyToneClassName(key.ruledOut),
-                )}
-              >
-                {key.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+        {step.kind === 'coda' && (
+          <div
+            className="grid w-full gap-(--key-gap)"
+            style={keyGridStyle(KEY_COLUMNS.final)}
+          >
+            {step.keys.map((key) => {
+              const isNoCoda = key.piece === '';
+              const ariaLabel = isNoCoda
+                ? '無韻尾'
+                : withRuledOutLabel(
+                    `韻尾 ${key.piece}（${key.label}）`,
+                    key.ruledOut,
+                  );
+              return (
+                <button
+                  key={key.label}
+                  type="button"
+                  aria-label={ariaLabel}
+                  disabled={disabled || !key.fits}
+                  onClick={(event) =>
+                    handlePointerSafeClick(event, () => {
+                      if (isNoCoda) {
+                        addChoice({ kind: 'noCoda', atText: text });
+                      } else {
+                        sendPiece(key.piece);
+                      }
+                    })
+                  }
+                  className={cn(
+                    pieceKeyBaseClassName,
+                    isNoCoda && 'text-xs font-medium',
+                    keyToneClassName(key.ruledOut),
+                  )}
+                >
+                  {key.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-      {step.kind === 'tone' && (
-        <JyutpingToneRow
-          toneMark={toneMark}
-          disabled={disabled || !step.keys.every(({ fits }) => fits)}
-          onTone={(tone) => sendPiece(tone)}
-        />
-      )}
+        {step.kind === 'tone' && (
+          <JyutpingToneRow
+            toneMark={toneMark}
+            disabled={disabled || !step.keys.every(({ fits }) => fits)}
+            onTone={(tone) => sendPiece(tone)}
+          />
+        )}
+      </div>
 
       {/* Action row: 提交 and ⌫ appear on every step */}
       <div className="flex w-full gap-1 sm:gap-1.5">
