@@ -3,7 +3,11 @@
 // spelt in English, so each question is about how 粵拼 differs.
 
 import { sample } from '@/lib/sample';
-import { explainSyllable } from './commonMistakes';
+import {
+  explainSyllable,
+  tellSoundsApart,
+  writeBothLetters,
+} from './commonMistakes';
 import { startRoundOf, type Phrase, type Round } from './jyutpingGame';
 import { TONES } from './syllableParts';
 
@@ -131,12 +135,15 @@ export const lessons = {
       '「香」嗰個音寫 oe：oeng、oek。',
       '張 Cheung zoeng1, 梁 Leung loeng4, 楊 Yeung joeng4, 卓 Cheuk coek3, 蔣 Tseung zoeng2',
     ),
+    // In the words of the rules, though not a lesson of rules, as some of its
+    // surnames also need ch or ts changed
     spelling(
-      '「水」同「春」嗰個音寫 eo：eoi、eon。',
+      `${tellSoundsApart('eoi', 'ui')}${tellSoundsApart('eon', 'un')}`,
       '徐 Tsui ceoi4, 許 Hui heoi2, 秦 Chun ceon4, 呂 Lui leoi5, 雷 Lui leoi4, 崔 Chui ceoi1',
     ),
+    // Likewise, as 朱 Chu also needs its ch changed
     spelling(
-      '「書」嗰個音寫 yu，兩個字母都要寫。',
+      `${writeBothLetters.yu}${writeBothLetters.jyu}`,
       '朱 Chu zyu1, 余 Yu jyu4, 袁 Yuen jyun4, 孫 Suen syun1',
     ),
     spelling(

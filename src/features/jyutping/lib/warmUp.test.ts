@@ -137,6 +137,35 @@ describe.each(
   );
 });
 
+// A lesson in the words of the rules whose surnames need other changes too,
+// such as 徐 Tsui ceoi4, so its rules are not all that its surnames are told
+describe.each(
+  ['許', '孫'].map((character) => {
+    const lesson = lessonOf(character, hard)!;
+    return [lesson.tip, lesson] as const;
+  }),
+)('the lesson %s', (_, { tip, surnames }) => {
+  const toldOf = ({ spelling, syllable }: Lesson['surnames'][number]) =>
+    explainSyllable(`${spelling.toLowerCase()}${syllable.at(-1)}`, syllable)
+      .letters.map(({ explanation }) => explanation)
+      .filter((explanation) => tip.includes(explanation));
+
+  it.each(surnames.map((surname) => [surname.character, surname] as const))(
+    'should say what the rules say of 「%s」',
+    (_, surname) => {
+      expect(toldOf(surname)).not.toEqual([]);
+    },
+  );
+
+  it('should say nothing that the rules tell none of its surnames', () => {
+    const told = [...new Set(surnames.flatMap(toldOf))].sort(
+      (a, b) => tip.indexOf(a) - tip.indexOf(b),
+    );
+
+    expect(told.join('')).toBe(tip);
+  });
+});
+
 describe('teachingOf', () => {
   it('should give the usual spelling, the lesson and other surnames of it', () => {
     expect(teachingOf({ text: '陳', jyutping: 'can4' })).toEqual({
