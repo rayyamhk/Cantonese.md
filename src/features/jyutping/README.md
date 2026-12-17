@@ -1,6 +1,6 @@
 # How the daily 粵拼 games work
 
-This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[Jyutdle](#jyutdle)** (`/jyutping/jyutdle`). They share Hong Kong daily scheduling (`lib/dailySchedule.ts`), the **syllable dictionary** (`public/api/syllables.json`), `NextDay`, `ShareButton`, and yearly schedule tooling (`src/scripts/dailyScheduleScript.ts`). The daily game module (`components/DailyGame.tsx`, with what it keeps in `lib/dailyGame.ts`) runs a game's day, from loading to sharing and the next day, from the game's definition and board; 粵拼Ladder's is `components/JyutpingLadder/ladderGame.ts`, and Jyutdle's `components/Jyutdle/jyutdleGame.ts`.
+This folder holds both daily games: **粵拼Ladder** (`/jyutping/ladder`) and **[Jyutdle](#jyutdle)** (`/jyutping/jyutdle`). They share the **syllable dictionary** (`public/api/syllables.json`) and the [daily game module of `games`](../games/README.md#daily-games), which runs a game's day, from loading to sharing and the next day, from the game's definition and board, and reads its schedule, with yearly schedule tooling in `src/scripts/dailyScheduleScript.ts`; 粵拼Ladder's definition is `components/JyutpingLadder/ladderGame.ts`, and Jyutdle's `components/Jyutdle/jyutdleGame.ts`.
 
 ## 粵拼Ladder
 
@@ -55,7 +55,7 @@ Each line of the schedule is a day with its start and target:
 
 The **par** is not there, as the page works it out. Anyone can open the file and see the ladders to come. That is accepted.
 
-A day begins at 00:00 in Hong Kong, wherever the reader is. Past the last day in the file, a day takes the ladder of the same date in an earlier year. So the game never stops for want of a new year. It only repeats itself.
+[How the daily schedule works](../games/README.md#the-daily-schedule) says when a day begins and what happens past the last day in the file.
 
 #### Refreshing the schedule
 
@@ -117,7 +117,6 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 - **Going back costs nothing and loses nothing.** Only the steps that reach the target count, and the paths left can be taken up again until the ladder ends.
 - **A hint names a part, not a character.** So it gives no step away, and can help from a rare syllable without showing a rare character.
 - **The clock runs on with the tab in the background**, as it goes by the wall clock.
-- **The page never swaps a ladder by itself.** A reader still climbing at midnight keeps theirs, and gets 展開新一日 once it ends.
 - **The shared text hides the characters the reader typed.** Everyone has the same ladder that day, so it shows a square for each step instead, coloured by the part that changed.
 - **Every link previews with the same picture.** The site is static files, so a link cannot show a result of its own. The picture shows an example ladder, so it never goes out of date.
 - **Only the last finished ladder is kept**, in the reader's browser, besides whether they have seen 玩法. So a reload before the end starts over, and there is no count of ladders done, best score or streak.

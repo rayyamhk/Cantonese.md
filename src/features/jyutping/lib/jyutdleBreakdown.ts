@@ -1,8 +1,8 @@
 // Spoiler-free share text and error-report link for Jyutdle.
 
+import { describeDate } from '@/features/games/lib/dailySchedule';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
-import { describeDate } from './dailySchedule';
 import {
   JYUTDLE_MAX_GUESSES,
   type JyutdleState,

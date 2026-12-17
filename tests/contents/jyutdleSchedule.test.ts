@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { countDays, getDay } from '@/features/jyutping/lib/dailySchedule';
+import { countDays, getDay } from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutping/lib/jyutdleSchedule';
 import {
   indexSyllables,

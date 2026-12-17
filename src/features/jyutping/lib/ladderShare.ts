@@ -2,9 +2,9 @@
 // ladder that day, so it shows how the climb went, not which characters it
 // went by: a square for each step, coloured by the part that changed.
 
+import { describeDate } from '@/features/games/lib/dailySchedule';
 import { addresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
-import { describeDate } from './dailySchedule';
 import type { LadderResult } from './jyutpingLadder';
 import { describeTime } from './ladderMessages';
 import type { FinishedClimb } from './ladderSchedule';

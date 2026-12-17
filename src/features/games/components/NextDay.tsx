@@ -1,12 +1,12 @@
 import { IconArrowRight } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
-import { useNow } from '@/features/jyutping/hooks/useNow';
+import { useNow } from '@/features/games/hooks/useNow';
 import {
   describeCountdown,
   getDay,
   getDayEnd,
-} from '@/features/jyutping/lib/dailySchedule';
+} from '@/features/games/lib/dailySchedule';
 
 type NextDayProps = {
   day: string; // The day of the puzzle that is over

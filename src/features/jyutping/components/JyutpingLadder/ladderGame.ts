@@ -2,9 +2,9 @@
 // so that a later visit on its day shows it as it ended, and a reload before
 // the end starts over.
 
-import type { DailyGameDefinition } from '@/features/jyutping/components/DailyGame';
+import type { DailyGameDefinition } from '@/features/games/components/DailyGame';
+import type { KeptGame } from '@/features/games/lib/dailyGame';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import type { KeptGame } from '@/features/jyutping/lib/dailyGame';
 import {
   createLadder,
   getResult,

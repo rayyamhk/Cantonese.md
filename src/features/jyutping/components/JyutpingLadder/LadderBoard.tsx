@@ -3,13 +3,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
+import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
 import { useLadderClimb } from '@/features/jyutping/hooks/useLadderClimb';
 import {
   describeChange,
   describeHint,
 } from '@/features/jyutping/lib/ladderMessages';
 import type { DailyClimb } from '@/features/jyutping/lib/ladderSchedule';
-import type { DailyGameBoardProps } from '../DailyGame';
 import { CharacterField } from './CharacterField';
 import { GiveUpButton } from './GiveUpButton';
 import { LadderBranches } from './LadderBranches';

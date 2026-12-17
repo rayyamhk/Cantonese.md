@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Toggle } from '@/components/ui/Toggle';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
+import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { useJyutdlePlay } from '@/features/jyutping/hooks/useJyutdlePlay';
 import {
@@ -19,7 +20,6 @@ import {
 } from '@/features/jyutping/lib/jyutdleCues';
 import type { DailyJyutdle } from '@/features/jyutping/lib/jyutdleSchedule';
 import { cn } from '@/lib/utils';
-import type { DailyGameBoardProps } from '../DailyGame';
 import { getJyutdleToneMark } from './jyutdleColours';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';

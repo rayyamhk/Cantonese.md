@@ -12,8 +12,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
+import { getKeys } from '@/features/games/lib/dailyGame';
 import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
-import { getKeys } from '@/features/jyutping/lib/dailyGame';
 import type { Rung } from '@/features/jyutping/lib/ladderMap';
 import { partNames } from '@/features/jyutping/lib/ladderMessages';
 import type { Part } from '@/features/jyutping/lib/syllableParts';

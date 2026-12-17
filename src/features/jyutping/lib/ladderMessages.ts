@@ -2,8 +2,8 @@
 // why one is refused, and how a ladder ended. The rules in jyutpingLadder.ts
 // give only the data.
 
+import { describeDate } from '@/features/games/lib/dailySchedule';
 import { githubAddresses } from '@/lib/addresses';
-import { describeDate } from './dailySchedule';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
 import type { Change, Part } from './syllableParts';

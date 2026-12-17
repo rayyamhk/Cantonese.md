@@ -17,8 +17,8 @@ import {
   restoreGame,
   saveGame,
   watchOtherTabs,
-} from '@/features/jyutping/lib/dailyGame';
-import { getDay, getFirstDay } from '@/features/jyutping/lib/dailySchedule';
+} from '@/features/games/lib/dailyGame';
+import { getDay, getFirstDay } from '@/features/games/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';

@@ -39,7 +39,7 @@ The code is organized by feature. Read a feature's README before you change it:
 | [`appShell`](../src/features/appShell/README.md) | What frames every page: header, footer, SEO tags. How to add a page                           |
 | [`idioms`](../src/features/idioms/README.md)     | Reading and checking entries, the list and entry pages, 估一估                                |
 | [`jyutping`](../src/features/jyutping/README.md) | Jyutdle, 粵拼Ladder, 粵拼練習, 粵拼轉換器 and 粵拼對照表. Its README is about the daily games |
-| [`games`](../src/features/games/README.md)       | What every game shares: rounds, best scores, mistake banks                                    |
+| [`games`](../src/features/games/README.md)       | What every game shares: rounds, best scores, mistake banks, the daily game                    |
 | [`search`](../src/features/search/README.md)     | The search dialog, and which entries match                                                    |
 | [`theme`](../src/features/theme/README.md)       | Light and dark                                                                                |
 | [`home`](../src/features/home/README.md)         | The home page                                                                                 |
@@ -88,8 +88,8 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 粵拼練習                                               | `features/jyutping/lib/jyutpingGame.ts`                 |
 | The rules of 粵拼Ladder                                             | `features/jyutping/lib/jyutpingLadder.ts`               |
 | The rules of Jyutdle                                                | `features/jyutping/lib/jyutdle.ts`                      |
-| Hong Kong calendar days, countdowns and daily schedule lookup       | `features/jyutping/lib/dailySchedule.ts`                |
-| What a daily game keeps in the browser, and under which keys        | `features/jyutping/lib/dailyGame.ts`                    |
+| Hong Kong calendar days, countdowns and daily schedule lookup       | `features/games/lib/dailySchedule.ts`                   |
+| What a daily game keeps in the browser, and under which keys        | `features/games/lib/dailyGame.ts`                       |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutping/lib/jyutpingConversion.ts`           |
 | The parts of a Jyutping syllable                                    | `features/jyutping/lib/syllableParts.ts`                |

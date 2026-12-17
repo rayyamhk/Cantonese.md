@@ -2,7 +2,7 @@
 // public/api/jyutdle-schedule.json, where `pnpm update:jyutdles` writes a year
 // from today, so every reader gets the same target on the same day.
 
-import { getScheduledEntry } from './dailySchedule';
+import { getScheduledEntry } from '@/features/games/lib/dailySchedule';
 import type { JyutdleState, JyutdleTarget } from './jyutdle';
 import { isChartSyllable } from './jyutpingChart';
 import type { ShownCharacters } from './syllables';

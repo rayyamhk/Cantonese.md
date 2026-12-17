@@ -3,7 +3,7 @@
 // from today, so every reader gets the same ladder on the same day. A day is
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
-import { getScheduledEntry } from './dailySchedule';
+import { getScheduledEntry } from '@/features/games/lib/dailySchedule';
 import type { Ladder } from './jyutpingLadder';
 import type { Rung } from './ladderMap';
 

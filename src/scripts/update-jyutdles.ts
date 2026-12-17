@@ -5,12 +5,8 @@
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import {
-  countDays,
-  getDay,
-  isDay,
-} from '@/features/jyutping/lib/dailySchedule';
 import type { JyutdleTarget } from '@/features/jyutping/lib/jyutdle';
 import {
   formatTarget,

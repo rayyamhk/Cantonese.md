@@ -4,12 +4,8 @@
 // and writing schedule files.
 
 import fs from 'node:fs';
+import { addDays, countDays, isDay } from '@/features/games/lib/dailySchedule';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import {
-  addDays,
-  countDays,
-  isDay,
-} from '@/features/jyutping/lib/dailySchedule';
 import {
   indexSyllables,
   type ShownCharacters,

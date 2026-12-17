@@ -1,6 +1,6 @@
 import { IconClock } from '@tabler/icons-react';
 import { Typography } from '@/components/ui/Typography';
-import { useNow } from '@/features/jyutping/hooks/useNow';
+import { useNow } from '@/features/games/hooks/useNow';
 import { describeTime } from '@/features/jyutping/lib/ladderMessages';
 
 type LadderClockProps = {

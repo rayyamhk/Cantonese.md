@@ -2,7 +2,7 @@
 
 估一估 (the guessing game) and 粵拼練習 (the Jyutping practice) both play in **rounds**: up to 10 questions, then a score. This folder holds everything about a round that is not about idioms or Jyutping, so each game keeps only its own questions, rules and layout.
 
-粵拼Ladder and Jyutdle have no rounds. They use only the small pieces: the focus, the confetti and the announcements. See [How the daily 粵拼 games work](../jyutping/README.md).
+粵拼Ladder and Jyutdle have no rounds. They are **daily games**, and use the small pieces (the focus, the confetti and the announcements) and the [daily game module](#daily-games). See [How the daily 粵拼 games work](../jyutping/README.md).
 
 The words in bold are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file says how the pieces fit together. The comments in the code say how each one works.
 
@@ -87,3 +87,22 @@ localStorage.setItem('guess-mistakes', '{"FILE":2}');
 ```
 
 `FILE` is the name of a file in `src/contents/idioms/`, without `.md`. One right answer then empties the bank. To start over, delete the keys [above](#what-is-kept-in-the-browser). 粵拼練習 then offers a warm-up as on a first visit, once `jyutping-practice:warm-up-offered` is deleted too.
+
+## Daily games
+
+A daily game (粵拼Ladder, Jyutdle) is the same for everyone on a day, and plays once a day. `DailyGame` runs it, from the game's definition and board:
+
+- It loads the syllable dictionary and the game's schedule, then opens the day's game, or says there is none.
+- It keeps the game in the reader's browser as the game's rules say (`lib/dailyGame.ts`: every move, or only a game that is over), and takes up the saved one if it still fits the day.
+- Once the game is over it hands the board `ShareButton` and `NextDay`, with a countdown to the next day. In `pnpm dev` only, it also hands it `DevBar`, with a hint and a button to replay.
+
+A game gives `DailyGame` its rules, what it says of a game, and its `Board`. Its own folder holds those, such as `ladderGame.ts`.
+
+### The daily schedule
+
+A schedule is a file in `public/api/` that maps each day to the game of that day, written by a script (`src/scripts/dailyScheduleScript.ts`, run by `pnpm update:ladders` and `pnpm update:jyutdles`). `lib/dailySchedule.ts` reads it:
+
+- **A day begins at 00:00 in Hong Kong**, wherever the reader is, with no summer time.
+- **Past the last day in the file, a day takes the game of the same date in an earlier year.** So the game never stops for want of a new year. It only repeats itself.
+- **The page never swaps a game by itself.** A reader still playing at midnight keeps theirs, and gets 展開新一日 once it ends.
+- **In `pnpm dev` only, `?date=2028-02-29` opens that day's game.**

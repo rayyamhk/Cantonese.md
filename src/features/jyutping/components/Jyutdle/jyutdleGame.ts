@@ -1,9 +1,9 @@
 // Jyutdle as a daily game. Every guess is kept, so that a reload goes on where
 // the reader was, and a later visit on its day shows the game as it ended.
 
-import type { DailyGameDefinition } from '@/features/jyutping/components/DailyGame';
-import type { KeptGame } from '@/features/jyutping/lib/dailyGame';
-import { describeDate } from '@/features/jyutping/lib/dailySchedule';
+import type { DailyGameDefinition } from '@/features/games/components/DailyGame';
+import type { KeptGame } from '@/features/games/lib/dailyGame';
+import { describeDate } from '@/features/games/lib/dailySchedule';
 import {
   buildJyutdleDictionary,
   createJyutdle,

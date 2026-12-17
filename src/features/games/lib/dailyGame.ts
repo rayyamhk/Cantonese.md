@@ -5,8 +5,8 @@
 // cannot be read, such as what an older version of a game kept, counts as none
 // too: the day's game starts over, and nothing has to be carried over.
 
+import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { createKeptValue } from '@/lib/keptValue';
-import type { SyllableDictionary } from './syllables';
 
 // What a game keeps of itself, besides its day. It must survive JSON.
 export type KeptGame = Record<string, unknown>;

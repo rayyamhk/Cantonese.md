@@ -3,7 +3,7 @@ import {
   clearGame,
   restoreGame,
   saveGame,
-} from '@/features/jyutping/lib/dailyGame';
+} from '@/features/games/lib/dailyGame';
 import {
   buildJyutdleDictionary,
   createJyutdle,
