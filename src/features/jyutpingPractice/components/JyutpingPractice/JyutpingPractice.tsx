@@ -43,7 +43,9 @@ export const JyutpingPractice = () => {
   const startWarmUp = () => setWarmUpKey((key) => (key ?? 0) + 1);
   // Chosen over a warm-up on a first visit, so the round on takes the focus
   const [isChosen, setIsChosen] = useState(false);
-  // The same for the warm-up and every round
+  // The same for the warm-up and every round. Here, not in each board, which
+  // starts anew with each round: where storage is blocked, only this keeps the
+  // reader's choice from one round to the next.
   const assist = useAssistSwitch();
   // The round dropped for the warm-up does not come back
   const leaveFor = (kind: RoundKind) => {
