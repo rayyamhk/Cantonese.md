@@ -11,23 +11,28 @@ const ON = '1';
 
 // One for every host, so a reader who turns it on in one game finds it on in
 // the others. A new name would lose what every reader has kept under it.
-const kept = createKeptValue('jyutping:assist-keyboard');
+const keptSwitch = createKeptValue('jyutping:assist-keyboard');
 
-const isKeptOn = () => kept.read() === ON;
+const isKeptOn = () => keptSwitch.read() === ON;
 
 // The 輔助鍵盤 switch, kept in the reader's browser for every host and their
 // next visit. It is off until the browser has read it, as the page's HTML
 // cannot know it, and where storage is blocked it is kept for this page only.
 export const useAssistSwitch = (): AssistSwitch => {
-  const keptIsOn = useSyncExternalStore(kept.subscribe, isKeptOn, () => false);
-  // What the reader chose where the browser could not keep it
-  const [unkept, setUnkept] = useState<boolean | null>(null);
+  const keptIsOn = useSyncExternalStore(
+    keptSwitch.subscribe,
+    isKeptOn,
+    () => false,
+  );
+  // What the reader chose where the browser could not keep it, for this page
+  // only; null once the browser keeps it
+  const [pageOnlyIsOn, setPageOnlyIsOn] = useState<boolean | null>(null);
 
   const onChange = (isOn: boolean) => {
-    const isWritten = isOn ? kept.write(ON) : kept.remove();
+    const isWritten = isOn ? keptSwitch.write(ON) : keptSwitch.remove();
     // Read back, as a browser may write what it cannot read
-    setUnkept(isWritten && isKeptOn() === isOn ? null : isOn);
+    setPageOnlyIsOn(isWritten && isKeptOn() === isOn ? null : isOn);
   };
 
-  return { isOn: unkept ?? keptIsOn, onChange };
+  return { isOn: pageOnlyIsOn ?? keptIsOn, onChange };
 };
