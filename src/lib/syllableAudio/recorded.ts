@@ -1,6 +1,6 @@
 import recordedSyllables from '../recordedSyllables.json';
 
-// The tones recorded for each spelling, written by `pnpm update:recordings`
+// The tones recorded for each spelling, listed from the clips at cdn.cantonese.md
 const recordedTones: Readonly<Record<string, string>> = recordedSyllables;
 
 // Whether a syllable has a clip. Not every chart syllable has one, such as

@@ -67,7 +67,7 @@ Three files in `public/api/` are checked in. A person updates each with a script
 - **`ladder-schedule.json`** has the ladder of each day.
 - **`jyutdle-schedule.json`** has the daily target of Jyutdle (`pnpm update:jyutdles`).
 
-One more checked-in list sits beside the code that uses it: **`src/lib/recordedSyllables.json`**, the recorded syllables that 聽讀音 can say. `pnpm update:recordings` writes it from the clips in `public/assets/jyutping/`, which Git ignores, as they are hosted at cdn.cantonese.md.
+One more checked-in list sits beside the code that uses it: **`src/lib/recordedSyllables.json`**, the recorded syllables that 聽讀音 can say. It lists the clips hosted at cdn.cantonese.md, which do not change; a copy in `public/assets/jyutping/`, which Git ignores, serves them in development.
 
 ## Where Things Are Decided
 
