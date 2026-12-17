@@ -32,6 +32,62 @@ const tests = (folders) =>
 
 const shared = ['src/components', 'src/lib'];
 
+// The jyutping family imports one way, as ADR 0004 says: the products import
+// `games` and `jyutping`, `games` imports `jyutping`, and `jyutping` imports
+// nothing. A feature may import itself.
+const products = [
+  'jyutpingPractice',
+  'jyutpingConverter',
+  'jyutpingLadder',
+  'jyutdle',
+];
+const family = ['games', 'jyutping', ...products];
+
+// The features a family member may import. The shared ones import no feature
+// else at all; a product only keeps clear of the rest of the family.
+const familyRules = [
+  {
+    feature: 'jyutping',
+    allowed: [],
+    message:
+      'The shared Jyutping code imports no other feature, as ADR 0004 says.',
+  },
+  {
+    feature: 'games',
+    allowed: ['jyutping'],
+    message: 'What the games share imports only jyutping, as ADR 0004 says.',
+  },
+  ...products.map((feature) => ({
+    feature,
+    allowed: ['games', 'jyutping'],
+    forbidden: family,
+    message:
+      'A Jyutping product imports only games and jyutping, as ADR 0004 says.',
+  })),
+];
+
+const familyImports = familyRules.flatMap(
+  ({ feature, allowed, forbidden, message }) => {
+    const kept = [feature, ...allowed].join('|');
+    // The names of the features not allowed: any but the kept ones, or the
+    // family but the kept ones
+    const names = forbidden
+      ? `(?!(${kept})(/|$))(${forbidden.join('|')})(/|$)`
+      : `(?!(${kept})(/|$))`;
+    const pattern = { regex: `^(@/|(\\.\\./)+)features/${names}`, message };
+    return [
+      {
+        files: [`src/features/${feature}/**`],
+        rules: only(testing, scripts, pattern),
+      },
+      {
+        files: tests([`src/features/${feature}`]),
+        rules: only(scripts, pattern),
+      },
+    ];
+  },
+);
+
 export const folderImports = [
   { files: ['src/**/*.{ts,tsx}'], rules: only(testing, scripts) },
   { files: [...tests(['src']), 'src/testing/**'], rules: only(scripts) },
@@ -45,4 +101,6 @@ export const folderImports = [
     rules: only(features, testing, scripts),
   },
   { files: tests(shared), rules: only(features, scripts) },
+  // These come last: they repeat the patterns the same files already get
+  ...familyImports,
 ];

@@ -60,6 +60,70 @@ describe('the lint rules on importing across folders', () => {
     expect(await isRejected(filePath, from)).toBe(true);
   });
 
+  it.each([
+    ['src/features/jyutping/lib/probe.ts', '@/features/games/lib/dailyGame'],
+    ['src/features/jyutping/lib/probe.ts', '@/features/jyutdle/lib/probe'],
+    [
+      'src/features/jyutping/lib/probe.ts',
+      '../../../features/idioms/lib/idiomSchema',
+    ],
+    [
+      'src/features/jyutping/lib/probe.test.ts',
+      '@/features/jyutpingLadder/lib/probe',
+    ],
+    [
+      'src/features/games/lib/probe.ts',
+      '@/features/jyutpingPractice/lib/probe',
+    ],
+    [
+      'src/features/games/lib/probe.test.ts',
+      '@/features/idioms/lib/idiomSchema',
+    ],
+    [
+      'src/features/jyutpingPractice/lib/probe.ts',
+      '@/features/jyutdle/lib/probe',
+    ],
+    [
+      'src/features/jyutpingConverter/lib/probe.ts',
+      '@/features/jyutpingLadder/lib/probe',
+    ],
+    [
+      'src/features/jyutpingLadder/lib/probe.test.ts',
+      '@/features/jyutpingPractice/lib/probe',
+    ],
+    [
+      'src/features/jyutdle/lib/probe.ts',
+      '@/features/jyutpingConverter/lib/probe',
+    ],
+  ])(
+    'should reject the import in the jyutping family by %s: %s',
+    async (filePath, from) => {
+      expect(await isRejected(filePath, from)).toBe(true);
+    },
+  );
+
+  // A later rule replaces the patterns of an earlier one for the same files
+  it.each([
+    'src/features/jyutping/lib/probe.ts',
+    'src/features/games/lib/probe.ts',
+    'src/features/jyutdle/lib/probe.ts',
+  ])('should keep the other folder rules in %s', async (filePath) => {
+    expect(await isRejected(filePath, '@/testing/test-utils')).toBe(true);
+    expect(await isRejected(filePath, '@/scripts/serve')).toBe(true);
+  });
+
+  it.each([
+    'src/features/jyutping/lib/probe.test.ts',
+    'src/features/games/lib/probe.test.ts',
+    'src/features/jyutdle/lib/probe.test.ts',
+  ])(
+    'should keep the tests of %s free to use the test helpers',
+    async (filePath) => {
+      expect(await isRejected(filePath, '@/testing/test-utils')).toBe(false);
+      expect(await isRejected(filePath, '@/scripts/serve')).toBe(true);
+    },
+  );
+
   // It must not replace the server-only rule, which restricts imports too
   it.each(['src/components/Probe.tsx', 'src/features/idioms/lib/probe.ts'])(
     'should keep the server-only rule in %s',
@@ -78,7 +142,7 @@ describe('the lint rules on importing across folders', () => {
     ['src/components/Probe.tsx', '@/lib/utils'],
     ['src/components/Probe.tsx', '@/components/ui/Button'],
     ['src/lib/probe.ts', './utils'],
-    ['src/features/games/lib/probe.ts', '@/features/idioms/lib/idiomSchema'],
+    ['src/features/games/lib/probe.ts', '@/features/jyutping/lib/syllables'],
     ['src/features/idioms/lib/probe.ts', '@/features/games/lib/round'],
     ['src/features/search/lib/probe.ts', '@/features/idioms/lib/idiomSchema'],
     ['src/pages/probe.tsx', '@/features/home/pages/HomePage'],
@@ -89,6 +153,17 @@ describe('the lint rules on importing across folders', () => {
     ['src/scripts/probe.test.ts', '@/testing/test-utils'],
     ['src/scripts/probe.ts', '@/scripts/serve'],
     ['src/scripts/probe.ts', '@/features/idioms/lib/idiomTemplate'],
+    ['src/features/jyutping/lib/probe.ts', '@/features/jyutping/lib/syllables'],
+    ['src/features/games/lib/probe.ts', '@/features/jyutping/lib/syllables'],
+    ['src/features/games/lib/probe.ts', '@/features/games/lib/round'],
+    ['src/features/jyutdle/lib/probe.ts', '@/features/jyutping/lib/syllables'],
+    ['src/features/jyutdle/lib/probe.ts', '@/features/games/lib/round'],
+    ['src/features/jyutdle/lib/probe.ts', '@/features/jyutdle/lib/schedule'],
+    ['src/features/jyutdle/lib/probe.ts', '@/features/idioms/lib/idiomSchema'],
+    ['src/features/jyutpingLadder/lib/probe.ts', '@/features/games/lib/round'],
+    ['src/features/jyutpingPractice/lib/probe.test.ts', '@/testing/test-utils'],
+    ['src/features/idioms/lib/probe.ts', '@/features/jyutping/lib/syllables'],
+    ['src/features/idioms/lib/probe.ts', '@/features/jyutdle/lib/probe'],
   ])('should allow %s to import %s', async (filePath, from) => {
     expect(await isRejected(filePath, from)).toBe(false);
   });

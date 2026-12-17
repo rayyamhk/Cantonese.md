@@ -30,6 +30,7 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 ## Folders and Tests
 
 - Put code in the folder of its feature in `src/features/`, in `pages/`, `components/`, `hooks/` or `lib/` by its kind. Put components that several features use in `src/components/` (Shadcn primitives in `src/components/ui/`), and logic in `src/lib/`. Code there imports no feature, not even its types. _(lint)_
+- In the Jyutping family, imports go one way: the products (`jyutpingPractice`, `jyutpingConverter`, `jyutpingLadder`, `jyutdle`) import `games` and `jyutping`, `games` imports only `jyutping`, and `jyutping` imports no other feature ([ADR 0004](./adr/0004-split-jyutping-by-product.md)). _(lint)_
 - Only tests, and the helpers in `src/testing/`, import from `src/testing/`, so that no mock reaches the site. Only the scripts import a script, as they run in Node.js, outside the site: what both a script and the site need belongs to a feature or to `src/lib/`. _(lint)_
 - Name the files of a page after its component: `IdiomListPage.tsx`, `IdiomListPageSeo.ts`, `IdiomListPageStaticProps.ts`.
 - Name what only serves idioms after them (`IdiomList`, `useIdiomList`), and don't make it generic over content types.
