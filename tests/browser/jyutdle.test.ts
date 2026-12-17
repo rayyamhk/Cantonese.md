@@ -591,7 +591,7 @@ test.describe('jyutdle', () => {
     expect(problems).toEqual([]);
   });
 
-  test('should play a guess with 輔助鍵盤 on a 320px phone with no overflow and reset off after reload', async ({
+  test('should play a guess with 輔助鍵盤 on a 320px phone with no overflow and keep it on after a reload', async ({
     page,
     problems,
   }) => {
@@ -642,12 +642,14 @@ test.describe('jyutdle', () => {
     ).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
 
-    // Reloading resets the switch back to off
+    // The switch is kept: after a reload it is still on
     await page.reload();
     await expect(
       page.getByRole('button', { name: '輔助鍵盤' }),
-    ).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
+    ).toBeVisible();
 
     expect(problems).toEqual([]);
   });
