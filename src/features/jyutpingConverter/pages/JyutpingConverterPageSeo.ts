@@ -5,6 +5,6 @@ export const jyutpingConverterPageSeo = () =>
   pageSeo({
     address: addresses.jyutpingConverter,
     title: '粵拼轉換器',
-    description: '將中文字、詞語同句子即時轉做粵拼，方便複製。',
+    description: '即時將中文字、詞語同句子轉做粵拼，一撳就複製到。',
     imageUrl: converterBannerImageUrl,
   });

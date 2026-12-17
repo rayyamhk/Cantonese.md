@@ -70,7 +70,7 @@ export const JyutpingConverter = () => {
           <Textarea
             ref={textBoxRef}
             aria-label="要轉換嘅文字"
-            placeholder="打入或者貼上中文…"
+            placeholder="打或者貼啲中文落嚟…"
             value={text}
             onChange={(event) => setText(limit(event.target.value))}
             className="min-h-36 rounded-none border-0 bg-transparent p-0 text-lg shadow-none focus-visible:ring-0 md:text-xl dark:bg-transparent"
@@ -164,7 +164,7 @@ const EmptyResult = () => (
     <div className="bg-muted text-muted-foreground grid size-12 place-items-center rounded-full">
       <IconLanguage />
     </div>
-    <Typography variant="muted">打字之後，粵拼會喺度出現。</Typography>
+    <Typography variant="muted">打咗字，粵拼就會喺度出。</Typography>
   </div>
 );
 

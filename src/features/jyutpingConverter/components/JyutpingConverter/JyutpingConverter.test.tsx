@@ -50,7 +50,7 @@ describe('JyutpingConverter', () => {
 
     expect(getTextBox()).toHaveAttribute('placeholder');
     expect(await screen.findByText('0/500')).toBeInTheDocument();
-    expect(screen.getByText('打字之後，粵拼會喺度出現。')).toBeInTheDocument();
+    expect(screen.getByText('打咗字，粵拼就會喺度出。')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '複製' })).toBeNull();
     expect(document.querySelector('ruby')).toBeNull();
   });
@@ -79,7 +79,7 @@ describe('JyutpingConverter', () => {
 
     expect(getTextBox()).toHaveValue('');
     expect(getTextBox()).toHaveFocus();
-    expect(screen.getByText('打字之後，粵拼會喺度出現。')).toBeInTheDocument();
+    expect(screen.getByText('打咗字，粵拼就會喺度出。')).toBeInTheDocument();
   });
 
   it('should convert as it is typed', async () => {
