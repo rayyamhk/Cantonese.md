@@ -104,5 +104,5 @@ A schedule is a file in `public/api/` that maps each day to the game of that day
 
 - **A day begins at 00:00 in Hong Kong**, wherever the reader is, with no summer time.
 - **Past the last day in the file, a day takes the game of the same date in an earlier year.** So the game never stops for want of a new year. It only repeats itself.
-- **The page never swaps a game by itself.** A reader still playing at midnight keeps theirs, and gets 展開新一日 once it ends.
+- **The page never swaps a game by itself.** A reader still playing at midnight keeps theirs, and gets 即刻玩 once it ends.
 - **In `pnpm dev` only, `?date=2028-02-29` opens that day's game.**

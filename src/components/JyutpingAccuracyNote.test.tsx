@@ -8,7 +8,7 @@ describe('JyutpingAccuracyNote', () => {
 
     // The icon says it is a note, so the text needs no 註：
     expect(screen.getByRole('note')).toHaveTextContent(
-      /^粵拼由程式自動生成，未必完全準確，多音字尤其要留意。$/,
+      /^粵拼係程式自動整嘅，未必全啱，多音字要特別留意。$/,
     );
   });
 });

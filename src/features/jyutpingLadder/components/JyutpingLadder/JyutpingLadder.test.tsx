@@ -82,8 +82,8 @@ describe('JyutpingLadder', () => {
     expect(screen.getByText(/^第 346 題・2029年12月12日/)).toBeInTheDocument();
   });
 
-  const getCountdown = () => screen.queryByText(/^下一條題目會喺/);
-  const getNextDay = () => screen.queryByRole('button', { name: '展開新一日' });
+  const getCountdown = () => screen.queryByText(/^下一題仲有/);
+  const getNextDay = () => screen.queryByRole('button', { name: '即刻玩' });
 
   it.each([
     ['done', finish],
@@ -98,11 +98,11 @@ describe('JyutpingLadder', () => {
 
       await end();
 
-      expect(getCountdown()).toHaveTextContent('下一條題目會喺01:01:03後出現');
+      expect(getCountdown()).toHaveTextContent('下一題仲有 01:01:03');
       expect(getNextDay()).not.toBeInTheDocument();
 
       wait(1000);
-      expect(getCountdown()).toHaveTextContent('下一條題目會喺01:01:02後出現');
+      expect(getCountdown()).toHaveTextContent('下一題仲有 01:01:02');
 
       moveTo(midnight);
       expect(getCountdown()).not.toBeInTheDocument();
@@ -111,7 +111,7 @@ describe('JyutpingLadder', () => {
     },
   );
 
-  it("should start the new day's ladder with 展開新一日, saying so, with the focus in the box", async () => {
+  it("should start the new day's ladder with 即刻玩, saying so, with the focus in the box", async () => {
     render(<JyutpingLadder />);
     await screen.findByRole('textbox');
     await finish();

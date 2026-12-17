@@ -16,6 +16,6 @@ export const JyutpingAccuracyNote = ({ className }: { className?: string }) => (
     <span className="flex h-lh shrink-0 items-center">
       <IconInfoCircle aria-hidden className="size-4" />
     </span>
-    <span>粵拼由程式自動生成，未必完全準確，多音字尤其要留意。</span>
+    <span>粵拼係程式自動整嘅，未必全啱，多音字要特別留意。</span>
   </Typography>
 );

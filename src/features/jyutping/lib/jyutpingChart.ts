@@ -137,7 +137,7 @@ const CHART_FINALS = new Set(
 const CHART_TONES = new Set(TONES.map(({ tone }) => String(tone)));
 
 // Whether a syllable can be built from an initial, a final and a tone in
-// 粵拼對照表 (with the empty initial for 無聲母).
+// 粵拼對照表 (with the empty initial for 冇聲母).
 export const isChartSyllable = (syllable: string): boolean => {
   if (syllable.length < 2) {
     return false;

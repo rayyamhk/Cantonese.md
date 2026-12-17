@@ -83,7 +83,7 @@ const canTypeSyllable = (target: string): boolean => {
 
 describe('getAssistState', () => {
   describe('step transitions and keys', () => {
-    it('should start on initial with all 19 initials in table order and 無聲母 last', () => {
+    it('should start on initial with all 19 initials in table order and 冇聲母 last', () => {
       const state = getAssistState('');
 
       expect(state.step.kind).toBe('initial');
@@ -94,15 +94,15 @@ describe('getAssistState', () => {
         ...['d', 't', 'n', 'l'],
         ...['g', 'k', 'ng', 'h'],
         ...['gw', 'kw', 'w', 'z'],
-        ...['c', 's', 'j', '無聲母'],
+        ...['c', 's', 'j', '冇聲母'],
       ]);
       expect(state.step.keys.at(-1)).toMatchObject({
         piece: '',
-        label: '無聲母',
+        label: '冇聲母',
       });
     });
 
-    it('should move from 無聲母 to 韻母 with the 9 nuclei and 2 nasals', () => {
+    it('should move from 冇聲母 to 韻母 with the 9 nuclei and 2 nasals', () => {
       const state = getAssistState('', { kind: 'noInitial', atText: '' });
 
       expect(state.step.kind).toBe('nucleus');
@@ -121,7 +121,7 @@ describe('getAssistState', () => {
       ).toEqual(['m', 'ng']);
     });
 
-    it('should move from a nucleus to its codas in table order, with 無韻尾 only when standalone', () => {
+    it('should move from a nucleus to its codas in table order, with 冇韻尾 only when standalone', () => {
       const aaState = getAssistState('saa');
       expect(aaState.step.kind).toBe('coda');
       expect(aaState.step.phase).toBe('final');
@@ -136,11 +136,11 @@ describe('getAssistState', () => {
           ['aap', 'p'],
           ['aat', 't'],
           ['aak', 'k'],
-          ['無韻尾', ''],
+          ['冇韻尾', ''],
         ]);
       }
 
-      // Nuclei that cannot stand alone omit 無韻尾
+      // Nuclei that cannot stand alone omit 冇韻尾
       for (const [text, nucleus, expectedLabels] of [
         ['sa', 'a', ['ai', 'au', 'am', 'an', 'ang', 'ap', 'at', 'ak']],
         ['seo', 'eo', ['eoi', 'eon', 'eot']],
@@ -153,13 +153,13 @@ describe('getAssistState', () => {
         }
       }
 
-      // Every other nucleus includes 無韻尾
+      // Every other nucleus includes 冇韻尾
       for (const nucleus of ['aa', 'e', 'i', 'o', 'u', 'oe', 'yu']) {
         const state = getAssistState(nucleus);
         expect(state.step.kind).toBe('coda');
         if (state.step.kind === 'coda') {
           expect(state.step.keys.at(-1)).toMatchObject({
-            label: '無韻尾',
+            label: '冇韻尾',
             piece: '',
           });
         }
@@ -173,7 +173,7 @@ describe('getAssistState', () => {
         'ei',
         'eng',
         'ek',
-        '無韻尾',
+        '冇韻尾',
       ]);
 
       const oeState = getAssistState('zoe');
@@ -181,11 +181,11 @@ describe('getAssistState', () => {
       expect(oeState.step.keys.map((k) => k.label)).toEqual([
         'oeng',
         'oek',
-        '無韻尾',
+        '冇韻尾',
       ]);
     });
 
-    it('should move from a coda or 無韻尾 to 聲調 with tones 1–6', () => {
+    it('should move from a coda or 冇韻尾 to 聲調 with tones 1–6', () => {
       const codaState = getAssistState('gwaang');
       expect(codaState.step.kind).toBe('tone');
       expect(codaState.step.phase).toBe('tone');
@@ -203,7 +203,7 @@ describe('getAssistState', () => {
       expect(noCodaState.step.phase).toBe('tone');
     });
 
-    it('should ignore 無韻尾 for nuclei that cannot stand alone', () => {
+    it('should ignore 冇韻尾 for nuclei that cannot stand alone', () => {
       const state = getAssistState('sa', { kind: 'noCoda', atText: 'sa' });
       expect(state.step.kind).toBe('coda');
     });
@@ -338,7 +338,7 @@ describe('getAssistState', () => {
       expect(getAssistState('gwaang3').backspaceCount).toBe(1);
     });
 
-    it('should remove no letters when stepping back over 無聲母 or 無韻尾', () => {
+    it('should remove no letters when stepping back over 冇聲母 or 冇韻尾', () => {
       expect(
         getAssistState('', { kind: 'noInitial', atText: '' }),
       ).toMatchObject({
@@ -426,7 +426,7 @@ describe('getAssistState', () => {
     it('should offer no piece that takes the text past the length, leaving room for a tone', () => {
       // Two letters in, with room for one more letter and a tone
       expect(piecesThatFit('gw', 4)).toEqual(['a', 'e', 'i', 'o', 'u', 'm']);
-      // Room for a tone only, so no letters, but 無韻尾 still leads to it
+      // Room for a tone only, so no letters, but 冇韻尾 still leads to it
       expect(piecesThatFit('gwa', 4)).toEqual([]);
       expect(piecesThatFit('gwaa', 5)).toEqual(['']);
     });

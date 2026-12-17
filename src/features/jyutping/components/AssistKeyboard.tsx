@@ -35,7 +35,7 @@ type AssistKeyboardProps = {
 type Choices = AssistChoice[];
 
 // The text the keyboard's last piece or ⌫ should make, and the choice that
-// comes with it: a nasal picked after 無聲母, kept only once the host takes it
+// comes with it: a nasal picked after 冇聲母, kept only once the host takes it
 type Expected = { text: string; choice?: AssistChoice };
 
 // Keeps the choices that still lie on the way to `text`
@@ -82,7 +82,7 @@ const actionKeyClassName = cn(keyClassName, 'h-11 flex-1 px-2 text-xs');
 
 // Game-agnostic 粵拼輔助鍵盤: builds a Jyutping syllable in three steps
 // (聲母 → 韻母 → 聲調). Fully controlled by `text`. Its only state is the
-// choices that typed nothing (無聲母, 無韻尾, and a lone m or ng picked as a
+// choices that typed nothing (冇聲母, 冇韻尾, and a lone m or ng picked as a
 // nasal), so that ⌫ can step back through them one at a time.
 //
 // The keyboard tells its own changes from the host's by the text it expects
@@ -165,7 +165,7 @@ export const AssistKeyboard = ({
     if (piece === '') {
       const isNoInitial = kind === 'initial';
       return {
-        name: isNoInitial ? '無聲母' : '無韻尾',
+        name: isNoInitial ? '冇聲母' : '冇韻尾',
         typesNothing: true,
         press: () =>
           addChoice({
@@ -180,7 +180,7 @@ export const AssistKeyboard = ({
         : kind === 'coda'
           ? `韻尾 ${piece}（${label}）`
           : `韻母 ${piece}`;
-    // A lone m or ng after 無聲母 is a whole final, not an initial
+    // A lone m or ng after 冇聲母 is a whole final, not an initial
     const isNasalAfterNoInitial =
       kind === 'nasal' && activeChoice?.kind === 'noInitial';
     return {

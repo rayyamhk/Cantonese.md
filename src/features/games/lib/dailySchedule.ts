@@ -86,5 +86,5 @@ export const describeCountdown = (time: number) => {
   ]
     .map((part) => String(part).padStart(2, '0'))
     .join(':');
-  return `下一條題目會喺${left}後出現`;
+  return `下一題仲有 ${left}`;
 };

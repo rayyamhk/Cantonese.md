@@ -404,7 +404,7 @@ test.describe('jyutping practice', () => {
     for (const [name, step] of [
       ['聲母 j', '韻母'],
       ['韻母 yu', '韻母'],
-      ['無韻尾', '聲調'],
+      ['冇韻尾', '聲調'],
       [/^第 4 聲/, '聲母'],
     ] as const) {
       await keyboard.getByRole('button', { name, exact: true }).click();

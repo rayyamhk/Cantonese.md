@@ -33,7 +33,7 @@ export const NextDay = ({ day, readyMessage, onNewDay }: NextDayProps) => {
       </div>
       {isOut && (
         <Button onClick={onNewDay}>
-          展開新一日
+          即刻玩
           <IconArrowRight />
         </Button>
       )}

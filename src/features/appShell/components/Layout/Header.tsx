@@ -100,7 +100,7 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
                 variant="ghost"
                 size="icon"
                 className="-ml-2"
-                aria-label="開啟選單"
+                aria-label="打開選單"
               >
                 <IconMenu2 />
               </Button>
@@ -168,7 +168,7 @@ const MobileHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
           size="icon"
           className="text-muted-foreground"
           onClick={onOpenSearch}
-          aria-label="開啟搜尋"
+          aria-label="打開搜尋"
         >
           <IconSearch />
         </Button>

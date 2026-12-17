@@ -20,7 +20,7 @@ test.describe('search', () => {
     page,
   }) => {
     await open(page, addresses.home.path);
-    await page.getByRole('button', { name: /^開啟搜尋/ }).click();
+    await page.getByRole('button', { name: /^打開搜尋/ }).click();
     await searchAndOpen(page);
   });
 });

@@ -109,7 +109,7 @@ describe('JyutpingConverter', () => {
 
     expect(
       await screen.findByText(
-        '粵拼由程式自動生成，未必完全準確，多音字尤其要留意。',
+        '粵拼係程式自動整嘅，未必全啱，多音字要特別留意。',
       ),
     ).toBeInTheDocument();
     // The credit to to-jyutping is on 關於我哋

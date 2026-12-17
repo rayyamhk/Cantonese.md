@@ -85,7 +85,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
             <CommandInput
               ref={inputRef}
               autoFocus
-              placeholder="搜尋文字或粵拼..."
+              placeholder="搜尋中文或者粵拼..."
               value={query}
               onValueChange={setQuery}
             />
@@ -124,7 +124,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
               <CommandGroup
                 heading={
                   state.matches.length < state.total
-                    ? `搜尋結果（${state.total}，顯示首 ${state.matches.length} 個）`
+                    ? `搜尋結果（${state.total}，只顯示頭 ${state.matches.length} 個）`
                     : `搜尋結果（${state.total}）`
                 }
               >
@@ -153,7 +153,7 @@ export const SearchModal = ({ open, onOpenChange }: SearchModalProps) => {
 const SearchStatus = ({ state }: { state: SearchState }) => {
   switch (state.status) {
     case 'idle':
-      return <Message>輸入文字或者粵拼開始搜尋</Message>;
+      return <Message>打中文或者粵拼嚟搜尋</Message>;
 
     case 'loading':
       return <Message>搜尋中...</Message>;
@@ -171,13 +171,13 @@ const SearchStatus = ({ state }: { state: SearchState }) => {
 
     case 'ready': {
       const { matches, total } = state;
-      if (total === 0) return <Message>揾唔到任何嘢</Message>;
+      if (total === 0) return <Message>搵唔到嘢</Message>;
 
       return (
         <span className="sr-only">
           {matches.length < total
-            ? `揾到 ${total} 個結果，顯示首 ${matches.length} 個`
-            : `揾到 ${total} 個結果`}
+            ? `搵到 ${total} 個結果，只顯示頭 ${matches.length} 個`
+            : `搵到 ${total} 個結果`}
         </span>
       );
     }

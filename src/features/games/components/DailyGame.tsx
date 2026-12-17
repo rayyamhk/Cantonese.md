@@ -46,7 +46,7 @@ export type DailyGameDefinition<
   Schedule,
 > = DailyGameRules<Game, Prepared, Schedule> & {
   describe: (game: Game) => string; // Above the board, such as its date
-  announceNewDay: (game: Game) => string; // As 展開新一日 opens it
+  announceNewDay: (game: Game) => string; // As 即刻玩 opens it
   announceReplay?: (game: Game) => string; // As 重玩 opens it again
   shareText: (game: Game, prepared: Prepared) => string; // Once it is over
   nextDayMessage: string; // Once the next day's game is out
@@ -127,7 +127,7 @@ const DailyGameDay = <Game extends { day: string }, Prepared, Schedule>({
   // How often the day's game was opened again, by a replay or from another
   // tab, so that each time takes a new board
   const [run, setRun] = useState(0);
-  // Not as the page opens: only 展開新一日 or 重玩 moves the focus onto the board
+  // Not as the page opens: only 即刻玩 or 重玩 moves the focus onto the board
   const [isFocused, setIsFocused] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 

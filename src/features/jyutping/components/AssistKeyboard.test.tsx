@@ -116,12 +116,12 @@ describe('AssistKeyboard', () => {
     expect(onSubmit).toHaveBeenCalledWith('gwaang3');
   });
 
-  it('should build m4 with taps only using 無聲母 and nasal m', async () => {
+  it('should build m4 with taps only using 冇聲母 and nasal m', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
 
     const input = screen.getByLabelText('粵拼輸入');
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     expect(input).toHaveValue('');
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
@@ -142,16 +142,16 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
-  it('should support 無聲母 and 無韻尾 together for standalone vowels like aa1', async () => {
+  it('should support 冇聲母 and 冇韻尾 together for standalone vowels like aa1', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
 
     const input = screen.getByLabelText('粵拼輸入');
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 aa' }));
     expect(input).toHaveValue('aa');
 
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     expect(input).toHaveValue('aa');
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
@@ -163,7 +163,7 @@ describe('AssistKeyboard', () => {
     expect(input).toHaveValue('aa1');
   });
 
-  it('should remove a piece at a time with ⌫ and step back over 無聲母 and 無韻尾', async () => {
+  it('should remove a piece at a time with ⌫ and step back over 冇聲母 and 冇韻尾', async () => {
     const user = userEvent.setup();
     render(<PlainHost initialText="gwaang3" />);
 
@@ -180,14 +180,14 @@ describe('AssistKeyboard', () => {
       screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
     ).toBeInTheDocument();
 
-    // Tap 無韻尾, then ⌫ should undo only 無韻尾 without deleting aa
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    // Tap 冇韻尾, then ⌫ should undo only 冇韻尾 without deleting aa
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '刪除' }));
     expect(input).toHaveValue('gwaa');
-    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '刪除' }));
     expect(input).toHaveValue('gw');
@@ -199,8 +199,8 @@ describe('AssistKeyboard', () => {
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
     ).toBeInTheDocument();
 
-    // Tap 無聲母, then ⌫ should undo only 無聲母 without changing text
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    // Tap 冇聲母, then ⌫ should undo only 冇聲母 without changing text
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：韻母' }),
     ).toBeInTheDocument();
@@ -211,7 +211,7 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
-  it('should tell the host when ⌫ has nothing to remove, and not when it steps back over 無聲母 or 無韻尾', async () => {
+  it('should tell the host when ⌫ has nothing to remove, and not when it steps back over 冇聲母 or 冇韻尾', async () => {
     const user = userEvent.setup();
     const onBackspace = vi.fn();
     render(<PlainHost onBackspace={onBackspace} />);
@@ -223,7 +223,7 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
 
     onBackspace.mockClear();
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '刪除' }));
     expect(onBackspace).not.toHaveBeenCalled();
     expect(
@@ -232,21 +232,21 @@ describe('AssistKeyboard', () => {
 
     await user.click(screen.getByRole('button', { name: '聲母 s' }));
     await user.click(screen.getByRole('button', { name: '韻母 i' }));
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     onBackspace.mockClear();
     await user.click(screen.getByRole('button', { name: '刪除' }));
     expect(onBackspace).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toBeInTheDocument();
   });
 
-  it('should go back one step with ⌫ after a tone on a syllable with 無韻尾', async () => {
+  it('should go back one step with ⌫ after a tone on a syllable with 冇韻尾', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
 
     const input = screen.getByLabelText('粵拼輸入');
     await user.click(screen.getByRole('button', { name: '聲母 s' }));
     await user.click(screen.getByRole('button', { name: '韻母 i' }));
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     await user.click(screen.getByRole('button', { name: /^第 1 聲/ }));
     expect(input).toHaveValue('si1');
 
@@ -258,15 +258,15 @@ describe('AssistKeyboard', () => {
 
     await user.click(screen.getByRole('button', { name: '刪除' }));
     expect(input).toHaveValue('si');
-    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toBeInTheDocument();
   });
 
-  it('should go back to 韻母 with ⌫ after a nasal picked after 無聲母', async () => {
+  it('should go back to 韻母 with ⌫ after a nasal picked after 冇聲母', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
 
     const input = screen.getByLabelText('粵拼輸入');
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 m' }));
     expect(
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲調' }),
@@ -286,7 +286,7 @@ describe('AssistKeyboard', () => {
       <PlainHost refusePiece={(piece) => piece === 'm' && refusals++ === 0} />,
     );
 
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 m' }));
     await user.click(screen.getByRole('button', { name: '刪除' }));
     await user.click(screen.getByRole('button', { name: '聲母 m' }));
@@ -302,7 +302,7 @@ describe('AssistKeyboard', () => {
     render(<PlainHost refusePiece={(piece) => piece === 'm'} />);
 
     const input = screen.getByLabelText('粵拼輸入');
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 m' }));
     expect(input).toHaveValue('');
 
@@ -314,14 +314,14 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
   });
 
-  it('should forget 無聲母 and 無韻尾 when the text changes from outside', async () => {
+  it('should forget 冇聲母 and 冇韻尾 when the text changes from outside', async () => {
     const user = userEvent.setup();
     render(<PlainHost />);
 
     const input = screen.getByLabelText('粵拼輸入');
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 aa' }));
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     await user.click(screen.getByRole('button', { name: /^第 1 聲/ }));
     expect(input).toHaveValue('aa1');
 
@@ -332,7 +332,7 @@ describe('AssistKeyboard', () => {
     ).toBeInTheDocument();
 
     await user.type(input, 'aa');
-    expect(screen.getByRole('button', { name: '無韻尾' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toBeInTheDocument();
   });
 
   it('should leave the step unchanged when the host refuses a piece', async () => {
@@ -348,8 +348,8 @@ describe('AssistKeyboard', () => {
       screen.getByRole('group', { name: '粵拼輔助鍵盤：聲母' }),
     ).toBeInTheDocument();
 
-    // After 無聲母, a refused nasal keeps the keyboard on 韻母
-    await user.click(screen.getByRole('button', { name: '無聲母' }));
+    // After 冇聲母, a refused nasal keeps the keyboard on 韻母
+    await user.click(screen.getByRole('button', { name: '冇聲母' }));
     await user.click(screen.getByRole('button', { name: '韻母 m' }));
     expect(input).toHaveValue('');
     expect(
@@ -415,7 +415,7 @@ describe('AssistKeyboard', () => {
 
     await user.click(aaKey);
 
-    // Coda step: ng (aang) is ruled out, i (aai) and 無韻尾 are plain
+    // Coda step: ng (aang) is ruled out, i (aai) and 冇韻尾 are plain
     const aangKey = screen.getByRole('button', {
       name: '韻尾 ng（aang）（唔喺入面）',
     });
@@ -423,7 +423,7 @@ describe('AssistKeyboard', () => {
     expect(screen.getByRole('button', { name: '韻尾 i（aai）' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
-    expect(screen.getByRole('button', { name: '無韻尾' })).toHaveClass(
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toHaveClass(
       DEFAULT_KEY_CLASS_NAME,
     );
 
@@ -472,11 +472,11 @@ describe('AssistKeyboard', () => {
     await user.click(aaKey);
     expect(input).toHaveValue('gw');
 
-    // No letter fits after gwo, but 無韻尾 leads on to the tone
+    // No letter fits after gwo, but 冇韻尾 leads on to the tone
     await user.click(screen.getByRole('button', { name: '韻母 o' }));
-    expect(screen.getByRole('button', { name: '無韻尾' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '冇韻尾' })).toBeEnabled();
     expect(screen.getByRole('button', { name: '韻尾 i（oi）' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     await user.click(screen.getByRole('button', { name: /^第 3 聲/ }));
     expect(input).toHaveValue('gwo3');
 
@@ -568,7 +568,7 @@ describe('AssistKeyboard', () => {
     assertActionsAndStep('韻母');
     await user.click(screen.getByRole('button', { name: '韻母 aa' }));
     assertActionsAndStep('韻母');
-    await user.click(screen.getByRole('button', { name: '無韻尾' }));
+    await user.click(screen.getByRole('button', { name: '冇韻尾' }));
     assertActionsAndStep('聲調');
   });
 });

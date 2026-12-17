@@ -20,9 +20,9 @@ describe('NextDay', () => {
       />,
     );
 
-    expect(screen.getByText('下一條題目會喺01:00:00後出現')).toBeVisible();
+    expect(screen.getByText('下一題仲有 01:00:00')).toBeVisible();
     expect(
-      screen.queryByRole('button', { name: '展開新一日' }),
+      screen.queryByRole('button', { name: '即刻玩' }),
     ).not.toBeInTheDocument();
   });
 
@@ -40,7 +40,7 @@ describe('NextDay', () => {
     );
 
     expect(screen.getByText('今日嘅Jyutdle出咗喇！')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: '展開新一日' }));
+    await userEvent.click(screen.getByRole('button', { name: '即刻玩' }));
     expect(onNewDay).toHaveBeenCalledTimes(1);
   });
 });

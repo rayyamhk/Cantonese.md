@@ -73,7 +73,7 @@ test.describe('jyutping readings', () => {
 
   const openOtherEntry = async (page: Page) => {
     const other = idioms[1]!;
-    await page.getByRole('button', { name: /^開啟搜尋/ }).click();
+    await page.getByRole('button', { name: /^打開搜尋/ }).click();
     await page
       .getByRole('combobox', { name: '搜尋 Cantonese.md' })
       .fill(other.termJyutping);

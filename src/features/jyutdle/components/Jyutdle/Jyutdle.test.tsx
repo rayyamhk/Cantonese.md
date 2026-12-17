@@ -206,7 +206,7 @@ describe('Jyutdle', () => {
     ).toBeVisible();
   });
 
-  it('should move focus to the new board after 展開新一日 and let physical typing work right away', async () => {
+  it('should move focus to the new board after 即刻玩 and let physical typing work right away', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
     const user = userEvent.setup();
@@ -219,7 +219,7 @@ describe('Jyutdle', () => {
     // Cross Hong Kong midnight
     vi.setSystemTime(new Date(`${tomorrow}T00:00:01+08:00`));
     const nextButton = await screen.findByRole('button', {
-      name: '展開新一日',
+      name: '即刻玩',
     });
     await user.click(nextButton);
 
@@ -228,13 +228,13 @@ describe('Jyutdle', () => {
     });
     expect(newBoard).toHaveFocus();
 
-    // Physical keyboard works immediately after 展開新一日
+    // Physical keyboard works immediately after 即刻玩
     await user.keyboard('zou2{Enter}');
     expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
     vi.useRealTimers();
   });
 
-  it('should move focus to the result heading when 展開新一日 opens an already-finished day', async () => {
+  it('should move focus to the result heading when 即刻玩 opens an already-finished day', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date(`${today}T23:59:59+08:00`));
     const user = userEvent.setup();
@@ -252,7 +252,7 @@ describe('Jyutdle', () => {
 
     vi.setSystemTime(new Date(`${tomorrow}T00:00:01+08:00`));
     const nextButton = await screen.findByRole('button', {
-      name: '展開新一日',
+      name: '即刻玩',
     });
     await user.click(nextButton);
 

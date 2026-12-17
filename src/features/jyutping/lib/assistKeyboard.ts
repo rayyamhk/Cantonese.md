@@ -26,7 +26,7 @@ type AssistRules = {
 // The three phases shown in the step bar above the keys
 export type AssistPhase = 'initial' | 'final' | 'tone';
 
-// A choice that typed nothing (無聲母, 無韻尾), or disambiguated a lone
+// A choice that typed nothing (冇聲母, 冇韻尾), or disambiguated a lone
 // syllabic nasal (m, ng) picked at 韻母. Only applies while text === atText.
 export type AssistChoice =
   | { kind: 'noInitial'; atText: string }
@@ -66,7 +66,7 @@ type ToneKey = {
 };
 
 // A key of 聲母 or 韻母, which types its piece, or makes a choice that types
-// nothing (無聲母, 無韻尾) when its piece is empty
+// nothing (冇聲母, 冇韻尾) when its piece is empty
 export type PieceKey = InitialKey | NucleusKey | CodaKey;
 
 // Each step has as many keys to a row as `columns`
@@ -111,7 +111,7 @@ const getKeyRules = (
 ): KeyRules => {
   const room = maxLength - text.length;
   return {
-    // A piece that types nothing, such as 無聲母, is never ruled out
+    // A piece that types nothing, such as 冇聲母, is never ruled out
     ruledOut: (piece) => piece !== '' && Boolean(isRuledOut?.(piece)),
     // A syllable ends with its tone, so what comes before it leaves room for one
     fitsPiece: (piece) => piece.length < room,
@@ -146,7 +146,7 @@ const buildInitialStep = (rules: KeyRules): AssistStep => ({
   keys: KEYBOARD_INITIALS.map((initial) => ({
     kind: 'initial',
     piece: initial,
-    label: initial || '無聲母',
+    label: initial || '冇聲母',
     ruledOut: rules.ruledOut(initial),
     fits: rules.fitsPiece(initial),
   })),
@@ -190,7 +190,7 @@ const buildCodaStep = (
     keys.push({
       kind: 'coda',
       piece: '',
-      label: '無韻尾',
+      label: '冇韻尾',
       ruledOut: false,
       fits: rules.fitsPiece(''),
     });

@@ -93,5 +93,5 @@ export const midnight = '2026-12-12T00:00:00+08:00';
 // From the end of the first day's ladder to the second day's
 export const startNextDay = async () => {
   moveTo(midnight);
-  await user.click(screen.getByRole('button', { name: '展開新一日' }));
+  await user.click(screen.getByRole('button', { name: '即刻玩' }));
 };

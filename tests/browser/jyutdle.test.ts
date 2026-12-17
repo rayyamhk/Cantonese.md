@@ -146,10 +146,10 @@ test.describe('jyutdle', () => {
     expect(shared).not.toContain('姜');
     expect(shared).not.toContain('goeng1');
 
-    // Roll past Hong Kong midnight → 展開新一日 loads 2026-12-15 (餐 caan1)
+    // Roll past Hong Kong midnight → 即刻玩 loads 2026-12-15 (餐 caan1)
     await page.clock.setFixedTime(new Date('2026-12-15T00:00:01+08:00'));
     await expect(page.getByText('今日嘅Jyutdle出咗喇！')).toBeVisible();
-    await page.getByRole('button', { name: '展開新一日' }).click();
+    await page.getByRole('button', { name: '即刻玩' }).click();
     await expect(
       page.getByText('第 349 題・2026年12月15日・4 個字母＋聲調'),
     ).toBeVisible();

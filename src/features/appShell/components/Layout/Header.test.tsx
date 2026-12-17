@@ -97,7 +97,7 @@ describe('Header links', () => {
 
   it('should put the tools of 粵拼 after 歇後語, in the menu of a phone', async () => {
     render(<Header />);
-    await user.click(screen.getByRole('button', { name: '開啟選單' }));
+    await user.click(screen.getByRole('button', { name: '打開選單' }));
     const menu = screen.getByRole('dialog');
 
     expect(getNames(within(menu).getAllByRole('link'))).toEqual([

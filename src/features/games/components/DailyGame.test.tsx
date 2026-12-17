@@ -112,8 +112,8 @@ const countUp = async (times: number) => {
 };
 
 const getAnnouncement = () => screen.getByRole('status');
-const getCountdown = () => screen.queryByText(/^下一條題目會喺/);
-const getNextDay = () => screen.queryByRole('button', { name: '展開新一日' });
+const getCountdown = () => screen.queryByText(/^下一題仲有/);
+const getNextDay = () => screen.queryByRole('button', { name: '即刻玩' });
 const moveTo = (time: string) =>
   act(() => vi.advanceTimersByTime(Date.parse(time) - Date.now()));
 const midnight = '2026-12-12T00:00:00+08:00';
@@ -266,14 +266,14 @@ describe('DailyGame', () => {
     expect(await navigator.clipboard.readText()).toBe('2026-12-11 數到 2');
   });
 
-  it("should count down to the next day's game once over, then open it with 展開新一日, saying so and focusing it", async () => {
+  it("should count down to the next day's game once over, then open it with 即刻玩, saying so and focusing it", async () => {
     vi.setSystemTime('2026-12-11T22:58:57+08:00');
     render(<DailyGame game={createGame('everyMove')} />);
     await screen.findByText('數到 0');
 
     await countUp(2);
 
-    expect(getCountdown()).toHaveTextContent('下一條題目會喺01:01:03後出現');
+    expect(getCountdown()).toHaveTextContent('下一題仲有 01:01:03');
     expect(getNextDay()).not.toBeInTheDocument();
 
     moveTo(midnight);

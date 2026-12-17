@@ -17,7 +17,7 @@ import {
 } from './jyutdleNudges';
 import { pickStarterWord } from './jyutdleStarter';
 
-// Where focus moves when a day starts from 展開新一日 or when a game ends
+// Where focus moves when a day starts from 即刻玩 or when a game ends
 export type JyutdleFocusTarget = 'board' | 'end';
 
 export type JyutdlePlay = {

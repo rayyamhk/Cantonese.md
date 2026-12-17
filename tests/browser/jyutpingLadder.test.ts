@@ -133,7 +133,7 @@ test.describe('jyutping ladder', () => {
       page.getByRole('link', { name: /讀音有錯？話我哋知/ }),
     ).toHaveAttribute('href', /template=jyutping_error.md/);
     expect(await getOverflows(page)).toEqual([]);
-    await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
+    await expect(page.getByText('下一題仲有 14:00:00')).toBeVisible();
 
     await expect(page.getByText('提示次數：0')).toBeVisible();
     await stubSharing(page);
@@ -152,7 +152,7 @@ test.describe('jyutping ladder', () => {
 
     await passMidnight(page);
     await expect(page.getByText('今日嘅Ladder出咗喇！')).toBeVisible();
-    await page.getByRole('button', { name: '展開新一日' }).click();
+    await page.getByRole('button', { name: '即刻玩' }).click();
     await expect(
       page.getByText('第 346 題・2026年12月12日・難度：3 步'),
     ).toBeVisible();
@@ -225,7 +225,7 @@ test.describe('jyutping ladder', () => {
     await expect(page.getByText('成功完成', { exact: true })).toBeFocused();
 
     await passMidnight(page);
-    const next = page.getByRole('button', { name: '展開新一日' });
+    const next = page.getByRole('button', { name: '即刻玩' });
     await expect(next).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(
@@ -445,14 +445,12 @@ test.describe('jyutping ladder', () => {
       /交\s*gaau1\s*聲母 m → g/,
       /狗\s*gau2\s*終點・最少 3 步/,
     ]);
-    await expect(page.getByText('下一條題目會喺14:00:00後出現')).toBeVisible();
+    await expect(page.getByText('下一題仲有 14:00:00')).toBeVisible();
     await expect(getField(page)).toHaveCount(0);
     expect(await getOverflows(page)).toEqual([]);
 
     await passMidnight(page);
-    await expect(
-      page.getByRole('button', { name: '展開新一日' }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: '即刻玩' })).toBeVisible();
     expect(await getOverflows(page)).toEqual([]);
 
     expect(problems).toEqual([]);

@@ -119,7 +119,7 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 
 ## Testing it by hand
 
-In `pnpm dev` only, `?date=2028-02-29` opens that day's ladder, and the dev bar under the board shows a shortest route alongside `重玩` (which clears `jyutping-ladder:finished` and restarts the day). At the end, 展開新一日 goes to today's, as the day is not today. To see 玩法 open by itself again, delete `jyutping-ladder:instructions-seen`.
+In `pnpm dev` only, `?date=2028-02-29` opens that day's ladder, and the dev bar under the board shows a shortest route alongside `重玩` (which clears `jyutping-ladder:finished` and restarts the day). At the end, 即刻玩 goes to today's, as the day is not today. To see 玩法 open by itself again, delete `jyutping-ladder:instructions-seen`.
 
 Also in `pnpm dev` only, a line under the board shows a shortest route from the last step to the target, such as 開發模式・最短路線：交 gaau1 → 搞 gaau2 → 狗 gau2. Follow it to finish in par, stray from it to finish in more steps, or step onto a rare syllable to see the route go round it. After two rare steps there may be no common way back, and the line says 由呢度冇常用路線.
 
