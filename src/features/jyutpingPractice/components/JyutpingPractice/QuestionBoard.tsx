@@ -5,6 +5,7 @@ import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
+import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import {
   indexSyllables,
   type SyllableDictionary,
@@ -42,12 +43,6 @@ import { PhraseRow } from './PhraseRow';
 import { RoundProgress } from './RoundProgress';
 import { SyllableField } from './SyllableField';
 import { TeachingNote } from './TeachingNote';
-
-// The 輔助鍵盤 switch, which the page keeps for every board
-export type AssistSwitch = {
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-};
 
 type QuestionBoardProps = {
   round: Exclude<Round, { phase: 'finished' }>;

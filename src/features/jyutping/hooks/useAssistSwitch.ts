@@ -1,17 +1,23 @@
 import { useState, useSyncExternalStore } from 'react';
-import type { AssistSwitch } from '@/features/jyutpingPractice/components/JyutpingPractice/QuestionBoard';
-import { storageKeys } from '@/features/jyutpingPractice/components/JyutpingPractice/storageKeys';
 import { createKeptValue } from '@/lib/keptValue';
+
+// The 輔助鍵盤 switch, which a host shows above the assist keyboard
+export type AssistSwitch = {
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
+};
 
 const ON = '1';
 
-const kept = createKeptValue(storageKeys.assistKeyboard);
+// One for every host, so a reader who turns it on in one game finds it on in
+// the others. A new name would lose what every reader has kept under it.
+const kept = createKeptValue('jyutping:assist-keyboard');
 
 const isKeptOn = () => kept.read() === ON;
 
-// The 輔助鍵盤 switch, kept in the reader's browser for their next visit. It is
-// off until the browser has read it, as the page's HTML cannot know it, and
-// where storage is blocked it is kept for this visit only.
+// The 輔助鍵盤 switch, kept in the reader's browser for every host and their
+// next visit. It is off until the browser has read it, as the page's HTML
+// cannot know it, and where storage is blocked it is kept for this page only.
 export const useAssistSwitch = (): AssistSwitch => {
   const keptIsOn = useSyncExternalStore(kept.subscribe, isKeptOn, () => false);
   // What the reader chose where the browser could not keep it

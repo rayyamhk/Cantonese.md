@@ -1357,7 +1357,7 @@ describe('JyutpingPractice with the assist keyboard', () => {
       await findPhrase();
       expect(getSwitch()).toHaveAttribute('aria-pressed', 'true');
       expect(getAssistKeyboard()).toBeInTheDocument();
-      expect(localStorage.getItem(storageKeys.assistKeyboard)).not.toBeNull();
+      expect(localStorage.getItem('jyutping:assist-keyboard')).not.toBeNull();
 
       await user.click(getSwitch());
       unmountAgain();
@@ -1365,6 +1365,15 @@ describe('JyutpingPractice with the assist keyboard', () => {
       await findPhrase();
       expect(getSwitch()).toHaveAttribute('aria-pressed', 'false');
       expect(queryAssistKeyboard()).not.toBeInTheDocument();
+    });
+
+    it('should be on once the reader turned it on in another game', async () => {
+      localStorage.setItem('jyutping:assist-keyboard', '1');
+      render(<JyutpingPractice />);
+      await findPhrase();
+
+      expect(getSwitch()).toHaveAttribute('aria-pressed', 'true');
+      expect(getAssistKeyboard()).toBeInTheDocument();
     });
 
     it.each(['getItem', 'setItem'] as const)(

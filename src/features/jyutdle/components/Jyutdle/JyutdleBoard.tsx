@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { IconSparkles } from '@tabler/icons-react';
 import { ListenButton } from '@/components/ListenButton';
 import { Button } from '@/components/ui/Button';
@@ -24,6 +24,7 @@ import {
 import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
+import { useAssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { cn } from '@/lib/utils';
 import { JyutdleEnd } from './JyutdleEnd';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
@@ -41,8 +42,8 @@ export const JyutdleBoard = ({
 }: DailyGameBoardProps<DailyJyutdle, JyutdleDictionary>) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
-  // Off on every visit — never saved to localStorage
-  const [isAssistOn, setIsAssistOn] = useState(false);
+  // One setting for every game, kept for the reader's next visit
+  const { isOn: isAssistOn, onChange: setIsAssistOn } = useAssistSwitch();
 
   const {
     state,

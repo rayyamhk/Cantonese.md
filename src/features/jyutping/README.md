@@ -19,7 +19,7 @@ The words in bold are defined in [GLOSSARY.md](../../../GLOSSARY.md). The commen
 - **The common mistakes** (`lib/commonMistakes/`): the ways people often get a syllable wrong, and why. It knows only the 粵拼 scheme, no character, data or game.
 - **The reading check** (`lib/readingCheck.ts`): finds the readings typed in an entry that no source gives, for a person to look up. `pnpm test:contents` runs it on the idioms.
 - **The chart and 粵拼對照表** (`lib/jyutpingChart.ts`, `components/JyutpingReference.tsx`): the table of every initial, the everyday finals and the six tones, each with an example character.
-- **The tone row and the assist keyboard** (`components/JyutpingToneRow.tsx`, `components/AssistKeyboard.tsx`, `lib/assistKeyboard.ts`): an on-screen keyboard that builds a syllable in three steps. It asks its host which pieces are ruled out and how each tone is marked, so it knows nothing of any game. A host shows it with the 輔助鍵盤 switch (`components/AssistKeyboardSwitch.tsx`).
+- **The tone row and the assist keyboard** (`components/JyutpingToneRow.tsx`, `components/AssistKeyboard.tsx`, `lib/assistKeyboard.ts`): an on-screen keyboard that builds a syllable in three steps. It asks its host which pieces are ruled out and how each tone is marked, so it knows nothing of any game. A host shows it with the 輔助鍵盤 switch (`components/AssistKeyboardSwitch.tsx`), which is one setting for every host, kept for the reader's next visit (`hooks/useAssistSwitch.ts`).
 
 ## The syllable dictionary
 

@@ -439,7 +439,7 @@ describe('Jyutdle', () => {
     ).toBeVisible();
   });
 
-  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, not offer a piece too long, and reset off on reload', async () => {
+  it('should toggle 輔助鍵盤 while keeping the draft, play with assist keys, not offer a piece too long, and keep it on after a reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
 
@@ -500,15 +500,31 @@ describe('Jyutdle', () => {
       screen.getByRole('button', { name: '聲母 s（唔喺入面）' }),
     ).toBeVisible();
 
-    // Switch is never saved: after a reload it starts off again
+    // The switch is kept: after a reload it is as the reader left it
     unmount();
     render(<Jyutdle />);
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
     expect(screen.getByRole('button', { name: '輔助鍵盤' })).toHaveAttribute(
       'aria-pressed',
-      'false',
+      'true',
     );
-    expect(screen.getByRole('group', { name: '粵拼鍵盤' })).toBeVisible();
+    expect(
+      screen.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
+    ).toBeVisible();
+  });
+
+  it('should start with 輔助鍵盤 on once the reader turned it on in another game', async () => {
+    localStorage.setItem('jyutping:assist-keyboard', '1');
+    render(<Jyutdle />);
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+
+    expect(screen.getByRole('button', { name: '輔助鍵盤' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      screen.getByRole('group', { name: /^粵拼輔助鍵盤：/ }),
+    ).toBeVisible();
   });
 
   it('should mark the share text with ・輔助 when any guess was submitted while 輔助鍵盤 was on, even after turning it off and reloading', async () => {

@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { useRounds, type RoundKind } from '@/features/games/hooks/useRounds';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
-import { useAssistSwitch } from '@/features/jyutpingPractice/hooks/useAssistSwitch';
+import { useAssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import {
   phraseId,
   startRound,

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
+import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import {
   startWarmUp,
   teachingOf,
 } from '@/features/jyutpingPractice/lib/warmUp';
 import { BoardCard } from './Board';
-import { QuestionBoard, type AssistSwitch } from './QuestionBoard';
+import { QuestionBoard } from './QuestionBoard';
 
 type WarmUpBoardProps = {
   restart: () => void;

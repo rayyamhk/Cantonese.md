@@ -1,13 +1,14 @@
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
+import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import {
   getScoreMessage,
   type Round,
 } from '@/features/jyutpingPractice/lib/jyutpingGame';
 import { BoardCard } from './Board';
-import { QuestionBoard, type AssistSwitch } from './QuestionBoard';
+import { QuestionBoard } from './QuestionBoard';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({
