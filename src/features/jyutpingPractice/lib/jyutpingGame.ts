@@ -226,6 +226,35 @@ export const shownProblems = (round: Round): (Problem | null)[] =>
 export const moveTo = (round: Round, index: number): Round =>
   update(round, (asking) => ({ ...asking, current: index }));
 
+// Adds a piece from the assist keyboard, such as gw or a tone, at the end of
+// what is typed under the current character, as typing it there would
+export const typePiece = (round: Round, piece: string): Round => {
+  if (round.phase !== 'asking') {
+    return round;
+  }
+  const { syllables, current } = round.asking;
+  return typeSyllables(round, current, syllables[current]!.typed + piece);
+};
+
+// Removes letters from the end of what is typed under the current character.
+// With none to remove, it goes back to the character before, as Backspace does
+// in an empty field.
+export const deleteLetters = (round: Round, count: number): Round => {
+  if (round.phase !== 'asking') {
+    return round;
+  }
+  const { syllables, current } = round.asking;
+  if (count === 0) {
+    return current > 0 ? moveTo(round, current - 1) : round;
+  }
+  const { typed } = syllables[current]!;
+  return typeSyllables(
+    round,
+    current,
+    typed.slice(0, Math.max(0, typed.length - count)),
+  );
+};
+
 // Grades each syllable as typed against the reading
 const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
   const reading = readingOf(round.question);

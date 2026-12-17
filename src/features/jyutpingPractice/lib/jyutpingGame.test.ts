@@ -7,7 +7,9 @@ import {
   moveTo,
   revealAnswer,
   shownProblems,
+  deleteLetters,
   submit,
+  typePiece,
   typeSyllables,
   type Phrase,
   type Round,
@@ -127,6 +129,62 @@ describe('typeSyllables', () => {
       typed: text,
       problem,
     });
+  });
+});
+
+// From the assist keyboard, which types at the end of the current character
+describe('typePiece', () => {
+  it('should add a piece to what is typed under the current character, and move on once it ends a syllable', () => {
+    const typed = typePiece(typePiece(startOne(), 'aa'), '2');
+
+    expect(getTyped(typed)).toEqual(['aa2', '']);
+    expect(askingOf(typed).current).toBe(1);
+    expect(getTyped(typePiece(typed, 'z'))).toEqual(['aa2', 'z']);
+  });
+
+  it('should start the next syllable under the next character, replacing it, after a whole one', () => {
+    const typed = moveTo(typeSyllables(startOne(), 0, 'aa2 zai2'), 0);
+    const next = typePiece(typed, 'g');
+
+    expect(getTyped(next)).toEqual(['aa2', 'g']);
+    expect(askingOf(next).current).toBe(1);
+  });
+
+  it('should not add to a whole syllable under the last character', () => {
+    const typed = typeSyllables(startOne(), 0, 'aa2 zai2');
+
+    expect(getTyped(typePiece(typed, 'g'))).toEqual(['aa2', 'zai2']);
+  });
+
+  it('should leave an answered phrase as it is', () => {
+    const answered = revealAnswer(startOne());
+
+    expect(typePiece(answered, 'aa')).toBe(answered);
+  });
+});
+
+describe('deleteLetters', () => {
+  it('should remove letters from the end of what is typed under the current character', () => {
+    const typed = moveTo(typeSyllables(startOne(), 0, 'aa2'), 0);
+
+    expect(getTyped(deleteLetters(typed, 1))).toEqual(['aa', '']);
+    expect(getTyped(deleteLetters(typed, 3))).toEqual(['', '']);
+    expect(askingOf(deleteLetters(typed, 3)).current).toBe(0);
+  });
+
+  it('should go back to the character before, removing nothing, with none to remove', () => {
+    const typed = typeSyllables(startOne(), 0, 'aa2');
+    const back = deleteLetters(typed, 0);
+
+    expect(getTyped(back)).toEqual(['aa2', '']);
+    expect(askingOf(back).current).toBe(0);
+    expect(deleteLetters(back, 0)).toBe(back);
+  });
+
+  it('should leave an answered phrase as it is', () => {
+    const answered = revealAnswer(startOne());
+
+    expect(deleteLetters(answered, 1)).toBe(answered);
   });
 });
 

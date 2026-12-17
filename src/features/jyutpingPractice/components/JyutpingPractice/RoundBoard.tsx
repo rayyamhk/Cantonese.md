@@ -7,15 +7,17 @@ import {
   type Round,
 } from '@/features/jyutpingPractice/lib/jyutpingGame';
 import { BoardCard } from './Board';
-import { QuestionBoard } from './QuestionBoard';
+import { QuestionBoard, type AssistSwitch } from './QuestionBoard';
 
 // A round, from its first phrase to its score
 export const RoundBoard = ({
   rounds,
   isFocusedOnStart,
+  assist,
 }: {
   rounds: ReadyRounds<Round>;
   isFocusedOnStart: boolean;
+  assist: AssistSwitch;
 }) => {
   const {
     round,
@@ -66,6 +68,7 @@ export const RoundBoard = ({
       round={round}
       play={play}
       focus={focus}
+      assist={assist}
       // How far the phrase is from leaving the bank
       getNote={
         isOfMistakes

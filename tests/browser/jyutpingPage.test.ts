@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { addresses } from '@/lib/addresses';
+import { assistKeysOf } from '@/testing/assistKeys';
 import { expect, test } from './fixtures';
 import {
   countMovements,
@@ -337,6 +338,42 @@ test.describe('jyutping practice', () => {
       .boundingBox())!;
     expect(x).toBeGreaterThanOrEqual(0);
     expect(x + width).toBeLessThanOrEqual(320);
+  });
+
+  test('should play a phrase with the assist keyboard on the narrowest phone, without changing size', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, ownWidth);
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await open(page, practicePath);
+    await expect(getField(page)).toBeVisible();
+    const height = await getBoardHeight(page);
+
+    await page.getByRole('button', { name: '輔助鍵盤' }).click();
+    const keyboard = page.getByRole('group', { name: /^粵拼輔助鍵盤：/ });
+    await expect(keyboard).toBeVisible();
+    await expect(getField(page)).toHaveAttribute('inputmode', 'none');
+    const { x, width } = (await keyboard.boundingBox())!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(320);
+
+    const reading = readings.get(await getPhrase(page))!;
+    for (const syllable of reading.split(' ')) {
+      for (const name of assistKeysOf(syllable)) {
+        await keyboard.getByRole('button', { name, exact: true }).click();
+      }
+    }
+    await expect(getField(page)).toHaveValue(reading.split(' ')[0]!);
+    expect(await getOverflows(page)).toEqual([]);
+    expect(await getBoardHeight(page)).toBe(height);
+
+    await keyboard.getByRole('button', { name: '提交' }).click();
+    await expect(getBoard(page).getByText('答啱！')).toBeVisible();
+    await expect(keyboard.getByRole('button', { name: '刪除' })).toBeDisabled();
+    expect(await getOverflows(page)).toEqual([]);
+    expect(await getBoardHeight(page)).toBe(height);
   });
 
   test.describe('the warm-up', () => {

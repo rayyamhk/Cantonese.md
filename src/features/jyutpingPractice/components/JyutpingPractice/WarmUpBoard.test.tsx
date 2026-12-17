@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { lessons, teachingOf } from '@/features/jyutpingPractice/lib/warmUp';
+import { tapAssistKey, tapSyllables } from '@/testing/assistKeyboard';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { mockVoice } from '@/testing/mocks/voice';
@@ -210,5 +211,20 @@ describe('the warm-up of JyutpingPractice', () => {
     await answer(false);
     await user.click(getButton('聽讀音'));
     expect(voice.getSaid()).toEqual([syllable, syllable]);
+  });
+
+  it('should play with the assist keyboard, which stays on into the practice and back', async () => {
+    render(<JyutpingPractice />);
+    await screen.findByText(/^第 1\/2 題$/);
+    await user.click(getButton('輔助鍵盤'));
+
+    await user.click(getButton('熱身'));
+    expect(getButton('輔助鍵盤')).toHaveAttribute('aria-pressed', 'true');
+    await tapSyllables(user, syllables.get(getPhrase())!);
+    await tapAssistKey(user, '提交');
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
+
+    await user.click(getButton('全部題目'));
+    expect(getButton('輔助鍵盤')).toHaveAttribute('aria-pressed', 'true');
   });
 });

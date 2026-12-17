@@ -7,17 +7,22 @@ import {
   teachingOf,
 } from '@/features/jyutpingPractice/lib/warmUp';
 import { BoardCard } from './Board';
-import { QuestionBoard } from './QuestionBoard';
+import { QuestionBoard, type AssistSwitch } from './QuestionBoard';
 
 type WarmUpBoardProps = {
   restart: () => void;
   startPractice: () => void; // Goes on to a round of every phrase
+  assist: AssistSwitch;
 };
 
 // A warm-up, from its first surname to its score. It is for trying things out,
 // so it keeps its round to itself: no best score, and nothing in the mistake
 // bank. The reader asked for it, so it takes the focus.
-export const WarmUpBoard = ({ restart, startPractice }: WarmUpBoardProps) => {
+export const WarmUpBoard = ({
+  restart,
+  startPractice,
+  assist,
+}: WarmUpBoardProps) => {
   const [round, play] = useState(() => startWarmUp());
   const focus = useBoardFocus(true);
 
@@ -55,6 +60,7 @@ export const WarmUpBoard = ({ restart, startPractice }: WarmUpBoardProps) => {
       round={round}
       play={play}
       focus={focus}
+      assist={assist}
       teaching={teachingOf(round.question)}
     />
   );

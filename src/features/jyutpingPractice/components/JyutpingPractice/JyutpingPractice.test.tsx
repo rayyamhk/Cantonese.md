@@ -3,6 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { addresses, dataAddresses } from '@/lib/addresses';
+import {
+  getAssistKeyboard,
+  queryAssistKeyboard,
+  tapAssistKey,
+  tapSyllables,
+} from '@/testing/assistKeyboard';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { mockVoice } from '@/testing/mocks/voice';
@@ -1230,5 +1236,127 @@ describe('JyutpingPractice read aloud', () => {
 
     expect(voice.getSaid()).toEqual([]);
     expect(voice.getPrepared()).toEqual([]);
+  });
+});
+
+describe('JyutpingPractice with the assist keyboard', () => {
+  const getSwitch = () => screen.getByRole('button', { name: '輔助鍵盤' });
+  const getPointed = () =>
+    getColumns().map((column) => column.hasAttribute('data-current'));
+
+  it('should show the keyboard below the board with 輔助鍵盤, keeping what is typed', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    expect(getSwitch()).toHaveAttribute('aria-pressed', 'false');
+    expect(queryAssistKeyboard()).not.toBeInTheDocument();
+
+    await user.click(getField(0));
+    await user.keyboard('mai');
+    await user.click(getSwitch());
+
+    expect(getSwitch()).toHaveAttribute('aria-pressed', 'true');
+    expect(getAssistKeyboard()).toHaveAccessibleName('粵拼輔助鍵盤：聲調');
+    expect(getAssistKeyboard().closest('form')).toBeNull();
+    expect(getTyped()).toEqual(['mai', '', '']);
+
+    await user.click(getSwitch());
+    expect(queryAssistKeyboard()).not.toBeInTheDocument();
+    expect(getTyped()).toEqual(['mai', '', '']);
+  });
+
+  it('should keep the phone keyboard closed while it is on', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    for (const field of getFields()) {
+      expect(field).not.toHaveAttribute('inputmode');
+    }
+
+    await user.click(getSwitch());
+    for (const field of getFields()) {
+      expect(field).toHaveAttribute('inputmode', 'none');
+    }
+  });
+
+  it('should type a phrase field by field with taps alone, and grade it with its 提交', async () => {
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    const reading = readings.get(phrase)!;
+    const [first] = reading.split(' ');
+    await user.click(getSwitch());
+
+    await tapSyllables(user, first!);
+    expect(getTyped()).toEqual([first, '', '']);
+    expect(getPointed()).toEqual([false, true, false]);
+
+    await tapSyllables(user, reading.split(' ').slice(1).join(' '));
+    expect(getTyped()).toEqual(reading.split(' '));
+
+    // Nothing more fits after the last syllable
+    await tapAssistKey(user, '聲母 b');
+    expect(getTyped()).toEqual(reading.split(' '));
+
+    await tapAssistKey(user, '提交');
+    expect(getMarks().map(({ result }) => result)).toEqual([
+      'right',
+      'right',
+      'right',
+    ]);
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
+  });
+
+  it('should go back to the field before with ⌫ on an empty one, then remove its tone', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getSwitch());
+
+    // Nothing before the first field
+    await tapAssistKey(user, '刪除');
+    expect(getTyped()).toEqual(['', '', '']);
+    expect(getPointed()).toEqual([true, false, false]);
+
+    await tapSyllables(user, 'mai4');
+    expect(getPointed()).toEqual([false, true, false]);
+
+    await tapAssistKey(user, '刪除');
+    expect(getTyped()).toEqual(['mai4', '', '']);
+    expect(getPointed()).toEqual([true, false, false]);
+
+    await tapAssistKey(user, '刪除');
+    expect(getTyped()).toEqual(['mai', '', '']);
+    expect(getAssistKeyboard()).toHaveAccessibleName('粵拼輔助鍵盤：聲調');
+  });
+
+  it('should stay in place but do nothing once a phrase is answered, until the next', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getSwitch());
+
+    await user.click(getReveal());
+    for (const button of within(getAssistKeyboard()).getAllByRole('button')) {
+      expect(button).toBeDisabled();
+    }
+
+    await user.click(screen.getByRole('button', { name: '下一題' }));
+    for (const button of within(getAssistKeyboard()).getAllByRole('button')) {
+      expect(button).toBeEnabled();
+    }
+  });
+
+  it('should show neither the switch nor the keyboard with the score', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+    await user.click(getSwitch());
+
+    // By keyboard: Enter submits, and Enter again moves on
+    for (let question = 1; question <= 10; question++) {
+      await user.click(getField(0));
+      await user.keyboard(`${readings.get(await findPhrase())}{Enter}{Enter}`);
+    }
+
+    expect(screen.getByText('10/10')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '輔助鍵盤' }),
+    ).not.toBeInTheDocument();
+    expect(queryAssistKeyboard()).not.toBeInTheDocument();
   });
 });

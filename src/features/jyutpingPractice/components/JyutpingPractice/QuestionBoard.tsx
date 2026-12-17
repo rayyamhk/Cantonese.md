@@ -1,8 +1,10 @@
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { Status } from '@/features/games/components/Status';
+import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
+import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
 import {
   indexSyllables,
   type SyllableDictionary,
@@ -10,6 +12,7 @@ import {
 import type { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import { explainAnswer } from '@/features/jyutpingPractice/lib/answerExplanations';
 import {
+  deleteLetters,
   moveOn,
   moveTo,
   phraseId as getPhraseId,
@@ -17,6 +20,7 @@ import {
   revealAnswer,
   shownProblems,
   submit,
+  typePiece,
   typeSyllables,
   type Round,
 } from '@/features/jyutpingPractice/lib/jyutpingGame';
@@ -39,10 +43,17 @@ import { RoundProgress } from './RoundProgress';
 import { SyllableField } from './SyllableField';
 import { TeachingNote } from './TeachingNote';
 
+// The 輔助鍵盤 switch, which the page keeps for every board
+export type AssistSwitch = {
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
+};
+
 type QuestionBoardProps = {
   round: Exclude<Round, { phase: 'finished' }>;
   play: (move: (round: Round) => Round) => void;
   focus: ReturnType<typeof useBoardFocus>;
+  assist: AssistSwitch;
   // Follows the result, if there is anything to add
   getNote?: (isRight: boolean) => string;
   teaching?: Teaching; // In a warm-up
@@ -53,9 +64,11 @@ export const QuestionBoard = ({
   round,
   play,
   focus: { fieldRef, moveOnRef, requestFocus, moveBetweenFields },
+  assist,
   getNote,
   teaching,
 }: QuestionBoardProps) => {
+  const formRef = useRef<HTMLFormElement>(null);
   const phraseId = useId();
   const problemId = useId();
   const tipId = useId();
@@ -159,6 +172,7 @@ export const QuestionBoard = ({
           />
         )}
         <form
+          ref={formRef}
           // Into the card's padding, as a line of explanation just fills it on
           // phones, and some systems draw the same text wider
           className="-mx-2.5 flex flex-col items-center gap-4 self-stretch md:gap-5"
@@ -213,6 +227,8 @@ export const QuestionBoard = ({
                         ref={fieldRef(index)}
                         character={character}
                         isInvalid={Boolean(problems[index])}
+                        // The assist keyboard takes the place of the phone's
+                        inputMode={assist.isOn ? 'none' : undefined}
                         aria-describedby={describedBy(index)}
                         value={typedSyllables[index]!.typed}
                         onChange={(event) => type(index, event.target.value)}
@@ -297,6 +313,26 @@ export const QuestionBoard = ({
           moveOnRef={moveOnRef}
         />
       </BoardCard>
+      {/* Below the board, so that the board keeps its size */}
+      <div className="mx-auto flex w-full max-w-md flex-col gap-2">
+        <div className="flex justify-end">
+          <AssistKeyboardSwitch isOn={assist.isOn} onChange={assist.onChange} />
+        </div>
+        {assist.isOn && (
+          // Types under the current character. Its keys leave the focus
+          // where it is, so a reader on a keyboard stays on them. Once
+          // answered, it stays in place, doing nothing until the next phrase.
+          <AssistKeyboard
+            text={typedSyllables?.[currentIndex]?.typed ?? ''}
+            disabled={isAnswered}
+            onPiece={(piece) => play((round) => typePiece(round, piece))}
+            onBackspace={(count) =>
+              play((round) => deleteLetters(round, count))
+            }
+            onSubmit={() => formRef.current?.requestSubmit()}
+          />
+        )}
+      </div>
     </>
   );
 };
