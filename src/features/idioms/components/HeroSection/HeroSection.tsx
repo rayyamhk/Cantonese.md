@@ -77,7 +77,7 @@ export const HeroSection = ({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <IconCalendar size={16} />
-            <Typography variant="muted">創建日期</Typography>
+            <Typography variant="muted">建立日期</Typography>
           </div>
           <Typography className="text-sm" as="time" dateTime={entry.createdAt}>
             {getDateString(new Date(entry.createdAt))}

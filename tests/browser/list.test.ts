@@ -21,7 +21,7 @@ const expectOtherTerms = async (page: Page, terms: string[]) => {
 
 const goToLastPage = async (page: Page, isMobile: boolean) => {
   if (isMobile) {
-    await page.getByRole('combobox', { name: '選擇頁數' }).click();
+    await page.getByRole('combobox', { name: '揀第幾頁' }).click();
     await page.getByRole('option').last().click();
   } else {
     await page.getByRole('button', { name: /^\d+$/ }).last().click();

@@ -69,7 +69,7 @@ it('should show the days on which the entry was added and last updated', () => {
   expect(days).toEqual(['2026-04-02', '2026-04-10']);
 
   // Each next to its own label
-  expect(container).toHaveTextContent('創建日期2026-04-02');
+  expect(container).toHaveTextContent('建立日期2026-04-02');
   expect(container).toHaveTextContent('最後更新2026-04-10');
 });
 

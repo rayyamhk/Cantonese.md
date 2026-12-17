@@ -102,7 +102,7 @@ test.describe('guessing game', () => {
     await expect(options.getByRole('button')).toHaveCount(4);
 
     // Into the game from the subtitle above it
-    await game.getByText('透過歇後語嘅謎面，揀出正確嘅謎底').click();
+    await game.getByText('睇住謎面，揀啱個謎底').click();
     await page.keyboard.press('Tab');
     // 錯題庫 beside it is empty, and so disabled
     await expect(game.getByRole('button', { name: '全部題目' })).toBeFocused();
@@ -111,7 +111,7 @@ test.describe('guessing game', () => {
 
     await page.keyboard.press('2');
     await expect(paper).toBeFocused();
-    await expect(paper.getByRole('link', { name: '深入瞭解' })).toBeVisible();
+    await expect(paper.getByRole('link', { name: '了解多啲' })).toBeVisible();
   });
 
   test('should number the options only where there is likely a keyboard', async ({

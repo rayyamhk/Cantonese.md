@@ -216,7 +216,7 @@ test.describe('jyutping readings', () => {
     // Next's announcer of page changes is an alert too
     const failure = page
       .getByRole('alert')
-      .filter({ hasText: '載入粵拼失敗，請再試' });
+      .filter({ hasText: '粵拼載入唔到，再試下' });
 
     await context.setOffline(true);
     await getToggle(page).click();

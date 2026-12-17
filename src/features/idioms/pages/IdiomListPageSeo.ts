@@ -14,9 +14,9 @@ export const idiomListCrumb = {
 export const idiomTermSetId = listAddress.jsonLdId('defined_term_set');
 
 export const idiomListPageSeo = () => {
-  const title = '廣東話歇後語大全：解構粵語民間智慧、意思與由來';
+  const title = '廣東話歇後語大全：粵語民間智慧嘅意思同由來';
   const description =
-    '收錄超過 200 個粵語歇後語，提供精準意思解釋、典故由來及生活化例句。暸解粵語文化必備手冊，助你探索和掌握最道地嘅粵語民間智慧。';
+    '收錄超過 200 個粵語歇後語，每個都有意思解釋、典故由來同生活化嘅例句。想了解粵語文化，睇呢度就啱，一齊發掘最地道嘅粵語民間智慧。';
   return pageSeo({
     address: listAddress,
     title,

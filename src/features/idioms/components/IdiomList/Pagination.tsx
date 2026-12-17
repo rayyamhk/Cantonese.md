@@ -58,7 +58,7 @@ export const Pagination = (props: PaginationProps) => {
           value={currentPage.toString()}
           onValueChange={(val) => onPageChange(Number(val))}
         >
-          <SelectTrigger aria-label="選擇頁數" className="w-[100px]">
+          <SelectTrigger aria-label="揀第幾頁" className="w-[100px]">
             <SelectValue>{`第 ${currentPage} 頁`}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false}>

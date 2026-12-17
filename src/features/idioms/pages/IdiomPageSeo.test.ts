@@ -43,7 +43,7 @@ describe('idiom page SEO', () => {
 
   it('should name the idiom in the title', () => {
     expect(detailPage.title).toBe(
-      '菠蘿雞：歇後語解釋、典故由來及生活化例句 | Cantonese.md',
+      '菠蘿雞：歇後語意思、典故由來同例句 | Cantonese.md',
     );
   });
 
@@ -53,7 +53,7 @@ describe('idiom page SEO', () => {
   ])('should describe an idiom whose explanation %s', (_, explanation) => {
     const seo = idiomPageSeo({ ...idiom, explanation });
     const description =
-      '粵語歇後語「菠蘿雞──靠黐」，形容人孤寒。靠佔人便宜得到好處。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。';
+      '粵語歇後語「菠蘿雞──靠黐」，形容人孤寒。靠佔人便宜得到好處。即刻睇呢個歇後語嘅詳細解釋、典故由來同生活化例句。';
 
     expect(seo.description).toBe(description);
     expect(findNode(seo, 'WebPage').description).toBe(description);

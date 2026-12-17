@@ -26,6 +26,6 @@ export const JyutpingToggle = ({
 
 export const JyutpingFailure = () => (
   <Typography variant="muted" role="alert" className="text-destructive">
-    載入粵拼失敗，請再試
+    粵拼載入唔到，再試下
   </Typography>
 );

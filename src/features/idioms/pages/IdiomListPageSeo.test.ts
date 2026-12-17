@@ -15,7 +15,7 @@ describe('idiom list page SEO', () => {
   // The set is the idioms, not the page that lists them
   it('should name the term set without the name of the site', () => {
     expect(findNode(listPage, 'DefinedTermSet').name).toBe(
-      '廣東話歇後語大全：解構粵語民間智慧、意思與由來',
+      '廣東話歇後語大全：粵語民間智慧嘅意思同由來',
     );
   });
 });

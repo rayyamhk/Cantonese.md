@@ -10,8 +10,8 @@ export const idiomPageSeo = (entry: IdiomEntry) => {
     : entry.explanation;
   return pageSeo({
     address,
-    title: `${entry.term}：歇後語解釋、典故由來及生活化例句`,
-    description: `粵語歇後語「${entry.term}──${entry.answer}」，${explanation}。立即查看更多有關依個歇後語嘅詳細解釋、典故由來及生活化例句。`,
+    title: `${entry.term}：歇後語意思、典故由來同例句`,
+    description: `粵語歇後語「${entry.term}──${entry.answer}」，${explanation}。即刻睇呢個歇後語嘅詳細解釋、典故由來同生活化例句。`,
     breadcrumb: [idiomListCrumb, { name: entry.term, address }],
     mainEntity: {
       '@type': 'DefinedTerm',

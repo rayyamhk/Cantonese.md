@@ -108,7 +108,7 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
             ref={linkRef}
             className={cardButtonClassNames}
           >
-            深入瞭解
+            了解多啲
             <IconArrowRight />
           </ButtonLink>
         </Paper>

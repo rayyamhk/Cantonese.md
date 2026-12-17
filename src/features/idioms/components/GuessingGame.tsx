@@ -54,7 +54,7 @@ export const GuessingGame = () => {
     <Section
       id="guess"
       title="估一估"
-      subtitle="透過歇後語嘅謎面，揀出正確嘅謎底"
+      subtitle="睇住謎面，揀啱個謎底"
       // The header covers the top
       className="scroll-mt-16 space-y-4"
     >
@@ -287,7 +287,7 @@ const Question = ({
           variant="link"
           size="sm"
         >
-          深入瞭解
+          了解多啲
           <IconArrowRight />
         </ButtonLink>
       </div>

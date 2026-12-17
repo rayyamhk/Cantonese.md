@@ -198,7 +198,7 @@ describe('Page menu', () => {
     renderListPage({ page: '2' });
     await waitForCards();
 
-    const menu = screen.getByRole('combobox', { name: '選擇頁數' });
+    const menu = screen.getByRole('combobox', { name: '揀第幾頁' });
     expect(menu).toHaveTextContent('第 2 頁');
 
     await user.click(menu);

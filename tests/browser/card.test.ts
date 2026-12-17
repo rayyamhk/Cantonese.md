@@ -19,7 +19,7 @@ test.describe('card', () => {
     const { answer } = idioms.find((other) => other.term === term)!;
     const card = getCards(page).first();
     const heading = card.getByRole('heading');
-    const link = card.getByText('深入瞭解');
+    const link = card.getByText('了解多啲');
 
     await expect(heading).toHaveText(term!);
     expect(await isPressable(link)).toBe(false);

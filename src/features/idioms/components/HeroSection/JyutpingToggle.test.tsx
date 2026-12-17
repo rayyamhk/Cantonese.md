@@ -43,7 +43,7 @@ const Entry = ({ term }: { term: string }) => {
 
 const getToggle = () => screen.getByRole('button', { name: '顯示粵拼' });
 
-const failureMessage = '載入粵拼失敗，請再試';
+const failureMessage = '粵拼載入唔到，再試下';
 
 const pressAndFail = async () => {
   const view = render(<Entry term="菠蘿雞" />);

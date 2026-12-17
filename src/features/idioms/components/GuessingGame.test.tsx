@@ -68,9 +68,7 @@ describe('GuessingGame', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '估一估' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('透過歇後語嘅謎面，揀出正確嘅謎底'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('睇住謎面，揀啱個謎底')).toBeInTheDocument();
     expect(container.querySelector('#guess')).toBeInTheDocument();
   });
 
@@ -101,7 +99,7 @@ describe('GuessingGame', () => {
     expect(screen.getByText('答啱！', { selector: 'span' })).toBeVisible();
     expect(screen.getByText(`── ${entry.answer}`)).toBeInTheDocument();
     expect(screen.getByText(entry.explanation)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '深入瞭解' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '了解多啲' })).toHaveAttribute(
       'href',
       `/idioms/${encodeURIComponent(term)}`,
     );
@@ -269,7 +267,7 @@ describe('GuessingGame by keyboard and screen reader', () => {
   it('should follow the link with Enter instead of moving on', async () => {
     render(<GuessingGame />);
     await answer(true);
-    screen.getByRole('link', { name: '深入瞭解' }).focus();
+    screen.getByRole('link', { name: '了解多啲' }).focus();
 
     await user.keyboard('{Enter}');
 

@@ -21,7 +21,7 @@ const getCard = (term: string) =>
 // The link on the back of the first card
 const getLink = () =>
   within(getCard('菠蘿雞')).getByRole('link', {
-    name: '深入瞭解',
+    name: '了解多啲',
     hidden: true,
   });
 
