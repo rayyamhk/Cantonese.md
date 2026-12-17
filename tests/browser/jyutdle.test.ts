@@ -653,4 +653,30 @@ test.describe('jyutdle', () => {
 
     expect(problems).toEqual([]);
   });
+
+  // One setting for the reader, whichever game it was turned on in
+  test('should share 輔助鍵盤 with 粵拼練習 both ways', async ({
+    page,
+    problems,
+  }) => {
+    await serveJyutdle(page);
+    const toggle = page.getByRole('button', { name: '輔助鍵盤' });
+
+    await open(page, addresses.jyutpingPractice.path);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    await open(page, addresses.jyutdle.path);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    await open(page, addresses.jyutpingPractice.path);
+    await expect(
+      page.getByRole('main').getByRole('textbox').first(),
+    ).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    expect(problems).toEqual([]);
+  });
 });
