@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import {
   loadJyutpingConverter,
-  type JyutpingConverter,
+  type JyutpingConverter as ConverterEngine,
 } from '@/lib/jyutpingConverter';
 import { mockVoice } from '@/testing/mocks/voice';
 import { render, screen } from '@/testing/test-utils';
-import { TextConverter } from './TextConverter';
+import { JyutpingConverter } from './JyutpingConverter';
 
 vi.mock(import('@/lib/jyutpingConverter'), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -22,7 +22,7 @@ const dictionary: Record<string, string> = {
   行: 'hong4',
 };
 
-const converter: JyutpingConverter = {
+const converter: ConverterEngine = {
   getJyutpingList: (text) =>
     Array.from(text, (character) => [character, dictionary[character] ?? null]),
 };
@@ -44,9 +44,9 @@ const findPlainLine = async (line: string) =>
 const getRubyReadings = () =>
   [...document.querySelectorAll('rt')].map(({ textContent }) => textContent);
 
-describe('TextConverter', () => {
+describe('JyutpingConverter', () => {
   it('should say where the Jyutping will show before anything is typed', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     expect(getTextBox()).toHaveAttribute('placeholder');
     expect(await screen.findByText('0/500')).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('TextConverter', () => {
   });
 
   it('should offer examples to try, and convert the one pressed', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     await user.click(
       screen.getByRole('button', { name: '我哋去銀行攞錢，跟住去行街。' }),
@@ -70,7 +70,7 @@ describe('TextConverter', () => {
   });
 
   it('should clear the text, ready to type again', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
     expect(screen.queryByRole('button', { name: '清除' })).toBeNull();
     await user.type(getTextBox(), '我哋');
     await findPlainLine('ngo5 dei6');
@@ -83,7 +83,7 @@ describe('TextConverter', () => {
   });
 
   it('should convert as it is typed', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     await user.type(getTextBox(), '我哋');
 
@@ -93,7 +93,7 @@ describe('TextConverter', () => {
   });
 
   it('should keep at most 500 characters', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     getTextBox().focus();
     await user.paste('我'.repeat(501));
@@ -103,7 +103,7 @@ describe('TextConverter', () => {
   });
 
   it('should note that the Jyutping may be wrong', async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     await user.type(getTextBox(), '我');
 
@@ -117,7 +117,7 @@ describe('TextConverter', () => {
   });
 
   it("should show only to-jyutping's reading, with no character to press", async () => {
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     await user.type(getTextBox(), '銀行');
     await findPlainLine('ngan4 hong4');
@@ -132,7 +132,7 @@ describe('TextConverter', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     onTestFinished(() => void vi.useRealTimers());
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
     await user.type(getTextBox(), '我哋');
     await findPlainLine('ngo5 dei6');
 
@@ -148,7 +148,7 @@ describe('TextConverter', () => {
   it('should play the converted syllables, and disable 聽讀音 when there are none', async () => {
     const voice = mockVoice();
     onTestFinished(() => void vi.restoreAllMocks());
-    render(<TextConverter />);
+    render(<JyutpingConverter />);
 
     expect(screen.queryByRole('button', { name: '聽讀音' })).toBeNull();
 
@@ -174,11 +174,11 @@ describe('TextConverter', () => {
 
   describe('loading to-jyutping', () => {
     it('should let the reader type meanwhile, and convert once it arrives', async () => {
-      let arrive: (converter: JyutpingConverter) => void = () => {};
+      let arrive: (converter: ConverterEngine) => void = () => {};
       vi.mocked(loadJyutpingConverter).mockReturnValue(
         new Promise((resolve) => (arrive = resolve)),
       );
-      render(<TextConverter />);
+      render(<JyutpingConverter />);
 
       await user.type(getTextBox(), '我');
       expect(
@@ -195,7 +195,7 @@ describe('TextConverter', () => {
     });
 
     it('should start as soon as the page opens', async () => {
-      render(<TextConverter />);
+      render(<JyutpingConverter />);
 
       await vi.waitFor(() => expect(loadJyutpingConverter).toHaveBeenCalled());
     });
@@ -204,7 +204,7 @@ describe('TextConverter', () => {
       vi.mocked(loadJyutpingConverter).mockRejectedValueOnce(
         new Error('Offline'),
       );
-      render(<TextConverter />);
+      render(<JyutpingConverter />);
 
       expect(await screen.findByRole('alert')).toBeInTheDocument();
       await user.type(getTextBox(), '我');

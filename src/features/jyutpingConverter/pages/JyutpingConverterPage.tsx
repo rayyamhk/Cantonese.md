@@ -2,7 +2,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
-import { TextConverter } from '@/features/jyutpingConverter/components/TextConverter';
+import { JyutpingConverter } from '@/features/jyutpingConverter/components/JyutpingConverter';
 import { jyutpingConverterPageSeo } from './JyutpingConverterPageSeo';
 
 export const JyutpingConverterPage = () => {
@@ -13,7 +13,7 @@ export const JyutpingConverterPage = () => {
         <Typography variant="h1">粵拼轉換器</Typography>
       </Section>
       <Section className="max-w-3xl">
-        <TextConverter />
+        <JyutpingConverter />
       </Section>
     </Layout>
   );

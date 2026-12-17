@@ -40,7 +40,7 @@ const limit = (text: string) =>
   toCharacters(text).slice(0, MAX_LENGTH).join('');
 
 // 粵拼轉換器: any text into Jyutping, as it is typed
-export const TextConverter = () => {
+export const JyutpingConverter = () => {
   const [text, setText] = useState('');
   const textBoxRef = useRef<HTMLTextAreaElement>(null);
   // Loads as soon as the page opens, since the page is for nothing else
