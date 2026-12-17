@@ -1264,6 +1264,21 @@ describe('JyutpingPractice with the assist keyboard', () => {
     expect(getTyped()).toEqual(['mai', '', '']);
   });
 
+  it('should put 輔助鍵盤 beside 聽讀音 in the board, submitting nothing', async () => {
+    render(<JyutpingPractice />);
+    await findPhrase();
+
+    expect(getSwitch().parentElement).toBe(
+      screen.getByRole('button', { name: '聽讀音' }).parentElement,
+    );
+
+    await user.click(getSwitch());
+    await user.click(getSwitch());
+    for (const field of getFields()) {
+      expect(field).not.toHaveAttribute('aria-invalid');
+    }
+  });
+
   it('should keep the phone keyboard closed while it is on', async () => {
     render(<JyutpingPractice />);
     await findPhrase();

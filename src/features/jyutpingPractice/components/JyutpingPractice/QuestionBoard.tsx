@@ -189,18 +189,27 @@ export const QuestionBoard = ({
           }}
         >
           <div className="flex w-full flex-col items-center gap-2">
-            {/* Reads the reading aloud: a hint while asking, which costs
-                nothing, and stays in the same place once answered */}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={listen}
-            >
-              <IconVolume />
-              聽讀音
-            </Button>
+            {/* Two helps that cost nothing, and stay in the same place once
+                answered: reading the reading aloud, and the assist keyboard.
+                The switch is here, above the characters, as below the board
+                a phone would not show it without scrolling. */}
+            <div className="flex items-center justify-center gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={listen}
+              >
+                <IconVolume />
+                聽讀音
+              </Button>
+              <AssistKeyboardSwitch
+                {...assist}
+                // As plain as 聽讀音 beside it, until pressed
+                className="text-muted-foreground hover:text-foreground dark:not-aria-pressed:hover:bg-muted/50 h-8 gap-1 border-transparent bg-transparent px-3 text-sm [&_svg]:size-4"
+              />
+            </div>
             <PhraseRow
               labelledBy={phraseId}
               text={phrase.text}
@@ -314,14 +323,11 @@ export const QuestionBoard = ({
         />
       </BoardCard>
       {/* Below the board, so that the board keeps its size */}
-      <div className="mx-auto flex w-full max-w-md flex-col gap-2">
-        <div className="flex justify-end">
-          <AssistKeyboardSwitch {...assist} />
-        </div>
-        {assist.isOn && (
-          // Types under the current character, and the focus follows it from
-          // field to field, as typing does. Once answered, it stays in place,
-          // doing nothing until the next phrase.
+      {assist.isOn && (
+        <div className="mx-auto w-full max-w-md">
+          {/* Types under the current character, and the focus follows it
+              from field to field, as typing does. Once answered, it stays in
+              place, doing nothing until the next phrase. */}
           <AssistKeyboard
             text={typedSyllables?.[currentIndex]?.typed ?? ''}
             disabled={isAnswered}
@@ -333,8 +339,8 @@ export const QuestionBoard = ({
             }
             onSubmit={() => formRef.current?.requestSubmit()}
           />
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 };

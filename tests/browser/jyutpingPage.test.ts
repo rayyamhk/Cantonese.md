@@ -530,6 +530,8 @@ test.describe('jyutping practice', () => {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: '聽讀音' })).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: '輔助鍵盤' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(getField(page)).toBeFocused();
 
     await page.keyboard.type(readings.get(await getPhrase(page))!);
@@ -804,17 +806,23 @@ test.describe('jyutping practice', () => {
     expect(submitButton.width).toBe(reveal.width);
   });
 
-  test('should put 聽讀音 above the phrase, centred', async ({ page }) => {
+  test('should put 聽讀音 and 輔助鍵盤 above the phrase, centred together', async ({
+    page,
+  }) => {
     await open(page, practicePath);
     const row = (await getRow(page).boundingBox())!;
-    const listen = (await page
-      .getByRole('button', { name: '聽讀音' })
-      .boundingBox())!;
+    const [listen, assist] = await Promise.all(
+      ['聽讀音', '輔助鍵盤'].map(
+        async (name) =>
+          (await page.getByRole('button', { name }).boundingBox())!,
+      ),
+    );
 
-    expect(listen.y + listen.height).toBeLessThan(row.y);
-    expect(
-      Math.abs(listen.x + listen.width / 2 - (row.x + row.width / 2)),
-    ).toBeLessThan(1);
+    for (const button of [listen!, assist!]) {
+      expect(button.y + button.height).toBeLessThan(row.y);
+    }
+    const middle = (listen!.x + assist!.x + assist!.width) / 2;
+    expect(Math.abs(middle - (row.x + row.width / 2))).toBeLessThan(1);
   });
 
   test('should read the phrase aloud from cdn.cantonese.md, loading nothing until asked', async ({

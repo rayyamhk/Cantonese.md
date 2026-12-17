@@ -6,7 +6,7 @@ The rules of a question are in `lib/jyutpingGame.ts`, and how it explains an ans
 
 ## The assist keyboard
 
-The 輔助鍵盤 switch below the board swaps the phone's keyboard for the [assist keyboard](../jyutping/README.md), in rounds and in the warm-up alike. It types at the end of the current field, with `typePiece` and `deleteLetters` in `lib/jyutpingGame.ts`, so a tone moves on to the next field as typing does, and ⌫ in an empty field goes back to the one before.
+The 輔助鍵盤 switch beside 聽讀音, where a phone shows it without scrolling, swaps the phone's keyboard for the [assist keyboard](../jyutping/README.md) below the board, in rounds and in the warm-up alike. It types at the end of the current field, with `typePiece` and `deleteLetters` in `lib/jyutpingGame.ts`, so a tone moves on to the next field as typing does, and ⌫ in an empty field goes back to the one before.
 
 It builds only what 粵拼對照表 can, so not the colloquial finals `eu`, `em`, `ep`, `oet` and `et`. No idiom's reading has one yet. A reader would turn the switch off to type one.
 
