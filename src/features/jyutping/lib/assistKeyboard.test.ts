@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import {
   type AssistChoice,
   getAssistState,
-  KEY_COLUMNS,
   MOST_KEY_ROWS,
 } from './assistKeyboard';
 import { splitSyllable } from './syllableParts';
@@ -465,13 +464,7 @@ describe('getAssistState', () => {
 describe('MOST_KEY_ROWS', () => {
   const rowsOf = (text: string, choice?: AssistChoice) => {
     const { step } = getAssistState(text, choice);
-    const columns =
-      step.kind === 'initial'
-        ? KEY_COLUMNS.initial
-        : step.kind === 'tone'
-          ? step.keys.length
-          : KEY_COLUMNS.final;
-    return Math.ceil(step.keys.length / columns);
+    return Math.ceil(step.keys.length / step.columns);
   };
 
   it('should be the rows of the initials, the step with the most', () => {

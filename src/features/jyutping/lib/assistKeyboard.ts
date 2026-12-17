@@ -65,11 +65,17 @@ type ToneKey = {
   fits: boolean;
 };
 
-type AssistStep =
+// A key of 聲母 or 韻母, which types its piece, or makes a choice that types
+// nothing (無聲母, 無韻尾) when its piece is empty
+export type PieceKey = InitialKey | NucleusKey | CodaKey;
+
+// Each step has as many keys to a row as `columns`
+type AssistStep = { columns: number } & (
   | { kind: 'initial'; phase: 'initial'; keys: InitialKey[] }
   | { kind: 'nucleus'; phase: 'final'; keys: NucleusKey[] }
   | { kind: 'coda'; phase: 'final'; nucleus: string; keys: CodaKey[] }
-  | { kind: 'tone'; phase: 'tone'; keys: ToneKey[] };
+  | { kind: 'tone'; phase: 'tone'; keys: ToneKey[] }
+);
 
 type AssistState = {
   step: AssistStep;
@@ -121,7 +127,7 @@ const KEYBOARD_INITIALS = [
 ];
 
 // How many keys a row has: the initials, and the nuclei or the codas
-export const KEY_COLUMNS = { initial: 4, final: 3 } as const;
+const KEY_COLUMNS = { initial: 4, final: 3 } as const;
 
 // The rows of the step with the most, the initials, so that the keyboard keeps
 // one height and its 提交 and ⌫ never move under a reader's thumb. The tones
@@ -136,6 +142,7 @@ export const MOST_KEY_ROWS = Math.max(
 const buildInitialStep = (rules: KeyRules): AssistStep => ({
   kind: 'initial',
   phase: 'initial',
+  columns: KEY_COLUMNS.initial,
   keys: KEYBOARD_INITIALS.map((initial) => ({
     kind: 'initial',
     piece: initial,
@@ -148,6 +155,7 @@ const buildInitialStep = (rules: KeyRules): AssistStep => ({
 const buildNucleusStep = (rules: KeyRules): AssistStep => ({
   kind: 'nucleus',
   phase: 'final',
+  columns: KEY_COLUMNS.final,
   keys: [
     ...NUCLEI.map(({ nucleus }) => ({
       kind: 'nucleus' as const,
@@ -187,12 +195,19 @@ const buildCodaStep = (
       fits: rules.fitsPiece(''),
     });
   }
-  return { kind: 'coda', phase: 'final', nucleus, keys };
+  return {
+    kind: 'coda',
+    phase: 'final',
+    columns: KEY_COLUMNS.final,
+    nucleus,
+    keys,
+  };
 };
 
 const buildToneStep = (rules: KeyRules): AssistStep => ({
   kind: 'tone',
   phase: 'tone',
+  columns: TONES.length, // One row
   keys: TONES.map(({ tone, character }) => ({
     kind: 'tone',
     tone,

@@ -5,8 +5,8 @@ import {
   type AssistPhase,
   getAssistState,
   type IsPieceRuledOut,
-  KEY_COLUMNS,
   MOST_KEY_ROWS,
+  type PieceKey,
 } from '@/features/jyutping/lib/assistKeyboard';
 import { cn } from '@/lib/utils';
 import {
@@ -68,8 +68,17 @@ const keyAreaStyle = {
   minHeight: `calc(${MOST_KEY_ROWS} * var(--key-height) + ${MOST_KEY_ROWS - 1} * var(--key-gap))`,
 };
 
-const pieceKeyBaseClassName =
-  'focus-visible:ring-ring flex h-(--key-height) min-w-0 items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
+// What every key shares: its focus ring, and how it looks while it does nothing
+const keyClassName =
+  'focus-visible:ring-ring flex items-center justify-center rounded-lg font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
+
+const pieceKeyClassName = cn(
+  keyClassName,
+  'h-(--key-height) min-w-0 px-1 text-sm',
+);
+
+// 提交 and ⌫, which share the row below the steps
+const actionKeyClassName = cn(keyClassName, 'h-11 flex-1 px-2 text-xs');
 
 // Game-agnostic 粵拼輔助鍵盤: builds a Jyutping syllable in three steps
 // (聲母 → 韻母 → 聲調). Fully controlled by `text`. Its only state is the
@@ -151,6 +160,42 @@ export const AssistKeyboard = ({
   const withRuledOutLabel = (base: string, ruledOut: boolean) =>
     ruledOut ? `${base}（唔喺入面）` : base;
 
+  // What a key of 聲母 or 韻母 is called, and what pressing it does
+  const describePieceKey = ({ kind, piece, label, ruledOut }: PieceKey) => {
+    if (piece === '') {
+      const isNoInitial = kind === 'initial';
+      return {
+        name: isNoInitial ? '無聲母' : '無韻尾',
+        typesNothing: true,
+        press: () =>
+          addChoice({
+            kind: isNoInitial ? 'noInitial' : 'noCoda',
+            atText: text,
+          }),
+      };
+    }
+    const name =
+      kind === 'initial'
+        ? `聲母 ${piece}`
+        : kind === 'coda'
+          ? `韻尾 ${piece}（${label}）`
+          : `韻母 ${piece}`;
+    // A lone m or ng after 無聲母 is a whole final, not an initial
+    const isNasalAfterNoInitial =
+      kind === 'nasal' && activeChoice?.kind === 'noInitial';
+    return {
+      name: withRuledOutLabel(name, ruledOut),
+      typesNothing: false,
+      press: () =>
+        sendPiece(
+          piece,
+          isNasalAfterNoInitial
+            ? { kind: 'nasalFinal', atText: text + piece }
+            : undefined,
+        ),
+    };
+  };
+
   const keyToneClassName = (ruledOut: boolean) =>
     ruledOut ? RULED_OUT_KEY_CLASS_NAME : DEFAULT_KEY_CLASS_NAME;
 
@@ -193,132 +238,39 @@ export const AssistKeyboard = ({
         className="flex w-full flex-col [--key-gap:--spacing(1)] [--key-height:--spacing(11)] sm:[--key-gap:--spacing(1.5)]"
         style={keyAreaStyle}
       >
-        {step.kind === 'initial' && (
-          <div
-            className="grid w-full gap-(--key-gap)"
-            style={keyGridStyle(KEY_COLUMNS.initial)}
-          >
-            {step.keys.map((key) => {
-              const isNoInitial = key.piece === '';
-              const ariaLabel = isNoInitial
-                ? '無聲母'
-                : withRuledOutLabel(`聲母 ${key.piece}`, key.ruledOut);
-              return (
-                <button
-                  key={key.piece || 'none'}
-                  type="button"
-                  aria-label={ariaLabel}
-                  disabled={disabled || !key.fits}
-                  onClick={(event) =>
-                    handlePointerSafeClick(event, () => {
-                      if (isNoInitial) {
-                        addChoice({ kind: 'noInitial', atText: text });
-                      } else {
-                        sendPiece(key.piece);
-                      }
-                    })
-                  }
-                  className={cn(
-                    pieceKeyBaseClassName,
-                    isNoInitial && 'text-xs font-medium',
-                    keyToneClassName(key.ruledOut),
-                  )}
-                >
-                  {key.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {step.kind === 'nucleus' && (
-          <div
-            className="grid w-full gap-(--key-gap)"
-            style={keyGridStyle(KEY_COLUMNS.final)}
-          >
-            {step.keys.map((key) => {
-              const ariaLabel = withRuledOutLabel(
-                `韻母 ${key.piece}`,
-                key.ruledOut,
-              );
-              return (
-                <button
-                  key={key.piece}
-                  type="button"
-                  aria-label={ariaLabel}
-                  disabled={disabled || !key.fits}
-                  onClick={(event) =>
-                    handlePointerSafeClick(event, () => {
-                      const isNasalAfterNoInitial =
-                        key.kind === 'nasal' &&
-                        activeChoice?.kind === 'noInitial';
-                      sendPiece(
-                        key.piece,
-                        isNasalAfterNoInitial
-                          ? { kind: 'nasalFinal', atText: text + key.piece }
-                          : undefined,
-                      );
-                    })
-                  }
-                  className={cn(
-                    pieceKeyBaseClassName,
-                    keyToneClassName(key.ruledOut),
-                  )}
-                >
-                  {key.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {step.kind === 'coda' && (
-          <div
-            className="grid w-full gap-(--key-gap)"
-            style={keyGridStyle(KEY_COLUMNS.final)}
-          >
-            {step.keys.map((key) => {
-              const isNoCoda = key.piece === '';
-              const ariaLabel = isNoCoda
-                ? '無韻尾'
-                : withRuledOutLabel(
-                    `韻尾 ${key.piece}（${key.label}）`,
-                    key.ruledOut,
-                  );
-              return (
-                <button
-                  key={key.label}
-                  type="button"
-                  aria-label={ariaLabel}
-                  disabled={disabled || !key.fits}
-                  onClick={(event) =>
-                    handlePointerSafeClick(event, () => {
-                      if (isNoCoda) {
-                        addChoice({ kind: 'noCoda', atText: text });
-                      } else {
-                        sendPiece(key.piece);
-                      }
-                    })
-                  }
-                  className={cn(
-                    pieceKeyBaseClassName,
-                    isNoCoda && 'text-xs font-medium',
-                    keyToneClassName(key.ruledOut),
-                  )}
-                >
-                  {key.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {step.kind === 'tone' && (
+        {step.kind === 'tone' ? (
           <JyutpingToneRow
             toneMark={toneMark}
             disabled={disabled || !step.keys.every(({ fits }) => fits)}
             onTone={(tone) => sendPiece(tone)}
           />
+        ) : (
+          <div
+            // A new grid for each step, so that no key carries over to the next
+            key={step.kind}
+            className="grid w-full gap-(--key-gap)"
+            style={keyGridStyle(step.columns)}
+          >
+            {step.keys.map((key: PieceKey) => {
+              const { name, typesNothing, press } = describePieceKey(key);
+              return (
+                <button
+                  key={key.label}
+                  type="button"
+                  aria-label={name}
+                  disabled={disabled || !key.fits}
+                  onClick={(event) => handlePointerSafeClick(event, press)}
+                  className={cn(
+                    pieceKeyClassName,
+                    typesNothing && 'text-xs font-medium',
+                    keyToneClassName(key.ruledOut),
+                  )}
+                >
+                  {key.label}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
 
@@ -334,7 +286,10 @@ export const AssistKeyboard = ({
             }
           }}
           onClick={(event) => handlePointerSafeClick(event, onSubmit)}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+          className={cn(
+            actionKeyClassName,
+            'bg-primary text-primary-foreground hover:bg-primary/90',
+          )}
         >
           <IconCornerDownLeft className="size-4" aria-hidden />
           <span className="ms-1">提交</span>
@@ -344,10 +299,7 @@ export const AssistKeyboard = ({
           aria-label="刪除"
           disabled={disabled}
           onClick={(event) => handlePointerSafeClick(event, handleBackspace)}
-          className={cn(
-            'focus-visible:ring-ring flex h-11 flex-1 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors select-none focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40',
-            DEFAULT_KEY_CLASS_NAME,
-          )}
+          className={cn(actionKeyClassName, DEFAULT_KEY_CLASS_NAME)}
         >
           <IconBackspace className="size-5" aria-hidden />
         </button>
