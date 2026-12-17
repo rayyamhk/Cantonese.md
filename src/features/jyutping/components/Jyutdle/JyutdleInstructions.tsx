@@ -12,8 +12,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
+import { useFirstVisitDialog } from '@/features/games/hooks/useFirstVisitDialog';
 import { getKeys } from '@/features/games/lib/dailyGame';
-import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
 import { evaluateGuess } from '@/features/jyutping/lib/jyutdle';
 import { getDigraphPositions } from '@/features/jyutping/lib/jyutdleCues';
 import { cn } from '@/lib/utils';

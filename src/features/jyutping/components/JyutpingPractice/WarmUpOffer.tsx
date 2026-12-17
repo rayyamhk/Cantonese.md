@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
-import { useFirstVisitDialog } from '@/features/jyutping/hooks/useFirstVisitDialog';
+import { useFirstVisitDialog } from '@/features/games/hooks/useFirstVisitDialog';
 import { storageKeys } from './storageKeys';
 
 // A score or a mistake kept is from before the offer, or from a reader who has
