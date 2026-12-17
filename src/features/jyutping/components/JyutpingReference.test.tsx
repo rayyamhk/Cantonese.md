@@ -58,6 +58,8 @@ describe('JyutpingReference', () => {
     expect(html).toContain('爸');
     expect(html).toContain('gaai1');
     expect(html).toContain('詩');
+    expect(html).toContain('陰平');
+    expect(html).toContain('<svg');
     expect(html).toContain('https://lshk.org/jyutping-scheme/');
   });
 
@@ -109,7 +111,24 @@ describe('JyutpingReference', () => {
       within(tones)
         .getAllByRole('listitem')
         .map((tone) => tone.textContent),
-    ).toEqual(['1詩si1', '2史si2', '3試si3', '4時si4', '5市si5', '6事si6']);
+    ).toEqual([
+      ...['1詩si1陰平', '2史si2陰上', '3試si3陰去'],
+      ...['4時si4陽平', '5市si5陽上', '6事si6陽去'],
+    ]);
+  });
+
+  // The line is a picture of the pitch, which the label already says
+  it('should draw the pitch of each tone, hidden from screen readers', () => {
+    render(<JyutpingReference />);
+
+    const tones = screen.getByRole('list', { name: '六個聲調' });
+    const lines = within(tones)
+      .getAllByRole('listitem')
+      .map((tone) => tone.querySelector('svg'));
+    expect(lines).toHaveLength(6);
+    lines.forEach((line) => {
+      expect(line).toHaveAttribute('aria-hidden', 'true');
+    });
   });
 
   it('should play any tone, initial, or final tile and highlight only the active tile', async () => {
@@ -120,7 +139,7 @@ describe('JyutpingReference', () => {
     expect(voice.getSaid()).toEqual([]);
 
     const toneOne = screen.getByRole('button', {
-      name: '聽「詩」第 1 聲 si1 讀音',
+      name: '聽「詩」第 1 聲，陰平，55，si1 讀音',
     });
     const finalI = screen.getByRole('button', { name: '聽「詩」si1 讀音' });
     const initialB = screen.getByRole('button', { name: '聽「爸」baa1 讀音' });
@@ -159,10 +178,11 @@ describe('JyutpingReference', () => {
     render(<JyutpingReference />);
 
     const playAll = screen.getByRole('button', { name: '聽聲調' });
-    const toneButtons = TONES.map(({ tone, character, syllable }) =>
-      screen.getByRole('button', {
-        name: `聽「${character}」第 ${tone} 聲 ${syllable} 讀音`,
-      }),
+    const toneButtons = TONES.map(
+      ({ tone, character, syllable, name, pitch }) =>
+        screen.getByRole('button', {
+          name: `聽「${character}」第 ${tone} 聲，${name}，${pitch}，${syllable} 讀音`,
+        }),
     );
 
     fireEvent.click(playAll);
@@ -199,10 +219,10 @@ describe('JyutpingReference', () => {
 
     const playAll = screen.getByRole('button', { name: '聽聲調' });
     const toneOne = screen.getByRole('button', {
-      name: '聽「詩」第 1 聲 si1 讀音',
+      name: '聽「詩」第 1 聲，陰平，55，si1 讀音',
     });
     const toneTwo = screen.getByRole('button', {
-      name: '聽「史」第 2 聲 si2 讀音',
+      name: '聽「史」第 2 聲，陰上，35，si2 讀音',
     });
     const initialB = screen.getByRole('button', { name: '聽「爸」baa1 讀音' });
 
@@ -232,7 +252,7 @@ describe('JyutpingReference', () => {
     render(<JyutpingReference />);
 
     const toneOne = screen.getByRole('button', {
-      name: '聽「詩」第 1 聲 si1 讀音',
+      name: '聽「詩」第 1 聲，陰平，55，si1 讀音',
     });
 
     fireEvent.click(screen.getByRole('button', { name: '聽聲調' }));

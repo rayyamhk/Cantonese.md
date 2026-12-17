@@ -67,15 +67,22 @@ export const JyutpingReference = () => {
             aria-labelledby="jyutping-tones"
             className="grid grid-cols-6 gap-1 sm:gap-2"
           >
-            {TONES.map(({ tone, character, syllable }, index) => {
+            {TONES.map(({ tone, character, syllable, name, pitch }, index) => {
               const tile = TONE_TILES[index]!;
               const isPlayingTile = isPlaying(tile);
               return (
-                <li key={tone}>
+                <li
+                  key={tone}
+                  className={cn(
+                    // The divider between 陰調 1–3 and 陽調 4–6, in the gap
+                    tone === 4 &&
+                      'before:bg-border relative before:absolute before:inset-y-2 before:-left-0.5 before:w-px sm:before:-left-1',
+                  )}
+                >
                   <Button
                     type="button"
                     variant="ghost"
-                    aria-label={`聽「${character}」第 ${tone} 聲 ${syllable} 讀音`}
+                    aria-label={`聽「${character}」第 ${tone} 聲，${name}，${pitch}，${syllable} 讀音`}
                     data-playing={isPlayingTile ? '' : undefined}
                     onClick={() => play([syllable], { ids: [tile] })}
                     className={cn(
@@ -92,6 +99,7 @@ export const JyutpingReference = () => {
                     >
                       {tone}
                     </span>
+                    <PitchLine pitch={pitch} isPlaying={isPlayingTile} />
                     <span className="text-xl leading-snug font-bold">
                       {character}
                     </span>
@@ -102,6 +110,14 @@ export const JyutpingReference = () => {
                       )}
                     >
                       {syllable}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-muted-foreground text-xs whitespace-nowrap',
+                        isPlayingTile && 'text-primary/80',
+                      )}
+                    >
+                      {name}
                     </span>
                   </Button>
                 </li>
@@ -208,6 +224,43 @@ const Box = ({ children, className }: BoxProps) => (
     {children}
   </div>
 );
+
+// How high each pitch from 1 (low) to 5 (high) sits in a pitch line
+const PITCH_HEIGHTS: Record<string, number> = {
+  '1': 18,
+  '2': 14,
+  '3': 10,
+  '4': 6,
+  '5': 2,
+};
+
+type PitchLineProps = { pitch: string; isPlaying: boolean };
+
+// How a tone's pitch moves, as a line from where it starts to where it ends.
+// Every line shares one scale, so tone 1 sits above tone 3 and tone 3 above
+// tone 6. A screen reader skips it: the label gives the pitch.
+const PitchLine = ({ pitch, isPlaying }: PitchLineProps) => {
+  const [start, end] = [...pitch].map((level) => PITCH_HEIGHTS[level]);
+  return (
+    <svg
+      viewBox="0 0 30 20"
+      aria-hidden="true"
+      // size-auto keeps the button from shrinking it as it does an icon
+      className={cn(
+        'text-muted-foreground my-0.5 size-auto h-5 w-7.5',
+        isPlaying && 'text-primary',
+      )}
+    >
+      <polyline
+        points={`4,${start} 26,${end}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+};
 
 type PartProps = {
   name: string;

@@ -67,4 +67,16 @@ describe('TONES', () => {
       [6, 'yang', '陽去'],
     ]);
   });
+
+  // The common modern Hong Kong values, as 粵拼對照表 draws them
+  it('should give each tone its pitch', () => {
+    expect(TONES.map(({ pitch }) => pitch)).toEqual([
+      '55',
+      '35',
+      '33',
+      '21',
+      '23',
+      '22',
+    ]);
+  });
 });
