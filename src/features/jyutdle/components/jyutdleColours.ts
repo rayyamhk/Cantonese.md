@@ -42,7 +42,7 @@ export const jyutdleStatusColours: Record<TileStatus, StatusColours> = {
 };
 
 const toneStatusLabels: Record<TileStatus, string> = {
-  correct: '聲調正確',
+  correct: '聲調啱',
   present: '同組聲調',
   absent: '唔係呢組聲調',
 };

@@ -69,8 +69,8 @@ export const JyutdleInstructions = () => {
           </DialogTitle>
           <DialogDescription>
             {step === 1
-              ? '每日一隻中文字，用六次機會估出佢嘅完整粵拼（字母＋最後一格聲調 1–6）。每次估都要對應到真實中文字。'
-              : '假設今日目標係「餐 caan1」，你已經打咗 caan，試下揀下面嘅聲調睇下點提示：'}
+              ? '每日一隻中文字，有六次機會估佢嘅完整粵拼（字母＋最後一格聲調 1–6）。每次估嘅都要係有字讀嘅音。'
+              : '假設今日個答案係「餐 caan1」，你打咗 caan，揀下面一個聲調，睇下會點提示你：'}
           </DialogDescription>
         </DialogHeader>
 
@@ -139,7 +139,7 @@ export const JyutdleInstructions = () => {
                 <li className="flex items-start gap-2.5">
                   <span className="bg-foreground/50 mt-2.5 inline-block h-0.5 w-3 shrink-0 rounded-full" />
                   <span>
-                    <strong>底線</strong>：標示雙字母音組（好似{' '}
+                    <strong>底線</strong>：兩個字母合埋一個音（好似{' '}
                     <span className="font-mono">aa</span>、
                     <span className="font-mono">ng</span>、
                     <span className="font-mono">gw</span>）。
@@ -148,7 +148,7 @@ export const JyutdleInstructions = () => {
               </ul>
 
               <Typography variant="caption" className="text-muted-foreground">
-                唔熟粵拼可以開鍵盤上面嘅「輔助鍵盤」，按聲母、韻母、聲調逐步揀。
+                唔熟粵拼可以開鍵盤上面嘅「輔助鍵盤」，一步步揀聲母、韻母、聲調。
               </Typography>
             </>
           ) : (

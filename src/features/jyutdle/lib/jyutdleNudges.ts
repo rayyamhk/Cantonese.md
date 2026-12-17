@@ -12,7 +12,7 @@ import type {
   JyutdleDictionary,
 } from './jyutdle';
 
-export const JYUTDLE_IME_NUDGE = '請先切換做英文輸入法。';
+export const JYUTDLE_IME_NUDGE = '要先轉做英文輸入法。';
 
 const explain = (typed: Typed) => explainTyped(typed)?.explanation;
 

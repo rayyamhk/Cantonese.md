@@ -189,7 +189,7 @@ export const JyutdleBoard = ({
         {preview.stage === 'tones' && (
           <div
             role="group"
-            aria-label="聲調對應字預覽"
+            aria-label="每個聲調嘅字"
             className="flex flex-wrap items-center justify-center gap-1.5"
           >
             {preview.options.map(({ tone, character }) => (

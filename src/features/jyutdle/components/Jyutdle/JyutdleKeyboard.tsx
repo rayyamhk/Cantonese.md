@@ -23,8 +23,8 @@ const ROW_2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
 const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
 
 const statusLabels: Record<TileStatus, string> = {
-  correct: '正確',
-  present: '存在',
+  correct: '啱位',
+  present: '喺入面但錯位',
   absent: '唔喺入面',
 };
 

@@ -74,7 +74,7 @@ describe('playJyutdle', () => {
     [
       'a key from a Chinese input method',
       [{ type: 'ime' }],
-      '請先切換做英文輸入法。',
+      '要先轉做英文輸入法。',
     ],
   ])(
     'should refuse %s, show and say why, and shake the board',
@@ -180,7 +180,7 @@ describe('playJyutdle', () => {
     const move = playJyutdle(start(), { type: 'starter' }, dictionary);
     expect(move).toEqual({
       play: { ...start(), draft: 'saan1' },
-      announcement: '已填入起手字：山 saan1，按提交就可以試估。',
+      announcement: '填咗起手字：山 saan1，按提交就可以估。',
     });
     expect(getJyutdleStarter(start(), dictionary)).toEqual({
       character: '山',

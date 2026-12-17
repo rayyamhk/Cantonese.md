@@ -185,7 +185,7 @@ export const playJyutdle = (
         play,
         { draft: starter.syllable },
         {
-          announcement: `已填入起手字：${starter.character} ${starter.syllable}，按提交就可以試估。`,
+          announcement: `填咗起手字：${starter.character} ${starter.syllable}，按提交就可以估。`,
         },
       );
     }

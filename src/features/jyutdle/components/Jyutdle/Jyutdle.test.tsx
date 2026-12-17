@@ -324,7 +324,7 @@ describe('Jyutdle', () => {
     await user.keyboard('{Enter}');
     expect(onOutsideClick).not.toHaveBeenCalled();
     expect(
-      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
 
     // With draft holding letters, Enter on a focused button still activates that button
@@ -370,7 +370,7 @@ describe('Jyutdle', () => {
     // Physical keyboard works right after replay
     await user.keyboard('saan1{Enter}');
     expect(
-      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      screen.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
   });
 
@@ -395,7 +395,7 @@ describe('Jyutdle', () => {
     // IME composing / Process keys prompt to switch to English input
     fireEvent.keyDown(window, { key: 'Process' });
     expect(screen.getByRole('status')).toHaveTextContent(
-      '請先切換做英文輸入法。',
+      '要先轉做英文輸入法。',
     );
 
     await user.keyboard('c');
@@ -403,7 +403,7 @@ describe('Jyutdle', () => {
 
     fireEvent.keyDown(window, { key: 'a', isComposing: true });
     expect(screen.getByRole('status')).toHaveTextContent(
-      '請先切換做英文輸入法。',
+      '要先轉做英文輸入法。',
     );
 
     // Clear message, then verify navigation/control keys stay silent

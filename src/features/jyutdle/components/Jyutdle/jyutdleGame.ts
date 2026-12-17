@@ -97,7 +97,7 @@ export const jyutdleGame: DailyGameDefinition<
   describe: ({ day, state }) =>
     `${describeDate(day)}・${state.target.syllable.length - 1} 個字母＋聲調`,
   announceNewDay: ({ state }) =>
-    `新一日題目，共 ${state.target.syllable.length} 格。`,
+    `新一日嘅題目，一共 ${state.target.syllable.length} 格。`,
   shareText: ({ day, state }) => getJyutdleShareText(day, state),
   nextDayMessage: '今日嘅Jyutdle出咗喇！',
   missingMessage: '搵唔到今日嘅題目，遲啲再試下。',

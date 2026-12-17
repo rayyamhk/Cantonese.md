@@ -109,7 +109,7 @@ test.describe('jyutdle', () => {
     // Reload mid-game keeps guess 1
     await page.reload();
     await expect(
-      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
 
     // Smart nudge on Hong Kong spelling mistake (foong1 → oo should be u)
@@ -251,7 +251,9 @@ test.describe('jyutdle', () => {
         for (const key of keys) {
           const label = key.getAttribute('aria-label') ?? '';
           if (
-            !/(正確|存在|唔喺入面|聲調正確|同組聲調|唔係呢組聲調)/.test(label)
+            !/(啱位|喺入面但錯位|唔喺入面|聲調啱|同組聲調|唔係呢組聲調)/.test(
+              label,
+            )
           ) {
             continue;
           }
@@ -366,7 +368,7 @@ test.describe('jyutdle', () => {
       );
     });
     await expect(
-      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
     await expect(page.getByText(/未打完/)).toHaveCount(0);
 
@@ -510,7 +512,7 @@ test.describe('jyutdle', () => {
     await page.keyboard.type('saan1');
     await page.keyboard.press('Enter');
     await expect(
-      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
     await expect(dialogHeading).not.toBeVisible();
 
@@ -535,7 +537,7 @@ test.describe('jyutdle', () => {
     await expect(dialogHeading).not.toBeVisible();
 
     // Focusing an on-screen key with draft already holding 'ca' lets Enter press that key
-    const keyA = page.getByRole('button', { name: 'a（正確）' });
+    const keyA = page.getByRole('button', { name: 'a（啱位）' });
     await keyA.focus();
     await page.keyboard.press('Enter');
     // Backspace from a focused button deletes a slot and moves focus to the board
@@ -585,7 +587,7 @@ test.describe('jyutdle', () => {
     await page.keyboard.up('Enter');
 
     await expect(
-      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調正確）' }),
+      page.getByRole('button', { name: '第 1 聲（詩，陰調，聲調啱）' }),
     ).toBeVisible();
     await expect(page.getByText(/未打完/)).toHaveCount(0);
 
