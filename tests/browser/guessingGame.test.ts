@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { dataAddresses } from '@/lib/addresses';
 import { expect, test, waitForReact } from './fixtures';
-import { countMovements, getCards, idioms, listPath, open } from './helpers';
+import { countMovements, idioms, listPath, open } from './helpers';
 
 test.describe('guessing game', () => {
   const getGame = (page: Page) => page.locator('#guess');
@@ -22,9 +22,9 @@ test.describe('guessing game', () => {
     );
 
   const getListTop = (page: Page) =>
-    getCards(page)
-      .first()
-      .evaluate((card) => card.getBoundingClientRect().top + window.scrollY);
+    page
+      .locator('#index')
+      .evaluate((list) => list.getBoundingClientRect().top + window.scrollY);
 
   test('should be in view at #guess', async ({ page }) => {
     await open(page, `${listPath}#guess`);
@@ -63,7 +63,7 @@ test.describe('guessing game', () => {
     expect(await getPlaces()).toEqual(places);
   });
 
-  test('should play a round without moving the cards below, and start another', async ({
+  test('should play a round without moving the list below, and start another', async ({
     page,
   }) => {
     await open(page, listPath);
@@ -175,7 +175,7 @@ test.describe('guessing game', () => {
 
   // What each answer does to the bank is tested in GuessingGame.test.tsx
   for (const width of [null, 320]) {
-    test(`should play a mistake from 錯題庫 until it is empty, without moving the cards below, ${width ? `${width} pixels wide` : 'as wide as usual'}`, async ({
+    test(`should play a mistake from 錯題庫 until it is empty, without moving the list below, ${width ? `${width} pixels wide` : 'as wide as usual'}`, async ({
       page,
       isMobile,
     }) => {

@@ -105,7 +105,7 @@ export const GuessingGame = ({
 };
 
 // The paper beside the options on a wide screen, and above them on a phone. It is
-// the same size whatever it shows, so that the cards below never move. On a phone
+// the same size whatever it shows, so that what is below never moves. On a phone
 // it is little taller than the longest explanation, so that the options show too.
 const Board = ({
   paper,

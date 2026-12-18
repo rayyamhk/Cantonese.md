@@ -19,7 +19,7 @@ vi.mock(
 );
 
 describe('list page', () => {
-  it('should hold the newest 8 entries and the index of every entry, and leave out a draft', () => {
+  it('should hold the index of every entry, and leave out a draft', () => {
     const names = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     site.entries = createTestIdiomEntries({
       ...Object.fromEntries(
@@ -33,10 +33,6 @@ describe('list page', () => {
 
     expect(getIdiomListPageStaticProps({})).toEqual({
       props: {
-        newest: names
-          .toReversed()
-          .slice(0, 8)
-          .map((name) => expect.objectContaining({ fileName: `甲${name}` })),
         idiomIndex: [
           {
             letter: 'J',

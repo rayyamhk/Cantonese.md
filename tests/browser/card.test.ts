@@ -1,3 +1,4 @@
+import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
 import {
   expectEntryPage,
@@ -5,7 +6,6 @@ import {
   getTerms,
   idioms,
   isPressable,
-  listPath,
   open,
 } from './helpers';
 
@@ -14,7 +14,7 @@ test.describe('card', () => {
     page,
     isMobile,
   }) => {
-    await open(page, listPath);
+    await open(page, addresses.home.path);
     const [term] = await getTerms(page);
     const { answer } = idioms.find((other) => other.term === term)!;
     const card = getCards(page).first();
@@ -51,7 +51,7 @@ test.describe('card', () => {
 
   // Its paper is blended with the page's card colour, so it darkens with the page
   test('should darken its paper and text with the page', async ({ page }) => {
-    await open(page, listPath);
+    await open(page, addresses.home.path);
     const card = getCards(page).first();
     const heading = card.getByRole('heading');
 

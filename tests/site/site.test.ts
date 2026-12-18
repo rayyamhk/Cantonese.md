@@ -224,6 +224,16 @@ describe('every idiom page', () => {
 });
 
 describe('the idioms list page', () => {
+  it('should show the guessing game, then every idiom', () => {
+    const headings = listPages.map((page) =>
+      [...page.document.querySelectorAll('main h2')].map(
+        ({ textContent }) => textContent,
+      ),
+    );
+
+    expect(headings).toEqual([['估一估', '全部歇後語']]);
+  });
+
   // So that a crawler sees every idiom on the list, not only its first page
   it('should link to every idiom in its HTML', () => {
     const links = listPages.flatMap((page) =>

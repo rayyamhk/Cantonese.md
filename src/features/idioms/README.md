@@ -21,7 +21,7 @@ src/contents/idioms/*.md + the Git history
 | A component that shows them       | `useIdiomSummaries()`                              |
 | A component, once the reader asks | `useLoadIdiomSummaries()`                          |
 
-The list page needs no JSON: its HTML holds the newest 8 idioms as cards, then 全部歇後語, which links to every idiom, grouped by the first letter of its term's Jyutping, so that a crawler sees the whole list without JavaScript.
+The list page needs no JSON: its HTML holds 全部歇後語, which links to every idiom, grouped by the first letter of its term's Jyutping, so that a crawler sees the whole list without JavaScript.
 
 ## What an idiom is known by
 

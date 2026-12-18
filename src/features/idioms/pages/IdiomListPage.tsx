@@ -3,13 +3,12 @@ import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
 import { GuessingGame } from '@/features/idioms/components/GuessingGame';
-import { IdiomCardGrid } from '@/features/idioms/components/IdiomCardGrid';
 import { IdiomIndex } from '@/features/idioms/components/IdiomIndex';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { idiomListPageSeo } from './IdiomListPageSeo';
 import type { IdiomListPageProps } from './IdiomListPageStaticProps';
 
-export const IdiomListPage = ({ newest, idiomIndex }: IdiomListPageProps) => {
+export const IdiomListPage = ({ idiomIndex }: IdiomListPageProps) => {
   return (
     <Layout seo={idiomListPageSeo()}>
       <Section className="flex max-w-4xl flex-col items-center gap-8">
@@ -23,13 +22,6 @@ export const IdiomListPage = ({ newest, idiomIndex }: IdiomListPageProps) => {
         </Typography>
       </Section>
       <GuessingGame />
-      <Section
-        title="最新歇後語"
-        subtitle="新加嘅歇後語，翻轉睇謎底"
-        id="newest"
-      >
-        <IdiomCardGrid idioms={newest} />
-      </Section>
       <IdiomIndex groups={idiomIndex} />
     </Layout>
   );

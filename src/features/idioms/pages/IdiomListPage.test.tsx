@@ -22,24 +22,8 @@ const summaries = Array.from({ length: 20 }, (_, index) =>
   }),
 );
 
-const newest = summaries.slice(0, 8);
-
 const renderListPage = () =>
-  render(<ListPage newest={newest} idiomIndex={toIdiomIndex(summaries)} />);
-
-describe('Newest', () => {
-  it('should show the newest idioms as cards', () => {
-    renderListPage();
-    const cards = within(document.getElementById('newest')!).getAllByRole(
-      'button',
-      { name: /^歇後語咭片/ },
-    );
-
-    expect(
-      cards.map((card) => card.getAttribute('aria-label')?.split(': ')[1]),
-    ).toEqual(newest.map(({ term }) => term));
-  });
-});
+  render(<ListPage idiomIndex={toIdiomIndex(summaries)} />);
 
 describe('Index', () => {
   it('should link to every idiom', () => {
