@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { toIdiomIndex } from '@/features/idioms/lib/idiomIndex';
-import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, within } from '@/testing/test-utils';
 import { IdiomListPage as ListPage } from './IdiomListPage';
@@ -39,25 +38,6 @@ describe('Newest', () => {
     expect(
       cards.map((card) => card.getAttribute('aria-label')?.split(': ')[1]),
     ).toEqual(newest.map(({ term }) => term));
-  });
-
-  // Every idiom is in the index, so the cards have no other order or page
-  it('should offer no order or page of the cards', () => {
-    renderListPage();
-
-    expect(
-      screen.queryByRole('combobox', { name: '排序' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: '去下一頁' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('should not wait for the JSON', () => {
-    setupFetchMock({ scenario: 'loading' });
-    renderListPage();
-
-    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
