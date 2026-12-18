@@ -14,7 +14,7 @@ export type IdiomIndexGroup = {
 
 export const toIdiomIndex = (idioms: Idiom[]): IdiomIndexGroup[] => {
   const groups = Map.groupBy(
-    sortEntries(idioms, 'jyutping-asc'),
+    sortEntries(idioms, 'jyutping'),
     ({ termJyutping }) => termJyutping.charAt(0).toUpperCase(),
   );
 

@@ -1,13 +1,6 @@
 import type { Idiom } from './idiomSchema';
 
-export const entryOrders = [
-  'newest',
-  'oldest',
-  'jyutping-asc',
-  'jyutping-desc',
-] as const;
-
-export type EntryOrder = (typeof entryOrders)[number];
+export type EntryOrder = 'newest' | 'jyutping';
 
 type Comparator = (a: Idiom, b: Idiom) => number;
 
@@ -17,14 +10,9 @@ const compareText = (a: string, b: string) => Number(a > b) - Number(a < b);
 const compareCreatedAt: Comparator = (a, b) =>
   new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
 
-const compareJyutping: Comparator = (a, b) =>
-  compareText(a.termJyutping, b.termJyutping);
-
 const comparators: Record<EntryOrder, Comparator> = {
   newest: (a, b) => compareCreatedAt(b, a),
-  oldest: compareCreatedAt,
-  'jyutping-asc': compareJyutping,
-  'jyutping-desc': (a, b) => compareJyutping(b, a),
+  jyutping: (a, b) => compareText(a.termJyutping, b.termJyutping),
 };
 
 // Many entries were added at the same time, so ties are settled by file name

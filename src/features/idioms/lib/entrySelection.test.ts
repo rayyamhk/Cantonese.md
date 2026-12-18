@@ -30,14 +30,12 @@ describe('sortEntries', () => {
 
   it.each<[EntryOrder, string[]]>([
     ['newest', ['a', 'b', 'c']],
-    ['oldest', ['c', 'b', 'a']],
-    ['jyutping-asc', ['c', 'a', 'b']],
-    ['jyutping-desc', ['b', 'a', 'c']],
+    ['jyutping', ['c', 'a', 'b']],
   ])('should sort by "%s"', (order, expected) => {
     expect(getFileNames(sortEntries(entries, order))).toEqual(expected);
   });
 
-  it.each<EntryOrder>(['newest', 'oldest', 'jyutping-asc', 'jyutping-desc'])(
+  it.each<EntryOrder>(['newest', 'jyutping'])(
     'should settle ties in "%s" by file name',
     (order) => {
       const tied = ['b', 'c', 'a'].map((fileName) => createTestIdiom(fileName));
@@ -60,10 +58,6 @@ describe('sortEntries', () => {
       'new',
       'old',
     ]);
-    expect(getFileNames(sortEntries(entries, 'oldest'))).toEqual([
-      'old',
-      'new',
-    ]);
   });
 
   it('should sort Jyutping by plain character order', () => {
@@ -72,10 +66,7 @@ describe('sortEntries', () => {
       createTestIdiom('1', { termJyutping: 'B' }),
       createTestIdiom('2', { termJyutping: 'a' }),
     ];
-    expect(getFileNames(sortEntries(entries, 'jyutping-asc'))).toEqual([
-      '1',
-      '2',
-    ]);
+    expect(getFileNames(sortEntries(entries, 'jyutping'))).toEqual(['1', '2']);
   });
 
   it('should leave the original list alone', () => {
