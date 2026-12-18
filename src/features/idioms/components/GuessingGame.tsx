@@ -287,13 +287,14 @@ const Question = ({
         <Typography className="text-muted-foreground text-sm md:text-sm">
           {entry.explanation}
         </Typography>
+        {/* In a new tab, as leaving the page would lose the round */}
         <ButtonLink
           href={addresses.idiom(entry.fileName).path}
+          isNewTab
           variant="link"
           size="sm"
         >
           了解多啲
-          <IconArrowRight />
         </ButtonLink>
       </div>
     )}

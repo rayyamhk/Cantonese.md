@@ -122,6 +122,16 @@ describe('GuessingGame', () => {
     expect(screen.queryByText(/mai4/)).not.toBeInTheDocument();
   });
 
+  it('should open the idiom in a new tab, so that the round is not lost', async () => {
+    render(<GuessingGame />);
+    await answer(true);
+
+    expect(screen.getByRole('link', { name: '了解多啲' })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+  });
+
   it('should hide the answer until it is given', async () => {
     render(<GuessingGame />);
     const term = await findTerm();
