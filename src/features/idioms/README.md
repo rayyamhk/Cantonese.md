@@ -11,7 +11,7 @@ src/contents/idioms/*.md + the Git history
   → idiomEntries          reads and checks them, in Node.js only
       → getStaticProps    the HTML of each page
       → pnpm gen:api      public/api/idioms.json, without the articles
-          → the browser   the list, suggestions, search and both games with rounds
+          → the browser   suggestions, search and both games with rounds
 ```
 
 | Where you need idioms             | Use                                                |
@@ -21,7 +21,7 @@ src/contents/idioms/*.md + the Git history
 | A component that shows them       | `useIdiomSummaries()`                              |
 | A component, once the reader asks | `useLoadIdiomSummaries()`                          |
 
-The HTML of the list page holds the first page of cards, newest first; any other page or order waits for the JSON. Below the cards, 全部歇後語 links to every idiom, grouped by the first letter of its term's Jyutping, so that a crawler sees the whole list without JavaScript.
+The list page needs no JSON: its HTML holds the newest 8 idioms as cards, then 全部歇後語, which links to every idiom, grouped by the first letter of its term's Jyutping, so that a crawler sees the whole list without JavaScript.
 
 ## What an idiom is known by
 
@@ -41,4 +41,3 @@ The HTML of the list page holds the first page of cards, newest first; any other
 
 - **To add a field to the frontmatter**, add it to `idiomSchema.ts` and `idiomTemplate.ts`, then to every idiom. It also goes into the JSON, which the browser downloads whole, so keep it short.
 - **An article is plain Markdown.** Tables, strikethrough and HTML don't work, as `MarkdownRenderer` has no plugins for them. It also leaves out the `#` heading, since the page has its own.
-- **Changing `PAGE_SIZE`** changes which idioms a shared `?page=` link shows. Keep `SKELETON_COUNT` in `IdiomCardGrid.tsx` the same.

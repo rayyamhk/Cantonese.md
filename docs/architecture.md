@@ -55,7 +55,7 @@ Where new code and its tests go is in the [style guide](./style-guide.md#folders
 Idioms are the only content type, and no code is generic over content types ([ADR 0002](./adr/0002-organize-by-feature-without-a-content-type-registry.md)). A test fails when another folder appears in `src/contents/`, so a second content type starts with a decision of its own.
 
 - **At build time**, the Markdown files and the Git history become the pages, the sitemap and `public/api/idioms.json`. The build stops if an entry has a problem, or if the Git history is incomplete, such as in a shallow clone. It never reads the JSON back.
-- **In the browser**, the list, the suggestions, the search, 估一估 and 粵拼練習 work from that JSON. See [Where idioms come from](../src/features/idioms/README.md#where-idioms-come-from).
+- **In the browser**, the suggestions, the search, 估一估 and 粵拼練習 work from that JSON. See [Where idioms come from](../src/features/idioms/README.md#where-idioms-come-from).
 
 Every idiom at `src/contents/idioms/<fileName>.md` gets a page at `/idioms/<fileName>`.
 
@@ -82,7 +82,6 @@ Each of these is the only place that decides its concern, so a change there chan
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |
 | Sorting entries, splitting them into pages, suggestions             | `features/idioms/lib/entrySelection.ts`                 |
-| A list's order and page in its address                              | `features/idioms/lib/listAddress.ts`                    |
 | Which entries match a search                                        | `features/search/hooks/useSearch/entrySearch.ts`        |
 | Light or dark, run before the page paints                           | `features/theme/lib/theme.ts`                           |
 | The rules of a round: up to 10 items, the score, the streak         | `features/games/lib/round.ts`                           |

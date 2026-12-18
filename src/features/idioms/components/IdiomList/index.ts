@@ -1,1 +1,0 @@
-export { IdiomList } from './IdiomList';
