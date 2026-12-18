@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test';
 import { dataAddresses } from '@/lib/addresses';
 import { expect, test, waitForReact } from './fixtures';
-import { countMovements, idioms, listPath, open } from './helpers';
+import {
+  countMovements,
+  getEntryPath,
+  idiom,
+  idioms,
+  listPath,
+  open,
+} from './helpers';
 
 test.describe('guessing game', () => {
   const getGame = (page: Page) => page.locator('#guess');
@@ -61,6 +68,29 @@ test.describe('guessing game', () => {
     ).toHaveCount(4);
     await expect(game.locator('[data-slot=skeleton]')).toHaveCount(0);
     expect(await getPlaces()).toEqual(places);
+  });
+
+  test("should load the idioms on an idiom's page only once it is near the screen", async ({
+    page,
+  }) => {
+    // Too short a window for the game to be near from the start
+    await page.setViewportSize({ width: 320, height: 300 });
+    const requests: string[] = [];
+    page.on('request', (request) =>
+      requests.push(new URL(request.url()).pathname),
+    );
+    await page.goto(getEntryPath(idiom.term), { waitUntil: 'networkidle' });
+    await waitForReact(page);
+    expect(requests).not.toContain(dataAddresses.idiomSummaries);
+
+    await getGame(page).scrollIntoViewIfNeeded();
+
+    await expect(
+      getGame(page)
+        .getByRole('group', { name: '答案選項' })
+        .getByRole('button'),
+    ).toHaveCount(4);
+    expect(requests).toContain(dataAddresses.idiomSummaries);
   });
 
   test('should play a round without moving the list below, and start another', async ({
