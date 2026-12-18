@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { mockScreenPosition } from '@/testing/mocks/screenPosition';
 import { mockVoice } from '@/testing/mocks/voice';
 import '@testing-library/jest-dom/vitest';
 
@@ -17,6 +18,11 @@ if (typeof window !== 'undefined') {
 // Audio is said by a voice in memory, and a test that listens mocks its own
 beforeEach(() => {
   mockVoice();
+});
+
+// Everything is on the screen, and a test that scrolls mocks its own
+beforeEach(() => {
+  mockScreenPosition({ isNear: true });
 });
 
 // Tests answer their own requests, so that a mistake can never reach the live site

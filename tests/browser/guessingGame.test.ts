@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { dataAddresses } from '@/lib/addresses';
 import { expect, test, waitForReact } from './fixtures';
 import { countMovements, getCards, idioms, listPath, open } from './helpers';
 
@@ -30,6 +31,36 @@ test.describe('guessing game', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: '估一估' }),
     ).toBeInViewport();
+  });
+
+  test('should hold its place with a placeholder until the idioms arrive', async ({
+    page,
+  }) => {
+    let letThrough = () => {};
+    const isAllowed = new Promise<void>((resolve) => (letThrough = resolve));
+    await page.route(`**${dataAddresses.idiomSummaries}`, async (route) => {
+      await isAllowed;
+      await route.continue();
+    });
+    await open(page, listPath);
+    const game = getGame(page);
+    const getPlaces = async () => ({
+      height: await game.evaluate(
+        (element) => element.getBoundingClientRect().height,
+      ),
+      listTop: await getListTop(page),
+    });
+
+    await expect(game.locator('[data-slot=skeleton]').first()).toBeVisible();
+    const places = await getPlaces();
+
+    letThrough();
+
+    await expect(
+      game.getByRole('group', { name: '答案選項' }).getByRole('button'),
+    ).toHaveCount(4);
+    await expect(game.locator('[data-slot=skeleton]')).toHaveCount(0);
+    expect(await getPlaces()).toEqual(places);
   });
 
   test('should play a round without moving the cards below, and start another', async ({

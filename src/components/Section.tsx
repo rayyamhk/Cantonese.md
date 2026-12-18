@@ -9,6 +9,7 @@ type SectionProps = {
   children: React.ReactNode;
   className?: string;
   id?: string; // So that an address can lead to it, as in /idioms#guess
+  ref?: React.Ref<HTMLDivElement>;
 };
 
 // One row of a page. Two in a row share the space between them, half from each,
@@ -20,10 +21,12 @@ export const Section = ({
   children,
   className,
   id,
+  ref,
 }: SectionProps) => {
   const isHeaderVisible = title || subtitle || actionButton;
   return (
     <Container
+      ref={ref}
       id={id}
       className={cn('py-6 first:pt-0 last:pb-0 md:py-8 lg:py-10', className)}
     >

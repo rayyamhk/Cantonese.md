@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
-import { render, screen, within } from '@/testing/test-utils';
+import { mockScreenPosition } from '@/testing/mocks/screenPosition';
+import { act, render, screen, within } from '@/testing/test-utils';
 import { GuessingGame } from './GuessingGame';
 
 // Each answer differs from the others, so a test can tell which option is right
@@ -78,6 +79,19 @@ describe('GuessingGame', () => {
 
     expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+  });
+
+  it('should load the entries only once it is near the screen', async () => {
+    const { move } = mockScreenPosition({ isNear: false });
+    render(<GuessingGame />);
+
+    expect(document.querySelector('[data-slot=skeleton]')).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+
+    act(() => move(true));
+
+    expect(await findTerm()).toMatch(/^謎面/);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('should ask about a term with four options, one of them its answer', async () => {

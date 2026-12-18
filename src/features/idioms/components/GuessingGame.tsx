@@ -15,6 +15,7 @@ import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
 import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
+import { useIsNearScreen } from '@/features/idioms/hooks/useIsNearScreen';
 import {
   choose,
   getScoreMessage,
@@ -29,10 +30,13 @@ import { addresses } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { Paper } from './Paper';
 
-// A round of questions on the idioms list page. The entries arrive in the browser,
-// so the page's HTML only holds a placeholder and every visit gets its own round.
+// A round of questions about the idioms. The entries arrive in the browser, once
+// the game is near the screen, so the page's HTML only holds a placeholder and
+// every visit gets its own round. The placeholder is as large as the game, so that
+// nothing below moves.
 export const GuessingGame = () => {
-  const { state, retry } = useIdiomSummaries();
+  const { ref, isNear } = useIsNearScreen();
+  const { state, retry } = useIdiomSummaries({ enabled: isNear });
   const rounds = useRounds({
     // It asks about the idioms themselves
     items: state.status === 'ready' ? state.summaries : undefined,
@@ -52,6 +56,7 @@ export const GuessingGame = () => {
 
   return (
     <Section
+      ref={ref}
       id="guess"
       title="估一估"
       subtitle="睇住謎面，揀啱個謎底"
