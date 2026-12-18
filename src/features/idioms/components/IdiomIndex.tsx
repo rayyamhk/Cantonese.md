@@ -33,7 +33,8 @@ export const IdiomIndex = ({ groups }: IdiomIndexProps) => (
         ))}
       </ul>
     </nav>
-    <div className="flex flex-col gap-8">
+    {/* Centred on a phone, as the title and the letters are */}
+    <div className="flex flex-col gap-8 text-center sm:text-left">
       {groups.map(({ letter, idioms }) => (
         <section
           key={letter}
