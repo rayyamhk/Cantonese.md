@@ -3,7 +3,6 @@ import { IconArrowRight, IconRefresh } from '@tabler/icons-react';
 import { buttonVariants } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CardContent } from '@/components/ui/Card';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
 import { Paper } from '@/features/idioms/components/Paper';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
@@ -116,8 +115,6 @@ export const IdiomCard = ({ summary }: IdiomCardProps) => {
     </div>
   );
 };
-
-export const IdiomCardSkeleton = () => <Skeleton className="aspect-5/7" />;
 
 const cardClassNames =
   'absolute inset-0 backface-hidden grid place-items-center text-center';
