@@ -41,10 +41,13 @@ describe('idiom page SEO', () => {
     ]);
   });
 
-  it('should name the idiom in the title', () => {
+  // So that a search result shows the whole idiom, and a search for the
+  // answer finds a title that holds it
+  it('should name the term and the answer in the title', () => {
     expect(detailPage.title).toBe(
-      '菠蘿雞：歇後語意思、典故由來同例句 | Cantonese.md',
+      '菠蘿雞──靠黐：歇後語意思同例句 | Cantonese.md',
     );
+    expect(findNode(detailPage, 'WebPage').name).toBe(detailPage.title);
   });
 
   it.each([
