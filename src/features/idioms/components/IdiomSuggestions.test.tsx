@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { setupFetchMock } from '@/testing/mocks/fetch';
@@ -21,21 +21,16 @@ const getShuffleButtons = () =>
 
 const getShuffleButton = () => getShuffleButtons()[0]!;
 
-const renderSuggestions = (currentFileName = '001') =>
-  render(
-    <IdiomSuggestions
-      initialEntries={initialEntries}
-      currentFileName={currentFileName}
-    />,
-  );
+const renderSuggestions = () =>
+  render(<IdiomSuggestions initialEntries={initialEntries} />);
 
 describe('IdiomSuggestions', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {
     user = userEvent.setup();
-    // Enough entries for four suggestions besides the current one
-    setupFetchMock({ scenario: 'success', summaries: createTestIdioms(5) });
+    // Only as many as it shows, so that a test knows what a shuffle gives
+    setupFetchMock({ scenario: 'success', summaries: createTestIdioms(4) });
   });
 
   it('should show the initial entries without fetching anything', () => {
@@ -50,13 +45,13 @@ describe('IdiomSuggestions', () => {
     expect(getShuffleButtons()).toHaveLength(2);
   });
 
-  it('should replace the entries when shuffled, without the current one', async () => {
-    renderSuggestions('001');
+  it('should replace the entries when shuffled', async () => {
+    renderSuggestions();
 
     await user.click(getShuffleButton());
 
     await waitFor(() =>
-      expect(getCardNames().toSorted()).toEqual(['002', '003', '004', '005']),
+      expect(getCardNames().toSorted()).toEqual(['001', '002', '003', '004']),
     );
   });
 
@@ -111,40 +106,5 @@ describe('IdiomSuggestions', () => {
     await user.click(getShuffleButton());
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-  });
-
-  it('should start over when the current entry changes', async () => {
-    const { rerender } = renderSuggestions('001');
-    await user.click(getShuffleButton());
-    await waitFor(() => expect(getCardNames()).not.toContain('甲'));
-
-    rerender(
-      <IdiomSuggestions
-        initialEntries={[createTestIdiom('戊')]}
-        currentFileName="002"
-      />,
-    );
-
-    expect(getCardNames()).toEqual(['戊']);
-  });
-
-  it('should ignore a shuffle that finishes after the entry changed', async () => {
-    let respond: (response: Response) => void = () => undefined;
-    globalThis.fetch = vi.fn<typeof fetch>(
-      () => new Promise((resolve) => (respond = resolve)),
-    );
-    const { rerender } = renderSuggestions('001');
-    await user.click(getShuffleButton());
-
-    rerender(
-      <IdiomSuggestions
-        initialEntries={[createTestIdiom('戊')]}
-        currentFileName="002"
-      />,
-    );
-    respond(new Response(JSON.stringify(createTestIdioms(5))));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    expect(getCardNames()).toEqual(['戊']);
   });
 });

@@ -1,3 +1,4 @@
+import { sample } from '@/lib/sample';
 import type { Idiom } from './idiomSchema';
 
 export type EntryOrder = 'newest' | 'jyutping';
@@ -23,41 +24,9 @@ export const sortEntries = (entries: Idiom[], order: EntryOrder) =>
 
 const SUGGESTION_COUNT = 4;
 
-// How many places after an entry its suggestions are. Growing steps let a reader or
-// a crawler reach any of 241 entries from the list page in at most 8 clicks, where
-// taking the next four entries would need up to 60.
-const SUGGESTION_STEPS = [1, 4, 16, 64];
+// The newest entries
+export const getSuggestions = (entries: Idiom[]) =>
+  sortEntries(entries, 'newest').slice(0, SUGGESTION_COUNT);
 
-// The newest entries or, given the current entry, a fixed choice that differs per entry
-export const getSuggestions = (entries: Idiom[], currentFileName?: string) => {
-  const sorted = sortEntries(entries, 'newest');
-  const currentIndex = sorted.findIndex(
-    ({ fileName }) => fileName === currentFileName,
-  );
-
-  // Every other entry, starting after the current one and wrapping around
-  const others = [
-    ...sorted.slice(currentIndex + 1),
-    ...sorted.slice(0, Math.max(currentIndex, 0)),
-  ];
-  const stepped =
-    currentIndex === -1
-      ? []
-      : SUGGESTION_STEPS.flatMap((step) => others.slice(step - 1, step));
-
-  // Too few entries for every step: fill up with the next ones
-  return [...new Set([...stepped, ...others])].slice(0, SUGGESTION_COUNT);
-};
-
-export const sampleSuggestions = (
-  entries: Idiom[],
-  currentFileName?: string,
-  random = Math.random,
-) => {
-  const pool = entries.filter(({ fileName }) => fileName !== currentFileName);
-  const count = Math.min(SUGGESTION_COUNT, pool.length);
-
-  return Array.from({ length: count }).flatMap(() =>
-    pool.splice(Math.floor(random() * pool.length), 1),
-  );
-};
+export const sampleSuggestions = (entries: Idiom[], random = Math.random) =>
+  sample(entries, SUGGESTION_COUNT, random);

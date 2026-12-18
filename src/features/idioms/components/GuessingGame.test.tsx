@@ -73,6 +73,34 @@ describe('GuessingGame', () => {
     expect(container.querySelector('#guess')).toBeInTheDocument();
   });
 
+  it('should neither ask about the idiom of its page nor count it as a mistake', async () => {
+    localStorage.setItem('guess-mistakes', '{"謎面1":0,"謎面2":0}');
+    setupFetchMock({ scenario: 'success', summaries: summaries.slice(0, 5) });
+    render(<GuessingGame exceptFileName="謎面1" />);
+    const terms = [];
+
+    for (let question = 1; question <= 4; question++) {
+      await findTerm();
+      expect(screen.queryByRole('button', { name: '謎底1' })).toBeNull();
+      terms.push((await answer(true)).term);
+      await user.click(
+        screen.getByRole('button', {
+          name: question < 4 ? '下一題' : '睇結果',
+        }),
+      );
+    }
+
+    expect(terms.toSorted()).toEqual(['謎面2', '謎面3', '謎面4', '謎面5']);
+    expect(
+      screen.getByRole('button', { name: '錯題庫 1 題' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should show what its page puts under the board', () => {
+    render(<GuessingGame>睇全部歇後語</GuessingGame>);
+    expect(screen.getByText('睇全部歇後語')).toBeInTheDocument();
+  });
+
   it('should show a placeholder until the entries arrive', () => {
     setupFetchMock({ scenario: 'loading' });
     render(<GuessingGame />);

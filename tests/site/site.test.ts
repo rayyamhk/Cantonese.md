@@ -193,16 +193,30 @@ describe('every page', () => {
   });
 });
 
-describe('the idioms list page and every idiom page', () => {
-  it('should link to another idiom in its HTML', () => {
-    const problems = [...listPages, ...idiomPages].filter((page) => {
-      const links = getInternalPaths(page, 'a[href]');
-      const others = idiomPages.filter((idiomPage) => idiomPage !== page);
+describe('every idiom page', () => {
+  // So that a crawler that lands on an idiom finds every other one, through the
+  // list, and the games
+  it('should link to the list and the games of 粵拼 in its HTML', () => {
+    const expected = [
+      addresses.idioms,
+      addresses.jyutdle,
+      addresses.jyutpingPractice,
+      addresses.jyutpingLadder,
+    ].map(({ path }) => path);
+    const problems = idiomPages.filter((page) => {
+      const links = getInternalPaths(page, 'main a[href]');
+      return !expected.every((path) => links.includes(path));
+    });
 
-      // The only idiom has no other idiom to link to
-      return (
-        others.length > 0 && !others.some(({ path }) => links.includes(path))
+    expect(toPaths(problems)).toEqual([]);
+  });
+
+  it('should show the guessing game after the article, then the games of 粵拼', () => {
+    const problems = idiomPages.filter((page) => {
+      const headings = [...page.document.querySelectorAll('main h2')].map(
+        ({ textContent }) => textContent,
       );
+      return headings.slice(-2).join() !== '估一估,玩下粵拼';
     });
 
     expect(toPaths(problems)).toEqual([]);

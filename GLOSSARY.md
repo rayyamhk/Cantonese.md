@@ -29,7 +29,7 @@ Most recently added, regardless of later updates.
 _Avoid_: Latest, most recent
 
 **Suggestion**:
-An entry offered on another page to keep the reader exploring.
+An entry offered on the home page to keep the reader exploring.
 _Avoid_: Related entry, recommendation
 
 **Match**:
@@ -53,7 +53,7 @@ The second half of an idiom, which resolves the riddle (謎底), such as 有苦�
 _Avoid_: Solution, meaning
 
 **Guessing game**:
-The game on the idioms list page, 估一估, in which a reader picks the answer to a term.
+The game on the idioms list page and under each idiom's article, 估一估, in which a reader picks the answer to a term.
 _Avoid_: Quiz, test
 
 **Jyutping practice**:

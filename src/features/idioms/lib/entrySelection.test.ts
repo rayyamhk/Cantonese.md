@@ -77,7 +77,7 @@ describe('sortEntries', () => {
 });
 
 describe('getSuggestions', () => {
-  it('should suggest the newest four without a current entry', () => {
+  it('should suggest the newest four', () => {
     const entries = createTestIdioms(20).toReversed();
     expect(getFileNames(getSuggestions(entries))).toEqual([
       '001',
@@ -86,99 +86,17 @@ describe('getSuggestions', () => {
       '004',
     ]);
   });
-
-  it('should suggest the entries 1, 4, 16 and 64 places later', () => {
-    const entries = createTestIdioms(241).toReversed();
-    expect(getFileNames(getSuggestions(entries, '100'))).toEqual([
-      '101',
-      '104',
-      '116',
-      '164',
-    ]);
-  });
-
-  it('should wrap around at the end', () => {
-    const entries = createTestIdioms(241);
-    expect(getFileNames(getSuggestions(entries, '241'))).toEqual([
-      '001',
-      '004',
-      '016',
-      '064',
-    ]);
-  });
-
-  it('should fill up with the next entries when there are few', () => {
-    expect(getFileNames(getSuggestions(createTestIdioms(10), '009'))).toEqual([
-      '010',
-      '003',
-      '001',
-      '002',
-    ]);
-  });
-
-  it.each([
-    [1, 0],
-    [2, 1],
-    [4, 3],
-    [5, 4],
-  ])('should suggest what is left of %i entries', (count, expected) => {
-    const suggestions = getSuggestions(createTestIdioms(count), '001');
-    expect(suggestions).toHaveLength(expected);
-    expect(getFileNames(suggestions)).not.toContain('001');
-  });
-
-  it.each([5, 10, 64, 65, 66, 241])(
-    'should suggest each of %i entries four times, never by itself',
-    (count) => {
-      const entries = createTestIdioms(count);
-      const suggested = entries.flatMap(({ fileName }) => {
-        const fileNames = getFileNames(getSuggestions(entries, fileName));
-        expect(fileNames).not.toContain(fileName);
-        expect(new Set(fileNames).size).toBe(4);
-        return fileNames;
-      });
-
-      entries.forEach(({ fileName }) => {
-        expect(suggested.filter((name) => name === fileName)).toHaveLength(4);
-      });
-    },
-  );
-
-  it('should lead to each of 241 entries within 8 clicks of the list page', () => {
-    const entries = createTestIdioms(241);
-    const reached = new Set(
-      getFileNames(sortEntries(entries, 'newest').slice(0, 8)),
-    );
-
-    // The first click opens one of the newest 8, the cards of the list page
-    for (let click = 2; click <= 8; click++) {
-      [...reached].forEach((fileName) =>
-        getFileNames(getSuggestions(entries, fileName)).forEach((suggestion) =>
-          reached.add(suggestion),
-        ),
-      );
-    }
-
-    expect(reached.size).toBe(241);
-  });
 });
 
 describe('sampleSuggestions', () => {
-  it('should pick four different entries, never the current one', () => {
-    const entries = createTestIdioms(6);
-
-    for (let i = 0; i < 100; i++) {
-      const fileNames = getFileNames(sampleSuggestions(entries, '001'));
-      expect(new Set(fileNames).size).toBe(4);
-      expect(fileNames).not.toContain('001');
-    }
+  it('should pick four different entries', () => {
+    const fileNames = getFileNames(sampleSuggestions(createTestIdioms(6)));
+    expect(new Set(fileNames).size).toBe(4);
   });
 
   it('should pick what is left when there are few entries', () => {
-    const fileNames = getFileNames(
-      sampleSuggestions(createTestIdioms(3), '001'),
-    );
-    expect(fileNames.toSorted()).toEqual(['002', '003']);
+    const fileNames = getFileNames(sampleSuggestions(createTestIdioms(2)));
+    expect(fileNames.toSorted()).toEqual(['001', '002']);
   });
 
   it('should give every selection the same chance', () => {
@@ -192,7 +110,7 @@ describe('sampleSuggestions', () => {
           for (let d = 0; d < 2; d++) {
             const values = [a / 5, b / 4, c / 3, d / 2];
             const selection = getFileNames(
-              sampleSuggestions(entries, undefined, () => values.shift() ?? 0),
+              sampleSuggestions(entries, () => values.shift() ?? 0),
             ).join();
             counts.set(selection, (counts.get(selection) ?? 0) + 1);
           }

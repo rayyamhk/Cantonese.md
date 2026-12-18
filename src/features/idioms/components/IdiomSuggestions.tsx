@@ -11,21 +11,11 @@ import { sampleSuggestions } from '@/features/idioms/lib/entrySelection';
 import type { Idiom } from '@/features/idioms/lib/idiomSchema';
 import { addresses } from '@/lib/addresses';
 
-type IdiomSuggestionsProps = {
-  initialEntries: Idiom[];
-  currentFileName?: string;
-};
-
-// Next.js keeps the state of a page when moving from one idiom to another.
-// The key discards it, so that each idiom starts with its own suggestions.
-export const IdiomSuggestions = (props: IdiomSuggestionsProps) => (
-  <SuggestionsSection key={props.currentFileName} {...props} />
-);
-
-const SuggestionsSection = ({
+export const IdiomSuggestions = ({
   initialEntries,
-  currentFileName,
-}: IdiomSuggestionsProps) => {
+}: {
+  initialEntries: Idiom[];
+}) => {
   const [entries, setEntries] = useState(initialEntries);
   const loadIdiomSummaries = useLoadIdiomSummaries();
   const {
@@ -35,8 +25,7 @@ const SuggestionsSection = ({
   } = useMutation({
     mutationFn: loadIdiomSummaries,
     networkMode: 'always', // Fail when offline instead of waiting for the network
-    onSuccess: (summaries) =>
-      setEntries(sampleSuggestions(summaries, currentFileName)),
+    onSuccess: (summaries) => setEntries(sampleSuggestions(summaries)),
   });
 
   const shuffleButtonProps = {

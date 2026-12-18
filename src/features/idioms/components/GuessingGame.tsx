@@ -34,12 +34,22 @@ import { Paper } from './Paper';
 // the game is near the screen, so the page's HTML only holds a placeholder and
 // every visit gets its own round. The placeholder is as large as the game, so that
 // nothing below moves.
-export const GuessingGame = () => {
+export const GuessingGame = ({
+  exceptFileName,
+  children,
+}: {
+  // The idiom of the page it is on, which gives the answer away
+  exceptFileName?: string;
+  children?: ReactNode; // Under the board
+}) => {
   const { ref, isNear } = useIsNearScreen();
   const { state, retry } = useIdiomSummaries({ enabled: isNear });
   const rounds = useRounds({
     // It asks about the idioms themselves
-    items: state.status === 'ready' ? state.summaries : undefined,
+    items:
+      state.status === 'ready'
+        ? state.summaries.filter(({ fileName }) => fileName !== exceptFileName)
+        : undefined,
     failure:
       state.status === 'failed'
         ? { isRetrying: state.isRetrying, retry: () => void retry() }
@@ -89,6 +99,7 @@ export const GuessingGame = () => {
           }
         />
       )}
+      {children}
     </Section>
   );
 };

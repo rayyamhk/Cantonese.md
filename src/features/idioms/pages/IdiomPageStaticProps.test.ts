@@ -30,13 +30,12 @@ const getEntryPage = (fileName: string) =>
   getIdiomPageStaticProps({ params: { fileName } });
 
 describe('entry page', () => {
-  it('should suggest other entries and leave out a draft', () => {
+  it('should hold the entry', () => {
     createSite();
 
     expect(getEntryPage('甲')).toEqual({
       props: {
         entry: expect.objectContaining({ fileName: '甲' }),
-        suggestions: [expect.objectContaining({ fileName: '乙' })],
       },
     });
   });

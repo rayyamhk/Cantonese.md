@@ -1,14 +1,11 @@
 // Server only
 
 import type { GetStaticPaths, GetStaticProps } from 'next';
-import { getSuggestions } from '@/features/idioms/lib/entrySelection';
 import { idiomEntries } from '@/features/idioms/lib/idiomEntries';
-import type { Idiom, IdiomEntry } from '@/features/idioms/lib/idiomSchema';
-import { listValidIdioms } from '@/features/idioms/lib/validIdioms';
+import type { IdiomEntry } from '@/features/idioms/lib/idiomSchema';
 
 export type IdiomPageProps = {
   entry: IdiomEntry;
-  suggestions: Idiom[];
 };
 
 type IdiomPagePathParams = { fileName: string };
@@ -36,10 +33,5 @@ export const getIdiomPageStaticProps: GetStaticProps<
     return { notFound: true };
   }
 
-  return {
-    props: {
-      entry,
-      suggestions: getSuggestions(listValidIdioms(), fileName),
-    },
-  };
+  return { props: { entry } };
 };
