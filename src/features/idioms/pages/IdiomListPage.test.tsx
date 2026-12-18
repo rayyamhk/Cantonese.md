@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
+import { toIdiomIndex } from '@/features/idioms/lib/idiomIndex';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { render, screen, waitFor, within } from '@/testing/test-utils';
@@ -44,7 +45,13 @@ const renderListPage = (
   entryCount = summaries.length,
 ) => {
   router.query = query;
-  render(<ListPage firstPage={firstPage} entryCount={entryCount} />);
+  render(
+    <ListPage
+      firstPage={firstPage}
+      entryCount={entryCount}
+      idiomIndex={toIdiomIndex(summaries)}
+    />,
+  );
 };
 
 // Strict, because an undefined value would end up in the address as `page=`
@@ -300,5 +307,34 @@ describe.each([
     renderListPage(query);
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+});
+
+describe('Index', () => {
+  // The cards wait for the JSON; the index is in the HTML of the page
+  it('should link to every idiom before the request finishes', () => {
+    setupFetchMock({ scenario: 'loading' });
+    renderListPage();
+    const index = document.getElementById('index')!;
+
+    expect(
+      within(index)
+        .getAllByRole('link', { name: /──/ })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(
+      summaries.toReversed().map(({ fileName }) => `/idioms/${fileName}`),
+    );
+  });
+
+  it('should lead from each letter to its idioms', () => {
+    renderListPage();
+    const letter = screen.getByRole('link', { name: 'Z' });
+
+    expect(letter).toHaveAttribute('href', '#index-z');
+    expect(
+      within(document.getElementById('index-z')!).getByRole('heading', {
+        name: 'Z',
+      }),
+    ).toBeInTheDocument();
   });
 });

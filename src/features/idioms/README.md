@@ -21,7 +21,7 @@ src/contents/idioms/*.md + the Git history
 | A component that shows them       | `useIdiomSummaries()`                              |
 | A component, once the reader asks | `useLoadIdiomSummaries()`                          |
 
-The HTML of the list page holds only its first page, newest first. Any other page or order waits for the JSON.
+The HTML of the list page holds the first page of cards, newest first; any other page or order waits for the JSON. Below the cards, 全部歇後語 links to every idiom, grouped by the first letter of its term's Jyutping, so that a crawler sees the whole list without JavaScript.
 
 ## What an idiom is known by
 

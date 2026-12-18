@@ -3,6 +3,7 @@ import { Section } from '@/components/Section';
 import { Typography } from '@/components/ui/Typography';
 import { Layout } from '@/features/appShell/components/Layout';
 import { GuessingGame } from '@/features/idioms/components/GuessingGame';
+import { IdiomIndex } from '@/features/idioms/components/IdiomIndex';
 import { IdiomList } from '@/features/idioms/components/IdiomList';
 import { idiomsLabel } from '@/features/idioms/lib/idiomsLabel';
 import { idiomListPageSeo } from './IdiomListPageSeo';
@@ -11,6 +12,7 @@ import type { IdiomListPageProps } from './IdiomListPageStaticProps';
 export const IdiomListPage = ({
   firstPage,
   entryCount,
+  idiomIndex,
 }: IdiomListPageProps) => {
   return (
     <Layout seo={idiomListPageSeo()}>
@@ -26,6 +28,7 @@ export const IdiomListPage = ({
       </Section>
       <GuessingGame />
       <IdiomList firstPage={firstPage} entryCount={entryCount} />
+      <IdiomIndex groups={idiomIndex} />
     </Layout>
   );
 };

@@ -209,6 +209,19 @@ describe('the idioms list page and every idiom page', () => {
   });
 });
 
+describe('the idioms list page', () => {
+  // So that a crawler sees every idiom on the list, not only its first page
+  it('should link to every idiom in its HTML', () => {
+    const links = listPages.flatMap((page) =>
+      getInternalPaths(page, 'a[href]'),
+    );
+
+    expect(toPaths(idiomPages).filter((path) => !links.includes(path))).toEqual(
+      [],
+    );
+  });
+});
+
 describe('JSON-LD', () => {
   const nodes = pages.flatMap(getJsonLdNodes);
 
