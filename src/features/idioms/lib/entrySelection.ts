@@ -11,8 +11,6 @@ export type EntryOrder = (typeof entryOrders)[number];
 
 type Comparator = (a: Idiom, b: Idiom) => number;
 
-const PAGE_SIZE = 8;
-
 // Plain character order, so that every browser language gives the same result
 const compareText = (a: string, b: string) => Number(a > b) - Number(a < b);
 
@@ -34,15 +32,6 @@ export const sortEntries = (entries: Idiom[], order: EntryOrder) =>
   entries.toSorted(
     (a, b) => comparators[order](a, b) || compareText(a.fileName, b.fileName),
   );
-
-export const getTotalPages = (entryCount: number) =>
-  Math.ceil(entryCount / PAGE_SIZE);
-
-export const getPage = (
-  entries: Idiom[],
-  { order, page }: { order: EntryOrder; page: number },
-) =>
-  sortEntries(entries, order).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
 const SUGGESTION_COUNT = 4;
 

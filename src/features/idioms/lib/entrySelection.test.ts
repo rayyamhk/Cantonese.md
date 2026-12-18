@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTestIdioms, createTestIdiom } from '@/testing/mocks/idioms';
 import {
-  getPage,
   getSuggestions,
-  getTotalPages,
   sampleSuggestions,
   sortEntries,
   type EntryOrder,
@@ -87,31 +85,6 @@ describe('sortEntries', () => {
   });
 });
 
-describe('getPage', () => {
-  it('should return 8 sorted entries per page', () => {
-    const entries = createTestIdioms(20).toReversed();
-
-    expect(
-      getFileNames(getPage(entries, { order: 'newest', page: 1 })),
-    ).toEqual(['001', '002', '003', '004', '005', '006', '007', '008']);
-    expect(
-      getFileNames(getPage(entries, { order: 'newest', page: 3 })),
-    ).toEqual(['017', '018', '019', '020']);
-  });
-});
-
-describe('getTotalPages', () => {
-  it.each([
-    [0, 0],
-    [1, 1],
-    [8, 1],
-    [9, 2],
-    [241, 31],
-  ])('should split %i entries into %i pages', (entryCount, totalPages) => {
-    expect(getTotalPages(entryCount)).toBe(totalPages);
-  });
-});
-
 describe('getSuggestions', () => {
   it('should suggest the newest four without a current entry', () => {
     const entries = createTestIdioms(20).toReversed();
@@ -183,10 +156,10 @@ describe('getSuggestions', () => {
   it('should lead to each of 241 entries within 8 clicks of the list page', () => {
     const entries = createTestIdioms(241);
     const reached = new Set(
-      getFileNames(getPage(entries, { order: 'newest', page: 1 })),
+      getFileNames(sortEntries(entries, 'newest').slice(0, 8)),
     );
 
-    // The first click opens an entry of the list page
+    // The first click opens one of the newest 8, the cards of the list page
     for (let click = 2; click <= 8; click++) {
       [...reached].forEach((fileName) =>
         getFileNames(getSuggestions(entries, fileName)).forEach((suggestion) =>

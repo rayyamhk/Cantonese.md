@@ -81,7 +81,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Which audio plays, its pace, and a pause for a missing recording    | `lib/syllableAudio/`                                    |
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |
-| Sorting entries, splitting them into pages, suggestions             | `features/idioms/lib/entrySelection.ts`                 |
+| Sorting entries, and suggestions                                    | `features/idioms/lib/entrySelection.ts`                 |
 | Which entries match a search                                        | `features/search/hooks/useSearch/entrySearch.ts`        |
 | Light or dark, run before the page paints                           | `features/theme/lib/theme.ts`                           |
 | The rules of a round: up to 10 items, the score, the streak         | `features/games/lib/round.ts`                           |
