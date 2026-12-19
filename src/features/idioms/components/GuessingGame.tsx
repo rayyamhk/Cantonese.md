@@ -36,11 +36,11 @@ import { Paper } from './Paper';
 // nothing below moves.
 export const GuessingGame = ({
   exceptFileName,
-  children,
+  footer,
 }: {
   // The idiom of the page it is on, which gives the answer away
   exceptFileName?: string;
-  children?: ReactNode; // Under the board
+  footer?: ReactNode; // Under the board
 }) => {
   const { ref, isNear } = useIsNearScreen();
   const { state, retry } = useIdiomSummaries({ enabled: isNear });
@@ -99,7 +99,7 @@ export const GuessingGame = ({
           }
         />
       )}
-      {children}
+      {footer}
     </Section>
   );
 };

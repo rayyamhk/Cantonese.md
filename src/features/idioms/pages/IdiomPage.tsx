@@ -34,16 +34,20 @@ export const IdiomPage = ({ entry }: IdiomPageProps) => {
       </Section>
       {/* Next.js keeps the state of a page when moving from one idiom to another.
           The key discards it, so that no round asks about the new idiom. */}
-      <GuessingGame key={entry.fileName} exceptFileName={entry.fileName}>
-        {/* The only link from an idiom to the others in the HTML, for readers
-            who don't play and for crawlers */}
-        <div className="flex justify-center">
-          <ButtonLink href={addresses.idioms.path} variant="link">
-            睇全部歇後語
-            <IconArrowRight />
-          </ButtonLink>
-        </div>
-      </GuessingGame>
+      <GuessingGame
+        key={entry.fileName}
+        exceptFileName={entry.fileName}
+        footer={
+          // The only link from an idiom to the others in the HTML, for readers
+          // who don't play and for crawlers
+          <div className="flex justify-center">
+            <ButtonLink href={addresses.idioms.path} variant="link">
+              睇全部歇後語
+              <IconArrowRight />
+            </ButtonLink>
+          </div>
+        }
+      />
       <JyutpingGames />
     </Layout>
   );

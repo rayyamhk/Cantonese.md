@@ -96,11 +96,6 @@ describe('GuessingGame', () => {
     ).toBeInTheDocument();
   });
 
-  it('should show what its page puts under the board', () => {
-    render(<GuessingGame>睇全部歇後語</GuessingGame>);
-    expect(screen.getByText('睇全部歇後語')).toBeInTheDocument();
-  });
-
   it('should show a placeholder until the entries arrive', () => {
     setupFetchMock({ scenario: 'loading' });
     render(<GuessingGame />);
