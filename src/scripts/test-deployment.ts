@@ -26,7 +26,7 @@ const cachedUntilPurged = {
 const page: Expected = {
   status: 200,
   contentType: 'text/html; charset=utf-8',
-  headers: cachedUntilPurged,
+  headers: { ...cachedUntilPurged, 'x-frame-options': 'DENY' },
 };
 
 const json: Expected = {

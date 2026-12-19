@@ -19,6 +19,7 @@ const page = (body = '') => ({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'public, max-age=0, must-revalidate, s-maxage=0',
     'Cloudflare-CDN-Cache-Control': 'max-age=604800',
+    'X-Frame-Options': 'DENY',
   },
   body,
 });
@@ -145,6 +146,7 @@ it('should check the entry, script and image that the deployment has', async () 
 it.each([
   ['/', 'cache-control', 'public, max-age=0, must-revalidate, s-maxage=0'],
   ['/idioms', 'cloudflare-cdn-cache-control', 'max-age=604800'],
+  ['/idioms', 'x-frame-options', 'DENY'],
   [
     '/菠蘿雞',
     'content-type',

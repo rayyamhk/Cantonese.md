@@ -156,6 +156,10 @@ describe('_headers', () => {
     );
   });
 
+  it('should not let any site show a page in a frame', () => {
+    expect(headersOf('/*')).toEqual(['X-Frame-Options: DENY']);
+  });
+
   // Only cantonese.md should be found
   it('should keep the pages.dev copy of the site out of search engines', () => {
     expect(headersOf('https://:project.pages.dev/*')).toEqual([
