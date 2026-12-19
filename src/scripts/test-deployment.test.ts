@@ -245,12 +245,13 @@ it('should report every problem, each once', async () => {
   const { output } = await run();
   const problems = output.split('\n').slice(1);
 
-  expect(problems).toHaveLength(5);
+  expect(problems).toHaveLength(6);
   expect(problems).toEqual(
     expect.arrayContaining([
       '   /about-us: expected status 200, got 404',
       '   /about-us: expected cache-control "public, max-age=0, must-revalidate, s-maxage=0", got null',
       '   /about-us: expected cloudflare-cdn-cache-control "max-age=604800", got null',
+      '   /about-us: expected x-frame-options "DENY", got null',
       '   /: expected cache-control "public, max-age=0, must-revalidate, s-maxage=0", got "no-store"',
       '   /_next/static/chunks/a.js: expected content-type "application/javascript", got "text/javascript"',
     ]),
