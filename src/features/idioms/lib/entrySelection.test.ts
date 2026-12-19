@@ -90,8 +90,12 @@ describe('getSuggestions', () => {
 
 describe('sampleSuggestions', () => {
   it('should pick four different entries', () => {
-    const fileNames = getFileNames(sampleSuggestions(createTestIdioms(6)));
-    expect(new Set(fileNames).size).toBe(4);
+    const entries = createTestIdioms(6);
+
+    for (let i = 0; i < 100; i++) {
+      const fileNames = getFileNames(sampleSuggestions(entries));
+      expect(new Set(fileNames).size).toBe(4);
+    }
   });
 
   it('should pick what is left when there are few entries', () => {
