@@ -103,6 +103,8 @@ const generateCloudflareHeaders = (outputDirectory: string) => {
   // Cloudflare joins the values of a header that several matching rules set,
   // so no address may match two rules with the same header
   const rules: [path: string, headers: string[]][] = [
+    // The same site as cantonese.md. Cloudflare does this for previews itself
+    ['https://:project.pages.dev/*', ['X-Robots-Tag: noindex']],
     ['/_next/static/*', keptForAYear],
     ['/_next/data/*', keptForAYear],
     ['/assets/*', keptForADay],

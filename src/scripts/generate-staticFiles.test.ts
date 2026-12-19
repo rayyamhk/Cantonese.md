@@ -155,6 +155,13 @@ describe('_headers', () => {
       ]),
     );
   });
+
+  // Only cantonese.md should be found
+  it('should keep the pages.dev copy of the site out of search engines', () => {
+    expect(headersOf('https://:project.pages.dev/*')).toEqual([
+      'X-Robots-Tag: noindex',
+    ]);
+  });
 });
 
 describe('_redirects', () => {
