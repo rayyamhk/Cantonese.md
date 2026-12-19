@@ -216,7 +216,7 @@ describe('every idiom page', () => {
       const headings = [...page.document.querySelectorAll('main h2')].map(
         ({ textContent }) => textContent,
       );
-      return headings.slice(-2).join() !== '估一估,玩下粵拼';
+      return headings.slice(-2).join() !== '估一估,粵拼遊戲';
     });
 
     expect(toPaths(problems)).toEqual([]);

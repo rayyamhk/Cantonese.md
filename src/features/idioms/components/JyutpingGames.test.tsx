@@ -8,7 +8,7 @@ describe('JyutpingGames', () => {
     render(<JyutpingGames />);
 
     expect(
-      screen.getByRole('heading', { level: 2, name: '玩下粵拼' }),
+      screen.getByRole('heading', { level: 2, name: '粵拼遊戲' }),
     ).toBeInTheDocument();
     expect(
       screen

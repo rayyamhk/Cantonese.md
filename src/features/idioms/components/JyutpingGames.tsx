@@ -17,7 +17,7 @@ const games = [
 // A row that leads from an idiom's page to the games of 粵拼, smaller than the
 // tiles of the home page
 export const JyutpingGames = () => (
-  <Section title="玩下粵拼" subtitle="邊玩邊學粵拼。">
+  <Section title="粵拼遊戲" subtitle="邊玩邊學粵拼。">
     <ul className="mx-auto grid max-w-4xl gap-3 md:grid-cols-3">
       {games.map(({ label, address, description, icon: GameIcon }) => (
         <li key={address.path}>
