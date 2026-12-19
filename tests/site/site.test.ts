@@ -199,9 +199,9 @@ describe('every idiom page', () => {
   it('should link to the list and the games of 粵拼 in its HTML', () => {
     const expected = [
       addresses.idioms,
+      addresses.jyutpingLadder,
       addresses.jyutdle,
       addresses.jyutpingPractice,
-      addresses.jyutpingLadder,
     ].map(({ path }) => path);
     const problems = idiomPages.filter((page) => {
       const links = getInternalPaths(page, 'main a[href]');

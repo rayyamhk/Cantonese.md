@@ -4,7 +4,7 @@ import { render, screen, within } from '@/testing/test-utils';
 import { JyutpingGames } from './JyutpingGames';
 
 describe('JyutpingGames', () => {
-  it('should lead to each game of 粵拼, with Jyutdle first and no tool', () => {
+  it('should lead to each game of 粵拼, but to no tool', () => {
     render(<JyutpingGames />);
 
     expect(
@@ -18,9 +18,9 @@ describe('JyutpingGames', () => {
           link.getAttribute('href'),
         ]),
     ).toEqual([
+      ['粵拼Ladder', addresses.jyutpingLadder.path],
       ['粵拼Jyutdle', addresses.jyutdle.path],
       ['粵拼練習', addresses.jyutpingPractice.path],
-      ['粵拼Ladder', addresses.jyutpingLadder.path],
     ]);
   });
 });

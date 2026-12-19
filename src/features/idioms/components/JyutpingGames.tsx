@@ -4,14 +4,9 @@ import { Typography } from '@/components/ui/Typography';
 import { jyutpingProducts } from '@/features/jyutping/lib/jyutpingProducts';
 import { addresses } from '@/lib/addresses';
 
-// Jyutdle first, as it asks the least of a reader who came for an idiom. The
-// converter is a tool, not a game.
-const games = [
-  addresses.jyutdle,
-  addresses.jyutpingPractice,
-  addresses.jyutpingLadder,
-].flatMap((address) =>
-  jyutpingProducts.filter((product) => product.address === address),
+// The converter is a tool, not a game
+const games = jyutpingProducts.filter(
+  ({ address }) => address !== addresses.jyutpingConverter,
 );
 
 // A row that leads from an idiom's page to the games of 粵拼, smaller than the
