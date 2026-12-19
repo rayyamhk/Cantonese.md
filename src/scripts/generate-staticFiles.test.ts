@@ -119,27 +119,33 @@ describe('_headers', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  // Their names change with their content
+  // Their addresses change with every build, or with their content
   it('should keep the files of the build for a year', () => {
-    expect(headersOf('/_next/static/*')).toEqual([
-      'Cache-Control: public, max-age=31536000, immutable',
-    ]);
+    ['/_next/static/*', '/_next/data/*'].forEach((path) =>
+      expect(headersOf(path), path).toEqual([
+        'Cache-Control: public, max-age=31536000, immutable',
+      ]),
+    );
   });
 
   it('should keep the images for a day in browsers and 30 days at Cloudflare', () => {
-    expect(headersOf('/assets/*')).toEqual([
-      'Cache-Control: public, max-age=86400, s-maxage=86400',
-      'Cloudflare-CDN-Cache-Control: max-age=2592000',
-    ]);
+    ['/assets/*', '/favicon.ico'].forEach((path) =>
+      expect(headersOf(path), path).toEqual([
+        'Cache-Control: public, max-age=86400, s-maxage=86400',
+        'Cloudflare-CDN-Cache-Control: max-age=2592000',
+      ]),
+    );
   });
 
   // A deploy purges Cloudflare, but cannot reach what browsers keep
-  it('should keep every page and the data at Cloudflare only', () => {
+  it('should keep every page, the data and the files for crawlers at Cloudflare only', () => {
     const paths = [
       ...staticPageAddresses.map(({ path }) => path),
       addresses.idioms.path,
       `${addresses.idioms.path}/*`,
       `${dataAddresses.directory}/*`,
+      '/robots.txt',
+      '/sitemap.xml',
     ];
 
     paths.forEach((path) =>

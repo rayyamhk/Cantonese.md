@@ -40,11 +40,22 @@ const createDeployment = (): Record<string, Response> => ({
   },
   '/robots.txt': {
     status: 200,
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    headers: {
+      ...page().headers,
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
   },
   '/sitemap.xml': {
     status: 200,
-    headers: { 'Content-Type': 'application/xml' },
+    headers: { ...page().headers, 'Content-Type': 'application/xml' },
+  },
+  '/favicon.ico': {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/vnd.microsoft.icon',
+      'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+      'Cloudflare-CDN-Cache-Control': 'max-age=2592000',
+    },
   },
   '/_next/static/chunks/a.js': {
     status: 200,
@@ -148,7 +159,10 @@ it.each([
   ],
   ['/api/idioms.json', 'cloudflare-cdn-cache-control', 'max-age=604800'],
   ['/robots.txt', 'content-type', 'text/plain; charset=utf-8'],
+  ['/robots.txt', 'cloudflare-cdn-cache-control', 'max-age=604800'],
+  ['/favicon.ico', 'cloudflare-cdn-cache-control', 'max-age=2592000'],
   ['/sitemap.xml', 'content-type', 'application/xml'],
+  ['/sitemap.xml', 'cloudflare-cdn-cache-control', 'max-age=604800'],
   [
     '/_next/static/chunks/a.js',
     'cache-control',

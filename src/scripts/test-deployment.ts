@@ -50,6 +50,11 @@ const image: Expected = {
   },
 };
 
+const favicon: Expected = {
+  ...image,
+  contentType: 'image/vnd.microsoft.icon',
+};
+
 // /jyutping was 粵拼練習 before it moved: see docs/adr/0003
 const redirectToPractice: Expected = {
   status: 302,
@@ -138,8 +143,14 @@ const findProblems = async (origin: string, timeout: number) => {
     check('/robots.txt', {
       status: 200,
       contentType: 'text/plain; charset=utf-8',
+      headers: cachedUntilPurged,
     }),
-    check('/sitemap.xml', { status: 200, contentType: 'application/xml' }),
+    check('/sitemap.xml', {
+      status: 200,
+      contentType: 'application/xml',
+      headers: cachedUntilPurged,
+    }),
+    check('/favicon.ico', favicon),
     check(`${list.path}/no-such-entry`, { ...page, status: 404, headers: {} }),
   ]);
 

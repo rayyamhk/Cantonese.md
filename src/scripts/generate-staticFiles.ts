@@ -84,33 +84,47 @@ const generateSitemap = (entries: IdiomEntries, outputDirectory: string) => {
   );
 };
 
+// Their addresses change with every build, or with their content
+const keptForAYear = ['Cache-Control: public, max-age=31536000, immutable'];
+
+const keptForADay = [
+  'Cache-Control: public, max-age=86400, s-maxage=86400',
+  'Cloudflare-CDN-Cache-Control: max-age=2592000',
+];
+
+// A deploy purges Cloudflare, but cannot reach what browsers keep
+const keptUntilPurged = [
+  'Cache-Control: public, max-age=0, must-revalidate, s-maxage=0',
+  'Cloudflare-CDN-Cache-Control: max-age=604800',
+];
+
 const generateCloudflareHeaders = (outputDirectory: string) => {
   const outputPath = path.join(outputDirectory, '_headers');
-  const paths = [
-    ...staticPageAddresses.map(({ path }) => path),
-    addresses.idioms.path,
-    `${addresses.idioms.path}/*`,
-    `${dataAddresses.directory}/*`,
+  // Cloudflare joins the values of a header that several matching rules set,
+  // so no address may match two rules with the same header
+  const rules: [path: string, headers: string[]][] = [
+    ['/_next/static/*', keptForAYear],
+    ['/_next/data/*', keptForAYear],
+    ['/assets/*', keptForADay],
+    ['/favicon.ico', keptForADay],
+    ...[
+      ...staticPageAddresses.map(({ path }) => path),
+      addresses.idioms.path,
+      `${addresses.idioms.path}/*`,
+      `${dataAddresses.directory}/*`,
+      '/robots.txt',
+      '/sitemap.xml',
+    ].map((path): [string, string[]] => [path, keptUntilPurged]),
   ];
-  const lines = paths.flatMap((path) => [
-    `${path}`,
-    '  Cache-Control: public, max-age=0, must-revalidate, s-maxage=0',
-    '  Cloudflare-CDN-Cache-Control: max-age=604800',
-    '',
-  ]);
-
-  const content = `/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/*
-  Cache-Control: public, max-age=86400, s-maxage=86400
-  Cloudflare-CDN-Cache-Control: max-age=2592000
-  
-${lines.join('\n')}`;
+  const content = rules
+    .map(([path, headers]) =>
+      [path, ...headers.map((header) => indent(header, 1)), ''].join('\n'),
+    )
+    .join('\n');
 
   fs.writeFileSync(outputPath, content, 'utf8');
   console.log(
-    `✅ Generated Cloudflare _headers file to public/_headers (${paths.length} entries)`,
+    `✅ Generated Cloudflare _headers file to public/_headers (${rules.length} rules)`,
   );
 };
 
