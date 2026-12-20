@@ -25,13 +25,9 @@ export const getJyutdleShareText = (day: string, state: JyutdleState) => {
     tiles.map(({ status }) => SHARE_SQUARES[status]).join(''),
   );
 
-  const scoreLine = state.assisted
-    ? `${describeDate(day)}・${score}・輔助`
-    : `${describeDate(day)}・${score}`;
-
   return [
     `粵拼Jyutdle | ${siteName}`,
-    scoreLine,
+    `${describeDate(day)}・${score}`,
     ...grid,
     addresses.jyutdle.shareUrl,
   ].join('\n');

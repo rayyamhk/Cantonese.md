@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { addDays, getDay } from '@/features/games/lib/dailySchedule';
+import {
+  addDays,
+  describeDate,
+  getDay,
+} from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
-import { dataAddresses } from '@/lib/addresses';
+import { addresses, dataAddresses } from '@/lib/addresses';
 import { getAssistKeyboard } from '@/testing/assistKeyboard';
 import { mockVoice } from '@/testing/mocks/voice';
 import { fireEvent, render, screen, within } from '@/testing/test-utils';
@@ -524,7 +528,7 @@ describe('Jyutdle', () => {
     expect(getAssistKeyboard()).toBeVisible();
   });
 
-  it('should mark the share text with ・輔助 when any guess was submitted while 輔助鍵盤 was on, even after turning it off and reloading', async () => {
+  it('should not say in the share text that a guess was submitted while 輔助鍵盤 was on, even after turning it off and reloading', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
 
@@ -540,7 +544,7 @@ describe('Jyutdle', () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
-    // Reload mid-game: switch is off, assisted mark persists
+    // Reload mid-game: switch is off
     unmount();
     render(<Jyutdle />);
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
@@ -555,10 +559,18 @@ describe('Jyutdle', () => {
 
     await user.click(screen.getByRole('button', { name: '分享成績' }));
     const shared = await navigator.clipboard.readText();
-    expect(shared).toContain('・2/6・輔助');
+    expect(shared).toBe(
+      [
+        '粵拼Jyutdle | Cantonese.md',
+        `${describeDate(today)}・2/6`,
+        '⬜🟩🟩🟩🟩',
+        '🟩🟩🟩🟩🟩',
+        addresses.jyutdle.shareUrl,
+      ].join('\n'),
+    );
   });
 
-  it('should mark the share text with ・輔助 when a guess was submitted with 輔助鍵盤 still on after a reload', async () => {
+  it('should not say in the share text that a guess was submitted with 輔助鍵盤 still on after a reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Jyutdle />);
     await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
@@ -578,7 +590,14 @@ describe('Jyutdle', () => {
 
     await user.click(screen.getByRole('button', { name: '分享成績' }));
     const shared = await navigator.clipboard.readText();
-    expect(shared).toContain('・1/6・輔助');
+    expect(shared).toBe(
+      [
+        '粵拼Jyutdle | Cantonese.md',
+        `${describeDate(today)}・1/6`,
+        '🟩🟩🟩🟩🟩',
+        addresses.jyutdle.shareUrl,
+      ].join('\n'),
+    );
   });
 
   it('should not mark the share text when every guess is submitted with 輔助鍵盤 off, even if toggled between guesses', async () => {
