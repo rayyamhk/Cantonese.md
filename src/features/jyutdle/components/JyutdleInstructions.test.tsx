@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { render, screen } from '@/testing/test-utils';
+import { render, screen, within } from '@/testing/test-utils';
 import { JyutdleInstructions } from './JyutdleInstructions';
 
 beforeEach(() => {
@@ -22,9 +22,21 @@ describe('JyutdleInstructions', () => {
       screen.getByRole('heading', { name: '試玩一題（2 / 2）' }),
     ).toBeVisible();
 
+    // Offered from the furthest tone to the answer
+    const options = screen.getByRole('group', { name: '試玩聲調選項' });
+    expect(
+      within(options)
+        .getAllByRole('button')
+        .map((option) => option.textContent),
+    ).toEqual(['4 殘', '2 產', '1 餐']);
+
     // Try wrong yang tone 4 → explains Yin vs Yang
     await user.click(screen.getByRole('button', { name: '4 殘' }));
     expect(screen.getByText(/第 4 聲係灰色（陽調 4–6）/)).toBeVisible();
+
+    // Try wrong yin tone 2 → same group, points to tone 1
+    await user.click(screen.getByRole('button', { name: '2 產' }));
+    expect(screen.getByText(/第 2 聲係黃色（陰調 1–3）/)).toBeVisible();
 
     // Try correct tone 1 → wins practice
     await user.click(screen.getByRole('button', { name: '1 餐' }));

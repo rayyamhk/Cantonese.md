@@ -25,10 +25,11 @@ const EXAMPLE_TILES = evaluateGuess('saan2', 'caan1');
 const EXAMPLE_DIGRAPHS = getDigraphPositions('saan');
 
 const PRACTICE_TARGET = 'caan1';
+// From furthest to the answer, so each try narrows it down: 陽調, 陰調, then 餐
 const PRACTICE_OPTIONS = [
-  { tone: '1', character: '餐' },
-  { tone: '2', character: '產' },
   { tone: '4', character: '殘' },
+  { tone: '2', character: '產' },
+  { tone: '1', character: '餐' },
 ] as const;
 
 const PRACTICE_FEEDBACK: Record<string, string> = {
