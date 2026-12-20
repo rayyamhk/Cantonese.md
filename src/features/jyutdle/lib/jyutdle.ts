@@ -44,7 +44,6 @@ export type JyutdleState = {
   target: JyutdleTarget;
   guesses: JyutdleGuess[];
   status: JyutdleStatus;
-  assisted?: boolean;
 };
 
 export type JyutdleDictionary = {
@@ -208,7 +207,6 @@ export const submitGuess = (
   state: JyutdleState,
   rawGuess: string,
   dictionary: JyutdleDictionary,
-  options?: { assisted?: boolean },
 ): SubmitResult => {
   if (state.status !== 'playing') {
     return { accepted: false, state, reason: 'gameOver' };
@@ -242,13 +240,9 @@ export const submitGuess = (
         ? 'lost'
         : 'playing';
 
-  const assisted = Boolean(state.assisted || options?.assisted);
-
   return {
     accepted: true,
-    state: assisted
-      ? { ...state, guesses, status, assisted: true }
-      : { ...state, guesses, status },
+    state: { ...state, guesses, status },
     guess: evaluated,
   };
 };

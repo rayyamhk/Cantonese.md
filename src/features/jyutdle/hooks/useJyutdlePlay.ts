@@ -21,7 +21,6 @@ type JyutdlePlayOptions = {
   initialState: JyutdleState;
   dictionary: JyutdleDictionary;
   isFocused: boolean; // Whether the board takes focus as it opens
-  isAssistOn?: boolean;
   onFocus: (target: JyutdleFocusTarget) => void;
   onStateChange: (state: JyutdleState) => void;
   onAnnounce: (message: string) => void;
@@ -69,7 +68,6 @@ export const useJyutdlePlay = ({
   initialState,
   dictionary,
   isFocused,
-  isAssistOn = false,
   onFocus,
   onStateChange,
   onAnnounce,
@@ -103,7 +101,7 @@ export const useJyutdlePlay = ({
   const pressKey = (key: string) => act({ type: 'key', key });
   const pressPiece = (piece: string) => act({ type: 'piece', piece });
   const backspace = (count = 1) => act({ type: 'backspace', count });
-  const submit = () => act({ type: 'submit', assisted: isAssistOn });
+  const submit = () => act({ type: 'submit' });
   const fillStarter = () => act({ type: 'starter' });
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {

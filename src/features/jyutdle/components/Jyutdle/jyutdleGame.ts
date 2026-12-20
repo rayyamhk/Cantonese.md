@@ -27,16 +27,14 @@ import { JyutdleBoard } from './JyutdleBoard';
 type Kept = {
   target: string; // Such as 餐 caan1, so that a replaced target starts over
   guesses: string[]; // Each such as saan1
-  assisted?: boolean; // Only once a guess was made on the assist keyboard
 };
 
 const isKept = (kept: KeptGame): kept is Kept & KeptGame => {
-  const { target, guesses, assisted } = kept as Partial<Kept>;
+  const { target, guesses } = kept as Partial<Kept>;
   return (
     typeof target === 'string' &&
     Array.isArray(guesses) &&
-    guesses.every((guess) => typeof guess === 'string') &&
-    (assisted === undefined || typeof assisted === 'boolean')
+    guesses.every((guess) => typeof guess === 'string')
   );
 };
 
@@ -79,7 +77,6 @@ export const jyutdleGame: DailyGameDefinition<
   serialize: ({ state }) => ({
     target: formatTarget(state.target),
     guesses: state.guesses.map((guess) => guess.syllable),
-    ...(state.assisted ? { assisted: true } : {}),
   }),
   restore: (kept, { day, state }, dictionary) => {
     // None where the day's target has been replaced since
@@ -87,12 +84,7 @@ export const jyutdleGame: DailyGameDefinition<
       return undefined;
     }
     const replayed = replay(state, kept.guesses, dictionary);
-    return (
-      replayed && {
-        day,
-        state: kept.assisted ? { ...replayed, assisted: true } : replayed,
-      }
-    );
+    return replayed && { day, state: replayed };
   },
   describe: ({ day, state }) =>
     `${describeDate(day)}・${state.target.syllable.length - 1} 個字母＋聲調`,

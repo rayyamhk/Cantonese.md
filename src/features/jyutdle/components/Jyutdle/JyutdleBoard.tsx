@@ -67,7 +67,6 @@ export const JyutdleBoard = ({
     initialState: firstGame.state,
     dictionary,
     isFocused,
-    isAssistOn: assist.isOn,
     onFocus: (target) => {
       if (target === 'end') {
         endTitleRef.current?.focus();

@@ -31,7 +31,7 @@ export type JyutdleAction =
   | { type: 'key'; key: string } // One letter or tone
   | { type: 'piece'; piece: string } // From the assist keyboard, such as gw
   | { type: 'backspace'; count?: number }
-  | { type: 'submit'; assisted: boolean } // Whether 輔助鍵盤 is on
+  | { type: 'submit' }
   | { type: 'starter' }
   | { type: 'ime' }; // A key typed with a Chinese input method
 
@@ -83,12 +83,11 @@ const refuse = (play: JyutdlePlay, text: string): JyutdleMove =>
 
 const submit = (
   play: JyutdlePlay,
-  assisted: boolean,
   dictionary: JyutdleDictionary,
 ): JyutdleMove => {
   const { state, draft } = play;
   const targetLength = state.target.syllable.length;
-  const result = submitGuess(state, draft, dictionary, { assisted });
+  const result = submitGuess(state, draft, dictionary);
   if (!result.accepted) {
     return refuse(
       play,
@@ -175,7 +174,7 @@ export const playJyutdle = (
       });
     }
     case 'submit':
-      return submit(play, action.assisted, dictionary);
+      return submit(play, dictionary);
     case 'starter': {
       const starter = getJyutdleStarter(play, dictionary);
       if (!starter) {

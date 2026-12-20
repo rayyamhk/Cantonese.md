@@ -28,7 +28,7 @@ const start = () =>
 const keys = (text: string): JyutdleAction[] =>
   [...text].map((key) => ({ type: 'key', key }));
 
-const submit: JyutdleAction = { type: 'submit', assisted: false };
+const submit: JyutdleAction = { type: 'submit' };
 
 // Plays every action in turn, and returns the last move
 const playAll = (
@@ -192,20 +192,6 @@ describe('playJyutdle', () => {
     expect(playJyutdle(guessed, { type: 'starter' }, dictionary)).toEqual({
       play: guessed,
     });
-  });
-
-  it('should mark the game assisted once any guess is made with 輔助鍵盤 on, and keep the mark after', () => {
-    const plain = playAll([...keys('saan1'), submit]);
-    expect(plain.play.state.assisted).toBeUndefined();
-
-    const assisted = playAll(
-      [...keys('saan2'), { type: 'submit', assisted: true }],
-      plain.play,
-    );
-    expect(assisted.play.state.assisted).toBe(true);
-
-    const after = playAll([...keys('caan1'), submit], assisted.play);
-    expect(after.play.state.assisted).toBe(true);
   });
 
   it('should not save a refused guess', () => {

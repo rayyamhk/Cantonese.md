@@ -46,43 +46,30 @@ describe("the day's Jyutdle as kept", () => {
     expect(getSaved('2026-12-14')?.status).toBe('won');
   });
 
-  // As a reader's browser kept it before the daily game module
+  // As a reader's browser kept it before the daily game module, and while a
+  // guess made on the assist keyboard still marked the day
   it.each([
     [
-      'before the assisted field',
+      'without an assisted mark',
       '{"day":"2026-12-14","target":"餐 caan1","guesses":["saan1"]}',
-      false,
     ],
     [
-      'assisted',
+      'with an assisted mark',
       '{"day":"2026-12-14","target":"餐 caan1","guesses":["saan1"],"assisted":true}',
-      true,
     ],
-  ])(
-    'should come back from what the browser already keeps, %s',
-    (_, kept, assisted) => {
-      localStorage.setItem(key, kept);
+  ])('should come back from what the browser already keeps, %s', (_, kept) => {
+    localStorage.setItem(key, kept);
 
-      const restored = getSaved('2026-12-14');
-      expect(restored?.guesses.map((g) => g.syllable)).toEqual(['saan1']);
-      expect(Boolean(restored?.assisted)).toBe(assisted);
-    },
-  );
+    const restored = getSaved('2026-12-14');
+    expect(restored?.guesses.map((g) => g.syllable)).toEqual(['saan1']);
+  });
 
   it('should keep it as it was kept before the daily game module', () => {
     const plain = submitGuess(createJyutdle(target), 'saan1', dict);
-    const assisted = submitGuess(createJyutdle(target), 'saan1', dict, {
-      assisted: true,
-    });
 
     save('2026-12-14', plain.state);
     expect(localStorage.getItem(key)).toBe(
       '{"day":"2026-12-14","target":"餐 caan1","guesses":["saan1"]}',
-    );
-
-    save('2026-12-14', assisted.state);
-    expect(localStorage.getItem(key)).toBe(
-      '{"day":"2026-12-14","target":"餐 caan1","guesses":["saan1"],"assisted":true}',
     );
   });
 
@@ -132,10 +119,6 @@ describe("the day's Jyutdle as kept", () => {
       '{"day":"2026-12-14","target":"餐 caan1","guesses":[1]}',
     ],
     [
-      'with an assisted mark that is not true or false',
-      '{"day":"2026-12-14","target":"餐 caan1","guesses":[],"assisted":1}',
-    ],
-    [
       'with a guess the rules refuse',
       '{"day":"2026-12-14","target":"餐 caan1","guesses":["xyz1"]}',
     ],
@@ -153,25 +136,5 @@ describe("the day's Jyutdle as kept", () => {
 
     expect(getSaved('2026-12-14')).toBeUndefined();
     expect(localStorage.getItem(key)).toBeNull();
-  });
-
-  it('should save and restore an assisted board for the same day', () => {
-    const step1 = submitGuess(createJyutdle(target), 'saan1', dict, {
-      assisted: true,
-    });
-    save('2026-12-14', step1.state);
-
-    const restored = getSaved('2026-12-14');
-    expect(restored?.guesses.map((g) => g.syllable)).toEqual(['saan1']);
-    expect(restored?.assisted).toBe(true);
-  });
-
-  it('should not carry an assisted mark over to another day', () => {
-    const step1 = submitGuess(createJyutdle(target), 'saan1', dict, {
-      assisted: true,
-    });
-    save('2026-12-13', step1.state);
-
-    expect(getSaved('2026-12-14')).toBeUndefined();
   });
 });
