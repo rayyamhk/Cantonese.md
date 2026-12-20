@@ -1,9 +1,11 @@
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { addresses } from '@/lib/addresses';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdioms } from '@/testing/mocks/idioms';
-import { render, screen, within } from '@/testing/test-utils';
+import { isInaccessible, render, screen, within } from '@/testing/test-utils';
 import { Header } from './Header';
 
 vi.mock('next/router', () => ({
@@ -62,7 +64,11 @@ describe('Header links', () => {
     render(<Header />);
     const [nav] = screen.getAllByRole('navigation');
 
-    expect(getNames(nav!.querySelectorAll('a, button'))).toEqual([
+    // Leaves out the links of the closed menus, which are hidden
+    const items = Array.from(nav!.querySelectorAll('a, button')).filter(
+      (item) => !isInaccessible(item),
+    );
+    expect(getNames(items)).toEqual([
       '首頁',
       '粵語文化',
       '粵拼',
@@ -92,6 +98,29 @@ describe('Header links', () => {
     expect(screen.getByRole('link', { name: '粵拼Jyutdle' })).toHaveAttribute(
       'href',
       addresses.jyutdle.path,
+    );
+  });
+
+  // Search engines don't open the menus
+  it('should have the links of the closed menus in the HTML', () => {
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <Header />
+      </QueryClientProvider>,
+    );
+
+    const hrefs = Array.from(
+      new DOMParser().parseFromString(html, 'text/html').links,
+      (link) => link.getAttribute('href'),
+    );
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        addresses.idioms.path,
+        addresses.jyutpingLadder.path,
+        addresses.jyutdle.path,
+        addresses.jyutpingPractice.path,
+        addresses.jyutpingConverter.path,
+      ]),
     );
   });
 

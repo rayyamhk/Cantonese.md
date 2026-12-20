@@ -194,7 +194,7 @@ const DesktopHeader = ({ onOpenSearch }: ResponsiveHeaderProps) => {
               {menus.map((menu) => (
                 <NavigationMenuItem key={menu.label}>
                   <NavigationMenuTrigger>{menu.label}</NavigationMenuTrigger>
-                  <NavigationMenuContent>
+                  <NavigationMenuContent keepMounted>
                     <ul className="w-48">
                       {menu.items.map((item) => (
                         <li key={item.href}>
