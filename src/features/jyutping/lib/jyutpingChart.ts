@@ -5,6 +5,7 @@
 // em, ep and oet are left out: no everyday character reads them, and LSHK's
 // full chart, linked from 粵拼對照表, has them.
 
+import type { CharacterSyllable } from './characterSyllable';
 import {
   type Initial,
   INITIALS as PART_INITIALS,
@@ -12,9 +13,6 @@ import {
   SYLLABIC_NASALS,
   TONES,
 } from './syllableParts';
-
-// An example character, and the syllable it is written as
-export type CharacterSyllable = { character: string; syllable: string };
 
 // No initial is the empty string, as in 鴉 aa1
 type InitialExample = { initial: string; example: CharacterSyllable };

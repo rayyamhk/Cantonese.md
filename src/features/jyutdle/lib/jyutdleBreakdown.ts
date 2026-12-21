@@ -1,12 +1,12 @@
 // Spoiler-free share text and error-report link for Jyutdle.
 
 import { describeDate } from '@/features/games/lib/dailySchedule';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { addresses, githubAddresses } from '@/lib/addresses';
 import { siteName } from '@/lib/pageSeo';
 import {
   JYUTDLE_MAX_GUESSES,
   type JyutdleState,
-  type JyutdleTarget,
   type TileStatus,
 } from './jyutdle';
 
@@ -33,7 +33,7 @@ export const getJyutdleShareText = (day: string, state: JyutdleState) => {
   ].join('\n');
 };
 
-export const getJyutdleReportUrl = (target: JyutdleTarget) =>
+export const getJyutdleReportUrl = (target: CharacterSyllable) =>
   githubAddresses.newIssue({
     template: 'jyutping_error.md',
     title: `粵拼錯誤：${target.character} ${target.syllable}`,

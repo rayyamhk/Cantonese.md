@@ -3,28 +3,24 @@
 // from today, so every reader gets the same target on the same day.
 
 import { getScheduledEntry } from '@/features/games/lib/dailySchedule';
+import {
+  type CharacterSyllable,
+  parseCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
-import type { JyutdleState, JyutdleTarget } from './jyutdle';
+import type { JyutdleState } from './jyutdle';
 
 export const JYUTDLE_MIN_LENGTH = 3;
 export const JYUTDLE_MAX_LENGTH = 6;
 
-// Each day mapped to a character and its syllable, such as "餐 caan1"
+// Each day mapped to a character syllable, such as "餐 caan1"
 export type JyutdleSchedule = Record<string, string>;
 
 // A day's Jyutdle as the reader plays it
 export type DailyJyutdle = {
   day: string; // Such as 2026-12-14
   state: JyutdleState;
-};
-
-export const formatTarget = ({ character, syllable }: JyutdleTarget) =>
-  `${character} ${syllable}`;
-
-export const parseTarget = (text: string): JyutdleTarget => {
-  const [character = '', syllable = ''] = text.split(' ');
-  return { character, syllable };
 };
 
 export const isEligibleJyutdleLength = (syllable: string) =>
@@ -35,7 +31,7 @@ export const isEligibleJyutdleLength = (syllable: string) =>
 // shown character
 export const getEligibleTargets = (
   shownCharacters: ShownCharacters,
-): JyutdleTarget[] =>
+): CharacterSyllable[] =>
   Object.entries(shownCharacters)
     .filter(
       (entry): entry is [string, string] =>
@@ -48,7 +44,7 @@ export const getEligibleTargets = (
 export const getScheduledTarget = (
   schedule: JyutdleSchedule,
   day: string,
-): JyutdleTarget | undefined => {
+): CharacterSyllable | undefined => {
   const entry = getScheduledEntry(schedule, day);
-  return entry ? parseTarget(entry) : undefined;
+  return entry ? parseCharacterSyllable(entry) : undefined;
 };

@@ -1,14 +1,10 @@
 // Picks a ladder to play. Only the schedule needs it, as the page plays the
 // ladder of the day.
 
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { sample } from '@/lib/sample';
 import { type Ladder, newLadder } from './jyutpingLadder';
-import {
-  findDistances,
-  isCommon,
-  type LadderMap,
-  type Rung,
-} from './ladderMap';
+import { findDistances, isCommon, type LadderMap } from './ladderMap';
 
 export const DIFFICULTIES = [3, 4, 5] as const;
 
@@ -16,18 +12,22 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 
 // The common syllables at each par from a start. A schedule asks for the same
 // ones every day, so they are kept for as long as the map is.
-const targetsOfMap = new WeakMap<LadderMap, Map<string, Map<number, Rung[]>>>();
+const targetsOfMap = new WeakMap<
+  LadderMap,
+  Map<string, Map<number, CharacterSyllable[]>>
+>();
 
 const getTargets = (map: LadderMap, start: string) => {
   const targetsOfStart =
-    targetsOfMap.get(map) ?? new Map<string, Map<number, Rung[]>>();
+    targetsOfMap.get(map) ??
+    new Map<string, Map<number, CharacterSyllable[]>>();
   targetsOfMap.set(map, targetsOfStart);
   const known = targetsOfStart.get(start);
   if (known) {
     return known;
   }
 
-  const targets = new Map<number, Rung[]>();
+  const targets = new Map<number, CharacterSyllable[]>();
   const distances = findDistances(map, start);
   const commonDistances = findDistances(map, start, isCommon(map));
   for (const [syllable, par] of commonDistances) {
@@ -50,7 +50,10 @@ export const pickLadder = (
   map: LadderMap,
   difficulty: Difficulty,
   random: () => number,
-  isAllowed: (start: Rung, target: Rung) => boolean = () => true,
+  isAllowed: (
+    start: CharacterSyllable,
+    target: CharacterSyllable,
+  ) => boolean = () => true,
 ): Ladder | undefined => {
   const rungs = [...map.characters].map(([syllable, character]) => ({
     character,

@@ -2,16 +2,13 @@
 // Two syllables one part apart are neighbours.
 
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import {
   joinParts,
   PARTS,
   splitSyllable,
 } from '@/features/jyutping/lib/syllableParts';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
-
-// A character with one of its readings: the start, the target, or a step of
-// a route
-export type Rung = { character: string; syllable: string };
 
 // Every syllable that some character reads, the syllables one part from each,
 // and the common ones with their characters
@@ -115,7 +112,11 @@ export const isCommon = (map: LadderMap) => (syllable: string) =>
 
 // A shortest route from a syllable to the target through common syllables,
 // without the syllable and ending with the target, or none if there is none
-export const findRoute = (map: LadderMap, from: string, target: Rung): Rung[] =>
+export const findRoute = (
+  map: LadderMap,
+  from: string,
+  target: CharacterSyllable,
+): CharacterSyllable[] =>
   findPath(map, from, target.syllable, isCommon(map)).map((syllable) =>
     syllable === target.syllable
       ? target

@@ -1,24 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  formatTarget,
   getEligibleTargets,
   getScheduledTarget,
   isEligibleJyutdleLength,
-  parseTarget,
   type JyutdleSchedule,
 } from './jyutdleSchedule';
 
 describe('jyutdleSchedule helpers', () => {
-  it('should format and parse targets', () => {
-    expect(formatTarget({ character: '餐', syllable: 'caan1' })).toBe(
-      '餐 caan1',
-    );
-    expect(parseTarget('餐 caan1')).toEqual({
-      character: '餐',
-      syllable: 'caan1',
-    });
-  });
-
   it('should only accept lengths 3 through 6 as eligible targets', () => {
     expect(isEligibleJyutdleLength('m4')).toBe(false);
     expect(isEligibleJyutdleLength('si1')).toBe(true);

@@ -1,11 +1,11 @@
 // High-information everyday starter words for Jyutdle, grouped by syllable
 // length. Always guaranteed never to match today's target.
 
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import {
   getShownCharacter,
   type ShownCharacters,
 } from '@/features/jyutping/lib/syllables';
-import type { JyutdleTarget } from './jyutdle';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
   3: ['si1', 'go1', 'ce1', 'ji1'],
@@ -17,7 +17,7 @@ export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
 export const pickStarterWord = (
   targetSyllable: string,
   shownCharacters: ShownCharacters,
-): JyutdleTarget | undefined => {
+): CharacterSyllable | undefined => {
   const length = targetSyllable.length;
   const curated = STARTER_CANDIDATES[length] ?? [];
 

@@ -15,10 +15,10 @@ import { getJyutdleShareText } from '@/features/jyutdle/lib/jyutdleBreakdown';
 import { jyutdleKeeping } from '@/features/jyutdle/lib/jyutdleKeys';
 import {
   type DailyJyutdle,
-  formatTarget,
   getScheduledTarget,
   type JyutdleSchedule,
 } from '@/features/jyutdle/lib/jyutdleSchedule';
+import { formatCharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { dataAddresses } from '@/lib/addresses';
 import { JyutdleBoard } from './JyutdleBoard';
 
@@ -75,12 +75,15 @@ export const jyutdleGame: DailyGameDefinition<
   },
   isOver: ({ state }) => state.status !== 'playing',
   serialize: ({ state }) => ({
-    target: formatTarget(state.target),
+    target: formatCharacterSyllable(state.target),
     guesses: state.guesses.map((guess) => guess.syllable),
   }),
   restore: (kept, { day, state }, dictionary) => {
     // None where the day's target has been replaced since
-    if (!isKept(kept) || kept.target !== formatTarget(state.target)) {
+    if (
+      !isKept(kept) ||
+      kept.target !== formatCharacterSyllable(state.target)
+    ) {
       return undefined;
     }
     const replayed = replay(state, kept.guesses, dictionary);

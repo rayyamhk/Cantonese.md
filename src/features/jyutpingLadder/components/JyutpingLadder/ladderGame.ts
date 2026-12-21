@@ -5,6 +5,11 @@
 import type { DailyGameDefinition } from '@/features/games/components/DailyGame';
 import type { KeptGame } from '@/features/games/lib/dailyGame';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import {
+  type CharacterSyllable,
+  formatCharacterSyllable,
+  parseCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
 import { indexSyllables } from '@/features/jyutping/lib/syllables';
 import {
   createLadder,
@@ -17,7 +22,6 @@ import { ladderKeeping } from '@/features/jyutpingLadder/lib/ladderKeys';
 import {
   createLadderMap,
   type LadderMap,
-  type Rung,
 } from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   announceLadder,
@@ -26,10 +30,8 @@ import {
 import {
   type DailyClimb,
   type FinishedClimb,
-  formatRung,
   getScheduledEnds,
   type LadderSchedule,
-  parseRung,
 } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { getShareText } from '@/features/jyutpingLadder/lib/ladderShare';
 import { dataAddresses } from '@/lib/addresses';
@@ -61,11 +63,9 @@ const isKept = (kept: KeptGame): kept is Kept & KeptGame => {
 
 const isOver = ({ ladder }: DailyClimb) => ladder.state !== 'climbing';
 
-const describeDevRoute = (route: Rung[]) =>
+const describeDevRoute = (route: CharacterSyllable[]) =>
   route.length > 0
-    ? `開發模式・最短路線：${route
-        .map(({ character, syllable }) => `${character} ${syllable}`)
-        .join(' → ')}`
+    ? `開發模式・最短路線：${route.map(formatCharacterSyllable).join(' → ')}`
     : '開發模式・由呢度冇常用路線';
 
 const announce = (climb: DailyClimb) =>
@@ -89,7 +89,7 @@ export const ladderGame: DailyGameDefinition<
   },
   isOver,
   serialize: ({ ladder, time }) => ({
-    steps: ladder.steps.map(formatRung),
+    steps: ladder.steps.map(formatCharacterSyllable),
     time,
     hints: ladder.hintCount,
   }),
@@ -101,7 +101,7 @@ export const ladderGame: DailyGameDefinition<
     // The target, which is last once done, joins by itself with the step
     // before it, so taking it changes nothing
     const climbed = steps
-      .map(parseRung)
+      .map(parseCharacterSyllable)
       .reduce(takeStep, { ...ladder, hintCount: hints });
     // Fewer fit where the day's ladder has been replaced since
     return climbed.steps.length === steps.length

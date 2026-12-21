@@ -6,18 +6,21 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
-import type { JyutdleTarget } from '@/features/jyutdle/lib/jyutdle';
 import {
-  formatTarget,
   getEligibleTargets,
   getScheduledTarget,
   isEligibleJyutdleLength,
   JYUTDLE_MAX_LENGTH,
   JYUTDLE_MIN_LENGTH,
   type JyutdleSchedule,
-  parseTarget,
 } from '@/features/jyutdle/lib/jyutdleSchedule';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import {
+  type CharacterSyllable,
+  formatCharacterSyllable,
+  isCharacterSyllable,
+  parseCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
@@ -42,13 +45,13 @@ export const getPreferredLength = (day: string) =>
 export const pickJyutdleTarget = (
   schedule: JyutdleSchedule,
   day: string,
-  eligible: JyutdleTarget[],
+  eligible: CharacterSyllable[],
   random: () => number,
 ): string | undefined => {
   const usedSyllables = new Set<string>();
   const restingCharacters = new Set<string>();
   for (const [otherDay, entry] of Object.entries(schedule)) {
-    const { character, syllable } = parseTarget(entry);
+    const { character, syllable } = parseCharacterSyllable(entry);
     usedSyllables.add(syllable);
     if (Math.abs(countDays(otherDay, day)) <= REST_DAYS) {
       restingCharacters.add(character);
@@ -70,7 +73,7 @@ export const pickJyutdleTarget = (
   const pool = byPreferredLength.length > 0 ? byPreferredLength : available;
   const index = Math.floor(random() * pool.length);
   const chosen = pool[index];
-  return chosen ? formatTarget(chosen) : undefined;
+  return chosen ? formatCharacterSyllable(chosen) : undefined;
 };
 
 // Checks every scheduled day against accepted readings and length rules, and
@@ -85,10 +88,10 @@ export const findJyutdleScheduleProblems = (
     if (!isDay(day)) {
       return name('not a date');
     }
-    if (!/^\S+ [a-z]+[1-6]$/.test(entry)) {
+    if (!isCharacterSyllable(entry)) {
       return name(`"${entry}" is not a character and its syllable`);
     }
-    const { character, syllable } = parseTarget(entry);
+    const { character, syllable } = parseCharacterSyllable(entry);
     if (!isEligibleJyutdleLength(syllable)) {
       return name(
         `${syllable} has length ${syllable.length}, not ${JYUTDLE_MIN_LENGTH} to ${JYUTDLE_MAX_LENGTH}`,
@@ -121,7 +124,7 @@ const getTodaysTarget = (
   if (!target) {
     return undefined;
   }
-  const entry = formatTarget(target);
+  const entry = formatCharacterSyllable(target);
   return findJyutdleScheduleProblems({ [today]: entry }, readings).length === 0
     ? entry
     : undefined;

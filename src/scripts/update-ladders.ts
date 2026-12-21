@@ -13,10 +13,15 @@ import { pathToFileURL } from 'node:url';
 import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
+  type CharacterSyllable,
+  formatCharacterSyllable,
+  isCharacterSyllable,
+  parseCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
+import {
   createLadderMap,
   findPar,
   type LadderMap,
-  type Rung,
 } from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   DIFFICULTIES,
@@ -24,10 +29,8 @@ import {
   pickLadder,
 } from '@/features/jyutpingLadder/lib/ladderPicking';
 import {
-  formatRung,
   getScheduledEnds,
   type LadderSchedule,
-  parseRung,
 } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { dataAddresses } from '@/lib/addresses';
 import {
@@ -47,7 +50,7 @@ const WEEK: Difficulty[] = [5, 3, 3, 4, 4, 4, 4];
 export const getDifficulty = (day: string) => WEEK[new Date(day).getUTCDay()]!;
 
 // The same for a pair and its reverse, whatever characters show it
-const getPair = (start: Rung, target: Rung) =>
+const getPair = (start: CharacterSyllable, target: CharacterSyllable) =>
   [start.syllable, target.syllable].sort().join();
 
 // A start and target for a day, or nothing where the rules leave none: no pair
@@ -63,14 +66,17 @@ export const pickEnds = (
   const pairs = new Set<string>();
   const resting = new Set<string>();
   for (const [other, ends] of Object.entries(schedule)) {
-    const [start, target] = [parseRung(ends[0]), parseRung(ends[1])];
+    const [start, target] = [
+      parseCharacterSyllable(ends[0]),
+      parseCharacterSyllable(ends[1]),
+    ];
     pairs.add(getPair(start, target));
     if (Math.abs(countDays(other, day)) <= REST_DAYS) {
       resting.add(start.character).add(target.character);
     }
   }
 
-  const isAllowed = (start: Rung, target: Rung) =>
+  const isAllowed = (start: CharacterSyllable, target: CharacterSyllable) =>
     !resting.has(start.character) &&
     !resting.has(target.character) &&
     !pairs.has(getPair(start, target));
@@ -80,7 +86,10 @@ export const pickEnds = (
     const ladder =
       difficulty <= longest && pickLadder(map, difficulty, random, isAllowed);
     if (ladder) {
-      return [formatRung(ladder.start), formatRung(ladder.target)];
+      return [
+        formatCharacterSyllable(ladder.start),
+        formatCharacterSyllable(ladder.target),
+      ];
     }
   }
   return undefined;
@@ -98,11 +107,14 @@ export const findScheduleProblems = (
     if (!isDay(day)) {
       return name('not a date');
     }
-    const malformed = ends.find((end) => !/^\S+ [a-z]+[1-6]$/.test(end));
+    const malformed = ends.find((end) => !isCharacterSyllable(end));
     if (malformed !== undefined) {
       return name(`"${malformed}" is not a character and its syllable`);
     }
-    const [start, target] = [parseRung(ends[0]), parseRung(ends[1])];
+    const [start, target] = [
+      parseCharacterSyllable(ends[0]),
+      parseCharacterSyllable(ends[1]),
+    ];
     const misread = [start, target].find(
       ({ character, syllable }) =>
         !Object.hasOwn(readings, character) ||
@@ -137,8 +149,8 @@ const getTodaysEnds = (
     return undefined;
   }
   const ends: LadderSchedule[string] = [
-    formatRung(rungs[0]),
-    formatRung(rungs[1]),
+    formatCharacterSyllable(rungs[0]),
+    formatCharacterSyllable(rungs[1]),
   ];
   return findScheduleProblems({ [today]: ends }, readings, map).length === 0
     ? ends
@@ -206,7 +218,7 @@ export const main = ({
         "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",
       afterWrite: ({ refreshed, context: { map }, todaysKept }) => {
         const shorter = Object.keys(refreshed).filter((day) => {
-          const [start, target] = refreshed[day]!.map(parseRung);
+          const [start, target] = refreshed[day]!.map(parseCharacterSyllable);
           return (
             !(day === today && todaysKept) &&
             findPar(map, start!.syllable, target!.syllable)! <

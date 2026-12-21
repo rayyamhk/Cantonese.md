@@ -2,6 +2,7 @@
 // slot-aware input, duplicate checks, and keyboard coloring. Pure data/rules
 // only — no React, no DOM, no storage.
 
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { type ToneGroup, TONES } from '@/features/jyutping/lib/syllableParts';
 import type {
   ShownCharacters,
@@ -32,16 +33,10 @@ export type JyutdleGuess = {
   tiles: TileEvaluation[];
 };
 
-// A day's character and the syllable to spell, such as 餐 caan1
-export type JyutdleTarget = {
-  character: string;
-  syllable: string;
-};
-
 type JyutdleStatus = 'playing' | 'won' | 'lost';
 
 export type JyutdleState = {
-  target: JyutdleTarget;
+  target: CharacterSyllable; // The day's, to spell
   guesses: JyutdleGuess[];
   status: JyutdleStatus;
 };
@@ -190,7 +185,7 @@ export const evaluateGuess = (
   ];
 };
 
-export const createJyutdle = (target: JyutdleTarget): JyutdleState => ({
+export const createJyutdle = (target: CharacterSyllable): JyutdleState => ({
   target,
   guesses: [],
   status: 'playing',

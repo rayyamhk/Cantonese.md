@@ -3,10 +3,13 @@
 // give only the data.
 
 import { describeDate } from '@/features/games/lib/dailySchedule';
+import {
+  type CharacterSyllable,
+  formatCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
 import type { Change, Part } from '@/features/jyutping/lib/syllableParts';
 import { githubAddresses } from '@/lib/addresses';
 import type { Judgement, Ladder, LadderResult, Step } from './jyutpingLadder';
-import type { Rung } from './ladderMap';
 
 export const partNames: Record<Part, string> = {
   initial: '聲母',
@@ -85,14 +88,13 @@ export const sayTime = (time: number) => {
   return seconds === 0 ? `${minutes} 分鐘` : `${minutes} 分 ${seconds} 秒`;
 };
 
-const describeRung = ({ character, syllable }: Rung) =>
-  `${character} ${syllable}`;
-const describeRungs = (rungs: Rung[]) => rungs.map(describeRung);
+const describeRungs = (rungs: CharacterSyllable[]) =>
+  rungs.map(formatCharacterSyllable);
 
 // What a screen reader hears of each move. A step is read in words, so that
 // nothing rests on what the page shows.
 export const announceLadder = ({ start, target, par }: Ladder) =>
-  `由${describeRung(start)} 行到${describeRung(target)}，最少 ${par} 步。`;
+  `由${formatCharacterSyllable(start)} 行到${formatCharacterSyllable(target)}，最少 ${par} 步。`;
 
 export const announceStep = ({ character, syllable, change }: Step) =>
   `${character}，${syllable}，改咗${partNames[change.part]}。`;
@@ -103,12 +105,14 @@ export const announceChoice = (steps: Step[]) => {
   return `你諗緊邊個音？${readings.join('、')} 定 ${last}？`;
 };
 
-export const announceUndo = (step: Step) => `撤回咗${describeRung(step)}。`;
+export const announceUndo = (step: Step) =>
+  `撤回咗${formatCharacterSyllable(step)}。`;
 
-export const announceGoBack = (rung: Rung) => `返咗去${describeRung(rung)}。`;
+export const announceGoBack = (rung: CharacterSyllable) =>
+  `返咗去${formatCharacterSyllable(rung)}。`;
 
-export const announceBranch = (last: Rung) =>
-  `轉咗去另一條路，行到${describeRung(last)}。`;
+export const announceBranch = (last: CharacterSyllable) =>
+  `轉咗去另一條路，行到${formatCharacterSyllable(last)}。`;
 
 // The time counts only once the ladder is done
 export const announceEnd = (
@@ -128,7 +132,10 @@ export const announceEnd = (
 
 // An issue that lists every character the ladder showed with its reading, for
 // the reader to say which one is wrong
-export const getLadderReportUrl = (ladder: Ladder, route: Rung[]) => {
+export const getLadderReportUrl = (
+  ladder: Ladder,
+  route: CharacterSyllable[],
+) => {
   const rungs = [ladder.start, ...ladder.steps, ladder.target, ...route];
   const seen = new Set<string>();
   const shownRungs = describeRungs(rungs).filter((rung) => {

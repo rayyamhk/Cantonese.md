@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { Typography } from '@/components/ui/Typography';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { findChange, type Part } from '@/features/jyutping/lib/syllableParts';
 import type { Step } from '@/features/jyutpingLadder/lib/jyutpingLadder';
-import type { Rung } from '@/features/jyutpingLadder/lib/ladderMap';
 import {
   characterPrompt,
   describeChange,
@@ -11,10 +11,10 @@ import { cn } from '@/lib/utils';
 import { SyllableParts } from './SyllableParts';
 
 // The ladder of the demo, the example the README uses too
-const start: Rung = { character: '貓', syllable: 'maau1' };
-const target: Rung = { character: '狗', syllable: 'gau2' };
+const start: CharacterSyllable = { character: '貓', syllable: 'maau1' };
+const target: CharacterSyllable = { character: '狗', syllable: 'gau2' };
 
-const climb = (rungs: Rung[]): Step[] =>
+const climb = (rungs: CharacterSyllable[]): Step[] =>
   rungs.map((rung, index) => ({
     ...rung,
     change: findChange((rungs[index - 1] ?? start).syllable, rung.syllable)!,
@@ -172,7 +172,7 @@ export const LadderDemo = () => {
   );
 };
 
-type DemoRungProps = Rung & {
+type DemoRungProps = CharacterSyllable & {
   detail: string;
   marked?: Part;
   className?: string;

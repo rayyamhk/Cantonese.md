@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/Dialog';
 import { Typography } from '@/components/ui/Typography';
 import { useFirstVisitDialog } from '@/features/games/hooks/useFirstVisitDialog';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import type { Part } from '@/features/jyutping/lib/syllableParts';
 import { ladderKeys } from '@/features/jyutpingLadder/lib/ladderKeys';
-import type { Rung } from '@/features/jyutpingLadder/lib/ladderMap';
 import { partNames } from '@/features/jyutpingLadder/lib/ladderMessages';
 import { cn } from '@/lib/utils';
 import { LadderDemo } from './LadderDemo';
@@ -27,8 +27,8 @@ import {
 
 type Example = {
   part: Part | null; // The part it changes, or none for one too far
-  from: Rung;
-  to: Rung;
+  from: CharacterSyllable;
+  to: CharacterSyllable;
   note?: string;
 };
 
@@ -145,7 +145,7 @@ const ExampleRung = ({
   character,
   syllable,
   marked,
-}: Rung & { marked: Part[] }) => (
+}: CharacterSyllable & { marked: Part[] }) => (
   <span className="whitespace-nowrap">
     <span className="text-lg">{character}</span>{' '}
     <SyllableParts syllable={syllable} marked={marked} />

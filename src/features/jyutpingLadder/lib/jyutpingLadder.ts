@@ -5,6 +5,7 @@
 // arguments.
 
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import {
   findMistakenForms,
   type Mistake,
@@ -21,12 +22,11 @@ import {
   findRoute,
   isCommon,
   type LadderMap,
-  type Rung,
 } from './ladderMap';
 
 // A rung one part from the syllable above it: a character the reader typed,
 // with that reading, or the target, which the game adds last
-export type Step = Rung & { change: Change };
+export type Step = CharacterSyllable & { change: Change };
 
 // What the game makes of a typed character, in the order it checks
 export type Judgement =
@@ -50,8 +50,8 @@ export type Judgement =
   | { result: 'tooFar'; character: string; readings: string[] };
 
 export type Ladder = {
-  start: Rung;
-  target: Rung;
+  start: CharacterSyllable;
+  target: CharacterSyllable;
   par: number; // The fewest steps it can be done in
   steps: Step[];
   // The paths left by going back, each from the start, the newest first. None
@@ -64,7 +64,7 @@ export type Ladder = {
 };
 
 // The rung that the next step goes on from: the last step, or the start
-export const getLastRung = ({ steps, start }: Ladder): Rung =>
+export const getLastRung = ({ steps, start }: Ladder): CharacterSyllable =>
   steps.at(-1) ?? start;
 
 const chineseCharacter = /^\p{Script=Han}$/u;
@@ -141,7 +141,7 @@ export const judgeStep = (
 // as a step, and the ladder is done: the target is already on the board, so
 // that step would ask nothing of the reader. A rung that is not one part from
 // the last is not taken.
-export const takeStep = (ladder: Ladder, rung: Rung): Ladder => {
+export const takeStep = (ladder: Ladder, rung: CharacterSyllable): Ladder => {
   const change = findChange(getLastRung(ladder).syllable, rung.syllable);
   if (ladder.state !== 'climbing' || !change) {
     return ladder;
@@ -159,7 +159,7 @@ export const takeStep = (ladder: Ladder, rung: Rung): Ladder => {
   };
 };
 
-const isSameRung = (a: Rung, b: Rung) =>
+const isSameRung = (a: CharacterSyllable, b: CharacterSyllable) =>
   a.character === b.character && a.syllable === b.syllable;
 
 // Whether the path begins with the steps, or is them
@@ -231,7 +231,7 @@ export const giveUp = (ladder: Ladder): Ladder =>
 // A shortest route from the last rung to the target through common syllables,
 // without the last rung, or none where no common route leads back. The game
 // shows it while climbing only in development.
-export const getRoute = (ladder: Ladder, map: LadderMap): Rung[] =>
+export const getRoute = (ladder: Ladder, map: LadderMap): CharacterSyllable[] =>
   findRoute(map, getLastRung(ladder).syllable, ladder.target);
 
 // 提示: names the part to change next on a shortest route through common
@@ -261,7 +261,7 @@ export type LadderResult = {
   // A shortest route, beginning with the rung it runs from: the start once
   // done, beside the reader's, and where the reader stopped once given up,
   // unless no route leads back from there
-  route: Rung[];
+  route: CharacterSyllable[];
 };
 
 // How a ladder ended, or nothing while climbing
@@ -288,7 +288,11 @@ export const getResult = (
 };
 
 // Not yet climbed
-export const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
+export const newLadder = (
+  start: CharacterSyllable,
+  target: CharacterSyllable,
+  par: number,
+): Ladder => ({
   start,
   target,
   par,
@@ -302,8 +306,8 @@ export const newLadder = (start: Rung, target: Rung, par: number): Ladder => ({
 // A new ladder from a start to a target, or nothing where they have no par
 export const createLadder = (
   map: LadderMap,
-  start: Rung,
-  target: Rung,
+  start: CharacterSyllable,
+  target: CharacterSyllable,
 ): Ladder | undefined => {
   const par = findPar(map, start.syllable, target.syllable);
   return par === undefined ? undefined : newLadder(start, target, par);

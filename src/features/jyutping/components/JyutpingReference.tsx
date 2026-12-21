@@ -3,11 +3,8 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Typography } from '@/components/ui/Typography';
-import {
-  type CharacterSyllable,
-  FINAL_ROWS,
-  INITIALS,
-} from '@/features/jyutping/lib/jyutpingChart';
+import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
+import { FINAL_ROWS, INITIALS } from '@/features/jyutping/lib/jyutpingChart';
 import {
   ENTERING_TONES,
   type ToneExample,

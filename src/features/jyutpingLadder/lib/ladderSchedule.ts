@@ -4,10 +4,13 @@
 // written as 2026-12-11, and begins and ends at midnight in Hong Kong.
 
 import { getScheduledEntry } from '@/features/games/lib/dailySchedule';
+import {
+  type CharacterSyllable,
+  parseCharacterSyllable,
+} from '@/features/jyutping/lib/characterSyllable';
 import type { Ladder } from './jyutpingLadder';
-import type { Rung } from './ladderMap';
 
-// Each day's start and target, as a character and its syllable: 貓 maau1. The
+// Each day's start and target, each a character syllable such as 貓 maau1. The
 // syllable says which reading is meant, and keeps the day as it is when the
 // syllable dictionary shows another character for it later.
 export type LadderSchedule = Record<string, [start: string, target: string]>;
@@ -22,14 +25,6 @@ export type DailyClimb = {
 // One that is over, done or given up
 export type FinishedClimb = Required<DailyClimb>;
 
-export const formatRung = ({ character, syllable }: Rung) =>
-  `${character} ${syllable}`;
-
-export const parseRung = (text: string): Rung => {
-  const [character = '', syllable = ''] = text.split(' ');
-  return { character, syllable };
-};
-
 // The start and target of a day. Past the end of the schedule, where nobody
 // refreshed it in time, a day takes those of the same date in the latest
 // earlier year that has it. A 29 February that none has takes the first
@@ -37,11 +32,11 @@ export const parseRung = (text: string): Rung => {
 export const getScheduledEnds = (
   schedule: LadderSchedule,
   day: string,
-): [start: Rung, target: Rung] | undefined => {
+): [start: CharacterSyllable, target: CharacterSyllable] | undefined => {
   const entry = getScheduledEntry(schedule, day);
   if (!entry) {
     return undefined;
   }
   const [start, target] = entry;
-  return [parseRung(start), parseRung(target)];
+  return [parseCharacterSyllable(start), parseCharacterSyllable(target)];
 };

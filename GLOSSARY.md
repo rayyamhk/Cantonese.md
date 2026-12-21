@@ -72,6 +72,10 @@ _Avoid_: Pronunciation, romanisation
 The Jyutping of one character: letters, then a tone from 1 to 6, such as zai2.
 _Avoid_: Sound
 
+**Character syllable**:
+A character with one of its syllables, such as 餐 caan1. The starts, targets and routes of the Jyutping ladder, the targets of Jyutdle and the examples of the Jyutping reference are each one, and both daily schedules write it in that form.
+_Avoid_: Pair, character reading
+
 **Jyutping product**:
 A game or tool with its own page under /jyutping/: the Jyutping ladder, Jyutdle, the Jyutping practice and the Jyutping converter. The 粵拼 menu of the header lists every one; the home page has a tile for those it is told to show.
 _Avoid_: Jyutping page, Jyutping tool, Jyutping app
