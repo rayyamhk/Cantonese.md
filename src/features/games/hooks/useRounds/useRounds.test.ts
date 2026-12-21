@@ -28,8 +28,10 @@ const mistakeBank = {
   itemOf: (question: string) => question,
 };
 
-const answer = (isRight: boolean) => (round: GameRound) =>
-  rounds.answer(round, null, isRight);
+const answer = (isRight: boolean) => (round: GameRound) => ({
+  round: rounds.answer(round, null, isRight),
+});
+const moveOn = (round: GameRound) => ({ round: rounds.moveOn(round) });
 
 const items = Array.from({ length: 12 }, (_, index) => `item ${index}`);
 
@@ -66,7 +68,7 @@ const playRound = async (result: Rendered, answers: boolean[]) => {
   for (const isRight of answers) {
     const { play } = await ready(result);
     act(() => play(answer(isRight)));
-    act(() => play(rounds.moveOn));
+    act(() => play(moveOn));
   }
 };
 
@@ -172,7 +174,7 @@ describe('useRounds', () => {
 
     act(() => {
       play(answer(true));
-      play(rounds.moveOn);
+      play(moveOn);
     });
 
     expect((await ready(result)).round).toMatchObject({
@@ -183,12 +185,12 @@ describe('useRounds', () => {
 
   it('should hand back what a move says to do', async () => {
     const { result } = renderRounds();
-    const { playMove } = await ready(result);
+    const { play } = await ready(result);
     let played;
 
     act(() => {
-      played = playMove((round) => ({
-        round: answer(true)(round),
+      played = play((round) => ({
+        ...answer(true)(round),
         announcement: '答啱！',
       }));
     });
@@ -197,14 +199,14 @@ describe('useRounds', () => {
     expect((await ready(result)).round).toBe(played!.round);
   });
 
-  it('should play a move that says what it did once, on the round that the last one left', async () => {
+  it('should play a move once, on the round that the last one left', async () => {
     const { result } = renderRounds();
-    const { playMove } = await ready(result);
-    const move = vi.fn((round: GameRound) => ({ round: answer(true)(round) }));
+    const { play } = await ready(result);
+    const move = vi.fn(answer(true));
 
     act(() => {
-      playMove(move);
-      playMove((round) => ({ round: rounds.moveOn(round) }));
+      play(move);
+      play(moveOn);
     });
 
     expect(move).toHaveBeenCalledOnce();
@@ -279,7 +281,7 @@ describe('useRounds', () => {
     // So that saving again would show
     localStorage.removeItem(KEY);
     const { play } = await ready(result);
-    act(() => play(rounds.moveOn));
+    act(() => play(moveOn));
     rerender({ items, failure: null });
 
     expect(setItem.mock.calls.filter(([key]) => key === KEY)).toHaveLength(1);
@@ -536,7 +538,7 @@ describe('the mistake bank of useRounds', () => {
       mistakeCount: 0,
     });
 
-    act(() => play(rounds.moveOn));
+    act(() => play(moveOn));
     const { restart } = await ready(result);
     act(() => restart());
 

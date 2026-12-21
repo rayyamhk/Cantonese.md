@@ -135,7 +135,7 @@ const paperClassNames =
 const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   const {
     round,
-    playMove,
+    play,
     isNewBest,
     bestScore,
     restart,
@@ -158,7 +158,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
 
   // Plays what the reader did, and does what the move says
   const send = (action: GuessingAction) => {
-    const move = playMove((latest) => playGuessing(latest, action));
+    const move = play((latest) => playGuessing(latest, action));
     if (move?.announcement !== undefined) {
       setAnnouncement(move.announcement);
     }

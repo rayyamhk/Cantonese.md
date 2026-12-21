@@ -60,11 +60,10 @@ export type Rounds<R extends AnyRound> = { bestScore: number | null } & (
       isFocusedOnStart: boolean;
       // The round over set the best score
       isNewBest: boolean;
-      // Plays a move on the round the last move left
-      play: (move: (round: R) => R) => void;
-      // The same, for a move that also says what else to do, such as where the
-      // focus goes. Plays it once, and hands back all it gave.
-      playMove: <Move extends { round: R }>(
+      // Plays a move once, on the round the last move left. It gives the next
+      // round and what else to do, such as where the focus goes, and all it
+      // gave is handed back.
+      play: <Move extends { round: R }>(
         move: (round: R) => Move,
       ) => Move | undefined;
       // Starts another round of the same kind
@@ -164,7 +163,7 @@ export const useRounds = <Item, R extends AnyRound>({
   // Each answer goes to the bank as it is given, and the score is saved as the
   // move that ends the round is played, once. A round of the bank, which may be
   // shorter and asks what the reader has seen, sets no best score.
-  const playMove = <Move extends { round: R }>(
+  const play = <Move extends { round: R }>(
     move: (round: R) => Move,
   ): Move | undefined => {
     const { round: before, kind } = latest.current;
@@ -208,10 +207,7 @@ export const useRounds = <Item, R extends AnyRound>({
     roundKey: current.key,
     isFocusedOnStart: current.key > 0 || hasRetried,
     isNewBest: current.isNewBest,
-    play: (move) => {
-      playMove((round) => ({ round: move(round) }));
-    },
-    playMove,
+    play,
     restart: () => start(current.kind),
     kind: current.kind,
     switchTo: (kind) => {

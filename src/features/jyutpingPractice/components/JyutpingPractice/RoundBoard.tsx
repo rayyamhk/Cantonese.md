@@ -23,7 +23,7 @@ export const RoundBoard = ({
 }) => {
   const {
     round,
-    playMove,
+    play,
     isNewBest,
     bestScore,
     restart,
@@ -68,7 +68,7 @@ export const RoundBoard = ({
   return (
     <QuestionBoard
       round={round}
-      play={(action) => playMove((latest) => playPractice(latest, action))}
+      play={(action) => play((latest) => playPractice(latest, action))}
       focus={focus}
       assist={assist}
       // How far the phrase is from leaving the bank
