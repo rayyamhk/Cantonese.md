@@ -2,16 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   getScoreMessage,
   isPlayable,
-  moveOn,
-  startRound,
-  moveTo,
-  revealAnswer,
+  playPractice,
   shownProblems,
-  deleteLetters,
-  submit,
-  typePiece,
-  typeSyllables,
+  startRound,
   type Phrase,
+  type PracticeAction,
+  type PracticeFocusTarget,
+  type PracticeMove,
   type Round,
 } from './jyutpingGame';
 
@@ -26,6 +23,21 @@ const createPhrases = (count: number) =>
   Array.from({ length: count }, (_, index) =>
     createPhrase(String(index + 1).padStart(3, '0'), 'jat1'),
   );
+
+// The round that each move leaves
+const after = (round: Round, action: PracticeAction) =>
+  playPractice(round, action).round;
+const typeSyllables = (round: Round, index: number, text: string) =>
+  after(round, { type: 'typeSyllables', index, text });
+const moveTo = (round: Round, index: number) =>
+  after(round, { type: 'moveTo', index });
+const typePiece = (round: Round, piece: string) =>
+  after(round, { type: 'typePiece', piece });
+const deleteLetters = (round: Round, count: number) =>
+  after(round, { type: 'deleteLetters', count });
+const submit = (round: Round) => after(round, { type: 'submit' });
+const revealAnswer = (round: Round) => after(round, { type: 'revealAnswer' });
+const moveOn = (round: Round) => after(round, { type: 'moveOn' });
 
 // What the reader has typed, while asking
 const askingOf = (round: Round) => {
@@ -437,4 +449,188 @@ describe('the end of a round', () => {
     expect(submit(typeSyllables(round, 0, 'jat1'))).toBe(round);
     expect(revealAnswer(round)).toBe(round);
   });
+});
+
+describe('what a move says to do', () => {
+  const asked = (text = '') => typeSyllables(startOne(), 0, text);
+  // Two phrases, asked in order
+  const askedFirst = () =>
+    startRound(
+      [createPhrase('啞仔', 'aa2 zai2'), createPhrase('一', 'jat1')],
+      () => 0,
+    );
+  const field = (index: number): PracticeFocusTarget => ({
+    target: 'field',
+    index,
+  });
+
+  // The round, what the reader does to it, and what else the move gives
+  it.each<[string, Round, PracticeAction, Omit<PracticeMove, 'round'>]>([
+    [
+      'go to the next field after a tone',
+      asked('aa'),
+      { type: 'typeSyllables', index: 0, text: 'aa2' },
+      { focus: field(1) },
+    ],
+    [
+      'go to the next field after a space',
+      asked('aa'),
+      { type: 'typeSyllables', index: 0, text: 'aa ' },
+      { focus: field(1) },
+    ],
+    [
+      'go to the last field filled by a paste',
+      asked(),
+      { type: 'typeSyllables', index: 0, text: 'aa2 zai2' },
+      { focus: field(1) },
+    ],
+    [
+      'leave the focus in a field while its syllable is typed',
+      asked(),
+      { type: 'typeSyllables', index: 0, text: 'aa' },
+      {},
+    ],
+    [
+      'leave the focus in the last field after its tone',
+      asked('aa2 zai'),
+      { type: 'typeSyllables', index: 1, text: 'zai2' },
+      {},
+    ],
+    // By the field typed in, not by the one that was current
+    [
+      'leave the focus in a field typed in that was not the current one',
+      asked('aa2'),
+      { type: 'typeSyllables', index: 0, text: 'aa' },
+      {},
+    ],
+    // The field picked has it, and asking again would chase it
+    [
+      'leave the focus alone on moving to a field',
+      asked(),
+      { type: 'moveTo', index: 1 },
+      {},
+    ],
+    [
+      'go to the next field after a tone of the assist keyboard',
+      asked('aa'),
+      { type: 'typePiece', piece: '2' },
+      { focus: field(1) },
+    ],
+    [
+      'leave the focus after a letter of the assist keyboard',
+      asked(),
+      { type: 'typePiece', piece: 'aa' },
+      {},
+    ],
+    [
+      'go back a field with ⌫ in an empty one',
+      asked('aa2'),
+      { type: 'deleteLetters', count: 0 },
+      { focus: field(0) },
+    ],
+    [
+      'leave the focus with ⌫ in the first field, empty',
+      asked(),
+      { type: 'deleteLetters', count: 0 },
+      {},
+    ],
+    [
+      'leave the focus with ⌫ that removes a letter',
+      asked('aa'),
+      { type: 'deleteLetters', count: 1 },
+      {},
+    ],
+    [
+      'go to the first problem after a 提交 that is not ready',
+      moveTo(asked('aa2 za'), 0),
+      { type: 'submit' },
+      { focus: field(1) },
+    ],
+    // As the reader may have pressed the button
+    [
+      'go to the first problem even when it is under the current character',
+      asked(),
+      { type: 'submit' },
+      { focus: field(0) },
+    ],
+    [
+      'go to the button that moves on after a right answer, and say so',
+      asked('aa2 zai2'),
+      { type: 'submit' },
+      { focus: { target: 'moveOn' }, announcement: '答啱！' },
+    ],
+    [
+      'go to the button that moves on after a wrong answer, and say what was wrong',
+      asked('aa3 zai2'),
+      { type: 'submit' },
+      {
+        focus: { target: 'moveOn' },
+        announcement: '答錯！「啞」係 aa2，唔係 aa3。',
+      },
+    ],
+    [
+      'go to the button that moves on after 睇答案, and say the reading',
+      asked('aa3'),
+      { type: 'revealAnswer' },
+      {
+        focus: { target: 'moveOn' },
+        announcement: '答錯！「啞」係 aa2，唔係 aa3。「仔」係 zai2。',
+      },
+    ],
+    [
+      'go to the first field of the next phrase, clearing what was said',
+      revealAnswer(askedFirst()),
+      { type: 'moveOn' },
+      { focus: field(0), announcement: '' },
+    ],
+    [
+      'go to the button that starts again after the last phrase, clearing what was said',
+      revealAnswer(startOne()),
+      { type: 'moveOn' },
+      { focus: { target: 'restart' }, announcement: '' },
+    ],
+  ])('should %s', (_, round, action, effects) => {
+    const move = playPractice(round, action);
+
+    expect(move).toStrictEqual({ round: move.round, ...effects });
+  });
+
+  it('should follow the round that the last move left', () => {
+    // A tone, then ⌫ in the empty field that it moved on to
+    const typed = playPractice(asked('aa'), { type: 'typePiece', piece: '2' });
+    const back = playPractice(typed.round, { type: 'deleteLetters', count: 0 });
+
+    expect([typed.focus, back.focus]).toEqual([field(1), field(0)]);
+  });
+
+  const inFields: PracticeAction[] = [
+    { type: 'typeSyllables', index: 0, text: 'aa2 zai2' },
+    { type: 'moveTo', index: 1 },
+    { type: 'typePiece', piece: 'aa' },
+    { type: 'deleteLetters', count: 1 },
+    { type: 'deleteLetters', count: 0 },
+    { type: 'submit' },
+    { type: 'revealAnswer' },
+  ];
+  const answered = revealAnswer(startOne());
+
+  it.each<[string, Round, PracticeAction[]]>([
+    ['moving on before an answer', startOne(), [{ type: 'moveOn' }]],
+    ['all but moving on once answered', answered, inFields],
+    [
+      'everything once the round is over',
+      moveOn(answered),
+      [...inFields, { type: 'moveOn' }],
+    ],
+  ])(
+    'should refuse %s, changing nothing and doing nothing',
+    (_, round, actions) => {
+      for (const action of actions) {
+        const move = playPractice(round, action);
+
+        expect(move).toStrictEqual({ round });
+        expect(move.round).toBe(round);
+      }
+    },
+  );
 });

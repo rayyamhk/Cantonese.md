@@ -1,8 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
-
-type FocusTarget =
-  { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
+import type { PracticeFocusTarget } from '@/features/jyutpingPractice/lib/jyutpingGame';
 
 // Where the caret goes in a field it moves to: at the end, coming back to
 // it, and at the start, going on to it
@@ -33,15 +31,14 @@ const stepFromKey = ({
   return key === 'ArrowRight' && isAtEnd ? 1 : 0;
 };
 
-// Each move asks for the focus to follow it, once the board shows where it
-// goes: the field after a syllable typed, the first field of a new phrase,
-// then the button that moves on from the answer. Enter submits in a field
-// and presses the button, so it plays a whole round.
+// Moves the focus where a move says, once the board shows the place. Enter
+// submits in a field and presses the button that moves on, so it plays a whole
+// round.
 export const useBoardFocus = (isFocusedOnStart: boolean) => {
   const fields = useRef<(HTMLInputElement | null)[]>([]);
   const moveOnRef = useRef<HTMLButtonElement>(null);
   const restartRef = useRef<HTMLButtonElement>(null);
-  const requestFocus = useFocusRequest<FocusTarget>(
+  const requestFocus = useFocusRequest<PracticeFocusTarget>(
     isFocusedOnStart ? { target: 'field', index: 0 } : null,
     (request) => {
       if (request.target === 'field') {

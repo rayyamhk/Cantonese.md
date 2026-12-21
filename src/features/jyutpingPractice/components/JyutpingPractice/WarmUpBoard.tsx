@@ -1,12 +1,9 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
-import {
-  startWarmUp,
-  teachingOf,
-} from '@/features/jyutpingPractice/lib/warmUp';
+import { useWarmUp } from '@/features/jyutpingPractice/hooks/useWarmUp';
+import { teachingOf } from '@/features/jyutpingPractice/lib/warmUp';
 import { BoardCard } from './Board';
 import { QuestionBoard } from './QuestionBoard';
 
@@ -24,7 +21,7 @@ export const WarmUpBoard = ({
   startPractice,
   assist,
 }: WarmUpBoardProps) => {
-  const [round, play] = useState(() => startWarmUp());
+  const { round, play } = useWarmUp();
   const focus = useBoardFocus(true);
 
   if (round.phase === 'finished') {

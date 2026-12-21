@@ -9,10 +9,11 @@ import {
   tapAssistKey,
   tapSyllables,
 } from '@/testing/assistKeyboard';
+import { assistKeysOf } from '@/testing/assistKeys';
 import { setupFetchMock } from '@/testing/mocks/fetch';
 import { createTestIdiom } from '@/testing/mocks/idioms';
 import { mockVoice } from '@/testing/mocks/voice';
-import { render, screen, waitFor, within } from '@/testing/test-utils';
+import { act, render, screen, waitFor, within } from '@/testing/test-utils';
 import { JyutpingPractice } from './JyutpingPractice';
 import { storageKeys } from './storageKeys';
 
@@ -1353,6 +1354,27 @@ describe('JyutpingPractice with the assist keyboard', () => {
     // ⌫ on an empty field goes back to the one before
     await tapAssistKey(user, '刪除');
     expect(getField(0)).toHaveFocus();
+  });
+
+  it('should move the focus by the round that the last key left, even before it shows', async () => {
+    render(<JyutpingPractice />);
+    const reading = readings.get(await findPhrase())!;
+    const keys = reading.split(' ').flatMap(assistKeysOf);
+    await user.click(getSwitch());
+    for (const name of keys.slice(0, -1)) {
+      await tapAssistKey(user, name);
+    }
+    const [tone, submit] = [keys.at(-1)!, '提交'].map((name) =>
+      within(getAssistKeyboard()).getByRole('button', { name }),
+    );
+
+    act(() => {
+      tone!.click();
+      submit!.click();
+    });
+
+    expect(screen.getByText('答啱 1 題')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下一題' })).toHaveFocus();
   });
 
   it('should stay in place but do nothing once a phrase is answered, until the next', async () => {

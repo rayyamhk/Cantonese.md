@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { IconVolume } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
@@ -13,20 +13,14 @@ import {
 import type { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import { explainAnswer } from '@/features/jyutpingPractice/lib/answerExplanations';
 import {
-  deleteLetters,
-  moveOn,
-  moveTo,
   phraseId as getPhraseId,
   readingOf,
-  revealAnswer,
   shownProblems,
-  submit,
-  typePiece,
-  typeSyllables,
+  type PracticeAction,
+  type PracticeMove,
   type Round,
 } from '@/features/jyutpingPractice/lib/jyutpingGame';
 import {
-  announceResult,
   explainProblem,
   getReportUrl,
 } from '@/features/jyutpingPractice/lib/messages';
@@ -46,7 +40,9 @@ import { TeachingNote } from './TeachingNote';
 
 type QuestionBoardProps = {
   round: Exclude<Round, { phase: 'finished' }>;
-  play: (move: (round: Round) => Round) => void;
+  // Plays what the reader did on the round the last move left, and hands back
+  // what the move says to do
+  play: (action: PracticeAction) => PracticeMove | undefined;
   focus: ReturnType<typeof useBoardFocus>;
   assist: AssistSwitch;
   // Follows the result, if there is anything to add
@@ -84,32 +80,24 @@ export const QuestionBoard = ({
     [syllables],
   );
 
-  // Moves on, to the next phrase or to the score
-  const next = () => {
-    stopAudio();
-    const nextRound = moveOn(round);
-    play(moveOn);
-    requestFocus(
-      nextRound.phase === 'finished'
-        ? { target: 'restart' }
-        : { target: 'field', index: 0 },
-    );
-  };
+  // What the last move gave a screen reader to say
+  const [announcement, setAnnouncement] = useState('');
 
-  // Plays a move in the fields made from field `from`, and the focus follows
-  // it to another field
-  const playInFields = (move: (round: Round) => Round, from: number) => {
-    const moved = move(round);
-    play(move);
-    if (moved.phase === 'asking' && moved.asking.current !== from) {
-      requestFocus({ target: 'field', index: moved.asking.current });
+  // Plays what the reader did, and does what the move says
+  const send = (action: PracticeAction) => {
+    const move = play(action);
+    if (move?.announcement !== undefined) {
+      setAnnouncement(move.announcement);
+    }
+    if (move?.focus) {
+      requestFocus(move.focus);
     }
   };
 
-  // Typing or pasting fills the fields from this one on, and the focus follows
-  // the syllables typed
-  const type = (index: number, text: string) =>
-    playInFields((round) => typeSyllables(round, index, text), index);
+  const next = () => {
+    stopAudio();
+    send({ type: 'moveOn' });
+  };
 
   const { question: phrase, progress } = round;
   const characters = [...phrase.text];
@@ -135,14 +123,10 @@ export const QuestionBoard = ({
 
   return (
     <>
+      {/* What follows the announcement may come later, as the readings load */}
       <Status>
-        {marks &&
-          [
-            announceResult(phrase, marks),
-            ...explanations,
-            teaching?.takeaway,
-            note,
-          ].join('')}
+        {isAnswered &&
+          [announcement, ...explanations, teaching?.takeaway, note].join('')}
       </Status>
       <BoardCard
         isTall={teaching !== undefined}
@@ -178,14 +162,7 @@ export const QuestionBoard = ({
           className="-mx-2.5 flex flex-col items-center gap-4 self-stretch md:gap-5"
           onSubmit={(event) => {
             event.preventDefault();
-            // To the button that moves on, or to the first problem
-            const submitted = submit(round);
-            play(submit);
-            requestFocus(
-              submitted.phase === 'asking'
-                ? { target: 'field', index: submitted.asking.current }
-                : { target: 'moveOn' },
-            );
+            send({ type: 'submit' });
           }}
         >
           <div className="flex w-full flex-col items-center gap-2">
@@ -240,9 +217,15 @@ export const QuestionBoard = ({
                         inputMode={assist.isOn ? 'none' : undefined}
                         aria-describedby={describedBy(index)}
                         value={typedSyllables[index]!.typed}
-                        onChange={(event) => type(index, event.target.value)}
+                        onChange={(event) =>
+                          send({
+                            type: 'typeSyllables',
+                            index,
+                            text: event.target.value,
+                          })
+                        }
                         onKeyDown={(event) => moveBetweenFields(index, event)}
-                        onFocus={() => play((round) => moveTo(round, index))}
+                        onFocus={() => send({ type: 'moveTo', index })}
                       />
                     )
                   }
@@ -274,10 +257,7 @@ export const QuestionBoard = ({
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={() => {
-                  play(revealAnswer);
-                  requestFocus({ target: 'moveOn' });
-                }}
+                onClick={() => send({ type: 'revealAnswer' })}
                 disabled={isAnswered}
               >
                 睇答案
@@ -331,12 +311,8 @@ export const QuestionBoard = ({
           <AssistKeyboard
             text={typedSyllables?.[currentIndex]?.typed ?? ''}
             disabled={isAnswered}
-            onPiece={(piece) =>
-              playInFields((round) => typePiece(round, piece), currentIndex)
-            }
-            onBackspace={(count) =>
-              playInFields((round) => deleteLetters(round, count), currentIndex)
-            }
+            onPiece={(piece) => send({ type: 'typePiece', piece })}
+            onBackspace={(count) => send({ type: 'deleteLetters', count })}
             onSubmit={() => formRef.current?.requestSubmit()}
           />
         </div>

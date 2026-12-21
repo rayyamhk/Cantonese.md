@@ -7,6 +7,7 @@ import {
   type Round as RoundOf,
 } from '@/features/games/lib/round';
 import { jyutpingSyllable } from '@/lib/jyutpingFormat';
+import { announceResult } from './messages';
 
 export type Phrase = {
   text: string;
@@ -80,6 +81,35 @@ type PhraseRound = RoundOf<Phrase, Asking, Answered>;
 // A round of the Jyutping practice, whose questions are phrases. It also counts
 // the right syllables of every answer so far, in wrong phrases too.
 export type Round = PhraseRound & { rightSyllables: number };
+
+type AskingRound = Extract<Round, { phase: 'asking' }>;
+
+// What the reader did in a round
+export type PracticeAction =
+  // Typing or pasting under a character, which gives all its field then holds
+  | { type: 'typeSyllables'; index: number; text: string }
+  | { type: 'moveTo'; index: number } // To the field under a character
+  // From the assist keyboard, under the current character
+  | { type: 'typePiece'; piece: string }
+  | { type: 'deleteLetters'; count: number }
+  | { type: 'submit' }
+  | { type: 'revealAnswer' }
+  | { type: 'moveOn' }; // To the next phrase, or to the score
+
+// Where the focus goes after a move: the field under a character, the button
+// that moves on from an answer, or the one at the end of a round
+export type PracticeFocusTarget =
+  { target: 'field'; index: number } | { target: 'moveOn' | 'restart' };
+
+// A move that is refused leaves the same round, and has nothing else to do
+export type PracticeMove = {
+  round: Round;
+  focus?: PracticeFocusTarget; // Stays where it is if left out
+  // For a screen reader to say, ahead of what the page adds to it, such as why
+  // the answer is wrong. An empty one clears what it said, and one left out
+  // keeps it.
+  announcement?: string;
+};
 
 // A low score hides what the reader did get right, as one wrong syllable fails
 // its phrase
@@ -175,16 +205,16 @@ export const startRound = (...args: Parameters<typeof rounds.start>) =>
 export const startRoundOf = (phrases: Phrase[]) =>
   counting(rounds.startWith(phrases), 0);
 
-const update = (round: Round, change: (asking: Asking) => Asking): Round =>
-  round.phase === 'asking'
-    ? counting(rounds.update(round, change), round.rightSyllables)
-    : round;
+const update = (
+  round: AskingRound,
+  change: (asking: Asking) => Asking,
+): Round => counting(rounds.update(round, change), round.rightSyllables);
 
 // Types under a character. What is typed may hold several syllables, such as
 // a pasted reading, which go under the characters after it, as far as the
 // last. The reader moves on once a syllable is complete or a space ends it.
-export const typeSyllables = (
-  round: Round,
+const typeSyllables = (
+  round: AskingRound,
   index: number,
   text: string,
 ): Round =>
@@ -223,15 +253,12 @@ export const shownProblems = (round: Round): (Problem | null)[] =>
     : [];
 
 // Moves to the character the reader picks
-export const moveTo = (round: Round, index: number): Round =>
+const moveTo = (round: AskingRound, index: number): Round =>
   update(round, (asking) => ({ ...asking, current: index }));
 
 // Adds a piece from the assist keyboard, such as gw or a tone, at the end of
 // what is typed under the current character, as typing it there would
-export const typePiece = (round: Round, piece: string): Round => {
-  if (round.phase !== 'asking') {
-    return round;
-  }
+const typePiece = (round: AskingRound, piece: string): Round => {
   const { syllables, current } = round.asking;
   return typeSyllables(round, current, syllables[current]!.typed + piece);
 };
@@ -239,10 +266,7 @@ export const typePiece = (round: Round, piece: string): Round => {
 // Removes letters from the end of what is typed under the current character.
 // With none to remove, it goes back to the character before, as Backspace does
 // in an empty field.
-export const deleteLetters = (round: Round, count: number): Round => {
-  if (round.phase !== 'asking') {
-    return round;
-  }
+const deleteLetters = (round: AskingRound, count: number): Round => {
   const { syllables, current } = round.asking;
   if (count === 0) {
     return current > 0 ? moveTo(round, current - 1) : round;
@@ -255,8 +279,15 @@ export const deleteLetters = (round: Round, count: number): Round => {
   );
 };
 
+// The focus follows what is typed from one field to another. Within a field it
+// is left alone, as the reader may be typing in the middle of it.
+const followTyping = (round: Round, from: number): PracticeMove =>
+  round.phase === 'asking' && round.asking.current !== from
+    ? { round, focus: { target: 'field', index: round.asking.current } }
+    : { round };
+
 // Grades each syllable as typed against the reading
-const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
+const grade = (round: AskingRound): PracticeMove => {
   const reading = readingOf(round.question);
   const marks = round.asking.syllables.map(({ typed }, index) => ({
     typed,
@@ -264,35 +295,80 @@ const grade = (round: Extract<Round, { phase: 'asking' }>): Round => {
     isRight: typed === reading[index],
   }));
   const rightCount = marks.filter(({ isRight }) => isRight).length;
-  return counting(
-    rounds.answer(round, { marks }, rightCount === marks.length),
-    round.rightSyllables + rightCount,
-  );
+  return {
+    round: counting(
+      rounds.answer(round, { marks }, rightCount === marks.length),
+      round.rightSyllables + rightCount,
+    ),
+    focus: { target: 'moveOn' },
+    announcement: announceResult(round.question, marks),
+  };
 };
 
-// Grades the answer. An answer cannot change. One that is not ready is not
-// graded, and the reader goes to its first problem.
-export const submit = (round: Round): Round => {
-  if (round.phase !== 'asking') {
-    return round;
+// Grades the answer. One that is not ready is not graded, and the reader goes
+// to its first problem, even from the same field.
+const submit = (round: AskingRound): PracticeMove => {
+  const { canSubmit, syllables } = round.asking;
+  if (canSubmit) {
+    return grade(round);
   }
-  if (!round.asking.canSubmit) {
-    return update(round, (asking) => ({
+  const index = syllables.findIndex(({ problem }) => problem !== null);
+  return {
+    round: update(round, (asking) => ({
       ...asking,
       hasTriedToSubmit: true,
-      current: asking.syllables.findIndex(({ problem }) => problem !== null),
-    }));
-  }
-  return grade(round);
+      current: index,
+    })),
+    focus: { target: 'field', index },
+  };
 };
 
-// Shows the reading to a reader who does not know it, grading what they typed
-// as it is, ready or not. A syllable not typed is wrong.
-export const revealAnswer = (round: Round): Round =>
-  round.phase === 'asking' ? grade(round) : round;
+// Moves on from an answered phrase
+const moveOn = (round: Round): PracticeMove => {
+  if (round.phase !== 'answered') {
+    return { round };
+  }
+  const next = counting(rounds.moveOn(round), round.rightSyllables);
+  return {
+    round: next,
+    focus:
+      next.phase === 'finished'
+        ? { target: 'restart' }
+        : { target: 'field', index: 0 },
+    announcement: '',
+  };
+};
 
-// Moves on from an answered phrase to the next, or to the score
-export const moveOn = (round: Round): Round =>
-  round.phase === 'answered'
-    ? counting(rounds.moveOn(round), round.rightSyllables)
-    : round;
+export const playPractice = (
+  round: Round,
+  action: PracticeAction,
+): PracticeMove => {
+  if (action.type === 'moveOn') {
+    return moveOn(round);
+  }
+  // An answer cannot change
+  if (round.phase !== 'asking') {
+    return { round };
+  }
+  const { current } = round.asking;
+  switch (action.type) {
+    case 'typeSyllables':
+      return followTyping(
+        typeSyllables(round, action.index, action.text),
+        action.index,
+      );
+    // The field picked has the focus already
+    case 'moveTo':
+      return { round: moveTo(round, action.index) };
+    case 'typePiece':
+      return followTyping(typePiece(round, action.piece), current);
+    case 'deleteLetters':
+      return followTyping(deleteLetters(round, action.count), current);
+    case 'submit':
+      return submit(round);
+    // For a reader who does not know the reading. What they typed is graded as
+    // it is, ready or not, and a syllable not typed is wrong.
+    case 'revealAnswer':
+      return grade(round);
+  }
+};

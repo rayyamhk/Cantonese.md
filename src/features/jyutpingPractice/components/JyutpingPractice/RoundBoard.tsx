@@ -5,6 +5,7 @@ import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import {
   getScoreMessage,
+  playPractice,
   type Round,
 } from '@/features/jyutpingPractice/lib/jyutpingGame';
 import { BoardCard } from './Board';
@@ -22,7 +23,7 @@ export const RoundBoard = ({
 }) => {
   const {
     round,
-    play,
+    playMove,
     isNewBest,
     bestScore,
     restart,
@@ -67,7 +68,7 @@ export const RoundBoard = ({
   return (
     <QuestionBoard
       round={round}
-      play={play}
+      play={(action) => playMove((latest) => playPractice(latest, action))}
       focus={focus}
       assist={assist}
       // How far the phrase is from leaving the bank
