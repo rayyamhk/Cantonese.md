@@ -62,6 +62,11 @@ export type Rounds<R extends AnyRound> = { bestScore: number | null } & (
       isNewBest: boolean;
       // Plays a move on the round the last move left
       play: (move: (round: R) => R) => void;
+      // The same, for a move that also says what else to do, such as where the
+      // focus goes. Plays it once, and hands back all it gave.
+      playMove: <Move extends { round: R }>(
+        move: (round: R) => Move,
+      ) => Move | undefined;
       // Starts another round of the same kind
       restart: () => void;
       kind: RoundKind;
@@ -159,14 +164,17 @@ export const useRounds = <Item, R extends AnyRound>({
   // Each answer goes to the bank as it is given, and the score is saved as the
   // move that ends the round is played, once. A round of the bank, which may be
   // shorter and asks what the reader has seen, sets no best score.
-  const play = (move: (round: R) => R) => {
+  const playMove = <Move extends { round: R }>(
+    move: (round: R) => Move,
+  ): Move | undefined => {
     const { round: before, kind } = latest.current;
     if (!before) {
       return;
     }
-    const after = move(before);
+    const played = move(before);
+    const after = played.round;
     if (after === before) {
-      return;
+      return played;
     }
     if (after.phase === 'answered' && before.phase === 'asking') {
       keptBank.record(idOf(itemOf(after.question)), after.isRight);
@@ -177,6 +185,7 @@ export const useRounds = <Item, R extends AnyRound>({
         ? kind === 'all' && store.save(after.score)
         : latest.current.isNewBest;
     change({ ...latest.current, round: after, isNewBest });
+    return played;
   };
 
   const start = (kind: RoundKind) => {
@@ -199,7 +208,10 @@ export const useRounds = <Item, R extends AnyRound>({
     roundKey: current.key,
     isFocusedOnStart: current.key > 0 || hasRetried,
     isNewBest: current.isNewBest,
-    play,
+    play: (move) => {
+      playMove((round) => ({ round: move(round) }));
+    },
+    playMove,
     restart: () => start(current.kind),
     kind: current.kind,
     switchTo: (kind) => {

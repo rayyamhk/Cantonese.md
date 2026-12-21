@@ -181,6 +181,39 @@ describe('useRounds', () => {
     });
   });
 
+  it('should hand back what a move says to do', async () => {
+    const { result } = renderRounds();
+    const { playMove } = await ready(result);
+    let played;
+
+    act(() => {
+      played = playMove((round) => ({
+        round: answer(true)(round),
+        announcement: '答啱！',
+      }));
+    });
+
+    expect(played).toMatchObject({ announcement: '答啱！' });
+    expect((await ready(result)).round).toBe(played!.round);
+  });
+
+  it('should play a move that says what it did once, on the round that the last one left', async () => {
+    const { result } = renderRounds();
+    const { playMove } = await ready(result);
+    const move = vi.fn((round: GameRound) => ({ round: answer(true)(round) }));
+
+    act(() => {
+      playMove(move);
+      playMove((round) => ({ round: rounds.moveOn(round) }));
+    });
+
+    expect(move).toHaveBeenCalledOnce();
+    expect((await ready(result)).round).toMatchObject({
+      phase: 'asking',
+      progress: { number: 2, score: 1 },
+    });
+  });
+
   it('should save the score once the round is over, as a new best', async () => {
     const { result } = renderRounds();
 

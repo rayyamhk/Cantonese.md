@@ -16,6 +16,7 @@ const ready = (rounds: Partial<ReadyRounds<GameRound>> = {}) =>
     isNewBest: false,
     bestScore: null,
     play: () => {},
+    playMove: () => undefined,
     restart: () => {},
     kind: 'all',
     switchTo: () => {},
