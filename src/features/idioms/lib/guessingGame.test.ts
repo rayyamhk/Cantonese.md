@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { createTestIdioms, createTestIdiom } from '@/testing/mocks/idioms';
 import {
-  choose,
   getScoreMessage,
-  moveOn,
+  type GuessingAction,
   pickOptions,
+  playGuessing,
   resultOf,
   startRound,
   type Round,
 } from './guessingGame';
+
+const choose = (option: string): GuessingAction => ({
+  type: 'choose',
+  option,
+});
+const moveOn: GuessingAction = { type: 'moveOn' };
+
+// The round that a move leaves
+const after = (round: Round, action: GuessingAction) =>
+  playGuessing(round, action).round;
 
 // Entries named after their answers, so a test can read which answers were offered
 const withAnswers = (answers: string[]) =>
@@ -21,7 +31,7 @@ describe('startRound', () => {
     let round = startRound(createTestIdioms(30));
     while (round.phase !== 'finished') {
       expect(round.question.options).toContain(round.question.entry.answer);
-      round = moveOn(choose(round, round.question.entry.answer));
+      round = after(after(round, choose(round.question.entry.answer)), moveOn);
     }
   });
 });
@@ -147,49 +157,84 @@ describe('a round', () => {
     asked(round).options.find((option) => option !== rightOf(round))!;
 
   const answer = (round: Round, isRight: boolean) =>
-    choose(round, isRight ? rightOf(round) : wrongOf(round));
+    after(round, choose(isRight ? rightOf(round) : wrongOf(round)));
 
   // Answers each question in turn, right or wrong, and moves on
   const play = (answers: boolean[]) =>
     answers.reduce(
-      (round, isRight) => moveOn(answer(round, isRight)),
+      (round, isRight) => after(answer(round, isRight), moveOn),
       startRound(entries),
     );
 
-  it('should take a right choice', () => {
+  it('should take a right choice, say so and move the focus to the paper', () => {
     const round = startRound(entries);
-    expect(answer(round, true)).toMatchObject({
-      phase: 'answered',
-      answered: { choice: rightOf(round) },
-      isRight: true,
-      progress: { score: 1 },
+    const move = playGuessing(round, choose(rightOf(round)));
+
+    expect(move).toMatchObject({
+      round: {
+        phase: 'answered',
+        answered: { choice: rightOf(round) },
+        isRight: true,
+        progress: { score: 1 },
+      },
+      focus: 'paper',
+      announcement: '答啱！',
     });
   });
 
-  it('should take a wrong choice', () => {
+  it('should take a wrong choice, say the answer and move the focus to the paper', () => {
     const round = startRound(entries);
-    expect(answer(round, false)).toMatchObject({
-      phase: 'answered',
-      answered: { choice: wrongOf(round) },
-      isRight: false,
-      progress: { score: 0 },
+    const move = playGuessing(round, choose(wrongOf(round)));
+
+    expect(move).toMatchObject({
+      round: {
+        phase: 'answered',
+        answered: { choice: wrongOf(round) },
+        isRight: false,
+        progress: { score: 0 },
+      },
+      focus: 'paper',
+      announcement: `答錯！答案係「${rightOf(round)}」`,
     });
   });
 
-  it('should keep the first answer', () => {
-    const round = answer(startRound(entries), false);
-    expect(choose(round, rightOf(round))).toBe(round);
-  });
+  it.each([
+    ['to the next question', 0, { phase: 'asking', progress: { number: 2 } }],
+    ['to the score after the last', 9, { phase: 'finished', score: 10 }],
+  ])(
+    'should move on %s, clearing what was said and moving the focus to the paper',
+    (_, answered, next) => {
+      const round = answer(play(Array(answered).fill(true)), true);
 
-  it('should take only an option that it offers', () => {
-    const round = startRound(entries);
-    expect(choose(round, '冇呢個答案')).toBe(round);
-  });
+      expect(playGuessing(round, moveOn)).toMatchObject({
+        round: next,
+        focus: 'paper',
+        announcement: '',
+      });
+    },
+  );
 
-  it('should take no choice once the round is over', () => {
-    const round = play(Array.from({ length: 10 }, () => true));
-    expect(choose(round, '答案10')).toBe(round);
-  });
+  // Each gives the round as it is, and what the reader tries to do to it
+  const asked1 = () => startRound(entries);
+  const answered1 = () => answer(asked1(), false);
+  const finished = () => play(Array(10).fill(true));
+
+  it.each<[string, () => Round, (round: Round) => GuessingAction]>([
+    ['a second choice', answered1, (round) => choose(rightOf(round))],
+    ['an option that it does not offer', asked1, () => choose('冇呢個答案')],
+    ['moving on before an answer', asked1, () => moveOn],
+    ['a choice once the round is over', finished, () => choose('答案10')],
+    ['moving on once the round is over', finished, () => moveOn],
+  ])(
+    'should refuse %s, changing nothing and doing nothing',
+    (_, toRound, toAction) => {
+      const round = toRound();
+      const move = playGuessing(round, toAction(round));
+
+      expect(move).toStrictEqual({ round });
+      expect(move.round).toBe(round);
+    },
+  );
 
   it('should mark no option before an answer', () => {
     const round = startRound(entries);

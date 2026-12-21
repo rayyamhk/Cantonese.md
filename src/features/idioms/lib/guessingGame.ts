@@ -76,18 +76,57 @@ const rounds = createRounds<Idiom, Question, null, Answered>({
 
 export const startRound = rounds.start;
 
-// Answers the question with one of its options. An answer cannot change.
-export const choose = (round: Round, option: string): Round =>
-  round.phase === 'asking' && round.question.options.includes(option)
-    ? rounds.answer(
-        round,
-        { choice: option },
-        option === round.question.entry.answer,
-      )
-    : round;
+// What the reader did in a round
+export type GuessingAction =
+  | { type: 'choose'; option: string } // One of the question's options
+  | { type: 'moveOn' }; // To the next question, or to the score
 
-// Moves on from an answered question to the next, or to the score
-export const moveOn = rounds.moveOn;
+// Where the focus goes after a move: the paper, which shows what changed
+export type GuessingFocusTarget = 'paper';
+
+// A move that is refused leaves the same round, and has nothing else to do
+export type GuessingMove = {
+  round: Round;
+  focus?: GuessingFocusTarget; // Stays where it is if left out
+  // For a screen reader to say, ahead of any note on the mistake bank, which is
+  // known only once the answer is in it. An empty one clears what it said, and
+  // one left out keeps it.
+  announcement?: string;
+};
+
+// Answers the question. An answer cannot change.
+const choose = (round: Round, option: string): GuessingMove => {
+  if (round.phase !== 'asking' || !round.question.options.includes(option)) {
+    return { round };
+  }
+  const { answer } = round.question.entry;
+  const isRight = option === answer;
+  return {
+    round: rounds.answer(round, { choice: option }, isRight),
+    focus: 'paper',
+    announcement: isRight ? '答啱！' : `答錯！答案係「${answer}」`,
+  };
+};
+
+// Moves on from an answered question
+const moveOn = (round: Round): GuessingMove => {
+  const next = rounds.moveOn(round);
+  return next === round
+    ? { round }
+    : { round: next, focus: 'paper', announcement: '' };
+};
+
+export const playGuessing = (
+  round: Round,
+  action: GuessingAction,
+): GuessingMove => {
+  switch (action.type) {
+    case 'choose':
+      return choose(round, action.option);
+    case 'moveOn':
+      return moveOn(round);
+  }
+};
 
 export type Result = 'right' | 'wrong';
 

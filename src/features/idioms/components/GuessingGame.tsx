@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { LoadFailure } from '@/components/LoadFailure';
 import { Section } from '@/components/Section';
@@ -17,11 +17,12 @@ import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { useIsNearScreen } from '@/features/idioms/hooks/useIsNearScreen';
 import {
-  choose,
   getScoreMessage,
-  moveOn,
+  playGuessing,
   resultOf,
   startRound,
+  type GuessingAction,
+  type GuessingFocusTarget,
   type Question as GuessingQuestion,
   type Result,
   type Round as GuessingRound,
@@ -134,7 +135,7 @@ const paperClassNames =
 const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   const {
     round,
-    play,
+    playMove,
     isNewBest,
     bestScore,
     restart,
@@ -146,12 +147,27 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   } = rounds;
   const isOfMistakes = kind === 'mistakes';
   // The paper shows what changed: the answer, the next question or the score.
-  // Each change asks for the focus to follow it, once the paper shows it.
+  // A move asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
-  const requestFocus = useFocusRequest(isFocusedOnStart ? 'paper' : null, () =>
-    paperRef.current?.focus(),
+  const requestFocus = useFocusRequest<GuessingFocusTarget>(
+    isFocusedOnStart ? 'paper' : null,
+    () => paperRef.current?.focus(),
   );
-  const moveFocus = () => requestFocus('paper');
+  // What the last move gave a screen reader to say
+  const [announcement, setAnnouncement] = useState('');
+
+  // Plays what the reader did, and does what the move says
+  const send = (action: GuessingAction) => {
+    const move = playMove((latest) => playGuessing(latest, action));
+    if (move?.announcement !== undefined) {
+      setAnnouncement(move.announcement);
+    }
+    if (move?.focus) {
+      requestFocus(move.focus);
+    }
+  };
+  const pick = (option: string) => send({ type: 'choose', option });
+  const next = () => send({ type: 'moveOn' });
 
   if (round.phase === 'finished') {
     return (
@@ -194,21 +210,6 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
       ? getMistakeNote(isRight, rightAnswersNeeded)
       : '';
 
-  // The focus follows only a move that changes the round
-  const pick = (option: string) => {
-    if (choose(round, option) !== round) {
-      play((round) => choose(round, option));
-      moveFocus();
-    }
-  };
-
-  const next = () => {
-    if (moveOn(round) !== round) {
-      play(moveOn);
-      moveFocus();
-    }
-  };
-
   // Keys 1 to 4 pick an option, and Enter moves on unless it presses a button or a link
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) {
@@ -232,11 +233,9 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
 
   return (
     <>
+      {/* The note is of the bank as it is now, with this answer in it */}
       <Status>
-        {isAnswered &&
-          (isRight
-            ? `答啱！${note}`
-            : `答錯！答案係「${entry.answer}」${note && `。${note}`}`)}
+        {announcement + (note && `${isRight ? '' : '。'}${note}`)}
       </Status>
       <Board
         onKeyDown={handleKeyDown}
