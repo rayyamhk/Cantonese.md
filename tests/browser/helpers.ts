@@ -87,3 +87,30 @@ export const isPressable = (button: Locator) =>
     const top = document.elementFromPoint(x + width / 2, y + height / 2);
     return element.contains(top);
   });
+
+// What is pushed out sideways, which nothing may be on a phone. Text only
+// for screen readers is clipped to a pixel on purpose, and confetti flies
+// inside a box that clips it on purpose.
+export const getOverflows = (page: Page) =>
+  page.getByRole('main').evaluate((main) =>
+    [main, ...main.querySelectorAll('*')]
+      .filter((part) => !part.matches('.sr-only, [data-confetti]'))
+      .filter((part) => part.scrollWidth > part.clientWidth + 1)
+      .filter((part) => getComputedStyle(part).overflowX !== 'visible')
+      .map((part) => part.outerHTML.slice(0, 200)),
+  );
+
+// Keeps what the reader shares, from the menu of a phone or the clipboard of
+// a computer, as neither can be opened here
+export const stubSharing = (page: Page) =>
+  page.evaluate(() => {
+    const keep = (text = '') => {
+      document.body.dataset['shared'] = text;
+      return Promise.resolve();
+    };
+    navigator.share = (data) => keep(data?.text);
+    navigator.clipboard.writeText = keep;
+  });
+
+export const getShared = (page: Page) =>
+  page.evaluate(() => document.body.dataset['shared']);

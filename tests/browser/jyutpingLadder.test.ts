@@ -1,7 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { expect, test } from './fixtures';
-import { countMovements, open, skipFirstVisits } from './helpers';
+import {
+  countMovements,
+  getOverflows,
+  getShared,
+  open,
+  skipFirstVisits,
+  stubSharing,
+} from './helpers';
 
 test.describe('jyutping ladder', () => {
   // The narrowest phone the site is made for
@@ -39,20 +46,6 @@ test.describe('jyutping ladder', () => {
   const passMidnight = (page: Page) =>
     page.clock.setFixedTime(new Date('2026-12-12T00:00:00+08:00'));
 
-  // Keeps what the reader shares, from the menu of a phone or the clipboard of
-  // a computer, as neither can be opened here
-  const stubSharing = (page: Page) =>
-    page.evaluate(() => {
-      const keep = (text = '') => {
-        document.body.dataset['shared'] = text;
-        return Promise.resolve();
-      };
-      navigator.share = (data) => keep(data?.text);
-      navigator.clipboard.writeText = keep;
-    });
-  const getShared = (page: Page) =>
-    page.evaluate(() => document.body.dataset['shared']);
-
   const getField = (page: Page) =>
     page.getByRole('textbox', { name: '下一步嘅字' });
 
@@ -66,18 +59,6 @@ test.describe('jyutping ladder', () => {
     await getField(page).fill(character);
     await getField(page).press('Enter');
   };
-
-  // What is pushed out sideways, which nothing may be on a phone. Text only
-  // for screen readers is clipped to a pixel on purpose, and confetti flies
-  // inside a box that clips it on purpose.
-  const getOverflows = (page: Page) =>
-    page.getByRole('main').evaluate((main) =>
-      [main, ...main.querySelectorAll('*')]
-        .filter((part) => !part.matches('.sr-only, [data-confetti]'))
-        .filter((part) => part.scrollWidth > part.clientWidth + 1)
-        .filter((part) => getComputedStyle(part).overflowX !== 'visible')
-        .map((part) => part.outerHTML.slice(0, 200)),
-    );
 
   test('should play the ladder of the day to the end, then the next day', async ({
     page,

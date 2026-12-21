@@ -2,7 +2,13 @@ import type { Page } from '@playwright/test';
 import { addresses } from '@/lib/addresses';
 import { ASSIST_KEYBOARD_NAME } from '@/testing/assistKeys';
 import { expect, test } from './fixtures';
-import { open, skipFirstVisits } from './helpers';
+import {
+  getOverflows,
+  getShared,
+  open,
+  skipFirstVisits,
+  stubSharing,
+} from './helpers';
 
 test.describe('jyutdle', () => {
   // The narrowest phone the site is made for
@@ -39,31 +45,6 @@ test.describe('jyutdle', () => {
       }),
     );
   };
-
-  // What is pushed out sideways, which nothing may be on a phone. Text only
-  // for screen readers is clipped to a pixel on purpose, and confetti flies
-  // inside a box that clips it on purpose.
-  const getOverflows = (page: Page) =>
-    page.getByRole('main').evaluate((main) =>
-      [main, ...main.querySelectorAll('*')]
-        .filter((part) => !part.matches('.sr-only, [data-confetti]'))
-        .filter((part) => part.scrollWidth > part.clientWidth + 1)
-        .filter((part) => getComputedStyle(part).overflowX !== 'visible')
-        .map((part) => part.outerHTML.slice(0, 200)),
-    );
-
-  const stubSharing = (page: Page) =>
-    page.evaluate(() => {
-      const keep = (text = '') => {
-        document.body.dataset['shared'] = text;
-        return Promise.resolve();
-      };
-      navigator.share = (data) => keep(data?.text);
-      navigator.clipboard.writeText = keep;
-    });
-
-  const getShared = (page: Page) =>
-    page.evaluate(() => document.body.dataset['shared']);
 
   test('should show the interactive tutorial on first visit and stay closed on reload', async ({
     page,
