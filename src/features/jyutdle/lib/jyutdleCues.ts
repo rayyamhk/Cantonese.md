@@ -3,6 +3,7 @@
 //    falling back to accepted characters when null)
 // 2. True 2-letter Jyutping digraph spans (gw, kw, ng, aa, oe, eo, yu)
 
+import { RULED_OUT_PIECE_WORDS } from '@/features/jyutping/lib/assistKeyboard';
 import {
   INITIALS,
   NUCLEI,
@@ -131,13 +132,15 @@ export const getDigraphPositions = (
   return map;
 };
 
-const tileStatusWords: Record<TileStatus, string> = {
+// What a letter and a tone are called by how they did, on the tiles and the
+// keyboards alike
+export const letterStatusWords: Record<TileStatus, string> = {
   correct: '啱位',
   present: '喺入面但錯位',
-  absent: '唔喺入面',
+  absent: RULED_OUT_PIECE_WORDS,
 };
 
-const toneStatusWords: Record<TileStatus, string> = {
+export const toneStatusWords: Record<TileStatus, string> = {
   correct: '聲調啱',
   present: '同組聲調',
   absent: '唔係呢組聲調',
@@ -153,7 +156,7 @@ export const describeTileAriaLabel = (
     const groupName = toneGroup === 'yin' ? '陰調' : '陽調';
     return `第 ${char} 聲（${groupName}），${toneStatusWords[status]}`;
   }
-  return `${char}，${tileStatusWords[status]}`;
+  return `${char}，${letterStatusWords[status]}`;
 };
 
 export const describeGuessAnnouncement = ({

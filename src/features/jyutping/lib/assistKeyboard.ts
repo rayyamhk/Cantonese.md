@@ -16,6 +16,9 @@ import {
 // Whether the host rules a piece out, such as gw. The keyboard still offers it.
 export type IsPieceRuledOut = (piece: string) => boolean;
 
+// What a key says of a piece that is ruled out
+export const RULED_OUT_PIECE_WORDS = '唔喺入面';
+
 // What the host asks of the keys: no piece that takes its text past maxLength
 // (no limit if left out), and which pieces to mark as ruled out
 type AssistRules = {

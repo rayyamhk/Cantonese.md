@@ -4,6 +4,7 @@
 // light and dark mode, including hover states and small tone marks.
 
 import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
+import { toneStatusWords } from '@/features/jyutdle/lib/jyutdleCues';
 import {
   RULED_OUT_KEY_CLASS_NAME,
   type ToneMark,
@@ -41,12 +42,6 @@ export const jyutdleStatusColours: Record<TileStatus, StatusColours> = {
   },
 };
 
-const toneStatusLabels: Record<TileStatus, string> = {
-  correct: '聲調啱',
-  present: '同組聲調',
-  absent: '唔係呢組聲調',
-};
-
 // How the keyboards mark each tone, from the keyboard's statuses
 export const getJyutdleToneMark =
   (statuses: Record<string, TileStatus>) =>
@@ -57,7 +52,7 @@ export const getJyutdleToneMark =
     }
     const { key, subtext } = jyutdleStatusColours[status];
     return {
-      label: toneStatusLabels[status],
+      label: toneStatusWords[status],
       keyClassName: key,
       subtextClassName: subtext,
     };

@@ -4,6 +4,7 @@ import {
   jyutdleStatusColours,
 } from '@/features/jyutdle/components/jyutdleColours';
 import type { TileStatus } from '@/features/jyutdle/lib/jyutdle';
+import { letterStatusWords } from '@/features/jyutdle/lib/jyutdleCues';
 import {
   DEFAULT_KEY_CLASS_NAME,
   handlePointerSafeClick,
@@ -22,12 +23,6 @@ const ROW_1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
 const ROW_2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
 const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
 
-const statusLabels: Record<TileStatus, string> = {
-  correct: '啱位',
-  present: '喺入面但錯位',
-  absent: '唔喺入面',
-};
-
 // On-screen keyboard for Jyutdle. Keys stay plain <button> elements rather
 // than the shared Button component because 10-across QWERTY rows on a 320px
 // screen need min-w-0 flex-1 sizing, tight padding, and evaluation-colour fills
@@ -40,7 +35,7 @@ export const JyutdleKeyboard = ({
 }: JyutdleKeyboardProps) => {
   const renderLetterKey = (letter: string) => {
     const status = statuses[letter];
-    const label = status ? `${letter}（${statusLabels[status]}）` : letter;
+    const label = status ? `${letter}（${letterStatusWords[status]}）` : letter;
 
     return (
       <button

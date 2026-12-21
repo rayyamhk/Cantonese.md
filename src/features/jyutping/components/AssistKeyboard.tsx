@@ -7,6 +7,7 @@ import {
   type IsPieceRuledOut,
   MOST_KEY_ROWS,
   type PieceKey,
+  RULED_OUT_PIECE_WORDS,
 } from '@/features/jyutping/lib/assistKeyboard';
 import { cn } from '@/lib/utils';
 import {
@@ -158,7 +159,7 @@ export const AssistKeyboard = ({
   };
 
   const withRuledOutLabel = (base: string, ruledOut: boolean) =>
-    ruledOut ? `${base}（唔喺入面）` : base;
+    ruledOut ? `${base}（${RULED_OUT_PIECE_WORDS}）` : base;
 
   // What a key of 聲母 or 韻母 is called, and what pressing it does
   const describePieceKey = ({ kind, piece, label, ruledOut }: PieceKey) => {
