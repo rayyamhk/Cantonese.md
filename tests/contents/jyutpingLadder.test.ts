@@ -5,7 +5,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   createSyllableLookup,
-  indexSyllables,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
@@ -22,32 +21,24 @@ describe('the syllables of 粵拼Ladder', () => {
       'utf8',
     ),
   ) as SyllableDictionary;
-  const { readings, shownCharacters } = indexSyllables(file);
-  const dictionarySyllables = Object.keys(shownCharacters);
+  const dictionary = createSyllableLookup(file);
+  const fileSyllables = Object.keys(file);
 
   it('should list each syllable that the readings reach, and no other', () => {
-    const readSyllables = new Set(Object.values(readings).flat());
-
-    // A new syllable waits for a person to add it, shown or rare
-    expect(
-      [...readSyllables].filter(
-        (syllable) => !Object.hasOwn(shownCharacters, syllable),
-      ),
-    ).toEqual([]);
-    expect(
-      dictionarySyllables.filter((syllable) => !readSyllables.has(syllable)),
-    ).toEqual([]);
+    expect(fileSyllables.toSorted()).toEqual(
+      dictionary.listAcceptableSyllables().toSorted(),
+    );
   });
 
   it('should list the syllables in order, for a person to find one', () => {
-    expect(dictionarySyllables).toEqual(dictionarySyllables.toSorted());
+    expect(fileSyllables).toEqual(fileSyllables.toSorted());
   });
 
   it('should show each syllable with a character that reads it', () => {
     expect(
-      Object.entries(shownCharacters).filter(
-        ([syllable, character]) =>
-          character !== null && !readings[character]?.includes(syllable),
+      Object.entries(file).filter(
+        ([syllable, { shown }]) =>
+          shown !== null && !dictionary.readsSyllable(shown, syllable),
       ),
     ).toEqual([]);
   });
@@ -55,7 +46,7 @@ describe('the syllables of 粵拼Ladder', () => {
   it.each(DIFFICULTIES)(
     'should still pick ladders of %i steps',
     (difficulty) => {
-      const map = createLadderMap(createSyllableLookup(file));
+      const map = createLadderMap(dictionary);
 
       expect(pickLadder(map, difficulty, () => 0.5)).toMatchObject({
         par: difficulty,

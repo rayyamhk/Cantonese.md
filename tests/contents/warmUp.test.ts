@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { lessons } from '@/features/jyutpingPractice/lib/warmUp';
 import { dataAddresses } from '@/lib/addresses';
 
-const { readings: accepted } = indexSyllables(
+const dictionary = createSyllableLookup(
   JSON.parse(
     readFileSync(path.join('public', dataAddresses.syllables), 'utf8'),
   ) as SyllableDictionary,
@@ -24,7 +24,10 @@ describe('the surnames of the warm-up', () => {
       .flatMap(({ surnames }) => surnames);
 
     expect(
-      surnames.map(({ character }) => [character, accepted[character]]),
+      surnames.map(({ character }) => [
+        character,
+        dictionary.getReadings(character),
+      ]),
     ).toEqual(
       surnames.map(({ character, syllable }) => [character, [syllable]]),
     );
