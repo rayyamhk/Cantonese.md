@@ -542,6 +542,34 @@ describe('JyutpingPractice', () => {
     },
   );
 
+  it('should explain an answer again once the readings arrive', async () => {
+    serveFiles({ idioms: 'loaded', readings: 'loaded' });
+    const serve = globalThis.fetch;
+    let sendReadings = () => {};
+    const sent = new Promise<void>((resolve) => {
+      sendReadings = resolve;
+    });
+    globalThis.fetch = async (input, init) => {
+      if (String(input) === dataAddresses.syllables) await sent;
+      return serve(input, init);
+    };
+    render(<JyutpingPractice />);
+    const phrase = await findPhrase();
+    await user.click(getField(0));
+    await user.keyboard(readings.get(phrase)!.replace('mai4', 'mai6'));
+    await user.click(getSubmit());
+    expect(
+      screen.getByText('謎：4 最低（時），6 高少少（事）。'),
+    ).toBeInTheDocument();
+
+    sendReadings();
+
+    expect(
+      await screen.findByText('謎：都讀得 mai6，不過呢度讀 mai4。'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/4 最低/)).not.toBeInTheDocument();
+  });
+
   it('should submit with Enter, rather than show the answer', async () => {
     render(<JyutpingPractice />);
     await findPhrase();
