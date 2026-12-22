@@ -14,7 +14,7 @@ The words in bold are defined in [GLOSSARY.md](../../../GLOSSARY.md). The commen
 ## What it holds
 
 - **The syllable parts** (`lib/syllableParts.ts`): what a syllable is made of, its initial, its final and its tone, and which one differs between two syllables. It is the one inventory of the parts. The chart, the assist keyboard, the common mistakes and the products read their parts from it.
-- **The syllable dictionary** (`lib/syllables.ts`): the types of `public/api/syllables.json`, [below](#the-syllable-dictionary).
+- **The syllable dictionary** (`lib/syllables.ts`): the types of `public/api/syllables.json`, [below](#the-syllable-dictionary), and what answers questions about a loaded one, such as the accepted readings of a character or the shown character of a syllable.
 - **The accepted readings** (`lib/acceptedReadings.ts`): which readings of a character count, and the site's additions to them.
 - **The common mistakes** (`lib/commonMistakes/`): the ways people often get a syllable wrong, and why. It knows only the 粵拼 scheme, no character, data or game.
 - **The reading check** (`lib/readingCheck.ts`): finds the readings typed in an entry that no source gives, for a person to look up. `pnpm test:contents` runs it on the idioms.

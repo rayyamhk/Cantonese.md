@@ -1,8 +1,10 @@
 // The syllable dictionary checked in at public/api/syllables.json: for each
 // syllable, its shown character (or null when rare) and every character with
-// that accepted reading as one code-point string.
+// that accepted reading as one code-point string. To read a loaded one, ask it
+// through createSyllableLookup.
 
 import type { AcceptedReadings } from './acceptedReadings';
+import type { CharacterSyllable } from './characterSyllable';
 
 type SyllableEntry = {
   shown: string | null;
@@ -74,4 +76,48 @@ export const indexSyllables = (
   }
 
   return { readings, shownCharacters };
+};
+
+// What a loaded syllable dictionary answers, so that its callers need not know
+// its shape, nor guard their own lookups
+export type SyllableLookup = {
+  // The accepted readings of a character, or none
+  getReadings: (character: string) => string[];
+  readsSyllable: (character: string, syllable: string) => boolean;
+  // The shown character of a syllable, or undefined where it is rare, or not
+  // acceptable
+  getShownCharacter: (syllable: string) => string | undefined;
+  isAcceptable: (syllable: string) => boolean;
+  // The characters that read a syllable, in the dictionary's order
+  getCharacters: (syllable: string) => string[];
+  // Each acceptable syllable once, as the characters in turn first read them.
+  // This decides which of two routes as short a ladder takes, and which ladder
+  // is picked.
+  listAcceptableSyllables: () => string[];
+  // Each with its shown character, in the dictionary's order
+  listCommonSyllables: () => CharacterSyllable[];
+};
+
+export const createSyllableLookup = (
+  dictionary: SyllableDictionary,
+): SyllableLookup => {
+  const { readings } = indexSyllables(dictionary);
+  const findEntry = (syllable: string) =>
+    Object.hasOwn(dictionary, syllable) ? dictionary[syllable] : undefined;
+  const getReadings = (character: string) =>
+    Object.hasOwn(readings, character) ? readings[character]! : [];
+
+  return {
+    getReadings,
+    readsSyllable: (character, syllable) =>
+      getReadings(character).includes(syllable),
+    getShownCharacter: (syllable) => findEntry(syllable)?.shown ?? undefined,
+    isAcceptable: (syllable) => findEntry(syllable) !== undefined,
+    getCharacters: (syllable) => [...(findEntry(syllable)?.characters ?? '')],
+    listAcceptableSyllables: () => [...new Set(Object.values(readings).flat())],
+    listCommonSyllables: () =>
+      Object.entries(dictionary).flatMap(([syllable, { shown }]) =>
+        shown ? [{ character: shown, syllable }] : [],
+      ),
+  };
 };
