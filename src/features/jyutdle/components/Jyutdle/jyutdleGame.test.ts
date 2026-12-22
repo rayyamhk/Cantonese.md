@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearGame,
+  isKeptAlike,
   restoreGame,
   saveGame,
 } from '@/features/games/lib/dailyGame';
@@ -10,6 +11,7 @@ import {
   type JyutdleState,
   submitGuess,
 } from '@/features/jyutdle/lib/jyutdle';
+import type { JyutdleAction } from '@/features/jyutdle/lib/jyutdlePlay';
 import { jyutdleGame } from './jyutdleGame';
 
 const key = 'jyutdle:daily';
@@ -136,5 +138,52 @@ describe("the day's Jyutdle as kept", () => {
 
     expect(getSaved('2026-12-14')).toBeUndefined();
     expect(localStorage.getItem(key)).toBeNull();
+  });
+});
+
+// The daily game module keeps a game as a move changes what serialize gives
+describe("the day's Jyutdle as played", () => {
+  // Each letter or tone of a text as its own key
+  const keys = (text: string): JyutdleAction[] =>
+    [...text].map((key) => ({ type: 'key', key }));
+  const submit: JyutdleAction = { type: 'submit' };
+
+  // Plays every action in turn, and returns those that changed what is kept,
+  // by where they come in the actions
+  const getKeptAt = (actions: JyutdleAction[]) => {
+    let board = jyutdleGame.startBoard({
+      day: '2026-12-14',
+      state: createJyutdle(target),
+    });
+    return actions.flatMap((action, index) => {
+      const before = jyutdleGame.gameOf(board);
+      board = jyutdleGame.play(board, action, {
+        prepared: dict,
+        time: 0,
+      }).board;
+      const after = jyutdleGame.gameOf(board);
+      return isKeptAlike(jyutdleGame, before, after) ? [] : [index];
+    });
+  };
+
+  it('should change what is kept with each guess taken, the winning one included', () => {
+    const actions = [...keys('saan1'), submit, ...keys('caan1'), submit];
+
+    expect(getKeptAt(actions)).toEqual([5, 11]);
+  });
+
+  it('should change nothing kept by typing, the starter or a refusal', () => {
+    const actions: JyutdleAction[] = [
+      { type: 'starter' },
+      { type: 'backspace', count: 5 },
+      { type: 'key', key: 's' },
+      { type: 'piece', piece: 'aa' },
+      { type: 'backspace' },
+      { type: 'key', key: 'x' },
+      submit,
+      { type: 'ime' },
+    ];
+
+    expect(getKeptAt(actions)).toEqual([]);
   });
 });

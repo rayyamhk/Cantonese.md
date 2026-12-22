@@ -1,5 +1,5 @@
 // The rules of a Jyutdle move: given the play and what the reader did, the
-// next play and what the board should do about it (say, focus and save).
+// next play and what the board should do about it (say and focus).
 // Pure: the daily game module plays each action and does what the move says.
 
 import {
@@ -39,7 +39,6 @@ export type JyutdleMove = {
   play: JyutdlePlay;
   announcement?: string; // For a screen reader to say; nothing if left out
   focus?: JyutdleFocusTarget; // Stays where it is if left out
-  save?: boolean; // Whether play.state should be kept for a reload
 };
 
 export const startJyutdlePlay = (state: JyutdleState): JyutdlePlay => ({
@@ -107,19 +106,16 @@ const submit = (
     return advance(play, changes, {
       announcement: `估中咗！答案係${character} ${syllable}，用咗 ${next.guesses.length} 次。`,
       focus: 'end',
-      save: true,
     });
   }
   if (next.status === 'lost') {
     return advance(play, changes, {
       announcement: `今次估唔中。答案係${character} ${syllable}。`,
       focus: 'end',
-      save: true,
     });
   }
   return advance(play, changes, {
     announcement: describeGuessAnnouncement(result.guess),
-    save: true,
   });
 };
 

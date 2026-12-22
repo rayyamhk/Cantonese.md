@@ -128,7 +128,7 @@ describe('playJyutdle', () => {
     });
   });
 
-  it('should save a guess, clear the draft and say how each letter and tone did', () => {
+  it('should take a guess, clear the draft and say how each letter and tone did', () => {
     const move = playAll([...keys('saan2'), submit]);
 
     expect(move.play.draft).toBe('');
@@ -138,27 +138,31 @@ describe('playJyutdle', () => {
     expect(move.announcement).toBe(
       'saan2：s，唔喺入面；a，啱位；a，啱位；n，啱位；第 2 聲（陰調），同組聲調。',
     );
-    expect(move.save).toBe(true);
     expect(move.focus).toBeUndefined();
   });
 
-  it('should announce a win, move focus to the end and save it', () => {
+  it('should take the winning guess, announce the win and move focus to the end', () => {
     const move = playAll([...keys('caan4'), submit, ...keys('caan1'), submit]);
 
     expect(move.play.state.status).toBe('won');
+    expect(move.play.state.guesses.map(({ syllable }) => syllable)).toEqual([
+      'caan4',
+      'caan1',
+    ]);
     expect(move.announcement).toBe('估中咗！答案係餐 caan1，用咗 2 次。');
     expect(move.focus).toBe('end');
-    expect(move.save).toBe(true);
   });
 
-  it('should announce a loss after six wrong guesses, move focus to the end and save it', () => {
+  it('should announce a loss after six wrong guesses and move focus to the end', () => {
     const wrong = ['caan2', 'caan4', 'caan6', 'saan1', 'saan2', 'baan1'];
     const move = playAll(wrong.flatMap((guess) => [...keys(guess), submit]));
 
     expect(move.play.state.status).toBe('lost');
+    expect(move.play.state.guesses.map(({ syllable }) => syllable)).toEqual(
+      wrong,
+    );
     expect(move.announcement).toBe('今次估唔中。答案係餐 caan1。');
     expect(move.focus).toBe('end');
-    expect(move.save).toBe(true);
   });
 
   it('should ignore every action once the game is over', () => {
@@ -194,7 +198,9 @@ describe('playJyutdle', () => {
     });
   });
 
-  it('should not save a refused guess', () => {
-    expect(playAll([...keys('caan'), submit]).save).toBeUndefined();
+  it('should leave the guesses as they were on a refused guess', () => {
+    expect(playAll([...keys('caan'), submit]).play.state).toEqual(
+      start().state,
+    );
   });
 });
