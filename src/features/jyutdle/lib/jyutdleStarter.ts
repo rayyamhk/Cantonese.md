@@ -2,10 +2,7 @@
 // length. Always guaranteed never to match today's target.
 
 import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
-import {
-  getShownCharacter,
-  type ShownCharacters,
-} from '@/features/jyutping/lib/syllables';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 
 export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
   3: ['si1', 'go1', 'ce1', 'ji1'],
@@ -16,7 +13,7 @@ export const STARTER_CANDIDATES: Record<number, readonly string[]> = {
 
 export const pickStarterWord = (
   targetSyllable: string,
-  shownCharacters: ShownCharacters,
+  dictionary: SyllableLookup,
 ): CharacterSyllable | undefined => {
   const length = targetSyllable.length;
   const curated = STARTER_CANDIDATES[length] ?? [];
@@ -25,7 +22,7 @@ export const pickStarterWord = (
     if (syllable === targetSyllable) {
       continue;
     }
-    const character = getShownCharacter(syllable, shownCharacters);
+    const character = dictionary.getShownCharacter(syllable);
     if (character) {
       return { character, syllable };
     }

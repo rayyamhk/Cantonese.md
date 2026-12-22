@@ -4,9 +4,10 @@
 
 import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { type ToneGroup, TONES } from '@/features/jyutping/lib/syllableParts';
-import type {
-  ShownCharacters,
-  SyllableDictionary,
+import {
+  createSyllableLookup,
+  type SyllableDictionary,
+  type SyllableLookup,
 } from '@/features/jyutping/lib/syllables';
 
 export const JYUTDLE_MAX_GUESSES = 6;
@@ -41,33 +42,11 @@ export type JyutdleState = {
   status: JyutdleStatus;
 };
 
-export type JyutdleDictionary = {
-  validSyllables: Set<string>;
-  // Every character that reads a syllable, CJK Basic block first
-  syllableCharacters: Map<string, string[]>;
+// The syllable dictionary as Jyutdle asks it: what it answers for every game,
+// and the tones that a set of letters takes
+export type JyutdleDictionary = SyllableLookup & {
   // Valid tones (sorted 1..6) for a given letter base, such as caan → ['1','2','3','4','6']
   byLetters: Map<string, string[]>;
-  // Each syllable's shown character (or null when rare)
-  shownCharacters: ShownCharacters;
-};
-
-const isCjkBasic = (character: string) => {
-  const code = character.codePointAt(0) ?? 0;
-  return code >= 0x4e00 && code <= 0x9fff;
-};
-
-// Prefer CJK Unified Ideographs (U+4E00–U+9FFF) ahead of Extension A/B blocks
-const orderCjkBasicFirst = (characters: Iterable<string>): string[] => {
-  const basic: string[] = [];
-  const extended: string[] = [];
-  for (const ch of characters) {
-    if (isCjkBasic(ch)) {
-      basic.push(ch);
-    } else {
-      extended.push(ch);
-    }
-  }
-  return [...basic, ...extended];
 };
 
 const buildByLetters = (validSyllables: Iterable<string>) => {
@@ -89,26 +68,13 @@ const buildByLetters = (validSyllables: Iterable<string>) => {
   return byLetters;
 };
 
-// Builds the dictionary directly from syllables.json, preserving each
-// syllable's character order (CJK Basic block first) and its shown characters.
 export const buildJyutdleDictionary = (
   syllables: SyllableDictionary,
 ): JyutdleDictionary => {
-  const validSyllables = new Set<string>();
-  const syllableCharacters = new Map<string, string[]>();
-  const shownCharacters: ShownCharacters = {};
-
-  for (const [syllable, { shown, characters }] of Object.entries(syllables)) {
-    validSyllables.add(syllable);
-    shownCharacters[syllable] = shown;
-    syllableCharacters.set(syllable, orderCjkBasicFirst(characters));
-  }
-
+  const dictionary = createSyllableLookup(syllables);
   return {
-    validSyllables,
-    syllableCharacters,
-    byLetters: buildByLetters(validSyllables),
-    shownCharacters,
+    ...dictionary,
+    byLetters: buildByLetters(dictionary.listAcceptableSyllables()),
   };
 };
 
@@ -201,7 +167,7 @@ type SubmitResult =
 export const submitGuess = (
   state: JyutdleState,
   rawGuess: string,
-  dictionary: JyutdleDictionary,
+  dictionary: Pick<SyllableLookup, 'isAcceptable'>,
 ): SubmitResult => {
   if (state.status !== 'playing') {
     return { accepted: false, state, reason: 'gameOver' };
@@ -219,7 +185,7 @@ export const submitGuess = (
   if (state.guesses.some((entry) => entry.syllable === guess)) {
     return { accepted: false, state, reason: 'duplicate' };
   }
-  if (!dictionary.validSyllables.has(guess)) {
+  if (!dictionary.isAcceptable(guess)) {
     return { accepted: false, state, reason: 'invalid' };
   }
 

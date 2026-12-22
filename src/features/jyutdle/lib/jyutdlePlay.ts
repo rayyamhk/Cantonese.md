@@ -57,7 +57,7 @@ export const getJyutdleStarter = (
   dictionary: JyutdleDictionary,
 ) =>
   !isOver(play) && play.state.guesses.length === 0
-    ? pickStarterWord(play.state.target.syllable, dictionary.shownCharacters)
+    ? pickStarterWord(play.state.target.syllable, dictionary)
     : undefined;
 
 // A move that changes the play. Any previous refusal clears, and nothing is

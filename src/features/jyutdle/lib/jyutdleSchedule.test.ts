@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import {
   getEligibleTargets,
   getScheduledTarget,
@@ -17,14 +18,26 @@ describe('jyutdleSchedule helpers', () => {
   });
 
   it('should filter eligible targets to non-null length 3–6 entries', () => {
-    const targets = getEligibleTargets({
-      m4: '唔',
-      si1: '詩',
-      aa5: null,
-      caan1: '餐',
-      goeng1: '薑',
-      ngaang6: '硬',
-    });
+    const targets = getEligibleTargets(
+      createTestLookup(
+        {
+          唔: ['m4'],
+          詩: ['si1'],
+          啊: ['aa5'],
+          餐: ['caan1'],
+          薑: ['goeng1'],
+          硬: ['ngaang6'],
+        },
+        {
+          m4: '唔',
+          si1: '詩',
+          aa5: null,
+          caan1: '餐',
+          goeng1: '薑',
+          ngaang6: '硬',
+        },
+      ),
+    );
 
     expect(targets).toEqual([
       { character: '詩', syllable: 'si1' },
@@ -34,11 +47,12 @@ describe('jyutdleSchedule helpers', () => {
   });
 
   it('should skip shown syllables that 粵拼對照表 cannot build', () => {
-    const targets = getEligibleTargets({
-      caan1: '餐',
-      gep6: '夾',
-      meu1: '喵',
-    });
+    const targets = getEligibleTargets(
+      createTestLookup(
+        { 餐: ['caan1'], 夾: ['gep6'], 喵: ['meu1'] },
+        { caan1: '餐', gep6: '夾', meu1: '喵' },
+      ),
+    );
 
     expect(targets).toEqual([{ character: '餐', syllable: 'caan1' }]);
   });

@@ -14,7 +14,6 @@ import {
   JYUTDLE_MIN_LENGTH,
   type JyutdleSchedule,
 } from '@/features/jyutdle/lib/jyutdleSchedule';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type CharacterSyllable,
   formatCharacterSyllable,
@@ -23,8 +22,8 @@ import {
 } from '@/features/jyutping/lib/characterSyllable';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
 import {
-  indexSyllables,
-  type ShownCharacters,
+  createSyllableLookup,
+  type SyllableLookup,
 } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import {
@@ -83,7 +82,7 @@ export const pickJyutdleTarget = (
 // that no syllable comes twice, as a day past the end takes an earlier year's.
 export const findJyutdleScheduleProblems = (
   schedule: JyutdleSchedule,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
 ) => {
   const dayOfSyllable = new Map<string, string>();
   return Object.entries(schedule).flatMap(([day, entry]) => {
@@ -100,10 +99,7 @@ export const findJyutdleScheduleProblems = (
         `${syllable} has length ${syllable.length}, not ${JYUTDLE_MIN_LENGTH} to ${JYUTDLE_MAX_LENGTH}`,
       );
     }
-    if (
-      !Object.hasOwn(readings, character) ||
-      !readings[character]!.includes(syllable)
-    ) {
+    if (!dictionary.readsSyllable(character, syllable)) {
       return name(`${character} does not read ${syllable}`);
     }
     if (!isChartSyllable(syllable)) {
@@ -120,7 +116,7 @@ export const findJyutdleScheduleProblems = (
 
 const getTodaysTarget = (
   schedule: JyutdleSchedule,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
   today: string,
 ): string | undefined => {
   const target = getScheduledTarget(schedule, today);
@@ -128,7 +124,8 @@ const getTodaysTarget = (
     return undefined;
   }
   const entry = formatCharacterSyllable(target);
-  return findJyutdleScheduleProblems({ [today]: entry }, readings).length === 0
+  return findJyutdleScheduleProblems({ [today]: entry }, dictionary).length ===
+    0
     ? entry
     : undefined;
 };
@@ -136,16 +133,15 @@ const getTodaysTarget = (
 // A schedule for one year from today, preserving today's target if valid.
 export const refreshJyutdleSchedule = (
   schedule: JyutdleSchedule,
-  readings: AcceptedReadings,
-  shownCharacters: ShownCharacters,
+  dictionary: SyllableLookup,
   random: () => number,
   today: string,
 ): JyutdleSchedule => {
-  const eligible = getEligibleTargets(shownCharacters);
+  const eligible = getEligibleTargets(dictionary);
   return buildYearSchedule({
     schedule,
     today,
-    getTodaysEntry: (current, day) => getTodaysTarget(current, readings, day),
+    getTodaysEntry: (current, day) => getTodaysTarget(current, dictionary, day),
     pickEntry: (usedAndRefreshed, day) =>
       pickJyutdleTarget(usedAndRefreshed, day, eligible, random),
     formatMissingError: (day) =>
@@ -179,17 +175,11 @@ export const main = ({
   runScheduleUpdate(
     { syllablesPath, outputPath, today },
     {
-      prepare: indexSyllables,
-      refresh: (schedule, { readings, shownCharacters }) =>
-        refreshJyutdleSchedule(
-          schedule,
-          readings,
-          shownCharacters,
-          random,
-          today,
-        ),
-      getTodaysEntry: (schedule, { readings }) =>
-        getTodaysTarget(schedule, readings, today),
+      prepare: createSyllableLookup,
+      refresh: (schedule, dictionary) =>
+        refreshJyutdleSchedule(schedule, dictionary, random, today),
+      getTodaysEntry: (schedule, dictionary) =>
+        getTodaysTarget(schedule, dictionary, today),
       formatEntry: (entry: string) => JSON.stringify(entry),
       todayReplacedWarning:
         "⚠️ Today's Jyutdle target no longer works, so it got another. Readers who played it start over.",

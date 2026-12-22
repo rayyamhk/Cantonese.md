@@ -30,15 +30,14 @@ const sampleReadings = {
 };
 
 describe('buildJyutdleDictionary', () => {
-  it('should collect valid syllables, sort CJK Basic chars first, and group tones by letters', () => {
+  it('should answer as the syllable dictionary does, and group tones by letters', () => {
     const dict = buildJyutdleDictionary(
       buildSyllableDictionary(sampleReadings, {}),
     );
 
-    expect(dict.validSyllables.has('caan1')).toBe(true);
-    expect(dict.validSyllables.has('caan5')).toBe(false);
-    // CJK Basic '餐' comes before Extension-A '㺗'
-    expect(dict.syllableCharacters.get('caan1')).toEqual(['餐', '㺗']);
+    expect(dict.isAcceptable('caan1')).toBe(true);
+    expect(dict.isAcceptable('caan5')).toBe(false);
+    expect(dict.getCharacters('caan1')).toEqual(['餐', '㺗']);
     expect(dict.byLetters.get('caan')).toEqual(['1', '2', '4', '6']);
   });
 });

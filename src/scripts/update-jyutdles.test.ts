@@ -10,6 +10,7 @@ import {
   buildSyllableDictionary,
   type ShownCharacters,
 } from '@/features/jyutping/lib/syllables';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import {
   findJyutdleScheduleProblems,
   getJyutdleRunningLow,
@@ -83,7 +84,7 @@ describe('findJyutdleScheduleProblems', () => {
         '2026-12-17': '餐 can1',
         '2026-12-18': '餐 caan1',
       },
-      readings,
+      createTestLookup(readings),
     );
 
     expect(problems).toEqual([
@@ -102,7 +103,7 @@ describe('findJyutdleScheduleProblems', () => {
         '2026-12-15': '早 zou2',
         '2026-12-16': '餐 caan1',
       },
-      { ...readings, 早: ['zou2'] },
+      createTestLookup({ ...readings, 早: ['zou2'] }),
     );
 
     expect(problems).toEqual([
@@ -113,7 +114,7 @@ describe('findJyutdleScheduleProblems', () => {
   it('should report a day whose syllable 粵拼對照表 cannot build', () => {
     const problems = findJyutdleScheduleProblems(
       { '2026-12-19': '夾 gep6' },
-      readings,
+      createTestLookup(readings),
     );
 
     expect(problems).toEqual([expect.stringMatching(/^2026-12-19: .*gep6/)]);
@@ -169,8 +170,7 @@ describe('refreshJyutdleSchedule and main', () => {
 
     const refreshed = refreshJyutdleSchedule(
       existing,
-      readings,
-      shownCharacters,
+      createTestLookup(readings, shownCharacters),
       () => 0,
       '2026-12-14',
     );
@@ -205,6 +205,8 @@ describe('refreshJyutdleSchedule and main', () => {
       fs.readFileSync(outputPath, 'utf8'),
     ) as JyutdleSchedule;
     expect(Object.keys(written)).toHaveLength(365);
-    expect(findJyutdleScheduleProblems(written, readings)).toEqual([]);
+    expect(
+      findJyutdleScheduleProblems(written, createTestLookup(readings)),
+    ).toEqual([]);
   });
 });

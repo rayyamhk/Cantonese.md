@@ -119,7 +119,7 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
 
   it('should give every single-mistake non-Jyutping spelling a matching hint independent of tone', () => {
     const byLetters = new Map<string, Mistake[]>();
-    for (const right of dict.validSyllables) {
+    for (const right of dict.listAcceptableSyllables()) {
       for (const { form, mistake } of findMistakenForms(right, [
         'nonJyutping',
       ])) {
@@ -216,7 +216,7 @@ describe('Jyutdle Hong Kong spelling hints against checked-in readings', () => {
 
   it('should not leave a stray hyphen in multi-letter non-Jyutping hints', () => {
     const strayHyphens: string[] = [];
-    for (const right of dict.validSyllables) {
+    for (const right of dict.listAcceptableSyllables()) {
       for (const { form } of findMistakenForms(right, ['nonJyutping'])) {
         const letters = form.slice(0, -1);
         if (dict.byLetters.has(letters)) {

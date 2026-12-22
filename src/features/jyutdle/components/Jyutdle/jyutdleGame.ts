@@ -38,21 +38,15 @@ const isKept = (kept: KeptGame): kept is Kept & KeptGame => {
   );
 };
 
-// Each guess was taken as it was made, so one that pnpm update:readings has
-// since dropped from the dictionary is played again all the same: the reader
-// keeps every guess they made, and a game that was over ends as it did
-const replay = (
-  fresh: JyutdleState,
-  guesses: string[],
-  dictionary: JyutdleDictionary,
-) => {
-  const taken = {
-    ...dictionary,
-    validSyllables: new Set([...dictionary.validSyllables, ...guesses]),
-  };
+// Each guess was taken as it was made, so it is not asked of the dictionary
+// again: one that pnpm update:readings has since dropped is played again all
+// the same, the reader keeps every guess they made, and a game that was over
+// ends as it did
+const replay = (fresh: JyutdleState, guesses: string[]) => {
+  const asTaken = { isAcceptable: () => true };
   let state = fresh;
   for (const guess of guesses) {
-    const result = submitGuess(state, guess, taken);
+    const result = submitGuess(state, guess, asTaken);
     if (!result.accepted) {
       return undefined;
     }
@@ -78,7 +72,7 @@ export const jyutdleGame: DailyGameDefinition<
     target: formatCharacterSyllable(state.target),
     guesses: state.guesses.map((guess) => guess.syllable),
   }),
-  restore: (kept, { day, state }, dictionary) => {
+  restore: (kept, { day, state }) => {
     // None where the day's target has been replaced since
     if (
       !isKept(kept) ||
@@ -86,7 +80,7 @@ export const jyutdleGame: DailyGameDefinition<
     ) {
       return undefined;
     }
-    const replayed = replay(state, kept.guesses, dictionary);
+    const replayed = replay(state, kept.guesses);
     return replayed && { day, state: replayed };
   },
   describe: ({ day, state }) =>

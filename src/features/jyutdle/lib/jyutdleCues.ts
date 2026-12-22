@@ -10,7 +10,6 @@ import {
   SYLLABIC_NASALS,
   type ToneGroup,
 } from '@/features/jyutping/lib/syllableParts';
-import { getShownCharacter } from '@/features/jyutping/lib/syllables';
 import type { JyutdleDictionary, JyutdleGuess, TileStatus } from './jyutdle';
 
 type PreviewToneOption = {
@@ -24,15 +23,27 @@ type LivePreview =
   | { stage: 'tones'; letters: string; options: PreviewToneOption[] }
   | { stage: 'syllable'; syllable: string; character: string };
 
+// The CJK Unified Ideographs block, which holds the more common characters,
+// unlike the extension blocks
+const isCjkBasic = (character: string) => {
+  const code = character.codePointAt(0) ?? 0;
+  return code >= 0x4e00 && code <= 0x9fff;
+};
+
 // Representative character for a syllable: always prefer the syllable's
 // shown character, falling back to its accepted characters (CJK Basic block
 // first) when rare or absent.
 export const getPreviewCharacter = (
   syllable: string,
   dictionary: JyutdleDictionary,
-): string | undefined =>
-  getShownCharacter(syllable, dictionary.shownCharacters) ??
-  dictionary.syllableCharacters.get(syllable)?.[0];
+): string | undefined => {
+  const characters = dictionary.getCharacters(syllable);
+  return (
+    dictionary.getShownCharacter(syllable) ??
+    characters.find(isCjkBasic) ??
+    characters[0]
+  );
+};
 
 // Two-stage live preview strictly derived from what the player has typed:
 // - Stage 1 (all letter slots filled, before tone): valid tones + characters

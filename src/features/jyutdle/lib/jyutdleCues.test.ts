@@ -47,6 +47,14 @@ describe('getPreviewCharacter and getLivePreview', () => {
     expect(getPreviewCharacter('caan5', dict)).toBeUndefined();
   });
 
+  it('should fall back to a CJK Basic character ahead of an extension one listed before it', () => {
+    const extensionFirst = buildJyutdleDictionary({
+      caan1: { shown: null, characters: '㺗餐' },
+    });
+
+    expect(getPreviewCharacter('caan1', extensionFirst)).toBe('餐');
+  });
+
   it('should return stage-1 tone options when all letter slots are filled', () => {
     expect(getLivePreview('caa', 5, dict)).toEqual({
       stage: 'none',

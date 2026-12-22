@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { countDays, getDay } from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import {
@@ -21,13 +21,13 @@ const read = (name: string) =>
 
 describe('the schedule of Jyutdle', () => {
   const schedule = read('jyutdle-schedule.json') as JyutdleSchedule;
-  const { readings } = indexSyllables(
+  const dictionary = createSyllableLookup(
     read('syllables.json') as SyllableDictionary,
   );
 
   it('should give every day a valid target of length 3–6', () => {
     expect(Object.keys(schedule).length).toBeGreaterThan(0);
-    expect(findJyutdleScheduleProblems(schedule, readings)).toEqual([]);
+    expect(findJyutdleScheduleProblems(schedule, dictionary)).toEqual([]);
   });
 
   it('should miss no day, list them in order, and repeat no syllable', () => {

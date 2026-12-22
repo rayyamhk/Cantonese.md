@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mapSyllables } from '@/testing/mocks/ladderMap';
 import {
   buildSyllableDictionary,
   createSyllableLookup,
-  getShownCharacter,
   indexSyllables,
 } from './syllables';
 
@@ -45,15 +43,6 @@ describe('buildSyllableDictionary and indexSyllables', () => {
       人: ['jan4'],
       仁: ['jan4'],
     });
-  });
-});
-
-describe('getShownCharacter', () => {
-  it('should return the shown character for common syllables and undefined for null, absent, or prototype keys', () => {
-    expect(getShownCharacter('maau1', mapSyllables)).toBe('貓');
-    expect(getShownCharacter('maau3', mapSyllables)).toBeUndefined();
-    expect(getShownCharacter('missing1', mapSyllables)).toBeUndefined();
-    expect(getShownCharacter('toString', mapSyllables)).toBeUndefined();
   });
 });
 

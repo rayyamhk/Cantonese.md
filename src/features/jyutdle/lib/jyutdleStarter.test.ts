@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { pickStarterWord, STARTER_CANDIDATES } from './jyutdleStarter';
 
-const { shownCharacters } = indexSyllables(
+const dictionary = createSyllableLookup(
   JSON.parse(
     fs.readFileSync(
       path.join(process.cwd(), 'public/api/syllables.json'),
@@ -23,24 +23,24 @@ describe('pickStarterWord', () => {
     for (const [length, candidates] of Object.entries(STARTER_CANDIDATES)) {
       for (const syllable of candidates) {
         expect(syllable).toHaveLength(Number(length));
-        expect(shownCharacters[syllable]).toBeTruthy();
+        expect(dictionary.getShownCharacter(syllable)).toBeTruthy();
       }
     }
   });
 
   it('should pick a length-matched everyday syllable that never equals today’s target', () => {
-    const starterForCaan1 = pickStarterWord('caan1', shownCharacters);
+    const starterForCaan1 = pickStarterWord('caan1', dictionary);
     expect(starterForCaan1).toEqual({ character: '山', syllable: 'saan1' });
 
     // When target IS the first candidate (saan1), moves to the second candidate
-    const starterForSaan1 = pickStarterWord('saan1', shownCharacters);
+    const starterForSaan1 = pickStarterWord('saan1', dictionary);
     expect(starterForSaan1?.syllable).not.toBe('saan1');
     expect(starterForSaan1?.syllable).toHaveLength(5);
   });
 
   it('should support every eligible target length (3–6)', () => {
     for (const target of ['si1', 'zou2', 'caan1', 'hoeng1']) {
-      const starter = pickStarterWord(target, shownCharacters);
+      const starter = pickStarterWord(target, dictionary);
       expect(starter).toBeDefined();
       expect(starter!.syllable).toHaveLength(target.length);
       expect(starter!.syllable).not.toBe(target);

@@ -16,15 +16,6 @@ export type SyllableDictionary = Record<string, SyllableEntry>;
 // Each syllable with its shown character, or null for a rare syllable
 export type ShownCharacters = Record<string, string | null>;
 
-// The character shown for a syllable, or undefined when rare (null) or absent
-export const getShownCharacter = (
-  syllable: string,
-  shownCharacters: ShownCharacters,
-): string | undefined =>
-  Object.hasOwn(shownCharacters, syllable)
-    ? (shownCharacters[syllable] ?? undefined)
-    : undefined;
-
 // Builds the syllable dictionary in sorted syllable order from accepted
 // readings and each syllable's shown character (or null for a new/rare
 // syllable). Keeps each syllable's characters in the order of the accepted

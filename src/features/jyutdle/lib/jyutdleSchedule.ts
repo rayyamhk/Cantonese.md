@@ -8,7 +8,7 @@ import {
   parseCharacterSyllable,
 } from '@/features/jyutping/lib/characterSyllable';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
-import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import type { JyutdleState } from './jyutdle';
 
 export const JYUTDLE_MIN_LENGTH = 3;
@@ -30,16 +30,14 @@ export const isEligibleJyutdleLength = (syllable: string) =>
 // Every common syllable of length 3–6 that 粵拼對照表 can build, with its
 // shown character
 export const getEligibleTargets = (
-  shownCharacters: ShownCharacters,
+  dictionary: SyllableLookup,
 ): CharacterSyllable[] =>
-  Object.entries(shownCharacters)
+  dictionary
+    .listCommonSyllables()
     .filter(
-      (entry): entry is [string, string] =>
-        entry[1] !== null &&
-        isEligibleJyutdleLength(entry[0]) &&
-        isChartSyllable(entry[0]),
-    )
-    .map(([syllable, character]) => ({ character, syllable }));
+      ({ syllable }) =>
+        isEligibleJyutdleLength(syllable) && isChartSyllable(syllable),
+    );
 
 export const getScheduledTarget = (
   schedule: JyutdleSchedule,
