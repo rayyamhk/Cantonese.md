@@ -28,7 +28,7 @@ import {
   describeHint,
   explainRefusal,
 } from './ladderMessages';
-import type { DailyClimb, FinishedClimb } from './ladderSchedule';
+import type { DailyClimb } from './ladderSchedule';
 
 // Where the focus goes after a move: back to the box, to the first reading to
 // pick, or to how the ladder ended. Enter adds a step in the box and presses a
@@ -58,7 +58,6 @@ export type ClimbMove = {
   // same refusal twice is heard twice.
   announcement: string;
   focus?: ClimbFocusTarget; // Stays where it is if left out
-  over?: FinishedClimb; // Once the ladder is done or given up
 };
 
 // What a move needs besides the board and the action
@@ -97,12 +96,10 @@ const advance = (
   const ladder = changes.ladder ?? climb.ladder;
   const result = getResult(ladder, map);
   if (result) {
-    const over = { ...climb, ladder, time };
     return {
-      board: startClimb(over),
+      board: startClimb({ ...climb, ladder, time }),
       announcement: announcement + announceEnd(ladder, result, time),
       focus: 'end',
-      over,
     };
   }
   return {

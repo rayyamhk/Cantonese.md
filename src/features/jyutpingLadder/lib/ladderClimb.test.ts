@@ -79,7 +79,7 @@ describe('climbLadder', () => {
     expect(move.board.judgement).toBeNull();
     expect(move.announcement).toBe('交，gaau1，改咗聲母。');
     expect(move.focus).toBe('field');
-    expect(move.over).toBeUndefined();
+    expect(move.board.climb.ladder.state).toBe('climbing');
   });
 
   it.each<[string, string, string]>([
@@ -98,7 +98,7 @@ describe('climbLadder', () => {
       expect(move.board.judgement).not.toBeNull();
       expect(move.announcement).toBe(why);
       expect(move.focus).toBe('field');
-      expect(move.over).toBeUndefined();
+      expect(move.board.climb.ladder.state).toBe('climbing');
     },
   );
 
@@ -155,9 +155,8 @@ describe('climbLadder', () => {
       '搞，gaau2，改咗聲調。狗，gau2，改咗韻母。成功完成！用咗最少步數，花咗 1 分 23 秒。',
     );
     expect(move.focus).toBe('end');
-    expect(move.over).toEqual({ ...climb, ladder, time: 83_000 });
     expect(move.board).toEqual({
-      climb: move.over,
+      climb: { ...climb, ladder, time: 83_000 },
       typed: '',
       judgement: null,
     });
@@ -178,7 +177,7 @@ describe('climbLadder', () => {
     );
 
     expect(move.board.climb.ladder.state).toBe('done');
-    expect(move.over?.time).toBe(83_000);
+    expect(move.board.climb.time).toBe(83_000);
     expect(move.focus).toBe('end');
   });
 
@@ -274,7 +273,7 @@ describe('climbLadder', () => {
       '挑戰失敗。答案：交 gaau1、搞 gaau2、狗 gau2。',
     );
     expect(move.focus).toBe('end');
-    expect(move.over).toEqual({ ...climb, ladder, time: 83_000 });
+    expect(move.board.climb).toEqual({ ...climb, ladder, time: 83_000 });
   });
 
   it('should count the time of the context as the ladder ends', () => {
@@ -283,7 +282,7 @@ describe('climbLadder', () => {
       time: 5_000,
     });
 
-    expect(move.over?.time).toBe(5_000);
+    expect(move.board.climb.time).toBe(5_000);
   });
 
   it('should ignore every action once the ladder is over', () => {
