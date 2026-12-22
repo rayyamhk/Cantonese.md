@@ -20,38 +20,19 @@ export const RoundBoard = ({
   isFocusedOnStart: boolean;
   assist: AssistSwitch;
 }) => {
-  const {
-    round,
-    play,
-    isNewBest,
-    bestScore,
-    restart,
-    kind,
-    switchTo,
-    mistakeCount,
-    mistakeNote,
-  } = rounds;
-  const isOfMistakes = kind === 'mistakes';
+  const { round, play, mistakeNote } = rounds;
   const focus = useBoardFocus(isFocusedOnStart);
 
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        round={round}
+        rounds={rounds}
         message={getScoreMessage(
           round.score,
           round.total,
           round.rightSyllables,
         )}
-        bestScore={bestScore}
-        isNewBest={isNewBest}
-        restart={restart}
         restartRef={focus.restartRef}
-        mistakes={
-          isOfMistakes
-            ? { count: mistakeCount, playAll: () => switchTo('all') }
-            : null
-        }
       >
         {({ score, summary }) => (
           <BoardCard className="relative items-center justify-center px-6 text-center">

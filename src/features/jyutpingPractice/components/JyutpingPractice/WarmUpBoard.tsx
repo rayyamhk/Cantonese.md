@@ -27,12 +27,8 @@ export const WarmUpBoard = ({
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        round={round}
+        warmUp={{ round, startPractice }}
         message="熱身完成！"
-        bestScore={null}
-        isNewBest={false}
-        restart={startPractice}
-        restartLabel="開始練習"
         restartRef={focus.restartRef}
       >
         {({ score, summary }) => (

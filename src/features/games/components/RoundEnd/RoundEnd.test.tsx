@@ -1,28 +1,87 @@
-import { createRef, type ComponentProps } from 'react';
+import { createRef, type ReactNode, type Ref } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import type { ReadyRounds } from '@/features/games/hooks/useRounds';
+import type { Round } from '@/features/games/lib/round';
 import { render, screen } from '@/testing/test-utils';
 import { RoundEnd } from './RoundEnd';
 
-const renderRoundEnd = (
-  props: Partial<Omit<ComponentProps<typeof RoundEnd>, 'children'>> = {},
-) =>
+type GameRound = Round<string, null, null>;
+type FinishedRound = Extract<GameRound, { phase: 'finished' }>;
+
+const finished = (round: Partial<FinishedRound> = {}): FinishedRound => ({
+  phase: 'finished',
+  score: 7,
+  total: 10,
+  isCelebrated: false,
+  ...round,
+});
+
+const ready = (rounds: Partial<ReadyRounds<GameRound>> = {}) =>
+  ({
+    status: 'ready',
+    round: finished(),
+    roundKey: 0,
+    isFocusedOnStart: false,
+    isNewBest: false,
+    bestScore: 7,
+    play: () => undefined,
+    restart: () => {},
+    kind: 'all',
+    switchTo: () => {},
+    mistakeCount: 0,
+    rightAnswersNeeded: 0,
+    mistakeNote: '',
+    ...rounds,
+  }) satisfies ReadyRounds<GameRound>;
+
+// Apart, as a game may lay them out
+const layOut = ({
+  score,
+  summary,
+}: {
+  score: ReactNode;
+  summary: ReactNode;
+}) => (
+  <>
+    <section aria-label="score">{score}</section>
+    <section aria-label="summary">{summary}</section>
+  </>
+);
+
+const renderRoundEnd = ({
+  restartRef,
+  ...rounds
+}: Partial<ReadyRounds<GameRound>> & {
+  restartRef?: Ref<HTMLButtonElement>;
+} = {}) =>
   render(
     <RoundEnd
-      round={{ score: 7, total: 10, isCelebrated: false }}
+      rounds={ready(rounds)}
       message="唔錯喎，再接再厲！"
-      bestScore={7}
-      isNewBest={false}
-      restart={() => {}}
-      {...props}
+      restartRef={restartRef}
     >
-      {/* Apart, as a game may lay them out */}
-      {({ score, summary }) => (
-        <>
-          <section aria-label="score">{score}</section>
-          <section aria-label="summary">{summary}</section>
-        </>
-      )}
+      {layOut}
+    </RoundEnd>,
+  );
+
+const renderWarmUpEnd = ({
+  startPractice = () => {},
+  restartRef,
+}: {
+  startPractice?: () => void;
+  restartRef?: Ref<HTMLButtonElement>;
+} = {}) =>
+  render(
+    <RoundEnd
+      warmUp={{
+        round: finished({ score: 3, total: 3, isCelebrated: true }),
+        startPractice,
+      }}
+      message="熱身完成！"
+      restartRef={restartRef}
+    >
+      {layOut}
     </RoundEnd>,
   );
 
@@ -61,7 +120,9 @@ describe('RoundEnd', () => {
   it.each([true, false])(
     'should throw confetti only for a celebrated round: %s',
     (isCelebrated) => {
-      renderRoundEnd({ round: { score: 9, total: 10, isCelebrated } });
+      renderRoundEnd({
+        round: finished({ score: 9, total: 10, isCelebrated }),
+      });
 
       expect(document.querySelector('[data-confetti]') !== null).toBe(
         isCelebrated,
@@ -79,12 +140,6 @@ describe('RoundEnd', () => {
     expect(restart).toHaveBeenCalledOnce();
   });
 
-  it('should name the button as the game asks', () => {
-    renderRoundEnd({ restartLabel: '開始練習' });
-
-    expect(screen.getByRole('button')).toHaveAccessibleName('開始練習');
-  });
-
   it('should let the game move the focus to the button', () => {
     const restartRef = createRef<HTMLButtonElement>();
     renderRoundEnd({ restartRef });
@@ -99,9 +154,10 @@ describe('RoundEnd', () => {
       const user = userEvent.setup();
       const restart = vi.fn();
       renderRoundEnd({
-        round: { score: 3, total: 3, isCelebrated: true },
+        round: finished({ score: 3, total: 3, isCelebrated: true }),
         restart,
-        mistakes: { count: 3, playAll: () => {} },
+        kind: 'mistakes',
+        mistakeCount: 3,
       });
 
       const summary = screen.getByRole('region', { name: 'summary' });
@@ -117,12 +173,14 @@ describe('RoundEnd', () => {
 
     it('should celebrate an emptied bank, and lead back to every question', async () => {
       const user = userEvent.setup();
-      const playAll = vi.fn();
+      const switchTo = vi.fn();
       const restartRef = createRef<HTMLButtonElement>();
       renderRoundEnd({
-        round: { score: 1, total: 1, isCelebrated: true },
+        round: finished({ score: 1, total: 1, isCelebrated: true }),
         restartRef,
-        mistakes: { count: 0, playAll },
+        kind: 'mistakes',
+        mistakeCount: 0,
+        switchTo,
       });
 
       const summary = screen.getByRole('region', { name: 'summary' });
@@ -132,7 +190,33 @@ describe('RoundEnd', () => {
       const button = screen.getByRole('button', { name: '全部題目' });
       expect(restartRef.current).toBe(button);
       await user.click(button);
-      expect(playAll).toHaveBeenCalledOnce();
+      expect(switchTo).toHaveBeenCalledExactlyOnceWith('all');
+    });
+  });
+
+  describe('of a warm-up', () => {
+    it('should name its button for the practice, and lead there', async () => {
+      const user = userEvent.setup();
+      const startPractice = vi.fn();
+      const restartRef = createRef<HTMLButtonElement>();
+      renderWarmUpEnd({ startPractice, restartRef });
+
+      const button = screen.getByRole('button');
+      expect(button).toHaveAccessibleName('開始練習');
+      expect(restartRef.current).toBe(button);
+      await user.click(button);
+      expect(startPractice).toHaveBeenCalledOnce();
+    });
+
+    it('should celebrate as a round does, with no best score or bank', () => {
+      renderWarmUpEnd();
+
+      const summary = screen.getByRole('region', { name: 'summary' });
+      expect(summary).toHaveTextContent(/^熱身完成！開始練習$/);
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /^你答啱咗 3\/3 題。熱身完成！$/,
+      );
+      expect(document.querySelector('[data-confetti]')).toBeInTheDocument();
     });
   });
 });

@@ -132,19 +132,7 @@ const paperClassNames =
   'h-full items-center justify-center gap-2 px-6 py-4 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:gap-3 md:px-10 md:py-6';
 
 const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
-  const {
-    round,
-    play,
-    isNewBest,
-    bestScore,
-    restart,
-    isFocusedOnStart,
-    kind,
-    switchTo,
-    mistakeCount,
-    mistakeNote: note,
-  } = rounds;
-  const isOfMistakes = kind === 'mistakes';
+  const { round, play, isFocusedOnStart, mistakeNote: note } = rounds;
   // The paper shows what changed: the answer, the next question or the score.
   // A move asks for the focus to follow it, once the paper shows it.
   const paperRef = useRef<HTMLDivElement>(null);
@@ -171,16 +159,8 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        round={round}
+        rounds={rounds}
         message={getScoreMessage(round.score, round.total)}
-        bestScore={bestScore}
-        isNewBest={isNewBest}
-        restart={restart}
-        mistakes={
-          isOfMistakes
-            ? { count: mistakeCount, playAll: () => switchTo('all') }
-            : null
-        }
       >
         {({ score, summary }) => (
           <Board

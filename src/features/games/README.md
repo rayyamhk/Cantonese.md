@@ -61,7 +61,7 @@ A bank is an object of counts, such as `{"十二點半鐘 sap6 ji6 dim2 bun3 zun
 2. **Call `useRounds`** with the items, the function that starts a round, two new storage keys, and the bank's `idOf` and `itemOf`.
 3. **Show `RoundSwitch`** above the board, whatever the status, so that nothing moves once the items load. Its `warmUp` is only for a game that has one.
 4. **Draw the board**, with `roundKey` as its `key` so that each round starts afresh. Change the round only through `play`, with a move that gives the next round and what else to do, such as where the focus goes. Put `mistakeNote` after the result of an answer.
-5. **End with `RoundEnd`**, which takes the game's own message for the score. Give it `mistakes` in a round of the bank.
+5. **End with `RoundEnd`**, giving it the rounds and the game's own message for the score. A warm-up gives it `warmUp` in place of the rounds.
 
 `GuessingGame.tsx` and `JyutpingPractice.tsx` are the two examples.
 
