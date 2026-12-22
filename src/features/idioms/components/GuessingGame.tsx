@@ -171,7 +171,6 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        verb="答啱"
         round={round}
         message={getScoreMessage(round.score, round.total)}
         bestScore={bestScore}

@@ -27,7 +27,6 @@ export const WarmUpBoard = ({
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        verb="答啱"
         round={round}
         message="熱身完成！"
         bestScore={null}

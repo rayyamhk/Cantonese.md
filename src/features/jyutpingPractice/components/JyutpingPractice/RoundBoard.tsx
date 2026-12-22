@@ -37,7 +37,6 @@ export const RoundBoard = ({
   if (round.phase === 'finished') {
     return (
       <RoundEnd
-        verb="答啱"
         round={round}
         message={getScoreMessage(
           round.score,

@@ -9,7 +9,6 @@ const renderRoundEnd = (
 ) =>
   render(
     <RoundEnd
-      verb="答啱"
       round={{ score: 7, total: 10, isCelebrated: false }}
       message="唔錯喎，再接再厲！"
       bestScore={7}

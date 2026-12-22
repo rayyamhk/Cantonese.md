@@ -7,8 +7,6 @@ import { ROUND_LENGTH } from '@/features/games/lib/round';
 import { RoundScore, RoundStatus } from './RoundScore';
 
 type RoundEndProps = {
-  // What the reader did to score: 答啱
-  verb: string;
   round: { score: number; total: number; isCelebrated: boolean };
   message: string;
   bestScore: number | null;
@@ -29,7 +27,6 @@ type RoundEndProps = {
 // best score, and confetti is for emptying the bank, which leaves no more to
 // play. A screen reader hears all of it at once.
 export const RoundEnd = ({
-  verb,
   round: { score, total, isCelebrated },
   message: scoreMessage,
   bestScore,
@@ -46,7 +43,6 @@ export const RoundEnd = ({
   return (
     <>
       <RoundStatus
-        verb={verb}
         score={score}
         total={total}
         message={message}
@@ -55,7 +51,6 @@ export const RoundEnd = ({
       {children({
         score: (
           <RoundScore
-            verb={verb}
             score={score}
             total={total}
             isCelebrated={mistakes ? isBankEmpty : isCelebrated}
