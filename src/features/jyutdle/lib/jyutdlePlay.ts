@@ -1,6 +1,6 @@
 // The rules of a Jyutdle move: given the play and what the reader did, the
 // next play and what the board should do about it (say, focus and save).
-// Pure, so that the play hook only turns key presses into actions.
+// Pure: the daily game module plays each action and does what the move says.
 
 import {
   appendKey,

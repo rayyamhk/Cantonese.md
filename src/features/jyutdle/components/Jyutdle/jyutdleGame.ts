@@ -13,7 +13,13 @@ import {
 } from '@/features/jyutdle/lib/jyutdle';
 import { getJyutdleShareText } from '@/features/jyutdle/lib/jyutdleBreakdown';
 import { jyutdleKeeping } from '@/features/jyutdle/lib/jyutdleKeys';
-import type { JyutdleFocusTarget } from '@/features/jyutdle/lib/jyutdlePlay';
+import {
+  type JyutdleAction,
+  type JyutdleFocusTarget,
+  type JyutdlePlay,
+  playJyutdle,
+  startJyutdlePlay,
+} from '@/features/jyutdle/lib/jyutdlePlay';
 import {
   type DailyJyutdle,
   getScheduledTarget,
@@ -22,6 +28,10 @@ import {
 import { formatCharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import { dataAddresses } from '@/lib/addresses';
 import { JyutdleBoard } from './JyutdleBoard';
+
+// What is on the board: the day's game, with what the reader has typed and why
+// it was refused, which are never kept
+export type DailyPlay = { day: string; play: JyutdlePlay };
 
 // As kept, with its guesses alone: they are played again by the rules, so how
 // each did is worked out, not kept
@@ -60,8 +70,8 @@ export const jyutdleGame: DailyGameDefinition<
   DailyJyutdle,
   JyutdleDictionary,
   JyutdleSchedule,
-  DailyJyutdle,
-  DailyJyutdle,
+  DailyPlay,
+  JyutdleAction,
   JyutdleFocusTarget
 > = {
   ...jyutdleKeeping,
@@ -87,11 +97,13 @@ export const jyutdleGame: DailyGameDefinition<
     const replayed = replay(state, kept.guesses);
     return replayed && { day, state: replayed };
   },
-  // The board still plays its own moves, and tells of each game to keep
-  startBoard: (game) => game,
-  gameOf: (game) => game,
+  startBoard: ({ day, state }) => ({ day, play: startJyutdlePlay(state) }),
+  gameOf: ({ day, play }) => ({ day, state: play.state }),
   firstFocus: ({ state }) => (state.status === 'playing' ? 'board' : 'end'),
-  play: (_, next) => ({ board: next }),
+  play: ({ day, play }, action, { prepared }) => {
+    const { play: next, ...move } = playJyutdle(play, action, prepared);
+    return { ...move, board: { day, play: next } };
+  },
   describe: ({ day, state }) =>
     `${describeDate(day)}・${state.target.syllable.length - 1} 個字母＋聲調`,
   announceNewDay: ({ state }) =>

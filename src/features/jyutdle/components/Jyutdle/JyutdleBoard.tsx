@@ -1,92 +1,88 @@
-import { useRef } from 'react';
+import { useImperativeHandle, useRef } from 'react';
 import { IconSparkles } from '@tabler/icons-react';
 import { ListenButton } from '@/components/ListenButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import type {
-  DailyGameBoardProps,
-  OwnMovesBoardProps,
-} from '@/features/games/components/DailyGame';
+import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
 import { getJyutdleToneMark } from '@/features/jyutdle/components/jyutdleColours';
 import {
   getBoardTileSize,
   JyutdleTile,
 } from '@/features/jyutdle/components/JyutdleTile';
-import { useJyutdlePlay } from '@/features/jyutdle/hooks/useJyutdlePlay';
+import { useJyutdleKeyPresses } from '@/features/jyutdle/hooks/useJyutdleKeyPresses';
 import {
+  getKeyboardStatuses,
   isPieceRuledOut,
   JYUTDLE_MAX_GUESSES,
   type JyutdleDictionary,
 } from '@/features/jyutdle/lib/jyutdle';
 import {
   getDigraphPositions,
+  getLivePreview,
   getPreviewCharacter,
 } from '@/features/jyutdle/lib/jyutdleCues';
-import type { JyutdleFocusTarget } from '@/features/jyutdle/lib/jyutdlePlay';
-import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
+import {
+  getJyutdleStarter,
+  type JyutdleAction,
+  type JyutdleFocusTarget,
+} from '@/features/jyutdle/lib/jyutdlePlay';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
 import { useAssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { cn } from '@/lib/utils';
 import { JyutdleEnd } from './JyutdleEnd';
+import type { DailyPlay } from './jyutdleGame';
 import { JyutdleKeyboard } from './JyutdleKeyboard';
 
-// One day's grid, from its first guess to its end. Another day takes a new
-// board. The first game is without guesses or, from an earlier visit, as kept.
+// One day's grid, from its first guess to its end
 export const JyutdleBoard = ({
-  firstGame,
+  board: { play },
   prepared: dictionary,
-  isFocused,
-  onAnnounce,
   act,
+  focusRef,
+  wasOver,
   end,
   devBar,
 }: DailyGameBoardProps<
   JyutdleDictionary,
-  DailyJyutdle,
-  DailyJyutdle,
+  DailyPlay,
+  JyutdleAction,
   JyutdleFocusTarget
-> &
-  OwnMovesBoardProps<DailyJyutdle>) => {
+>) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
+  useImperativeHandle(focusRef, () => {
+    const targets = { board: boardRef, end: endTitleRef };
+    return (target) => targets[target].current;
+  }, []);
   // One setting for every game, kept for the reader's next visit
   const assist = useAssistSwitch();
 
-  const {
-    state,
-    wasOver,
+  const { state, draft, message, shakeCount } = play;
+  const targetLength = state.target.syllable.length;
+  const letterSlots = targetLength - 1;
+  const isOver = state.status !== 'playing';
+  useJyutdleKeyPresses({
+    boardRef,
     isOver,
-    draft,
-    message,
-    shakeCount,
-    targetLength,
-    letterSlots,
-    keyboardStatuses,
-    preview,
-    activeDigraphs,
-    starter,
-    pressKey,
-    pressPiece,
-    backspace,
-    submit,
-    fillStarter,
-  } = useJyutdlePlay({
-    initialState: firstGame.state,
-    dictionary,
-    isFocused,
-    onFocus: (target) => {
-      if (target === 'end') {
-        endTitleRef.current?.focus();
-      } else if (document.activeElement !== boardRef.current) {
-        boardRef.current?.focus();
-      }
-    },
-    onStateChange: (updated) => act({ ...firstGame, state: updated }),
-    onAnnounce,
+    hasRoom: draft.length < targetLength,
+    act,
   });
+
+  const keyboardStatuses = getKeyboardStatuses(state.guesses);
+  const preview = isOver
+    ? ({ stage: 'none' } as const)
+    : getLivePreview(draft, targetLength, dictionary);
+  const activeDigraphs = getDigraphPositions(draft.slice(0, letterSlots));
+  const starter = getJyutdleStarter(play, dictionary);
+
+  const pressKey = (key: string) => act({ type: 'key', key });
+  const pressPiece = (piece: string) => act({ type: 'piece', piece });
+  const backspace = (count = 1) => act({ type: 'backspace', count });
+  const submit = () => act({ type: 'submit' });
+  const fillStarter = () => act({ type: 'starter' });
 
   const tileSize = getBoardTileSize(targetLength);
   const rows = Array.from({ length: JYUTDLE_MAX_GUESSES }, (_, rowIndex) => {

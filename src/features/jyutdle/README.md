@@ -2,7 +2,7 @@
 
 Jyutdle (at `/jyutping/jyutdle`) gives everyone the same single Chinese character each day. The reader has six guesses to spell its full Jyutping syllable — letters plus mandatory tone `1`–`6` in the final slot — on a grid sized to that day's syllable (3–6 slots).
 
-It is built on [`games`](../games/README.md#daily-games), whose daily game module runs each day from the game's definition (`components/Jyutdle/jyutdleGame.ts`) and its board and reads its schedule, with yearly schedule tooling in `src/scripts/dailyScheduleScript.ts`; and on [`jyutping`](../jyutping/README.md), which holds the syllable dictionary, the accepted readings, the common mistakes, and the assist keyboard and tone row that the board hosts.
+It is built on [`games`](../games/README.md#daily-games), whose daily game module runs each day and its moves from the game's definition (`components/Jyutdle/jyutdleGame.ts`) and its board and reads its schedule, with yearly schedule tooling in `src/scripts/dailyScheduleScript.ts`; and on [`jyutping`](../jyutping/README.md), which holds the syllable dictionary, the accepted readings, the common mistakes, and the assist keyboard and tone row that the board hosts.
 
 ## Where the data comes from
 
@@ -28,5 +28,5 @@ In `pnpm dev` only, `?date=2028-02-29` opens that day's puzzle, and the dev bar 
 ## Where the main pieces are
 
 - **Rules & state:** `lib/jyutdle.ts` holds pure evaluation, key entry and dictionary rules; `lib/jyutdleCues.ts`, `lib/jyutdleNudges.ts` and `lib/jyutdleBreakdown.ts` handle previews, nudges, share text and report links.
-- **Play & UI:** `lib/jyutdlePlay.ts` decides each move: from the play (guesses, draft, refusal) and an action, the next play and what to announce, where focus goes and whether to save. `hooks/useJyutdlePlay.ts` turns key presses into actions and carries out those effects; `components/Jyutdle/JyutdleBoard.tsx` draws what it returns.
+- **Play & UI:** `lib/jyutdlePlay.ts` decides each move: from the play (guesses, draft, refusal) and an action, the next play and what to announce, where focus goes and whether to save. The daily game module plays each action and carries out those effects; `components/Jyutdle/JyutdleBoard.tsx` draws the board, sends what the reader does as actions, and says where each focus target is. `hooks/useJyutdleKeyPresses.ts` turns what the reader types on their own keyboard into actions.
 - **Schedule:** `src/scripts/update-jyutdles.ts` picks and validates scheduled days, and `tests/contents/jyutdleSchedule.test.ts` checks them.
