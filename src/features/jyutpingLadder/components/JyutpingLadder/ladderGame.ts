@@ -4,13 +4,15 @@
 
 import type { DailyGameDefinition } from '@/features/games/components/DailyGame';
 import type { KeptGame } from '@/features/games/lib/dailyGame';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type CharacterSyllable,
   formatCharacterSyllable,
   parseCharacterSyllable,
 } from '@/features/jyutping/lib/characterSyllable';
-import { indexSyllables } from '@/features/jyutping/lib/syllables';
+import {
+  createSyllableLookup,
+  type SyllableLookup,
+} from '@/features/jyutping/lib/syllables';
 import {
   createLadder,
   getResult,
@@ -40,7 +42,7 @@ import { LadderBoard } from './LadderBoard';
 // What the ladder makes of the syllable dictionary
 export type LadderData = {
   map: LadderMap;
-  readings: AcceptedReadings;
+  dictionary: SyllableLookup;
 };
 
 // As kept, with its steps alone: they are climbed again by the rules, so how it
@@ -79,8 +81,8 @@ export const ladderGame: DailyGameDefinition<
   ...ladderKeeping,
   scheduleAddress: dataAddresses.ladderSchedule,
   prepare: (syllables) => {
-    const { readings, shownCharacters } = indexSyllables(syllables);
-    return { readings, map: createLadderMap(readings, shownCharacters) };
+    const dictionary = createSyllableLookup(syllables);
+    return { dictionary, map: createLadderMap(dictionary) };
   },
   open: (schedule, day, { map }) => {
     const ends = getScheduledEnds(schedule, day);

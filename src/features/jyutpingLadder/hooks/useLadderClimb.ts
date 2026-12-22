@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import {
   getLastRung,
   getResult,
@@ -18,7 +18,7 @@ import type { DailyClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 
 type LadderClimbOptions = {
   map: LadderMap;
-  readings: AcceptedReadings;
+  dictionary: SyllableLookup;
   firstClimb: DailyClimb; // Without steps or, from an earlier visit, over
   isFocused: boolean; // Whether the board takes the focus as it shows
   onFocus: (target: ClimbFocusTarget) => void; // Moves the focus there
@@ -31,7 +31,7 @@ type LadderClimbOptions = {
 // climb stands after each.
 export const useLadderClimb = ({
   map,
-  readings,
+  dictionary,
   firstClimb,
   isFocused,
   onFocus,
@@ -51,7 +51,7 @@ export const useLadderClimb = ({
 
   const act = (action: ClimbAction) => {
     const time = Date.now() - startedAt;
-    const move = climbLadder(board, action, { map, readings, time });
+    const move = climbLadder(board, action, { map, dictionary, time });
     setBoard(move.board);
     onChange(move.board.climb);
     onAnnounce(move.announcement);

@@ -159,7 +159,7 @@ describe('formatSchedule and runScheduleUpdate', () => {
         today: '2026-12-11',
       },
       {
-        prepare: (readings) => Object.keys(readings).length,
+        prepare: (syllables) => Object.keys(syllables).length,
         refresh: () => ({ '2026-12-11': 'fresh', '2026-12-12': 'next' }),
         getTodaysEntry: () => undefined,
         formatEntry: (entry) => JSON.stringify(entry),

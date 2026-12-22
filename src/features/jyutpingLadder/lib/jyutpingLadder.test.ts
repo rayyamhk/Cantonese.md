@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import {
   createLadder,
   followPath,
@@ -61,6 +62,8 @@ const exampleReadings: AcceptedReadings = {
   百: ['baak3'],
 };
 
+const exampleDictionary = createTestLookup(exampleReadings);
+
 // A ladder that has reached the given syllable, from 貓 maau1 to 狗 gau2
 const ladderAt = (syllable: string): Ladder => ({
   start: { character: '貓', syllable },
@@ -75,7 +78,7 @@ const ladderAt = (syllable: string): Ladder => ({
 
 describe('judgeStep', () => {
   const judge = (last: string, typed: string) =>
-    judgeStep(ladderAt(last), exampleReadings, typed);
+    judgeStep(ladderAt(last), exampleDictionary, typed);
 
   const step = (
     character: string,
@@ -312,7 +315,8 @@ describe('judgeStep', () => {
   });
 });
 
-const map = createLadderMap(mapReadings, mapSyllables);
+const mapDictionary = createTestLookup(mapReadings, mapSyllables);
+const map = createLadderMap(mapDictionary);
 
 const startLadder = (): Ladder => ({
   start: { character: '貓', syllable: 'maau1' },
@@ -326,7 +330,7 @@ const startLadder = (): Ladder => ({
 });
 
 const takeTyped = (ladder: Ladder, typed: string) => {
-  const judgement = judgeStep(ladder, mapReadings, typed);
+  const judgement = judgeStep(ladder, mapDictionary, typed);
   if (judgement.result !== 'step') {
     throw new Error(`${typed} was not a step: ${judgement.result}`);
   }
@@ -373,9 +377,12 @@ describe('the ladder', () => {
 
   it('should add the target after a picked reading one part from it', () => {
     // 㐂 reads gaau2, one part from gau2, and gaau3, which is not
-    const readings = { ...mapReadings, 㐂: ['gaau2', 'gaau3'] };
+    const dictionary = createTestLookup(
+      { ...mapReadings, 㐂: ['gaau2', 'gaau3'] },
+      mapSyllables,
+    );
     const climbed = takeTyped(startLadder(), '交');
-    const judgement = judgeStep(climbed, readings, '㐂');
+    const judgement = judgeStep(climbed, dictionary, '㐂');
     if (judgement.result !== 'choice') {
       throw new Error(`㐂 was not a choice: ${judgement.result}`);
     }
@@ -603,10 +610,9 @@ describe('getResult', () => {
   });
 
   it('should route through a rare syllable once it has a shown character', () => {
-    const shownMap = createLadderMap(mapReadings, {
-      ...mapSyllables,
-      maau2: '㐀',
-    });
+    const shownMap = createLadderMap(
+      createTestLookup(mapReadings, { ...mapSyllables, maau2: '㐀' }),
+    );
     const ladder = takeTyped(startLadder(), '㐁');
 
     expect(getResult(giveUp(ladder), shownMap)?.route).toEqual([
@@ -634,8 +640,10 @@ describe('getResult', () => {
   it('should give the route from the start, and a hint through rare syllables, where no common one leads back', () => {
     // From 㐄 gaai3, only rare 㐃 gaau3 leads on
     const rareMap = createLadderMap(
-      { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] },
-      { ...mapSyllables, gaau3: null, gaai3: null },
+      createTestLookup(
+        { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] },
+        { ...mapSyllables, gaau3: null, gaai3: null },
+      ),
     );
     const ladder: Ladder = {
       ...startLadder(),
@@ -681,8 +689,10 @@ describe('getRoute', () => {
   it('should give none where no common route leads back', () => {
     // From 㐄 gaai3, only rare 㐃 gaau3 leads on
     const rareMap = createLadderMap(
-      { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] },
-      { ...mapSyllables, gaau3: null, gaai3: null },
+      createTestLookup(
+        { ...mapReadings, 㐃: ['gaau3'], 㐄: ['gaai3'] },
+        { ...mapSyllables, gaau3: null, gaai3: null },
+      ),
     );
     const ladder: Ladder = {
       ...startLadder(),
@@ -714,7 +724,11 @@ describe('createLadder', () => {
 
   it('should count the par between two ends, keeping their characters', () => {
     expect(
-      createLadder(createLadderMap(readings, shownCharacters), start, target),
+      createLadder(
+        createLadderMap(createTestLookup(readings, shownCharacters)),
+        start,
+        target,
+      ),
     ).toEqual({
       start,
       target,
@@ -728,17 +742,20 @@ describe('createLadder', () => {
   });
 
   it('should give nothing where the shortest route needs a rare syllable, or there is none', () => {
-    const rareMap = createLadderMap(readings, {
-      ...shownCharacters,
-      gaau2: null,
-    });
+    const rareMap = createLadderMap(
+      createTestLookup(readings, { ...shownCharacters, gaau2: null }),
+    );
 
     expect(createLadder(rareMap, start, target)).toBeUndefined();
     expect(
-      createLadder(createLadderMap(readings, shownCharacters), start, {
-        character: '天',
-        syllable: 'tin1',
-      }),
+      createLadder(
+        createLadderMap(createTestLookup(readings, shownCharacters)),
+        start,
+        {
+          character: '天',
+          syllable: 'tin1',
+        },
+      ),
     ).toBeUndefined();
   });
 });

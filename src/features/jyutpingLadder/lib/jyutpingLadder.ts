@@ -1,10 +1,9 @@
 // The rules of 粵拼Ladder, a Jyutping ladder: from a start to a target, each step
 // is a character that reads one part away from the syllable above it, where a
 // part is the initial, the final or the tone. A ladder is plain data that each
-// move turns into the next. The readings and the map of syllables come in as
-// arguments.
+// move turns into the next. The syllable dictionary and the map of syllables
+// come in as arguments.
 
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import {
   findMistakenForms,
@@ -16,6 +15,7 @@ import {
   findChange,
   type Part,
 } from '@/features/jyutping/lib/syllableParts';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import {
   findPar,
   findPath,
@@ -77,7 +77,7 @@ const jyutping = /^([a-z]+\s*\d|[a-z]{2,})$/i;
 // adds to the ladder, with takeStep.
 export const judgeStep = (
   ladder: Ladder,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
   typed: string,
 ): Judgement => {
   // As one code point, such as a compatibility ideograph as its unified one
@@ -88,8 +88,8 @@ export const judgeStep = (
   if (!chineseCharacter.test(character)) {
     return { result: 'notOneCharacter' };
   }
-  const own = Object.hasOwn(readings, character) ? readings[character] : [];
-  if (!own || own.length === 0) {
+  const own = dictionary.getReadings(character);
+  if (own.length === 0) {
     return { result: 'noReadings', character };
   }
 

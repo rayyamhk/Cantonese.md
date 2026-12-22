@@ -12,13 +12,16 @@ import {
 } from '@/features/jyutpingLadder/lib/jyutpingLadder';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
 import type { FinishedClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import { ladderGame } from './ladderGame';
 
 const key = 'jyutping-ladder:finished';
 
 const map = createLadderMap(
-  { 貓: ['maau1'], 交: ['gaau1'], 搞: ['gaau2'], 狗: ['gau2'], 天: ['tin1'] },
-  { maau1: '貓', gaau1: '交', gaau2: '搞', gau2: '狗', tin1: '天' },
+  createTestLookup(
+    { 貓: ['maau1'], 交: ['gaau1'], 搞: ['gaau2'], 狗: ['gau2'], 天: ['tin1'] },
+    { maau1: '貓', gaau1: '交', gaau2: '搞', gau2: '狗', tin1: '天' },
+  ),
 );
 const ladder = createLadder(
   map,
@@ -26,12 +29,12 @@ const ladder = createLadder(
   { character: '狗', syllable: 'gau2' },
 )!;
 
-const readings = {};
+const dictionary = createTestLookup({});
 
 // As the daily game module keeps and reads back the ladder
 const saveFinished = (climb: FinishedClimb) => saveGame(ladderGame, climb);
 const getFinished = (fresh: { day: string; ladder: Ladder }) =>
-  restoreGame(ladderGame, fresh, { map, readings });
+  restoreGame(ladderGame, fresh, { map, dictionary });
 const clearFinished = () => clearGame(ladderGame);
 
 const climb = (from: Ladder, character: string, syllable: string) =>
@@ -78,7 +81,7 @@ describe('the ladder finished last', () => {
   // each step is climbed again by its syllable alone
   it('should come back with a step whose reading the data no longer has', () => {
     saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 });
-    const without = createLadderMap(
+    const without = createTestLookup(
       { 貓: ['maau1'], 狗: ['gau2'] },
       { maau1: '貓', gau2: '狗' },
     );
@@ -87,7 +90,7 @@ describe('the ladder finished last', () => {
       restoreGame(
         ladderGame,
         { day: '2026-12-11', ladder },
-        { map: without, readings: { 貓: ['maau1'], 狗: ['gau2'] } },
+        { map: createLadderMap(without), dictionary: without },
       ),
     ).toEqual({ day: '2026-12-11', ladder: done, time: 83_000 });
   });

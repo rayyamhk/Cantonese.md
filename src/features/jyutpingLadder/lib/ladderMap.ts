@@ -1,14 +1,13 @@
 // The syllables a ladder can go through, and the shortest ways between them.
 // Two syllables one part apart are neighbours.
 
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import type { CharacterSyllable } from '@/features/jyutping/lib/characterSyllable';
 import {
   joinParts,
   PARTS,
   splitSyllable,
 } from '@/features/jyutping/lib/syllableParts';
-import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 
 // Every syllable that some character reads, the syllables one part from each,
 // and the common ones with their characters
@@ -19,22 +18,18 @@ export type LadderMap = {
   characters: Map<string, string>;
 };
 
-// Made once, when the readings have loaded. A shown character counts only
-// where the readings say it reads its syllable, so a stale entry drops out
-// rather than show a wrong reading.
-export const createLadderMap = (
-  readings: AcceptedReadings,
-  shownCharacters: ShownCharacters,
-): LadderMap => {
-  const syllables = [...new Set(Object.values(readings).flat())];
+// Made once, when the syllable dictionary has loaded. A shown character counts
+// only where it reads its syllable, so a stale entry drops out rather than show
+// a wrong reading.
+export const createLadderMap = (dictionary: SyllableLookup): LadderMap => {
+  const syllables = dictionary.listAcceptableSyllables();
   const characters = new Map(
-    Object.entries(shownCharacters).flatMap(([syllable, character]) =>
-      character &&
-      Object.hasOwn(readings, character) &&
-      readings[character]?.includes(syllable)
-        ? [[syllable, character] as const]
-        : [],
-    ),
+    dictionary
+      .listCommonSyllables()
+      .filter(({ character, syllable }) =>
+        dictionary.readsSyllable(character, syllable),
+      )
+      .map(({ character, syllable }) => [syllable, character]),
   );
 
   // Syllables one part apart share all but one part, so group them by the

@@ -22,7 +22,10 @@ import {
   parseCharacterSyllable,
 } from '@/features/jyutping/lib/characterSyllable';
 import { isChartSyllable } from '@/features/jyutping/lib/jyutpingChart';
-import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
+import {
+  indexSyllables,
+  type ShownCharacters,
+} from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import {
   buildYearSchedule,
@@ -176,7 +179,7 @@ export const main = ({
   runScheduleUpdate(
     { syllablesPath, outputPath, today },
     {
-      prepare: (readings, shownCharacters) => ({ readings, shownCharacters }),
+      prepare: indexSyllables,
       refresh: (schedule, { readings, shownCharacters }) =>
         refreshJyutdleSchedule(
           schedule,

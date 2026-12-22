@@ -11,13 +11,16 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import {
   type CharacterSyllable,
   formatCharacterSyllable,
   isCharacterSyllable,
   parseCharacterSyllable,
 } from '@/features/jyutping/lib/characterSyllable';
+import {
+  createSyllableLookup,
+  type SyllableLookup,
+} from '@/features/jyutping/lib/syllables';
 import {
   createLadderMap,
   findPar,
@@ -99,7 +102,7 @@ export const pickEnds = (
 // dictionary. Days gone by count too, as a day past the end takes theirs.
 export const findScheduleProblems = (
   schedule: LadderSchedule,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
   map: LadderMap,
 ) =>
   Object.entries(schedule).flatMap(([day, ends]) => {
@@ -117,8 +120,7 @@ export const findScheduleProblems = (
     ];
     const misread = [start, target].find(
       ({ character, syllable }) =>
-        !Object.hasOwn(readings, character) ||
-        !readings[character]!.includes(syllable),
+        !dictionary.readsSyllable(character, syllable),
     );
     if (misread) {
       return name(`${misread.character} does not read ${misread.syllable}`);
@@ -140,7 +142,7 @@ export const findScheduleProblems = (
 // The ends of the ladder that the page gives today, if it still works
 const getTodaysEnds = (
   schedule: LadderSchedule,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
   map: LadderMap,
   today: string,
 ): LadderSchedule[string] | undefined => {
@@ -152,7 +154,7 @@ const getTodaysEnds = (
     formatCharacterSyllable(rungs[0]),
     formatCharacterSyllable(rungs[1]),
   ];
-  return findScheduleProblems({ [today]: ends }, readings, map).length === 0
+  return findScheduleProblems({ [today]: ends }, dictionary, map).length === 0
     ? ends
     : undefined;
 };
@@ -161,7 +163,7 @@ const getTodaysEnds = (
 // gone by are left out, but their pairs and characters still count as used.
 export const refreshSchedule = (
   schedule: LadderSchedule,
-  readings: AcceptedReadings,
+  dictionary: SyllableLookup,
   map: LadderMap,
   random: () => number,
   today: string,
@@ -170,7 +172,7 @@ export const refreshSchedule = (
     schedule,
     today,
     getTodaysEntry: (current, day) =>
-      getTodaysEnds(current, readings, map, day),
+      getTodaysEnds(current, dictionary, map, day),
     pickEntry: (usedAndRefreshed, day) =>
       pickEnds(usedAndRefreshed, day, map, random),
     formatMissingError: (day) =>
@@ -205,14 +207,14 @@ export const main = ({
   runScheduleUpdate(
     { syllablesPath, outputPath, today },
     {
-      prepare: (readings, shownCharacters) => ({
-        readings,
-        map: createLadderMap(readings, shownCharacters),
-      }),
-      refresh: (schedule, { readings, map }) =>
-        refreshSchedule(schedule, readings, map, random, today),
-      getTodaysEntry: (schedule, { readings, map }) =>
-        getTodaysEnds(schedule, readings, map, today),
+      prepare: (syllables) => {
+        const dictionary = createSyllableLookup(syllables);
+        return { dictionary, map: createLadderMap(dictionary) };
+      },
+      refresh: (schedule, { dictionary, map }) =>
+        refreshSchedule(schedule, dictionary, map, random, today),
+      getTodaysEntry: (schedule, { dictionary, map }) =>
+        getTodaysEnds(schedule, dictionary, map, today),
       formatEntry: formatEnds,
       todayReplacedWarning:
         "⚠️ Today's ladder no longer works, so it got another. Readers who finished it start over.",

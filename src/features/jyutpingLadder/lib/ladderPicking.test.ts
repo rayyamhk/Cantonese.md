@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import type { ShownCharacters } from '@/features/jyutping/lib/syllables';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import type { Ladder } from './jyutpingLadder';
 import { createLadderMap } from './ladderMap';
 import { pickLadder } from './ladderPicking';
@@ -26,7 +27,9 @@ describe('pickLadder', () => {
     zau6: '就',
     tin1: '天',
   };
-  const rowMap = createLadderMap(rowReadings, rowShownCharacters);
+  const rowMap = createLadderMap(
+    createTestLookup(rowReadings, rowShownCharacters),
+  );
   const ends = (ladder: Ladder | undefined) =>
     ladder && [ladder.start.syllable, ladder.target.syllable].sort();
 
@@ -91,14 +94,18 @@ describe('pickLadder', () => {
 
     expect(
       pickLadder(
-        createLadderMap(readings, { ...syllables, gaau2: null }),
+        createLadderMap(
+          createTestLookup(readings, { ...syllables, gaau2: null }),
+        ),
         3,
         () => 0,
       ),
     ).toBeUndefined();
     expect(
       pickLadder(
-        createLadderMap(readings, { ...syllables, gaau2: '㐀' }),
+        createLadderMap(
+          createTestLookup(readings, { ...syllables, gaau2: '㐀' }),
+        ),
         3,
         () => 0,
       ),
@@ -116,14 +123,16 @@ describe('pickLadder', () => {
       乙: ['gaau3'],
       丙: ['gau3'],
     };
-    const rareMap = createLadderMap(readings, {
-      maau1: '貓',
-      gaau1: '交',
-      gaau2: null,
-      gau2: '狗',
-      gaau3: '乙',
-      gau3: '丙',
-    });
+    const rareMap = createLadderMap(
+      createTestLookup(readings, {
+        maau1: '貓',
+        gaau1: '交',
+        gaau2: null,
+        gau2: '狗',
+        gaau3: '乙',
+        gau3: '丙',
+      }),
+    );
 
     // 貓 to 狗 is neither 3 steps, which shows no route that short, nor 4,
     // which a reader could beat. Other ladders in the map are fair.
@@ -138,10 +147,9 @@ describe('pickLadder', () => {
   });
 
   it('should give nothing when no common syllables are that far apart', () => {
-    const shortMap = createLadderMap(rowReadings, {
-      maau1: '貓',
-      gaau1: '交',
-    });
+    const shortMap = createLadderMap(
+      createTestLookup(rowReadings, { maau1: '貓', gaau1: '交' }),
+    );
 
     expect(pickLadder(shortMap, 3, () => 0)).toBeUndefined();
   });

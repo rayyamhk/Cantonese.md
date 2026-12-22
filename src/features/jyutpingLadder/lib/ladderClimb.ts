@@ -3,7 +3,7 @@
 // who to tell that the ladder is over). Pure, so that the climb hook only
 // turns what the reader does into actions and does what a move says.
 
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import {
   followPath,
   getLastRung,
@@ -65,7 +65,7 @@ export type ClimbMove = {
 // What a move needs besides the board and the action
 export type ClimbContext = {
   map: LadderMap;
-  readings: AcceptedReadings;
+  dictionary: SyllableLookup;
   time: number; // Milliseconds since the ladder showed, as it counts if it ends
 };
 
@@ -133,7 +133,7 @@ const take = (board: ClimbBoard, context: ClimbContext, step: Step) => {
 
 const add = (board: ClimbBoard, context: ClimbContext) => {
   const { ladder } = board.climb;
-  const judged = judgeStep(ladder, context.readings, board.typed);
+  const judged = judgeStep(ladder, context.dictionary, board.typed);
   if (judged.result === 'step') {
     return take(board, context, judged.step);
   }

@@ -5,12 +5,7 @@
 
 import fs from 'node:fs';
 import { addDays, countDays, isDay } from '@/features/games/lib/dailySchedule';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
-import {
-  indexSyllables,
-  type ShownCharacters,
-  type SyllableDictionary,
-} from '@/features/jyutping/lib/syllables';
+import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 
 export const FEW_DAYS = 60;
 
@@ -110,10 +105,8 @@ type ScheduleFiles = {
 // What one game says about its schedule: how to refresh it, which entry of
 // today to keep, how to write an entry, and what to tell the person
 type ScheduleDescription<T, Context> = {
-  prepare: (
-    readings: AcceptedReadings,
-    shownCharacters: ShownCharacters,
-  ) => Context;
+  // What the game makes of the syllable dictionary
+  prepare: (syllables: SyllableDictionary) => Context;
   refresh: (schedule: Record<string, T>, context: Context) => Record<string, T>;
   getTodaysEntry: (
     schedule: Record<string, T>,
@@ -145,13 +138,13 @@ export const runScheduleUpdate = <T, Context>(
     formatSuccess,
   }: ScheduleDescription<T, Context>,
 ): number => {
-  const { readings, shownCharacters } = indexSyllables(
-    JSON.parse(fs.readFileSync(syllablesPath, 'utf8')) as SyllableDictionary,
-  );
+  const syllables = JSON.parse(
+    fs.readFileSync(syllablesPath, 'utf8'),
+  ) as SyllableDictionary;
   const schedule = fs.existsSync(outputPath)
     ? (JSON.parse(fs.readFileSync(outputPath, 'utf8')) as Record<string, T>)
     : {};
-  const context = prepare(readings, shownCharacters);
+  const context = prepare(syllables);
 
   let refreshed: Record<string, T>;
   try {

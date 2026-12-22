@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countDays, getDay } from '@/features/games/lib/dailySchedule';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
@@ -21,16 +21,16 @@ const read = (name: string) =>
 // dictionary as it is now
 describe('the schedule of 粵拼Ladder', () => {
   const schedule = read('ladder-schedule.json') as LadderSchedule;
-  const { readings, shownCharacters } = indexSyllables(
+  const dictionary = createSyllableLookup(
     read('syllables.json') as SyllableDictionary,
   );
 
   // To fix the days this names, run `pnpm update:ladders`.
   // See "The daily schedule" in src/features/jyutpingLadder/README.md.
   it('should give every day a ladder that still works', () => {
-    const map = createLadderMap(readings, shownCharacters);
+    const map = createLadderMap(dictionary);
 
-    expect(findScheduleProblems(schedule, readings, map)).toEqual([]);
+    expect(findScheduleProblems(schedule, dictionary, map)).toEqual([]);
   });
 
   it('should miss no day, and list them in order', () => {

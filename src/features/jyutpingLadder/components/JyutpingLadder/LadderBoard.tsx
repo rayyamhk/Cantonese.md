@@ -22,7 +22,7 @@ import { RungRow } from './RungRow';
 // first climb is without steps or, from an earlier visit, over.
 export const LadderBoard = ({
   firstGame,
-  prepared: { map, readings },
+  prepared: { map, dictionary },
   isFocused,
   onAnnounce,
   onChange,
@@ -51,7 +51,7 @@ export const LadderBoard = ({
     giveUp,
   } = useLadderClimb({
     map,
-    readings,
+    dictionary,
     firstClimb: firstGame,
     isFocused,
     onFocus: (target) => {

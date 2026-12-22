@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import { createLadderMap } from './ladderMap';
 
-const map = createLadderMap(mapReadings, mapSyllables);
+const map = createLadderMap(createTestLookup(mapReadings, mapSyllables));
 
 describe('createLadderMap', () => {
   it('should show each common syllable with its shown character', () => {
@@ -23,10 +24,9 @@ describe('createLadderMap', () => {
   });
 
   it('should leave out a shown character that does not read its syllable', () => {
-    const wrongMap = createLadderMap(mapReadings, {
-      ...mapSyllables,
-      tin1: '貓',
-    });
+    const wrongMap = createLadderMap(
+      createTestLookup(mapReadings, { ...mapSyllables, tin1: '貓' }),
+    );
 
     expect(wrongMap.characters.has('tin1')).toBe(false);
   });

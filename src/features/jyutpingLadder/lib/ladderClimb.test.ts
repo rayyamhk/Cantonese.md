@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { mapReadings, mapSyllables } from '@/testing/mocks/ladderMap';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import { newLadder } from './jyutpingLadder';
 import {
   type ClimbAction,
@@ -15,13 +15,12 @@ import type { DailyClimb } from './ladderSchedule';
 
 // 貓 maau1 → 交 gaau1 → 搞 gaau2 → 狗 gau2, as in the map of the mocks, with
 // 㐂 reading two ways one tone from gaau1
-const readings: AcceptedReadings = {
-  ...mapReadings,
-  㐂: ['gaau2', 'gaau3'],
-  㐃: ['gaau3'],
-};
-const map = createLadderMap(readings, mapSyllables);
-const context: ClimbContext = { map, readings, time: 83_000 };
+const dictionary = createTestLookup(
+  { ...mapReadings, 㐂: ['gaau2', 'gaau3'], 㐃: ['gaau3'] },
+  mapSyllables,
+);
+const map = createLadderMap(dictionary);
+const context: ClimbContext = { map, dictionary, time: 83_000 };
 
 const climb: DailyClimb = {
   day: '2026-12-11',

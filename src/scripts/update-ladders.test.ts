@@ -7,6 +7,7 @@ import { buildSyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { createTemporaryDirectory } from '@/testing/mocks/idiomEntries';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import {
   findScheduleProblems,
   getDifficulty,
@@ -34,7 +35,8 @@ const syllables = {
   zau2: '走',
   zau6: '就',
 };
-const map = createLadderMap(readings, syllables);
+const dictionary = createTestLookup(readings, syllables);
+const map = createLadderMap(dictionary);
 
 describe('getDifficulty', () => {
   it.each([
@@ -106,12 +108,13 @@ const gridReadings = Object.fromEntries(
     [syllable],
   ]),
 );
-const gridMap = createLadderMap(gridReadings, gridSyllables);
+const gridDictionary = createTestLookup(gridReadings, gridSyllables);
+const gridMap = createLadderMap(gridDictionary);
 const show = (syllable: string) => `${gridSyllables[syllable]} ${syllable}`;
 
 describe('refreshSchedule', () => {
   const refresh = (schedule: LadderSchedule, today: string) =>
-    refreshSchedule(schedule, gridReadings, gridMap, Math.random, today);
+    refreshSchedule(schedule, gridDictionary, gridMap, Math.random, today);
   const todays: [string, string] = [show('baa1'), show('pi2')];
   const getPairs = (schedule: LadderSchedule) =>
     Object.values(schedule).map((ends) => ends.toSorted().join());
@@ -160,7 +163,9 @@ describe('refreshSchedule', () => {
       '2026-12-11',
     );
 
-    expect(findScheduleProblems(refreshed, gridReadings, gridMap)).toEqual([]);
+    expect(findScheduleProblems(refreshed, gridDictionary, gridMap)).toEqual(
+      [],
+    );
   });
 
   it('should repeat no pair, of the days gone by either', () => {
@@ -176,7 +181,7 @@ describe('refreshSchedule', () => {
 
   it('should say which day it has no ladder for', () => {
     expect(() =>
-      refreshSchedule({}, readings, map, () => 0, '2026-12-20'),
+      refreshSchedule({}, dictionary, map, () => 0, '2026-12-20'),
     ).toThrow('No ladder left for 2026-12-22');
   });
 });
@@ -186,12 +191,14 @@ describe('findScheduleProblems', () => {
     ends: [string, string],
     ownReadings: Record<string, string[]> = readings,
     ownSyllables: Record<string, string | null> = syllables,
-  ) =>
-    findScheduleProblems(
+  ) => {
+    const own = createTestLookup(ownReadings, ownSyllables);
+    return findScheduleProblems(
       { '2026-12-11': ends },
-      ownReadings,
-      createLadderMap(ownReadings, ownSyllables),
+      own,
+      createLadderMap(own),
     );
+  };
 
   it('should find none in a ladder that works', () => {
     expect(find(['貓 maau1', '九 gau2'])).toEqual([]);
@@ -250,7 +257,7 @@ describe('findScheduleProblems', () => {
     expect(
       findScheduleProblems(
         { '2027-02-29': ['貓 maau1', '九 gau2'] },
-        readings,
+        dictionary,
         map,
       ),
     ).toEqual(['2027-02-29: not a date']);
