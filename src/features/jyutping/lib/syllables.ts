@@ -50,25 +50,6 @@ export const buildSyllableDictionary = (
   return dictionary;
 };
 
-// Turns a loaded syllable dictionary into the two lookups the games need:
-// each character's accepted readings, and each syllable's shown character.
-export const indexSyllables = (
-  dictionary: SyllableDictionary,
-): { readings: AcceptedReadings; shownCharacters: ShownCharacters } => {
-  const readings: AcceptedReadings = {};
-  const shownCharacters: ShownCharacters = {};
-
-  for (const [syllable, { shown, characters }] of Object.entries(dictionary)) {
-    shownCharacters[syllable] = shown;
-    // Iterate by code point so surrogate-pair characters (e.g. CJK Extension B) stay whole
-    for (const character of characters) {
-      (readings[character] ??= []).push(syllable);
-    }
-  }
-
-  return { readings, shownCharacters };
-};
-
 // What a loaded syllable dictionary answers, so that its callers need not know
 // its shape, nor guard their own lookups
 export type SyllableLookup = {
@@ -92,7 +73,13 @@ export type SyllableLookup = {
 export const createSyllableLookup = (
   dictionary: SyllableDictionary,
 ): SyllableLookup => {
-  const { readings } = indexSyllables(dictionary);
+  const readings: AcceptedReadings = {};
+  for (const [syllable, { characters }] of Object.entries(dictionary)) {
+    // Iterate by code point so surrogate-pair characters (e.g. CJK Extension B) stay whole
+    for (const character of characters) {
+      (readings[character] ??= []).push(syllable);
+    }
+  }
   const findEntry = (syllable: string) =>
     Object.hasOwn(dictionary, syllable) ? dictionary[syllable] : undefined;
   const getReadings = (character: string) =>

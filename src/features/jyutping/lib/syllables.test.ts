@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildSyllableDictionary,
-  createSyllableLookup,
-  indexSyllables,
-} from './syllables';
+import { buildSyllableDictionary, createSyllableLookup } from './syllables';
 
-describe('buildSyllableDictionary and indexSyllables', () => {
+describe('buildSyllableDictionary', () => {
   it('should build entries in syllable order and keep each syllable’s characters in readings order', () => {
     const readings = {
       人: ['jan4', 'jan2'],
@@ -26,24 +22,6 @@ describe('buildSyllableDictionary and indexSyllables', () => {
       ziu6: { shown: '𡁻', characters: '𡁻' },
     });
   });
-
-  it('should split characters by code point (preserving surrogate pairs) and rebuild both lookups', () => {
-    const dictionary = {
-      aak2: { shown: null, characters: '𠱁' },
-      jan4: { shown: '人', characters: '人仁𠱁' },
-    };
-
-    const { readings, shownCharacters } = indexSyllables(dictionary);
-    expect(shownCharacters).toEqual({
-      aak2: null,
-      jan4: '人',
-    });
-    expect(readings).toEqual({
-      '𠱁': ['aak2', 'jan4'],
-      人: ['jan4'],
-      仁: ['jan4'],
-    });
-  });
 });
 
 describe('createSyllableLookup', () => {
@@ -57,6 +35,7 @@ describe('createSyllableLookup', () => {
 
   it('should give the accepted readings of a character', () => {
     expect(lookup.getReadings('人')).toEqual(['jan2', 'jan4']);
+    expect(lookup.getReadings('仁')).toEqual(['jan4']);
     expect(lookup.getReadings('𠱁')).toEqual(['aak2', 'jan4']);
   });
 
