@@ -17,7 +17,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
-import { render, screen } from '@/testing/test-utils';
+import { act, render, screen } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
 setUpLadderPage();
@@ -265,6 +265,28 @@ describe('JyutpingLadder', () => {
       expect(getField()).toHaveFocus();
     },
   );
+
+  it('should show the end that a second tab kept, without confetti or saying anything', async () => {
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await finish();
+    expect(hasConfetti()).toBe(true);
+    const key = 'jyutping-ladder:finished';
+    const kept = localStorage.getItem(key)!;
+    localStorage.clear();
+    visitAgain(unmount);
+    await screen.findByRole('textbox');
+    await user.type(getField(), '天');
+
+    localStorage.setItem(key, kept);
+    act(() => {
+      dispatchEvent(new StorageEvent('storage', { key, newValue: kept }));
+    });
+
+    expect(screen.getByText('成功完成')).toBeInTheDocument();
+    expect(hasConfetti()).toBe(false);
+    expect(getAnnouncement()).toBeEmptyDOMElement();
+  });
 
   it('should still play where storage is blocked, and start over on a visit', async () => {
     for (const method of ['getItem', 'setItem'] as const) {

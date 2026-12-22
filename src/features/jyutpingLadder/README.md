@@ -9,7 +9,7 @@
 狗 gau2    韻母 aau → au   target, added by the game
 ```
 
-It is built on [`games`](../games/README.md#daily-games), whose daily game module runs each day's ladder from the game's definition (`components/JyutpingLadder/ladderGame.ts`) and its board, and on [`jyutping`](../jyutping/README.md), which holds the syllable parts, the syllable dictionary, the accepted readings and the common mistakes it judges a step by.
+It is built on [`games`](../games/README.md#daily-games), whose daily game module runs each day's ladder and its moves from the game's definition (`components/JyutpingLadder/ladderGame.ts`) and its board, and on [`jyutping`](../jyutping/README.md), which holds the syllable parts, the syllable dictionary, the accepted readings and the common mistakes it judges a step by.
 
 The words in bold below are defined in [GLOSSARY.md](../../../GLOSSARY.md). This file says how the game fits together, where its data comes from, how to keep it, and why the game is as it is. The comments in the code say how each part works.
 
@@ -129,7 +129,7 @@ Most files are named after what they hold. These are the ones to know first:
 
 - **The rules** are in `syllableParts.ts` and `commonMistakes/` of [`jyutping`](../jyutping/README.md), then `lib/ladderMap.ts`, `lib/jyutpingLadder.ts` and `lib/ladderPicking.ts`. They hold only data and rules, and each uses only those before it. The page never picks a ladder, so only the script uses the last.
 - **What the game says** of each move and ending, on the page and to screen readers, is in `lib/ladderMessages.ts`.
-- **What each move does** to the board, the focus, the announcements and the timer is decided in `lib/ladderClimb.ts`, from the board and an action. `hooks/useLadderClimb.ts` turns what the reader does into actions and carries out those effects; `LadderBoard.tsx` only draws the board.
+- **What each move does** to the board, the focus, the announcements and the timer is decided in `lib/ladderClimb.ts`, from the board and an action. The daily game module plays each action and carries out those effects; `LadderBoard.tsx` draws the board, sends what the reader does as actions, and says where each focus target is.
 - **What is wrong with a scheduled day** is worked out in `src/scripts/update-ladders.ts`, and the contents test asks it.
 
 ## Changing it

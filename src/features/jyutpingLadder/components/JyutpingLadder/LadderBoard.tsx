@@ -1,19 +1,23 @@
-import { useId, useRef } from 'react';
+import { useId, useImperativeHandle, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
+import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
+import {
+  getLastRung,
+  getResult,
+} from '@/features/jyutpingLadder/lib/jyutpingLadder';
 import type {
-  DailyGameBoardProps,
-  OwnMovesBoardProps,
-} from '@/features/games/components/DailyGame';
-import { useLadderClimb } from '@/features/jyutpingLadder/hooks/useLadderClimb';
-import type { ClimbFocusTarget } from '@/features/jyutpingLadder/lib/ladderClimb';
+  ClimbAction,
+  ClimbBoard,
+  ClimbFocusTarget,
+} from '@/features/jyutpingLadder/lib/ladderClimb';
 import {
   describeChange,
   describeHint,
+  explainRefusal,
 } from '@/features/jyutpingLadder/lib/ladderMessages';
-import type { DailyClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { CharacterField } from './CharacterField';
 import { GiveUpButton } from './GiveUpButton';
 import { LadderBranches } from './LadderBranches';
@@ -22,52 +26,38 @@ import { LadderEnd } from './LadderEnd';
 import type { LadderData } from './ladderGame';
 import { RungRow } from './RungRow';
 
-// One ladder, from its start to its target. Another takes a new board. The
-// first climb is without steps or, from an earlier visit, over.
+// One ladder, from its start to its target
 export const LadderBoard = ({
-  firstGame,
-  prepared: { map, dictionary },
-  isFocused,
-  onAnnounce,
+  board: { climb, typed, judgement },
+  prepared: { map },
   act,
+  focusRef,
+  wasOver,
+  startedAt,
   end,
   devBar,
-}: DailyGameBoardProps<LadderData, DailyClimb, DailyClimb, ClimbFocusTarget> &
-  OwnMovesBoardProps<DailyClimb>) => {
+}: DailyGameBoardProps<
+  LadderData,
+  ClimbBoard,
+  ClimbAction,
+  ClimbFocusTarget
+>) => {
   const messageId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const choiceRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLParagraphElement>(null);
-  const {
-    climb,
-    result,
-    startedAt,
-    wasOver,
-    typed,
-    refusal,
-    choice,
-    type,
-    add,
-    take,
-    undo,
-    goBack,
-    follow,
-    askHint,
-    giveUp,
-  } = useLadderClimb({
-    map,
-    dictionary,
-    firstClimb: firstGame,
-    isFocused,
-    onFocus: (target) => {
-      const targets = { field: fieldRef, choice: choiceRef, end: endRef };
-      targets[target].current?.focus();
-    },
-    onAnnounce,
-    onChange: act,
-  });
+  useImperativeHandle(focusRef, () => {
+    const targets = { field: fieldRef, choice: choiceRef, end: endRef };
+    return (target) => targets[target].current;
+  }, []);
 
   const { ladder, time } = climb;
+  const result = getResult(ladder, map); // Once it is over
+  const choice = judgement?.result === 'choice' ? judgement.steps : null;
+  const refusal =
+    judgement && judgement.result !== 'choice'
+      ? explainRefusal(judgement, getLastRung(ladder).syllable)
+      : null;
   const { start, target, par, steps, hint, state } = ladder;
   const isClimbing = state === 'climbing';
 
@@ -76,9 +66,16 @@ export const LadderBoard = ({
   const rungProps = (length: number) =>
     isClimbing
       ? {
-          onGoBack: length < steps.length ? () => goBack(length) : undefined,
+          onGoBack:
+            length < steps.length
+              ? () => act({ type: 'goBack', length })
+              : undefined,
           children: (
-            <LadderBranches ladder={ladder} length={length} onFollow={follow} />
+            <LadderBranches
+              ladder={ladder}
+              length={length}
+              onFollow={(path) => act({ type: 'follow', path })}
+            />
           ),
         }
       : {};
@@ -121,13 +118,15 @@ export const LadderBoard = ({
             className="flex gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              add();
+              act({ type: 'add' });
             }}
           >
             <CharacterField
               ref={fieldRef}
               value={typed}
-              onChange={(event) => type(event.target.value)}
+              onChange={(event) =>
+                act({ type: 'type', text: event.target.value })
+              }
               aria-invalid={refusal ? true : undefined}
               // Shakes again for a refusal once the reader has typed again
               className={refusal ? 'motion-safe:animate-shake' : undefined}
@@ -157,7 +156,7 @@ export const LadderBoard = ({
                     key={step.syllable}
                     ref={index === 0 ? choiceRef : undefined}
                     variant="outline"
-                    onClick={() => take(step)}
+                    onClick={() => act({ type: 'take', step })}
                   >
                     {step.syllable}（{describeChange(step.change)}）
                   </Button>
@@ -173,15 +172,15 @@ export const LadderBoard = ({
           <div className="flex justify-center gap-1">
             <Button
               variant="ghost"
-              onClick={undo}
+              onClick={() => act({ type: 'undo' })}
               disabled={steps.length === 0}
             >
               撤回
             </Button>
-            <Button variant="ghost" onClick={askHint}>
+            <Button variant="ghost" onClick={() => act({ type: 'hint' })}>
               提示
             </Button>
-            <GiveUpButton onGiveUp={giveUp} />
+            <GiveUpButton onGiveUp={() => act({ type: 'giveUp' })} />
           </div>
         </div>
       ) : (

@@ -1,7 +1,6 @@
 // The rules of a move on a Jyutping ladder: given the board and what the reader
-// did, the next board and what the page should do about it (say, focus, and
-// who to tell that the ladder is over). Pure, so that the climb hook only
-// turns what the reader does into actions and does what a move says.
+// did, the next board and what the page should do about it (say and focus).
+// Pure: the daily game module plays each move, and does what it says.
 
 import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import {
