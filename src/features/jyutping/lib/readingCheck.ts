@@ -5,11 +5,11 @@
 // only suggest what is wrong with it.
 
 import type { JyutpingConverter } from '@/lib/jyutpingConverter';
-import type { AcceptedReadings } from './acceptedReadings';
 import { explainSyllable } from './commonMistakes';
+import type { SyllableLookup } from './syllables';
 
 export type ReadingSources = {
-  acceptedReadings: AcceptedReadings;
+  dictionary: SyllableLookup; // For the accepted readings
   converter: JyutpingConverter; // Knows many changed tones, as 話 in 電話
 };
 
@@ -60,7 +60,7 @@ const findNearest = (reading: string, known: string[]) => {
 export const findUnknownReadings = (
   text: string,
   jyutping: string,
-  { acceptedReadings, converter }: ReadingSources,
+  { dictionary, converter }: ReadingSources,
 ): UnknownReading[] => {
   const picks = converter
     .getJyutpingList(text)
@@ -70,7 +70,7 @@ export const findUnknownReadings = (
     const { character, reading } = read;
     const pick = picks[index]?.[1];
     const known = [
-      ...(acceptedReadings[character] ?? []),
+      ...dictionary.getReadings(character),
       ...(pick ? [pick] : []),
     ];
     if (known.includes(reading)) {

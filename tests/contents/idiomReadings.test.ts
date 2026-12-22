@@ -14,7 +14,7 @@ import {
   findUnknownReadings,
 } from '@/features/jyutping/lib/readingCheck';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 
@@ -23,7 +23,7 @@ Look each reading up. If it is wrong, correct the entry.
 If it is right, add it to readingAdditions in src/features/jyutping/lib/acceptedReadings.ts and rerun pnpm update:readings.`;
 
 describe("the idioms' 粵拼", () => {
-  const { readings: acceptedReadings } = indexSyllables(
+  const dictionary = createSyllableLookup(
     JSON.parse(
       fs.readFileSync(
         path.join(process.cwd(), 'public/api/syllables.json'),
@@ -31,7 +31,7 @@ describe("the idioms' 粵拼", () => {
       ),
     ) as SyllableDictionary,
   );
-  const sources = { acceptedReadings, converter: ToJyutping };
+  const sources = { dictionary, converter: ToJyutping };
 
   // Only valid idioms, as idioms.test.ts reports the others
   const texts = idiomEntries

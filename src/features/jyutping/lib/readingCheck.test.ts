@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import {
   describeUnknownReading,
   findUnknownReadings,
@@ -7,10 +9,10 @@ import {
 
 // What to-jyutping picks in one text, with null for what it can't read
 const sourcesOf = (
-  acceptedReadings: ReadingSources['acceptedReadings'],
+  readings: AcceptedReadings,
   picks: Record<string, string> = {},
 ): ReadingSources => ({
-  acceptedReadings,
+  dictionary: createTestLookup(readings),
   converter: {
     getJyutpingList: (text) =>
       [...text].map((character) => [character, picks[character] ?? null]),
@@ -26,7 +28,7 @@ describe('findUnknownReadings', () => {
 
   it('should know the reading that to-jyutping picks in that text', () => {
     const sources: ReadingSources = {
-      acceptedReadings: { 電: ['din6'], 話: ['waa6'] },
+      dictionary: createTestLookup({ 電: ['din6'], 話: ['waa6'] }),
       converter: {
         getJyutpingList: (text) =>
           text === '電話'
