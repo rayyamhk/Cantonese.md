@@ -13,7 +13,6 @@ import { RoundSwitch } from '@/features/games/components/RoundSwitch';
 import { Status } from '@/features/games/components/Status';
 import { useFocusRequest } from '@/features/games/hooks/useFocusRequest';
 import { useRounds, type ReadyRounds } from '@/features/games/hooks/useRounds';
-import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import { useIdiomSummaries } from '@/features/idioms/hooks/useIdiomSummaries';
 import { useIsNearScreen } from '@/features/idioms/hooks/useIsNearScreen';
 import {
@@ -143,7 +142,7 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
     kind,
     switchTo,
     mistakeCount,
-    rightAnswersNeeded,
+    mistakeNote: note,
   } = rounds;
   const isOfMistakes = kind === 'mistakes';
   // The paper shows what changed: the answer, the next question or the score.
@@ -204,12 +203,6 @@ const Round = ({ rounds }: { rounds: ReadyRounds<GuessingRound> }) => {
   } = round;
   const isAnswered = round.phase === 'answered';
   const isRight = isAnswered && round.isRight;
-  // How far the idiom is from leaving the bank
-  const note =
-    isOfMistakes && isAnswered
-      ? getMistakeNote(isRight, rightAnswersNeeded)
-      : '';
-
   // Keys 1 to 4 pick an option, and Enter moves on unless it presses a button or a link
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) {

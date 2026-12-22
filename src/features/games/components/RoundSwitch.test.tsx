@@ -21,6 +21,7 @@ const ready = (rounds: Partial<ReadyRounds<GameRound>> = {}) =>
     switchTo: () => {},
     mistakeCount: 3,
     rightAnswersNeeded: 0,
+    mistakeNote: '',
     ...rounds,
   }) satisfies ReadyRounds<GameRound>;
 

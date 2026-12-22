@@ -45,8 +45,7 @@ type QuestionBoardProps = {
   play: (action: PracticeAction) => PracticeMove | undefined;
   focus: ReturnType<typeof useBoardFocus>;
   assist: AssistSwitch;
-  // Follows the result, if there is anything to add
-  getNote?: (isRight: boolean) => string;
+  note?: string; // Follows the result, if there is anything to add
   teaching?: Teaching; // In a warm-up
 };
 
@@ -56,7 +55,7 @@ export const QuestionBoard = ({
   play,
   focus: { fieldRef, moveOnRef, requestFocus, moveBetweenFields },
   assist,
-  getNote,
+  note = '',
   teaching,
 }: QuestionBoardProps) => {
   const formRef = useRef<HTMLFormElement>(null);
@@ -118,8 +117,6 @@ export const QuestionBoard = ({
     [teaching && tipId, index === explainedIndex && problemId]
       .filter(Boolean)
       .join(' ') || undefined;
-  const note =
-    round.phase === 'answered' ? (getNote?.(round.isRight) ?? '') : '';
 
   return (
     <>

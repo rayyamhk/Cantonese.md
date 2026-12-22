@@ -1,6 +1,5 @@
 import { RoundEnd } from '@/features/games/components/RoundEnd';
 import type { ReadyRounds } from '@/features/games/hooks/useRounds';
-import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
 import {
@@ -30,7 +29,7 @@ export const RoundBoard = ({
     kind,
     switchTo,
     mistakeCount,
-    rightAnswersNeeded,
+    mistakeNote,
   } = rounds;
   const isOfMistakes = kind === 'mistakes';
   const focus = useBoardFocus(isFocusedOnStart);
@@ -71,12 +70,7 @@ export const RoundBoard = ({
       play={(action) => play((latest) => playPractice(latest, action))}
       focus={focus}
       assist={assist}
-      // How far the phrase is from leaving the bank
-      getNote={
-        isOfMistakes
-          ? (isRight) => getMistakeNote(isRight, rightAnswersNeeded)
-          : undefined
-      }
+      note={mistakeNote}
     />
   );
 };

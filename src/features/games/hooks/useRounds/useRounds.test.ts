@@ -529,6 +529,34 @@ describe('the mistake bank of useRounds', () => {
     expect(await ready(result)).toMatchObject({ rightAnswersNeeded: 1 });
   });
 
+  it.each([
+    [1, true, '仲差 1 次'],
+    [2, true, '已移出錯題庫'],
+    [2, false, '由頭計過'],
+  ])(
+    'should note after an answer, with %i kept and right: %s, %s',
+    async (count, isRight, note) => {
+      const { result } = await renderMistakes({ 'item 2': count });
+      const { play, mistakeNote } = await ready(result);
+      expect(mistakeNote).toBe('');
+
+      act(() => play(answer(isRight)));
+      expect(await ready(result)).toMatchObject({ mistakeNote: note });
+
+      act(() => play(moveOn));
+      expect(await ready(result)).toMatchObject({ mistakeNote: '' });
+    },
+  );
+
+  it('should have no note in a round of every item', async () => {
+    const { result } = renderRounds();
+    const { play } = await ready(result);
+
+    act(() => play(answer(false)));
+
+    expect(await ready(result)).toMatchObject({ mistakeNote: '' });
+  });
+
   it('should empty the bank, and then play no more of it', async () => {
     const { result } = await renderMistakes({ 'item 2': 2 });
     const { play } = await ready(result);

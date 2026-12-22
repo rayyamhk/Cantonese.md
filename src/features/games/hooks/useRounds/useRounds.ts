@@ -15,6 +15,7 @@ import {
   emptyMistakeBank,
   rightAnswersNeeded,
 } from '@/features/games/lib/mistakeBank';
+import { getMistakeNote } from '@/features/games/lib/mistakeMessages';
 import type { Round } from '@/features/games/lib/round';
 import { createBestScore } from './bestScore';
 import { createKeptMistakeBank } from './keptMistakeBank';
@@ -75,6 +76,9 @@ export type Rounds<R extends AnyRound> = { bestScore: number | null } & (
       // How many more right answers in a row take the question on the board out
       // of the bank, or 0 when it is not in it
       rightAnswersNeeded: number;
+      // Follows the result of an answer in a round of the bank: how far the
+      // question is from leaving it. Empty at any other time.
+      mistakeNote: string;
     }
 );
 
@@ -201,6 +205,11 @@ export const useRounds = <Item, R extends AnyRound>({
     });
   };
 
+  const needed =
+    current.round.phase === 'finished'
+      ? 0
+      : rightAnswersNeeded(bank, idOf(itemOf(current.round.question)));
+
   return {
     status: 'ready',
     round: current.round,
@@ -216,10 +225,12 @@ export const useRounds = <Item, R extends AnyRound>({
       }
     },
     mistakeCount: mistakes.length,
-    rightAnswersNeeded:
-      current.round.phase === 'finished'
-        ? 0
-        : rightAnswersNeeded(bank, idOf(itemOf(current.round.question))),
+    rightAnswersNeeded: needed,
+    // Of the bank as it is now, which has the answer once it is played
+    mistakeNote:
+      current.kind === 'mistakes' && current.round.phase === 'answered'
+        ? getMistakeNote(current.round.isRight, needed)
+        : '',
     bestScore,
   };
 };
