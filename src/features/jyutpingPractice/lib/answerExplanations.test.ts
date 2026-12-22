@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
+import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import { explainAnswer } from './answerExplanations';
 
 // The lines under an answer to a phrase, typed with the reading given
@@ -7,7 +8,7 @@ const explain = (
   text: string,
   jyutping: string,
   typed: string,
-  readings?: AcceptedReadings,
+  dictionary?: SyllableLookup,
 ) => {
   const reading = jyutping.split(' ');
   const typedSyllables = typed.split(' ');
@@ -18,7 +19,7 @@ const explain = (
       expected,
       isRight: typedSyllables[index] === expected,
     })),
-    readings,
+    dictionary,
   );
 };
 
@@ -82,33 +83,32 @@ describe('explainAnswer', () => {
   });
 
   describe('with the readings of each character', () => {
-    const readings = {
+    const dictionary = createTestLookup({
       行: ['haang4', 'hang4', 'hong4'],
       上: ['soeng5', 'soeng6'],
       有: ['jau5'],
       人: ['jan4'],
-    };
+    });
 
     it('should tell another reading of the character from a mistake', () => {
-      expect(explain('行人', 'haang4 jan4', 'hang4 jan4', readings)).toEqual([
+      expect(explain('行人', 'haang4 jan4', 'hang4 jan4', dictionary)).toEqual([
         '行：都讀得 hang4，不過呢度讀 haang4。',
       ]);
       // One that no rule explains either
-      expect(explain('行人', 'haang4 jan4', 'hong4 jan4', readings)).toEqual([
+      expect(explain('行人', 'haang4 jan4', 'hong4 jan4', dictionary)).toEqual([
         '行：都讀得 hong4，不過呢度讀 haang4。',
       ]);
     });
 
     it('should explain a mistake, when the character has no such reading', () => {
-      expect(explain('行人', 'haang4 jan4', 'haang6 yan4', readings)).toEqual([
-        '行：4 最低（時），6 高少少（事）。',
-        '人：英文 y 嗰個音，粵拼寫 j。',
-      ]);
+      expect(explain('行人', 'haang4 jan4', 'haang6 yan4', dictionary)).toEqual(
+        ['行：4 最低（時），6 高少少（事）。', '人：英文 y 嗰個音，粵拼寫 j。'],
+      );
     });
 
     it('should keep another reading in the order of the characters', () => {
       expect(
-        explain('上有人', 'soeng6 jau5 jan4', 'soeng5 yau5 jan4', readings),
+        explain('上有人', 'soeng6 jau5 jan4', 'soeng5 yau5 jan4', dictionary),
       ).toEqual([
         '上：都讀得 soeng5，不過呢度讀 soeng6。',
         '有：英文 y 嗰個音，粵拼寫 j。',
@@ -116,7 +116,7 @@ describe('explainAnswer', () => {
     });
 
     it('should explain a character whose readings are not known', () => {
-      expect(explain('花', 'faa1', 'fa1', readings)).toEqual([
+      expect(explain('花', 'faa1', 'fa1', dictionary)).toEqual([
         '花：後面冇韻尾，一定寫 aa。',
       ]);
     });

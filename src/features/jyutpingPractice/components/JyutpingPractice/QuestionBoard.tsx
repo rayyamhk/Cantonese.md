@@ -7,7 +7,7 @@ import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
 import type { AssistSwitch } from '@/features/jyutping/hooks/useAssistSwitch';
 import {
-  indexSyllables,
+  createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import type { useBoardFocus } from '@/features/jyutpingPractice/hooks/useBoardFocus';
@@ -71,10 +71,10 @@ export const QuestionBoard = ({
   const { state: syllables } = useDataFile<SyllableDictionary>(
     dataAddresses.syllables,
   );
-  const readings = useMemo(
+  const dictionary = useMemo(
     () =>
       syllables.status === 'ready'
-        ? indexSyllables(syllables.data).readings
+        ? createSyllableLookup(syllables.data)
         : undefined,
     [syllables],
   );
@@ -102,7 +102,7 @@ export const QuestionBoard = ({
   const characters = [...phrase.text];
   const marks = round.phase === 'answered' ? round.answered.marks : null;
   const isAnswered = marks !== null;
-  const explanations = marks ? explainAnswer(phrase, marks, readings) : [];
+  const explanations = marks ? explainAnswer(phrase, marks, dictionary) : [];
   const listen = () => playAudio(readingOf(phrase));
   const typedSyllables =
     round.phase === 'asking' ? round.asking.syllables : null;
@@ -120,7 +120,7 @@ export const QuestionBoard = ({
 
   return (
     <>
-      {/* What follows the announcement may come later, as the readings load */}
+      {/* What follows the announcement may come later, as the dictionary loads */}
       <Status>
         {isAnswered &&
           [announcement, ...explanations, teaching?.takeaway, note].join('')}

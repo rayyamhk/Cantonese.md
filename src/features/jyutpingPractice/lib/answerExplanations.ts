@@ -1,8 +1,8 @@
 // Why an answer in 粵拼練習 is wrong, as the lines that the board shows. It says
 // nothing about the grade, which jyutpingGame.ts gives.
 
-import type { AcceptedReadings } from '@/features/jyutping/lib/acceptedReadings';
 import { explainSyllable } from '@/features/jyutping/lib/commonMistakes';
+import type { SyllableLookup } from '@/features/jyutping/lib/syllables';
 import type { Mark, Phrase } from './jyutpingGame';
 
 const nameCharacters = (characters: string[]) => {
@@ -23,25 +23,26 @@ const explainMistakes = (typed: string, expected: string) => {
 // mistake in spelling, so no rule explains it.
 const explainMark = (
   { typed, expected, isRight }: Mark,
-  ownReadings: string[] = [],
+  character: string,
+  dictionary: SyllableLookup | undefined,
 ): string[] =>
-  !isRight && ownReadings.includes(typed)
+  !isRight && dictionary?.readsSyllable(character, typed)
     ? [`都讀得 ${typed}，不過呢度讀 ${expected}。`]
     : explainMistakes(typed, expected);
 
 // Such as 有、人：英文 y 嗰個音，粵拼寫 j。 The lines follow the characters, and
 // one explanation shows once, at the first character it is about. A syllable
-// that nothing explains is left out. Without the readings, such as while they
-// load, the rules alone explain.
+// that nothing explains is left out. Without the syllable dictionary, such as
+// while it loads, the rules alone explain.
 export const explainAnswer = (
   { text }: Phrase,
   marks: Mark[],
-  readings: AcceptedReadings = {},
+  dictionary?: SyllableLookup,
 ): string[] => {
   const characters = [...text];
   const explanations = marks.flatMap((mark, index) => {
     const character = characters[index]!;
-    return explainMark(mark, readings[character]).map((explanation) => ({
+    return explainMark(mark, character, dictionary).map((explanation) => ({
       character,
       explanation,
     }));
