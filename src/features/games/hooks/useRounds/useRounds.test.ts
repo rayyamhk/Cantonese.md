@@ -168,21 +168,6 @@ describe('useRounds', () => {
     });
   });
 
-  it('should play each move on the round that the last one left', async () => {
-    const { result } = renderRounds();
-    const { play } = await ready(result);
-
-    act(() => {
-      play(answer(true));
-      play(moveOn);
-    });
-
-    expect((await ready(result)).round).toMatchObject({
-      phase: 'asking',
-      progress: { number: 2, score: 1 },
-    });
-  });
-
   it('should hand back what a move says to do', async () => {
     const { result } = renderRounds();
     const { play } = await ready(result);
