@@ -10,7 +10,7 @@ import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { addresses, dataAddresses } from '@/lib/addresses';
 import { getAssistKeyboard } from '@/testing/assistKeyboard';
 import { mockVoice } from '@/testing/mocks/voice';
-import { fireEvent, render, screen, within } from '@/testing/test-utils';
+import { act, fireEvent, render, screen, within } from '@/testing/test-utils';
 import { Jyutdle } from './Jyutdle';
 
 const sampleSyllables: SyllableDictionary = {
@@ -279,6 +279,28 @@ describe('Jyutdle', () => {
     expect(
       reloaded.container.querySelector('[data-confetti="true"]'),
     ).toBeNull();
+  });
+
+  it('should show the end that a second tab kept, without confetti or saying anything', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Jyutdle />);
+    await screen.findByRole('group', { name: /Jyutdle 拼字格/ });
+    await user.keyboard('ca');
+
+    const key = 'jyutdle:daily';
+    const kept = JSON.stringify({
+      day: today,
+      target: '餐 caan1',
+      guesses: ['caan1'],
+    });
+    localStorage.setItem(key, kept);
+    act(() => {
+      dispatchEvent(new StorageEvent('storage', { key, newValue: kept }));
+    });
+
+    expect(screen.getByText('估中咗！用咗 1 次')).toBeVisible();
+    expect(container.querySelector('[data-confetti="true"]')).toBeNull();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('should move focus to the board on physical typing or backspace, but not on modifier keys, inputs, or dialogs', async () => {
