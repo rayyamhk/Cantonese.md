@@ -13,6 +13,7 @@ import {
 } from '@/features/jyutdle/lib/jyutdle';
 import { getJyutdleShareText } from '@/features/jyutdle/lib/jyutdleBreakdown';
 import { jyutdleKeeping } from '@/features/jyutdle/lib/jyutdleKeys';
+import type { JyutdleFocusTarget } from '@/features/jyutdle/lib/jyutdlePlay';
 import {
   type DailyJyutdle,
   getScheduledTarget,
@@ -58,7 +59,10 @@ const replay = (fresh: JyutdleState, guesses: string[]) => {
 export const jyutdleGame: DailyGameDefinition<
   DailyJyutdle,
   JyutdleDictionary,
-  JyutdleSchedule
+  JyutdleSchedule,
+  DailyJyutdle,
+  DailyJyutdle,
+  JyutdleFocusTarget
 > = {
   ...jyutdleKeeping,
   scheduleAddress: dataAddresses.jyutdleSchedule,
@@ -83,6 +87,11 @@ export const jyutdleGame: DailyGameDefinition<
     const replayed = replay(state, kept.guesses);
     return replayed && { day, state: replayed };
   },
+  // The board still plays its own moves, and tells of each game to keep
+  startBoard: (game) => game,
+  gameOf: (game) => game,
+  firstFocus: ({ state }) => (state.status === 'playing' ? 'board' : 'end'),
+  play: (_, next) => ({ board: next }),
   describe: ({ day, state }) =>
     `${describeDate(day)}・${state.target.syllable.length - 1} 個字母＋聲調`,
   announceNewDay: ({ state }) =>

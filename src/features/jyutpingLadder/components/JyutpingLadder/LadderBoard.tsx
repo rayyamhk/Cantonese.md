@@ -3,8 +3,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
+import type {
+  DailyGameBoardProps,
+  OwnMovesBoardProps,
+} from '@/features/games/components/DailyGame';
 import { useLadderClimb } from '@/features/jyutpingLadder/hooks/useLadderClimb';
+import type { ClimbFocusTarget } from '@/features/jyutpingLadder/lib/ladderClimb';
 import {
   describeChange,
   describeHint,
@@ -25,10 +29,11 @@ export const LadderBoard = ({
   prepared: { map, dictionary },
   isFocused,
   onAnnounce,
-  onChange,
+  act,
   end,
   devBar,
-}: DailyGameBoardProps<DailyClimb, LadderData>) => {
+}: DailyGameBoardProps<LadderData, DailyClimb, DailyClimb, ClimbFocusTarget> &
+  OwnMovesBoardProps<DailyClimb>) => {
   const messageId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const choiceRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +64,7 @@ export const LadderBoard = ({
       targets[target].current?.focus();
     },
     onAnnounce,
-    onChange,
+    onChange: act,
   });
 
   const { ladder, time } = climb;

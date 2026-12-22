@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { Confetti } from '@/features/games/components/Confetti';
-import type { DailyGameBoardProps } from '@/features/games/components/DailyGame';
+import type {
+  DailyGameBoardProps,
+  OwnMovesBoardProps,
+} from '@/features/games/components/DailyGame';
 import { getJyutdleToneMark } from '@/features/jyutdle/components/jyutdleColours';
 import {
   getBoardTileSize,
@@ -21,6 +24,7 @@ import {
   getDigraphPositions,
   getPreviewCharacter,
 } from '@/features/jyutdle/lib/jyutdleCues';
+import type { JyutdleFocusTarget } from '@/features/jyutdle/lib/jyutdlePlay';
 import type { DailyJyutdle } from '@/features/jyutdle/lib/jyutdleSchedule';
 import { AssistKeyboard } from '@/features/jyutping/components/AssistKeyboard';
 import { AssistKeyboardSwitch } from '@/features/jyutping/components/AssistKeyboardSwitch';
@@ -36,10 +40,16 @@ export const JyutdleBoard = ({
   prepared: dictionary,
   isFocused,
   onAnnounce,
-  onChange,
+  act,
   end,
   devBar,
-}: DailyGameBoardProps<DailyJyutdle, JyutdleDictionary>) => {
+}: DailyGameBoardProps<
+  JyutdleDictionary,
+  DailyJyutdle,
+  DailyJyutdle,
+  JyutdleFocusTarget
+> &
+  OwnMovesBoardProps<DailyJyutdle>) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const endTitleRef = useRef<HTMLParagraphElement | null>(null);
   // One setting for every game, kept for the reader's next visit
@@ -74,7 +84,7 @@ export const JyutdleBoard = ({
         boardRef.current?.focus();
       }
     },
-    onStateChange: (updated) => onChange({ ...firstGame, state: updated }),
+    onStateChange: (updated) => act({ ...firstGame, state: updated }),
     onAnnounce,
   });
 

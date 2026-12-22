@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useImperativeHandle, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { act, render, screen } from '@/testing/test-utils';
@@ -12,33 +12,58 @@ import {
 type Counting = { day: string; count: number; target: number };
 type Prepared = { word: string };
 type Schedule = Record<string, number>;
+// The note is on the board, but never kept
+type CountingState = { counting: Counting; note: string };
+type CountingAction = 'add' | 'note' | 'clear';
+type CountingTarget = 'count' | 'end';
+
+const isOver = ({ count, target }: Counting) => count >= target;
 
 const CountingBoard = ({
-  firstGame,
+  board: { counting, note },
   prepared,
-  isFocused,
-  onAnnounce,
-  onChange,
+  act: play,
+  focusRef,
+  wasOver,
+  startedAt,
   end,
   devBar,
-}: DailyGameBoardProps<Counting, Prepared>) => {
-  const [game, setGame] = useState(firstGame);
-  const isOver = game.count >= game.target;
+}: DailyGameBoardProps<
+  Prepared,
+  CountingState,
+  CountingAction,
+  CountingTarget
+>) => {
+  const countRef = useRef<HTMLParagraphElement>(null);
+  const endRef = useRef<HTMLParagraphElement>(null);
+  useImperativeHandle(
+    focusRef,
+    () => (target) => (target === 'end' ? endRef : countRef).current,
+    [],
+  );
   return (
     <div>
-      <p>{`${prepared.word} ${game.count}`}</p>
-      <p>{isFocused ? '有焦點' : '冇焦點'}</p>
-      {!isOver && (
-        <button
-          onClick={() => {
-            const next = { ...game, count: game.count + 1 };
-            setGame(next);
-            onChange(next);
-            onAnnounce(`數到 ${next.count}`);
-          }}
-        >
-          加一
-        </button>
+      <p ref={countRef} tabIndex={-1}>{`${prepared.word} ${counting.count}`}</p>
+      <p>{`筆記：${note}`}</p>
+      <p>{`開始：${startedAt}`}</p>
+      {isOver(counting) ? (
+        <p ref={endRef} tabIndex={-1}>
+          {wasOver ? '之前數完' : '啱啱數完'}
+        </p>
+      ) : (
+        <>
+          <button onClick={() => play('add')}>加一</button>
+          <button
+            onClick={() => {
+              play('add');
+              play('add');
+            }}
+          >
+            加兩次
+          </button>
+          <button onClick={() => play('note')}>寫低</button>
+          <button onClick={() => play('clear')}>抹咗佢</button>
+        </>
       )}
       {end}
       {devBar}
@@ -48,7 +73,14 @@ const CountingBoard = ({
 
 const createGame = (
   saves: 'everyMove' | 'onceOver',
-): DailyGameDefinition<Counting, Prepared, Schedule> => ({
+): DailyGameDefinition<
+  Counting,
+  Prepared,
+  Schedule,
+  CountingState,
+  CountingAction,
+  CountingTarget
+> => ({
   id: 'counting',
   saves,
   scheduleAddress: '/api/counting-schedule.json',
@@ -57,7 +89,31 @@ const createGame = (
     schedule[day] === undefined
       ? undefined
       : { day, count: 0, target: schedule[day] },
-  isOver: ({ count, target }) => count >= target,
+  isOver,
+  startBoard: (counting) => ({ counting, note: '' }),
+  gameOf: ({ counting }) => counting,
+  firstFocus: (counting) => (isOver(counting) ? 'end' : 'count'),
+  play: (board, action, { prepared, time }) => {
+    if (action === 'note') {
+      return { board: { ...board, note: `${board.note}記` } };
+    }
+    if (action === 'clear') {
+      return {
+        board: { ...board, note: '' },
+        announcement: '',
+        focus: 'count',
+      };
+    }
+    const counting = { ...board.counting, count: board.counting.count + 1 };
+    const announcement = `${prepared.word} ${counting.count}`;
+    return isOver(counting)
+      ? {
+          board: { counting, note: '' },
+          announcement: `${announcement}，用咗 ${time} 毫秒`,
+          focus: 'end',
+        }
+      : { board: { ...board, counting }, announcement };
+  },
   serialize: ({ count }) => ({ count }),
   restore: ({ count }, fresh) =>
     typeof count === 'number' ? { ...fresh, count } : undefined,
@@ -105,9 +161,12 @@ afterEach(() => {
   history.replaceState(null, '', '/');
 });
 
+const press = (name: string) =>
+  user.click(screen.getByRole('button', { name }));
+
 const countUp = async (times: number) => {
   for (let index = 0; index < times; index++) {
-    await user.click(screen.getByRole('button', { name: '加一' }));
+    await press('加一');
   }
 };
 
@@ -161,7 +220,7 @@ describe('DailyGame', () => {
 
     expect(await screen.findByText('數到 0')).toBeInTheDocument();
     expect(screen.getByText('2026-12-11・數到 2')).toBeInTheDocument();
-    expect(screen.getByText('冇焦點')).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
     expect(getAnnouncement()).toBeEmptyDOMElement();
     expect(getCountdown()).not.toBeInTheDocument();
   });
@@ -204,13 +263,81 @@ describe('DailyGame', () => {
     );
   });
 
+  it('should say what a move says, let it stand where one says nothing, and clear it where one says so', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    await press('加一');
+    expect(getAnnouncement()).toHaveTextContent('數到 1');
+
+    await press('寫低');
+    expect(getAnnouncement()).toHaveTextContent('數到 1');
+
+    await press('抹咗佢');
+    expect(getAnnouncement()).toBeEmptyDOMElement();
+  });
+
+  it('should move the focus where a move says, even to what only then shows, and leave it where one says nothing', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    await press('加一');
+    expect(screen.getByRole('button', { name: '加一' })).toHaveFocus();
+
+    await press('抹咗佢');
+    expect(screen.getByText('數到 1')).toHaveFocus();
+
+    await press('加一');
+    expect(screen.getByText('啱啱數完')).toHaveFocus();
+  });
+
+  it('should play two moves at once on each other, and keep the last', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    await press('加兩次');
+
+    expect(screen.getByText('數到 2')).toBeInTheDocument();
+    expect(localStorage.getItem('counting:daily')).toBe(
+      '{"day":"2026-12-11","count":2}',
+    );
+  });
+
+  it('should keep nothing of a move that changed only what is on the board', async () => {
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+
+    await press('寫低');
+
+    expect(screen.getByText('筆記：記')).toBeInTheDocument();
+    expect(write).not.toHaveBeenCalled();
+    write.mockRestore();
+  });
+
+  it('should tell a move how long the board has been open', async () => {
+    render(<DailyGame game={createGame('everyMove')} />);
+    await screen.findByText('數到 0');
+    expect(screen.getByText(`開始：${Date.now()}`)).toBeInTheDocument();
+    await countUp(1);
+
+    act(() => vi.advanceTimersByTime(83_000));
+    await countUp(1);
+
+    expect(getAnnouncement()).toHaveTextContent('數到 2，用咗 83000 毫秒');
+  });
+
   it('should go on from what a second tab kept of the same day, rather than write over it', async () => {
     render(<DailyGame game={createGame('everyMove')} />);
     await screen.findByText('數到 0');
+    await press('寫低');
 
     keepInAnotherTab('counting:daily', '{"day":"2026-12-11","count":1}');
 
     expect(screen.getByText('數到 1')).toBeInTheDocument();
+    // A new board, without what was on the last
+    expect(screen.getByText('筆記：')).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
 
     await countUp(1);
 
@@ -226,6 +353,7 @@ describe('DailyGame', () => {
     keepInAnotherTab('counting:finished', '{"day":"2026-12-11","count":2}');
 
     expect(screen.getByText('數到 2')).toBeInTheDocument();
+    expect(screen.getByText('之前數完')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '加一' }),
     ).not.toBeInTheDocument();
@@ -253,7 +381,9 @@ describe('DailyGame', () => {
       screen.getByRole('button', { name: '分享成績' }),
     ).toBeInTheDocument();
     expect(getCountdown()).toBeInTheDocument();
+    expect(screen.getByText('之前數完')).toBeInTheDocument();
     expect(getAnnouncement()).toBeEmptyDOMElement();
+    expect(document.body).toHaveFocus();
   });
 
   it('should share the game as it ended', async () => {
@@ -290,7 +420,7 @@ describe('DailyGame', () => {
     expect(screen.getByText('數到 0')).toBeInTheDocument();
     expect(screen.getByText('2026-12-12・數到 3')).toBeInTheDocument();
     expect(getAnnouncement()).toHaveTextContent('新一日，數到 3');
-    expect(screen.getByText('有焦點')).toBeInTheDocument();
+    expect(screen.getByText('數到 0')).toHaveFocus();
   });
 
   it('should keep the game under way past midnight, and offer the new one at its end', async () => {
@@ -335,14 +465,27 @@ describe('DailyGame', () => {
     render(<DailyGame game={createGame('everyMove')} />);
     await screen.findByText('數到 0');
     await countUp(2);
+    act(() => vi.advanceTimersByTime(83_000));
 
     await user.click(screen.getByRole('button', { name: '重玩' }));
 
     expect(localStorage.getItem('counting:daily')).toBeNull();
     expect(screen.getByText('數到 0')).toBeInTheDocument();
     expect(screen.getByText('開發模式・仲差 2')).toBeInTheDocument();
+    expect(screen.getByText(`開始：${Date.now()}`)).toBeInTheDocument();
     expect(getAnnouncement()).toHaveTextContent('再嚟，數到 2');
-    expect(screen.getByText('有焦點')).toBeInTheDocument();
+    expect(screen.getByText('數到 0')).toHaveFocus();
+  });
+
+  it('should focus the end of a game that a second tab finished, once the reader has opened one here', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    render(<DailyGame game={createGame('onceOver')} />);
+    await screen.findByText('數到 0');
+    await user.click(screen.getByRole('button', { name: '重玩' }));
+
+    keepInAnotherTab('counting:finished', '{"day":"2026-12-11","count":2}');
+
+    expect(screen.getByText('之前數完')).toHaveFocus();
   });
 
   it.each([

@@ -20,6 +20,7 @@ import {
   giveUp,
   takeStep,
 } from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import type { ClimbFocusTarget } from '@/features/jyutpingLadder/lib/ladderClimb';
 import { ladderKeeping } from '@/features/jyutpingLadder/lib/ladderKeys';
 import {
   createLadderMap,
@@ -76,7 +77,10 @@ const announce = (climb: DailyClimb) =>
 export const ladderGame: DailyGameDefinition<
   DailyClimb,
   LadderData,
-  LadderSchedule
+  LadderSchedule,
+  DailyClimb,
+  DailyClimb,
+  ClimbFocusTarget
 > = {
   ...ladderKeeping,
   scheduleAddress: dataAddresses.ladderSchedule,
@@ -110,6 +114,11 @@ export const ladderGame: DailyGameDefinition<
       ? { day, ladder: giveUp(climbed), time }
       : undefined;
   },
+  // The board still plays its own moves, and tells of each game to keep
+  startBoard: (game) => game,
+  gameOf: (game) => game,
+  firstFocus: (climb) => (isOver(climb) ? 'end' : 'field'),
+  play: (_, next) => ({ board: next }),
   describe: ({ day, ladder }) => describeDay(day, ladder.par),
   announceNewDay: announce,
   announceReplay: announce,

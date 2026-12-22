@@ -12,7 +12,7 @@ import { createKeptValue } from '@/lib/keptValue';
 export type KeptGame = Record<string, unknown>;
 
 // The rules a daily game hands to this module. Game is one day's game as the
-// board plays it, and Prepared what the game makes of the syllable dictionary.
+// page opens and keeps it, and Prepared what the game makes of the syllable dictionary.
 export type DailyGameRules<Game extends { day: string }, Prepared, Schedule> = {
   // Names its keys in the browser, such as jyutping-ladder
   id: string;
@@ -84,6 +84,14 @@ export const saveGame = <Game extends { day: string }, Prepared, Schedule>(
     JSON.stringify({ day: game.day, ...rules.serialize(game) }),
   );
 };
+
+// Whether two games would be kept as the same, as where a move changed only
+// what is on the board
+export const isKeptAlike = <Game>(
+  { serialize }: { serialize: (game: Game) => KeptGame },
+  one: Game,
+  other: Game,
+) => JSON.stringify(serialize(one)) === JSON.stringify(serialize(other));
 
 export const clearGame = (rules: KeyedRules) => {
   keepGame(rules).remove();
