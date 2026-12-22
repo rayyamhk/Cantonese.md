@@ -55,14 +55,6 @@ export type DailyGameBoardProps<Prepared, BoardState, Action, Target> = {
   devBar: ReactNode; // In pnpm dev only, under the board
 };
 
-// Only for a board that still plays its own moves, and tells of them through
-// act, until Jyutdle's are played here too
-export type OwnMovesBoardProps<Game> = {
-  firstGame: Game; // As it starts or, from an earlier visit, as kept
-  isFocused: boolean; // Whether the board takes the focus as it shows
-  onAnnounce: (announcement: string) => void; // For a screen reader to say
-};
-
 // One daily game: its rules, its moves, and what the page says and shows of it.
 // BoardState is the game with what is on its board but never kept, such as what
 // the reader has typed. Action is what a reader can do, and Target where a move
@@ -93,8 +85,7 @@ export type DailyGameDefinition<
   missingMessage: string; // Where the schedule has no game for the day
   devHint?: (game: Game, prepared: Prepared) => string | undefined;
   Board: ComponentType<
-    DailyGameBoardProps<Prepared, BoardState, Action, Target> &
-      OwnMovesBoardProps<Game>
+    DailyGameBoardProps<Prepared, BoardState, Action, Target>
   >;
 };
 
@@ -370,9 +361,6 @@ const DailyGamePlay = <
       focusRef={focusRef}
       wasOver={game.isOver(firstGame)}
       startedAt={startedAt}
-      firstGame={firstGame}
-      isFocused={isFocused}
-      onAnnounce={onAnnounce}
       end={
         game.isOver(current) && (
           <>
