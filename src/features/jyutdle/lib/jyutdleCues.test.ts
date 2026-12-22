@@ -39,19 +39,19 @@ const dict = buildJyutdleDictionary(
 
 describe('getPreviewCharacter and getLivePreview', () => {
   it('should prefer shown characters and fall back to accepted characters when null', () => {
-    expect(getPreviewCharacter('caan1', dict, shownCharacters)).toBe('餐');
+    expect(getPreviewCharacter('caan1', dict)).toBe('餐');
     // caan6 is null in shownCharacters → falls back to accepted characters ('棧')
-    expect(getPreviewCharacter('caan6', dict, shownCharacters)).toBe('棧');
+    expect(getPreviewCharacter('caan6', dict)).toBe('棧');
     // aat6 is null in shownCharacters → falls back to Extension-A char if only one exists
-    expect(getPreviewCharacter('aat6', dict, shownCharacters)).toBe('䦪');
-    expect(getPreviewCharacter('caan5', dict, shownCharacters)).toBeUndefined();
+    expect(getPreviewCharacter('aat6', dict)).toBe('䦪');
+    expect(getPreviewCharacter('caan5', dict)).toBeUndefined();
   });
 
   it('should return stage-1 tone options when all letter slots are filled', () => {
-    expect(getLivePreview('caa', 5, dict, shownCharacters)).toEqual({
+    expect(getLivePreview('caa', 5, dict)).toEqual({
       stage: 'none',
     });
-    expect(getLivePreview('caan', 5, dict, shownCharacters)).toEqual({
+    expect(getLivePreview('caan', 5, dict)).toEqual({
       stage: 'tones',
       letters: 'caan',
       options: [
@@ -64,17 +64,17 @@ describe('getPreviewCharacter and getLivePreview', () => {
   });
 
   it('should return stage-2 single character preview when full syllable is entered', () => {
-    expect(getLivePreview('caan1', 5, dict, shownCharacters)).toEqual({
+    expect(getLivePreview('caan1', 5, dict)).toEqual({
       stage: 'syllable',
       syllable: 'caan1',
       character: '餐',
     });
-    expect(getLivePreview('caan6', 5, dict, shownCharacters)).toEqual({
+    expect(getLivePreview('caan6', 5, dict)).toEqual({
       stage: 'syllable',
       syllable: 'caan6',
       character: '棧',
     });
-    expect(getLivePreview('caan5', 5, dict, shownCharacters)).toEqual({
+    expect(getLivePreview('caan5', 5, dict)).toEqual({
       stage: 'none',
     });
   });

@@ -10,10 +10,7 @@ import {
   SYLLABIC_NASALS,
   type ToneGroup,
 } from '@/features/jyutping/lib/syllableParts';
-import {
-  getShownCharacter,
-  type ShownCharacters,
-} from '@/features/jyutping/lib/syllables';
+import { getShownCharacter } from '@/features/jyutping/lib/syllables';
 import type { JyutdleDictionary, JyutdleGuess, TileStatus } from './jyutdle';
 
 type PreviewToneOption = {
@@ -33,9 +30,8 @@ type LivePreview =
 export const getPreviewCharacter = (
   syllable: string,
   dictionary: JyutdleDictionary,
-  shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): string | undefined =>
-  getShownCharacter(syllable, shownCharacters) ??
+  getShownCharacter(syllable, dictionary.shownCharacters) ??
   dictionary.syllableCharacters.get(syllable)?.[0];
 
 // Two-stage live preview strictly derived from what the player has typed:
@@ -45,7 +41,6 @@ export const getLivePreview = (
   draft: string,
   targetLength: number,
   dictionary: JyutdleDictionary,
-  shownCharacters: ShownCharacters = dictionary.shownCharacters,
 ): LivePreview => {
   const lower = draft.toLowerCase();
   const letterSlots = targetLength - 1;
@@ -55,11 +50,7 @@ export const getLivePreview = (
     const options = tones
       .map((tone) => {
         const syllable = `${lower}${tone}`;
-        const character = getPreviewCharacter(
-          syllable,
-          dictionary,
-          shownCharacters,
-        );
+        const character = getPreviewCharacter(syllable, dictionary);
         return character ? { tone, syllable, character } : undefined;
       })
       .filter((option): option is PreviewToneOption => Boolean(option));
@@ -69,7 +60,7 @@ export const getLivePreview = (
   }
 
   if (lower.length === targetLength && /^[a-z]+[1-6]$/.test(lower)) {
-    const character = getPreviewCharacter(lower, dictionary, shownCharacters);
+    const character = getPreviewCharacter(lower, dictionary);
     return character
       ? { stage: 'syllable', syllable: lower, character }
       : { stage: 'none' };
