@@ -17,6 +17,7 @@ import {
   user,
   wait,
 } from '@/testing/ladderPage';
+import { mockLiveSite } from '@/testing/mocks/liveSite';
 import { act, render, screen } from '@/testing/test-utils';
 import { JyutpingLadder } from './JyutpingLadder';
 
@@ -221,6 +222,22 @@ describe('JyutpingLadder', () => {
     await screen.findByRole('textbox');
     expect(getRows()).toHaveLength(3);
     expect(getClock()).toHaveTextContent('0:00');
+  });
+
+  it('should log one start and one end on cantonese.md, also after a reload before the end', async () => {
+    const tallied = mockLiveSite();
+    const { unmount } = render(<JyutpingLadder />);
+    await screen.findByRole('textbox');
+    await add('交');
+    const started = expect.objectContaining({ event: 'ladder-started' });
+    const ended = expect.objectContaining({ event: 'ladder-ended' });
+    expect(tallied).toEqual([started]);
+
+    visitAgain(unmount);
+    await screen.findByRole('textbox');
+    await finish();
+
+    expect(tallied).toEqual([started, ended]);
   });
 
   it.each([

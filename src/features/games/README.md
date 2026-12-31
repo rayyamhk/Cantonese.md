@@ -101,14 +101,14 @@ A game gives `DailyGame` its rules, its moves, what it says of a game, and its `
 
 ### What a daily game logs
 
-On cantonese.md only, a daily game logs that it was started and how it ended, with nothing about who played ([ADR 0005](../../../docs/adr/0005-log-events-with-a-function-and-a-database.md)). So far only Jyutdle does. `lib/dailyGameTally.ts` decides when, for every game:
+On cantonese.md only, a daily game logs that it was started and how it ended, with nothing about who played ([ADR 0005](../../../docs/adr/0005-log-events-with-a-function-and-a-database.md)). `lib/dailyGameTally.ts` decides when, for every game:
 
 - **It starts** with the first move that changes what would be kept, so typing and a refused answer don't count. A browser logs one start a day.
 - **It ends** with the move that makes it over. Opening a finished game logs nothing.
 
 A game describes its own in the `tally` of its definition: `started` and `ended` each take the game as the move left it, and give an event with its fields. Give the game's own `day`, as a reader may play on past midnight. Whether the reader is new is added to a start. Every event and field must be on the list in `src/lib/tally/events.ts`.
 
-To log a start only once a day, `src/lib/tally/` keeps the day of the last one in `localStorage`, under `tally:event:jyutdle-started`.
+To log a start only once a day, `src/lib/tally/` keeps the day of each game's last one in `localStorage`, under `tally:event:ladder-started` and `tally:event:jyutdle-started`.
 
 ### The daily schedule
 

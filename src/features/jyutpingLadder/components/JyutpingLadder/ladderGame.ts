@@ -72,9 +72,13 @@ const isKept = (kept: KeptGame): kept is Kept & KeptGame => {
 
 const isOver = ({ ladder }: DailyClimb) => ladder.state !== 'climbing';
 
+// Such as 貓 maau1 → 狗 gau2
+const formatRungs = (rungs: CharacterSyllable[]) =>
+  rungs.map(formatCharacterSyllable).join(' → ');
+
 const describeDevRoute = (route: CharacterSyllable[]) =>
   route.length > 0
-    ? `開發模式・最短路線：${route.map(formatCharacterSyllable).join(' → ')}`
+    ? `開發模式・最短路線：${formatRungs(route)}`
     : '開發模式・由呢度冇常用路線';
 
 const announce = (climb: DailyClimb) =>
@@ -132,6 +136,22 @@ export const ladderGame: DailyGameDefinition<
     getShareText(climb as FinishedClimb, getResult(climb.ladder, map)!),
   nextDayMessage: '今日嘅Ladder出咗喇！',
   missingMessage: '搵唔到字梯，遲啲再試下。',
+  tally: {
+    started: ({ day, ladder: { start, target, par } }) => ({
+      event: 'ladder-started',
+      fields: { day, question: formatRungs([start, target]), par },
+    }),
+    ended: ({ day, ladder: { start, target, par, steps, state } }) => ({
+      event: 'ladder-ended',
+      fields: {
+        day,
+        question: formatRungs([start, target]),
+        par,
+        steps: steps.length,
+        result: state === 'done' ? 'solved' : 'failed',
+      },
+    }),
+  },
   devHint: ({ ladder }, { map }) =>
     ladder.state === 'climbing'
       ? describeDevRoute(getRoute(ladder, map))

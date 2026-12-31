@@ -41,6 +41,7 @@ export const setUpLadderPage = () => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     localStorage.clear();
     history.replaceState(null, '', '/');
   });

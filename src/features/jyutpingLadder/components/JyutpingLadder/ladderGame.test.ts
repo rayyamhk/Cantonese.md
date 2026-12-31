@@ -4,14 +4,17 @@ import {
   restoreGame,
   saveGame,
 } from '@/features/games/lib/dailyGame';
+import { tallyMove } from '@/features/games/lib/dailyGameTally';
 import {
   createLadder,
   giveUp,
   type Ladder,
   takeStep,
 } from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import type { ClimbAction } from '@/features/jyutpingLadder/lib/ladderClimb';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
 import type { FinishedClimb } from '@/features/jyutpingLadder/lib/ladderSchedule';
+import { mockLiveSite } from '@/testing/mocks/liveSite';
 import { createTestLookup } from '@/testing/mocks/syllableLookup';
 import { ladderGame } from './ladderGame';
 
@@ -44,6 +47,7 @@ const done = climb(oneStep, '搞', 'gaau2');
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
 });
 
@@ -149,5 +153,92 @@ describe('the ladder finished last', () => {
       saveFinished({ day: '2026-12-11', ladder: done, time: 83_000 }),
     ).not.toThrow();
     expect(getFinished({ day: '2026-12-11', ladder })).toBeUndefined();
+  });
+});
+
+describe("the day's ladder as logged", () => {
+  const typeable = createTestLookup({
+    貓: ['maau1'],
+    交: ['gaau1', 'haau1'], // Two readings fit, so it asks for one
+    膠: ['gaau1'],
+    搞: ['gaau2'],
+    天: ['tin1'],
+  });
+
+  // Plays every action in turn, and returns what is logged on cantonese.md
+  const getTallied = (actions: ClimbAction[]) => {
+    const tallied = mockLiveSite();
+    let board = ladderGame.startBoard({ day: '2026-12-11', ladder });
+    for (const action of actions) {
+      const before = ladderGame.gameOf(board);
+      board = ladderGame.play(board, action, {
+        prepared: { map, dictionary: typeable },
+        time: 83_000,
+      }).board;
+      tallyMove(ladderGame, before, ladderGame.gameOf(board));
+    }
+    return tallied;
+  };
+  const type = (text: string): ClimbAction => ({ type: 'type', text });
+  const add = (text: string): ClimbAction[] => [type(text), { type: 'add' }];
+  const hint: ClimbAction = { type: 'hint' };
+  const showAnswer: ClimbAction = { type: 'giveUp' };
+
+  const question = '貓 maau1 → 狗 gau2';
+  const started = {
+    event: 'ladder-started',
+    fields: { day: '2026-12-11', question, par: 3, reader: 'new' },
+  };
+  const ended = (steps: number, result: string) => ({
+    event: 'ladder-ended',
+    fields: { day: '2026-12-11', question, par: 3, steps, result },
+  });
+
+  it('should log a start at the first step, and no second one after going back to the start', () => {
+    expect(getTallied(add('膠'))).toEqual([started]);
+
+    localStorage.clear();
+    expect(getTallied([...add('膠'), { type: 'undo' }, ...add('膠')])).toEqual([
+      started,
+    ]);
+  });
+
+  it('should log a start at 提示', () => {
+    expect(getTallied([hint, hint])).toEqual([started]);
+  });
+
+  it('should log a solved end in as many steps as par, with the target counted', () => {
+    expect(getTallied([...add('膠'), ...add('搞')])).toEqual([
+      started,
+      ended(3, 'solved'),
+    ]);
+  });
+
+  it('should log a failed end at 睇答案, with the steps so far but none taken back', () => {
+    expect(
+      getTallied([
+        ...add('膠'),
+        ...add('貓'),
+        { type: 'undo' },
+        showAnswer,
+        showAnswer,
+      ]),
+    ).toEqual([started, ended(1, 'failed')]);
+  });
+
+  it('should log both a start and an end where 睇答案 is the first move', () => {
+    expect(getTallied([showAnswer])).toEqual([started, ended(0, 'failed')]);
+  });
+
+  it('should log nothing of typing, a refused character or a choice of readings', () => {
+    expect(
+      getTallied([
+        type('gaau'),
+        ...add('天'),
+        ...add('gaau1'),
+        ...add('交'),
+        { type: 'undo' },
+      ]),
+    ).toEqual([]);
   });
 });
