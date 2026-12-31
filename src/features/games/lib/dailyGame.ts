@@ -1,9 +1,9 @@
-// What a daily game keeps in the reader's browser, and only there: its day's
-// game, and whether the reader has seen its instructions. A game says how to
-// open, write and read back its own game; this module decides where each is
-// kept, and that a game kept for another day counts as none. Anything kept that
-// cannot be read, such as what an older version of a game kept, counts as none
-// too: the day's game starts over, and nothing has to be carried over.
+// What a daily game keeps in the reader's browser: its day's game, and whether
+// the reader has seen its instructions. A game says how to open, write and
+// read back its own game; this module decides where each is kept, and that a
+// game kept for another day counts as none. Anything kept that cannot be read,
+// such as what an older version of a game kept, counts as none too: the day's
+// game starts over, and nothing has to be carried over.
 
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { createKeptValue } from '@/lib/keptValue';
