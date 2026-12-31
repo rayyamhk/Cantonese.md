@@ -12,7 +12,7 @@
 The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys production in this order:
 
 1. Check and build the site, with the same steps as `pnpm check`.
-2. Deploy `out/` to Cloudflare Pages.
+2. Deploy `out/` to Cloudflare Pages, with the Function in `functions/`.
 3. Purge the cache, so readers get the new version.
 4. Wait 60 seconds and purge again. Some Cloudflare servers keep the old version for a while after the deploy, and a page requested in that time is cached again.
 5. Check that cantonese.md serves the new build, with `pnpm test:production`. It runs only when both purges succeeded.
