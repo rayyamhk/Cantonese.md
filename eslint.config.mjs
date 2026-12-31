@@ -5,6 +5,10 @@ import { defineConfig } from 'eslint/config';
 import { includeIgnoreFile } from '@eslint/compat';
 import { writtenOutAddresses } from './eslint/addresses.mjs';
 import { folderImports } from './eslint/folderImports.mjs';
+import {
+  findFunctionFiles,
+  functionImports,
+} from './eslint/functionImports.mjs';
 import { importGroups } from './eslint/importGroups.mjs';
 import { serverOnlyFiles, serverOnlyImports } from './eslint/serverOnly.mjs';
 
@@ -15,7 +19,14 @@ const eslintConfig = defineConfig([
   ...nextTs,
   includeIgnoreFile(gitignorePath, 'Imported .gitignore patterns'),
   {
-    plugins: { local: { rules: { 'import-groups': importGroups } } },
+    plugins: {
+      local: {
+        rules: {
+          'import-groups': importGroups,
+          'function-imports': functionImports,
+        },
+      },
+    },
     rules: {
       'local/import-groups': 'error',
       'func-style': ['error', 'expression'],
@@ -49,6 +60,11 @@ const eslintConfig = defineConfig([
     },
   },
   ...folderImports,
+  {
+    // Also a new file in functions/, before it is saved
+    files: ['functions/**', ...findFunctionFiles(import.meta.dirname)],
+    rules: { 'local/function-imports': 'error' },
+  },
   {
     // Next.js pages may be function declarations
     files: ['src/pages/**'],

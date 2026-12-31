@@ -26,7 +26,7 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 
 - A module that uses Node.js, such as to read files or the Git history, starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
 - Everything else in `src/` runs in the browser, except the pages, the scripts, the tests and what only a Function uses, so it may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
-- A file in `functions/` only re-exports a Function from `src/lib/`, and has no test beside it, as every file there becomes an address of the site. What it imports uses relative paths and no package, because the deploy job installs none of the site's.
+- A file in `functions/` only re-exports a Function from `src/lib/`, and has no test beside it, as every file there becomes an address of the site. It and every file it leads to import only relative paths, and no package but for its types, because the deploy job installs none of the site's. _(lint: the imports)_
 
 ## Folders and Tests
 
