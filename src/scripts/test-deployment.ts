@@ -61,6 +61,9 @@ const redirectToPractice: Expected = {
   location: '/jyutping/practice',
 };
 
+// The Function takes only POST. Without it, this would be the 404 page.
+const tallyFunction: Expected = { status: 405 };
+
 // The path of a redirect's location, when it stays on the same site
 const toLocalPath = (location: string | null, origin: string) => {
   if (location === null) return null;
@@ -140,6 +143,7 @@ const findProblems = async (origin: string, timeout: number) => {
     check(addresses.aboutUs.path, page),
     check(addresses.contribute.path, page),
     check('/jyutping', redirectToPractice),
+    check('/api/tally', tallyFunction),
     check('/robots.txt', {
       status: 200,
       contentType: 'text/plain; charset=utf-8',

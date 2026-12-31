@@ -33,7 +33,7 @@ The site is static except for the Function at `/api/tally`, which logs events in
 
 A failure in either check fails the run, but the new version stays online.
 
-**`pnpm test:deployment <url>`** requests a few pages and files, an unknown address and a redirect, and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in `generate-staticFiles.ts`, change them there too. It refuses `cantonese.md`, because of the cache.
+**`pnpm test:deployment <url>`** requests a few pages and files, an unknown address, a redirect and the Function, and compares their status, content type and cache headers with those written out in [test-deployment.ts](../src/scripts/test-deployment.ts). It tries again for about a minute, then lists every difference. When you change the headers in `generate-staticFiles.ts`, change them there too. It refuses `cantonese.md`, because of the cache.
 
 **`pnpm test:production <url>`** compares the build id of the home page, the list page and an entry page on cantonese.md with that of the deployment at `<url>`, and tries again for about a minute.
 

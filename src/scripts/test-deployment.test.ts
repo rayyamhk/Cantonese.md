@@ -39,6 +39,7 @@ const createDeployment = (): Record<string, Response> => ({
     ...page(JSON.stringify([{ fileName: '菠蘿雞' }])),
     headers: { ...page().headers, 'Content-Type': 'application/json' },
   },
+  '/api/tally': { status: 405, headers: { Allow: 'POST' } },
   '/robots.txt': {
     status: 200,
     headers: {
@@ -215,6 +216,15 @@ it.each([
   const { code, output } = await run();
 
   expect(output).toContain(`${path}: expected ${message}`);
+  expect(code).toBe(1);
+});
+
+// As when the deploy job has no functions/ folder: Wrangler reports no error
+it('should fail a deployment without the Function', async () => {
+  delete deployment['/api/tally'];
+  const { code, output } = await run();
+
+  expect(output).toContain('/api/tally: expected status 405, got 404');
   expect(code).toBe(1);
 });
 
