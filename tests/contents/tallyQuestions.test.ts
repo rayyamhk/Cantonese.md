@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
-import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
+import { ladderGame } from '@/features/jyutpingLadder/components/JyutpingLadder/ladderGame';
+import { newLadder } from '@/features/jyutpingLadder/lib/jyutpingLadder';
+import {
+  getScheduledEnds,
+  type LadderSchedule,
+} from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { isTallyEvent } from '@/lib/tally/events';
 
 const read = (name: string) =>
@@ -30,16 +35,11 @@ describe('the questions of the daily games', () => {
 
   it('should all be accepted by the event log for 粵拼Ladder', () => {
     const schedule = read('ladder-schedule.json') as LadderSchedule;
-    const refused = Object.entries(schedule).filter(
-      ([day, [start, target]]) =>
-        !isTallyEvent(
-          {
-            event: 'ladder-started',
-            fields: { day, question: `${start} → ${target}` },
-          },
-          day,
-        ),
-    );
+    // As the game itself writes it. Any par would do.
+    const refused = Object.keys(schedule).filter((day) => {
+      const ladder = newLadder(...getScheduledEnds(schedule, day)!, 3);
+      return !isTallyEvent(ladderGame.tally!.started({ day, ladder }), day);
+    });
 
     expect(Object.keys(schedule).length).toBeGreaterThan(0);
     expect(refused).toEqual([]);
