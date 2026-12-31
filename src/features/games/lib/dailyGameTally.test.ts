@@ -104,10 +104,4 @@ describe('tallyMove', () => {
 
     expect(tallied).toEqual([started(tomorrow)]);
   });
-
-  it('should log nothing of a game that does not say what to log', () => {
-    tallyMove({ ...guessing, tally: undefined }, after(0), after(3));
-
-    expect(tallied).toEqual([]);
-  });
 });

@@ -97,7 +97,7 @@ A daily game (粵拼Ladder, Jyutdle) is the same for everyone on a day, and play
 - It holds the game under way and plays its moves. The board draws what it is given and sends what the reader did as an action, and the game's `play` says what that leads to: the next board, what to announce and where the focus goes. What is on the board but not kept, such as what the reader has typed, is the game's own.
 - Once the game is over it hands the board `ShareButton` and `NextDay`, with a countdown to the next day. In `pnpm dev` only, it also hands it `DevBar`, with a hint and a button to replay.
 
-A game gives `DailyGame` its rules, its moves, what it says of a game, and its `Board`. Its own folder holds those, such as `ladderGame.ts`.
+A game gives `DailyGame` its rules, its moves, what it says and logs of a game, and its `Board`. Its own folder holds those, such as `ladderGame.ts`.
 
 ### What a daily game logs
 

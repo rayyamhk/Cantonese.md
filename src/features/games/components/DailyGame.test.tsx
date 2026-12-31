@@ -124,6 +124,17 @@ const createGame = (
   shareText: ({ day, count }) => `${day} 數到 ${count}`,
   nextDayMessage: '今日嘅數出咗喇！',
   missingMessage: '搵唔到今日嘅數。',
+  // As a Jyutdle, as every event is on the list of lib/tally
+  tally: {
+    started: ({ day }) => ({
+      event: 'jyutdle-started',
+      fields: { day, question: '嘅 ge3' },
+    }),
+    ended: ({ day, count }) => ({
+      event: 'jyutdle-ended',
+      fields: { day, question: '嘅 ge3', guesses: count, result: 'solved' },
+    }),
+  },
   devHint: ({ count, target }) =>
     count < target ? `開發模式・仲差 ${target - count}` : undefined,
   Board: CountingBoard,
@@ -503,25 +514,7 @@ describe('DailyGame', () => {
   });
 
   describe('on cantonese.md', () => {
-    // It logs as a Jyutdle, as every event is on the list of lib/tally
-    const tallyingGame: ReturnType<typeof createGame> = {
-      ...createGame('everyMove'),
-      tally: {
-        started: ({ day }) => ({
-          event: 'jyutdle-started',
-          fields: { day, question: '嘅 ge3' },
-        }),
-        ended: ({ day, count }) => ({
-          event: 'jyutdle-ended',
-          fields: {
-            day,
-            question: '嘅 ge3',
-            guesses: count,
-            result: 'solved',
-          },
-        }),
-      },
-    };
+    const tallyingGame = createGame('everyMove');
     const started = {
       event: 'jyutdle-started',
       fields: { day: '2026-12-11', question: '嘅 ge3', reader: 'new' },

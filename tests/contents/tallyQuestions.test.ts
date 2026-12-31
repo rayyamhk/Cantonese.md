@@ -38,7 +38,7 @@ describe('the questions of the daily games', () => {
     // As the game itself writes it. Any par would do.
     const refused = Object.keys(schedule).filter((day) => {
       const ladder = newLadder(...getScheduledEnds(schedule, day)!, 3);
-      return !isTallyEvent(ladderGame.tally!.started({ day, ladder }), day);
+      return !isTallyEvent(ladderGame.tally.started({ day, ladder }), day);
     });
 
     expect(Object.keys(schedule).length).toBeGreaterThan(0);

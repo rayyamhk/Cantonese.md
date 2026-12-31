@@ -22,7 +22,7 @@ export type DailyGameTally<Game> = {
 type TalliedRules<Game extends { day: string }> = Pick<
   DailyGameRules<Game, unknown, unknown>,
   'isOver' | 'serialize'
-> & { tally?: DailyGameTally<Game> | undefined };
+> & { tally: DailyGameTally<Game> };
 
 // Logs what a move did, given the game before and after it. The first move that
 // changes what would be kept starts the game, so typing and a refused answer
@@ -32,7 +32,7 @@ export const tallyMove = <Game extends { day: string }>(
   before: Game,
   after: Game,
 ) => {
-  if (!game.tally || isKeptAlike(game, before, after)) {
+  if (isKeptAlike(game, before, after)) {
     return;
   }
 

@@ -88,7 +88,7 @@ export type DailyGameDefinition<
   shareText: (game: Game, prepared: Prepared) => string; // Once it is over
   nextDayMessage: string; // Once the next day's game is out
   missingMessage: string; // Where the schedule has no game for the day
-  tally?: DailyGameTally<Game>; // What to log as it starts and ends
+  tally: DailyGameTally<Game>; // What to log as it starts and ends
   devHint?: (game: Game, prepared: Prepared) => string | undefined;
   Board: ComponentType<
     DailyGameBoardProps<Prepared, BoardState, Action, Target>
