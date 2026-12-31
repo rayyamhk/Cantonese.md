@@ -2,7 +2,7 @@
 
 > How a change reaches cantonese.md, and how to check that it did.
 
-**Cloudflare keeps the pages of cantonese.md for up to 7 days** (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)), and a deploy purges them twice. A request to cantonese.md between a deploy and its second purge can keep an old page online for days. Until that purge, request only `https://cantonese-md.pages.dev`, which always serves the latest production deploy and does not fill that cache.
+**Cloudflare keeps the pages of cantonese.md for up to 7 days** (see `_headers` in [generate-staticFiles.ts](../src/scripts/generate-staticFiles.ts)), and a deploy purges them twice. A request to cantonese.md between a deploy and its second purge can keep an old page online for days. Until that purge, request only `https://cantonese-md-58z.pages.dev`, which always serves the latest production deploy and does not fill that cache.
 
 ## What a Push Does
 
@@ -37,7 +37,7 @@ A failure in either check fails the run, but the new version stays online.
 2. **Read the new build id** from `pages.dev`:
 
    ```bash
-   curl -s https://cantonese-md.pages.dev/ | grep -o '"buildId":"[^"]*"'
+   curl -s https://cantonese-md-58z.pages.dev/ | grep -o '"buildId":"[^"]*"'
    ```
 
 3. **Compare** it with the build id of each changed page on cantonese.md.

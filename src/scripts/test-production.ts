@@ -83,7 +83,7 @@ export const main = async ({
     /(^|\.)cantonese\.md\.?$/.test(new URL(address).hostname)
   ) {
     console.error(
-      '❌ Give the address of the deployment, such as https://abc123.cantonese-md.pages.dev',
+      '❌ Give the address of the deployment, such as https://abc123.cantonese-md-58z.pages.dev',
     );
     return 1;
   }
