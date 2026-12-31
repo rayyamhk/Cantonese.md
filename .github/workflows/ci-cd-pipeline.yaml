@@ -126,8 +126,7 @@ jobs:
           packageManager: npm # Not pnpm, which this job does not have
           command: pages deploy ./out --project-name=cantonese-md --branch=${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
 
-      # Right after the deploy: what can fail runs before it or after the purges,
-      # so that a failure never leaves a new deploy without them
+      # Right after the deploy, so that no other step's failure skips the purges
       - name: Purge Cloudflare Cache via API
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
