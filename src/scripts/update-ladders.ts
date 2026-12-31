@@ -10,7 +10,6 @@
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
 import {
   type CharacterSyllable,
   formatCharacterSyllable,
@@ -36,6 +35,7 @@ import {
   type LadderSchedule,
 } from '@/features/jyutpingLadder/lib/ladderSchedule';
 import { dataAddresses } from '@/lib/addresses';
+import { countDays, getDay, isDay } from '@/lib/hongKongDay';
 import {
   buildYearSchedule,
   getScheduleRunningLow,

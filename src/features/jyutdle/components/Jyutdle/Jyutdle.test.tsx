@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import {
-  addDays,
-  describeDate,
-  getDay,
-} from '@/features/games/lib/dailySchedule';
+import { describeDate } from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { addresses, dataAddresses } from '@/lib/addresses';
+import { addDays, getDay } from '@/lib/hongKongDay';
 import { getAssistKeyboard } from '@/testing/assistKeyboard';
 import { mockVoice } from '@/testing/mocks/voice';
 import { act, fireEvent, render, screen, within } from '@/testing/test-utils';

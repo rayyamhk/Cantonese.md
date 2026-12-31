@@ -22,10 +22,11 @@ import {
   saveGame,
   watchOtherTabs,
 } from '@/features/games/lib/dailyGame';
-import { getDay, getFirstDay } from '@/features/games/lib/dailySchedule';
+import { getFirstDay } from '@/features/games/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
 import { useDataFile } from '@/lib/dataFile';
+import { getDay } from '@/lib/hongKongDay';
 import { DevBar } from './DevBar';
 import { NextDay } from './NextDay';
 import { ShareButton } from './ShareButton';

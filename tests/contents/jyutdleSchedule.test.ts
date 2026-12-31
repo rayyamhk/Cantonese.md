@@ -3,12 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { countDays, getDay } from '@/features/games/lib/dailySchedule';
 import type { JyutdleSchedule } from '@/features/jyutdle/lib/jyutdleSchedule';
 import {
   createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
+import { countDays, getDay } from '@/lib/hongKongDay';
 import {
   findJyutdleScheduleProblems,
   getJyutdleRunningLow,

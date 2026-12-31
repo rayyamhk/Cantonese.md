@@ -5,7 +5,6 @@
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { countDays, getDay, isDay } from '@/features/games/lib/dailySchedule';
 import {
   getEligibleTargets,
   getScheduledTarget,
@@ -26,6 +25,7 @@ import {
   type SyllableLookup,
 } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
+import { countDays, getDay, isDay } from '@/lib/hongKongDay';
 import {
   buildYearSchedule,
   getScheduleRunningLow,

@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { countDays, getDay } from '@/features/games/lib/dailySchedule';
 import {
   createSyllableLookup,
   type SyllableDictionary,
 } from '@/features/jyutping/lib/syllables';
 import { createLadderMap } from '@/features/jyutpingLadder/lib/ladderMap';
 import type { LadderSchedule } from '@/features/jyutpingLadder/lib/ladderSchedule';
+import { countDays, getDay } from '@/lib/hongKongDay';
 import { findScheduleProblems, getRunningLow } from '@/scripts/update-ladders';
 
 const read = (name: string) =>

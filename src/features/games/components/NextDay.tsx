@@ -2,11 +2,8 @@ import { IconArrowRight } from '@tabler/icons-react';
 import { Button } from '@/components/ui/Button';
 import { Typography } from '@/components/ui/Typography';
 import { useNow } from '@/features/games/hooks/useNow';
-import {
-  describeCountdown,
-  getDay,
-  getDayEnd,
-} from '@/features/games/lib/dailySchedule';
+import { describeCountdown } from '@/features/games/lib/dailySchedule';
+import { getDay, getDayEnd } from '@/lib/hongKongDay';
 
 type NextDayProps = {
   day: string; // The day of the puzzle that is over

@@ -4,8 +4,8 @@
 // and writing schedule files.
 
 import fs from 'node:fs';
-import { addDays, countDays, isDay } from '@/features/games/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
+import { addDays, countDays, isDay } from '@/lib/hongKongDay';
 
 export const FEW_DAYS = 60;
 

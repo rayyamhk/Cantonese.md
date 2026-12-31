@@ -78,6 +78,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | Every page address, redirects, and the addresses of data and GitHub | `lib/addresses.ts`                                      |
 | A page's title, description, canonical address and JSON-LD          | `lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`   |
 | The Jyutping format                                                 | `lib/jyutpingFormat.ts`                                 |
+| Hong Kong calendar days                                             | `lib/hongKongDay.ts`                                    |
 | Which audio plays, its pace, and a pause for a missing recording    | `lib/syllableAudio/`                                    |
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |
@@ -91,7 +92,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of 粵拼練習                                               | `features/jyutpingPractice/lib/jyutpingGame.ts`         |
 | The rules of 粵拼Ladder                                             | `features/jyutpingLadder/lib/jyutpingLadder.ts`         |
 | The rules of Jyutdle                                                | `features/jyutdle/lib/jyutdle.ts`                       |
-| Hong Kong calendar days, countdowns and daily schedule lookup       | `features/games/lib/dailySchedule.ts`                   |
+| Day numbers, countdowns and daily schedule lookup                   | `features/games/lib/dailySchedule.ts`                   |
 | What a daily game keeps in the browser, and under which keys        | `features/games/lib/dailyGame.ts`                       |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutpingConverter/lib/jyutpingConversion.ts`  |
