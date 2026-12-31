@@ -83,7 +83,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | A page's title, description, canonical address and JSON-LD          | `lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`   |
 | The Jyutping format                                                 | `lib/jyutpingFormat.ts`                                 |
 | Hong Kong calendar days                                             | `lib/hongKongDay.ts`                                    |
-| Which events may be logged, and what the log keeps of one           | `lib/tally/`                                            |
+| Which events may be logged, whether one is sent, and what is kept   | `lib/tally/`                                            |
 | Which audio plays, its pace, and a pause for a missing recording    | `lib/syllableAudio/`                                    |
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |

@@ -38,7 +38,7 @@ export const tallyEvents = {
   },
 } as const satisfies Record<string, Record<string, FieldKind>>;
 
-type EventName = keyof typeof tallyEvents;
+export type EventName = keyof typeof tallyEvents;
 
 type FieldValue<Kind> = Kind extends readonly (infer Value)[]
   ? Value
@@ -82,7 +82,7 @@ const isOfKind = (value: unknown, kind: FieldKind, today: string) => {
   }
 };
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Whether something sent is an event on the list, given today in Hong Kong. A
