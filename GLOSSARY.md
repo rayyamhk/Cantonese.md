@@ -211,3 +211,11 @@ _Avoid_: Daily challenge, daily puzzle game
 **Assist keyboard**:
 An optional on-screen keyboard, 粵拼輔助鍵盤, that builds a Jyutping syllable in three steps — initial (聲母), final (韻母), then tone (聲調) — from the same parts as the Jyutping reference. It is game-agnostic and controlled by its host's text; Jyutdle and Jyutping practice host it, each with a 輔助鍵盤 switch that is one setting for both.
 _Avoid_: Beginner keyboard, phonetic keyboard, helper keyboard
+
+**Event**:
+Something that happened on the site, such as a Jyutdle solved, logged with its time and nothing about who.
+_Avoid_: Analytics, tracking, hit
+
+**Tally**:
+To log an event.
+_Avoid_: Track
