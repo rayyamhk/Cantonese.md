@@ -9,12 +9,16 @@
 - **Data**: Zod validates the entries at build time, and TanStack Query 5 loads the public JSON in the browser
 - **Testing**: Vitest for the unit, content and site tests, Playwright for the browser tests
 
-The site is fully static, which is why it uses the Page Router. Shadcn uses Base UI instead of Radix; add new primitives with the [Shadcn CLI](https://ui.shadcn.com/).
+Every page is static, which is why the site uses the Page Router. The one thing that runs on a server is a Cloudflare Pages Function at `/api/tally`, which adds an event sent to it to a log in a D1 database ([ADR 0005](./adr/0005-log-events-with-a-function-and-a-database.md)).
+
+Shadcn uses Base UI instead of Radix; add new primitives with the [Shadcn CLI](https://ui.shadcn.com/).
 
 ## Folder Structure
 
 ```text
 eslint/                  # The project's own lint rules
+functions/               # Cloudflare Pages Functions, each at the address of its path
+migrations/              # The table of the event log
 public/api/              # The data the browser loads
 src/
 ├── components/          # Components that no one feature owns, such as Section, CopyButton and Ruby
@@ -79,6 +83,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | A page's title, description, canonical address and JSON-LD          | `lib/pageSeo.ts`, with each page's own `<Page>Seo.ts`   |
 | The Jyutping format                                                 | `lib/jyutpingFormat.ts`                                 |
 | Hong Kong calendar days                                             | `lib/hongKongDay.ts`                                    |
+| Which events may be logged, and what the log keeps of one           | `lib/tally/`                                            |
 | Which audio plays, its pace, and a pause for a missing recording    | `lib/syllableAudio/`                                    |
 | Loading to-jyutping, once for every page                            | `lib/jyutpingConverter.ts`, `jyutpingConverterQuery.ts` |
 | An idiom's frontmatter and types                                    | `features/idioms/lib/idiomSchema.ts`                    |

@@ -25,7 +25,8 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 ## Server and Browser
 
 - A module that uses Node.js, such as to read files or the Git history, starts with `// Server only`, and is listed in `eslint/serverOnly.mjs`. A test checks that the two match.
-- Everything else in `src/` runs in the browser, except the pages, the scripts and the tests, so it may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
+- Everything else in `src/` runs in the browser, except the pages, the scripts, the tests and what only a Function uses, so it may only import the types of such a module, and nothing from Node.js. Use it in a page's `getStaticProps` or in a script instead. _(lint)_
+- A file in `functions/` only re-exports a Function from `src/lib/`, and has no test beside it, as every file there becomes an address of the site. What it imports uses relative paths and no package, because the deploy job installs none.
 
 ## Folders and Tests
 
@@ -36,7 +37,7 @@ Use the `@/` alias for `src/`. Put Node.js built-ins first, then packages, `@/` 
 - Name what only serves idioms after them (`IdiomIndex`, `IdiomSuggestions`), and don't make it generic over content types.
 - Put a unit test beside what it tests, as `<name>.test.ts(x)`, so that every test file in `src/` and `eslint/` has a file of the same name beside it. Tests that test no one module go in `tests/contents/`, `tests/site/` or `tests/browser/`.
 - When some files serve only one component or hook, group them with it in a folder named after it, with an `index.ts` that re-exports only that component or hook.
-- A `lib/` module that has grown into several files may become a folder named after it, with one `index.ts` that re-exports what the rest of the site uses. In either case, code outside the folder imports the folder, except a test, which may import a file inside it. Add no other `index.ts` files.
+- A `lib/` module that has grown into several files may become a folder named after it, with one `index.ts` that re-exports what the rest of the site uses. In either case, code outside the folder imports the folder, except a test or a file in `functions/`, which may import a file inside it. Add no other `index.ts` files.
 
 ## Exports
 
