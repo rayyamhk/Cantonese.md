@@ -115,7 +115,7 @@ If a broken ladder does reach the site, the page says 搵唔到字梯，遲啲�
 - **The shared text hides the characters the reader typed.** Everyone has the same ladder that day, so it shows a square for each step instead, coloured by the part that changed.
 - **Every link previews with the same picture.** The site is static files, so a link cannot show a result of its own. The picture shows an example ladder, so it never goes out of date.
 - **Only the last finished ladder is kept**, in the reader's browser, besides whether they have seen 玩法 and the day they last [started one](../games/README.md#what-a-daily-game-logs). So a reload before the end starts over, and there is no count of ladders done, best score or streak.
-- **Nothing kept ever needs migrating.** It counts only on its own day, and the next finished ladder replaces it. One that can't be read, or that no longer fits the day's ladder, counts as none. So when its shape changes, change it and leave old copies to fail.
+- **A kept ladder never needs migrating.** It counts only on its own day, and the next finished ladder replaces it. One that can't be read, or that no longer fits the day's ladder, counts as none. So when its shape changes, change it and leave old copies to fail.
 
 ## Testing it by hand
 
