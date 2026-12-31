@@ -20,6 +20,15 @@ The [CI/CD workflow](../.github/workflows/ci-cd-pipeline.yaml) deploys productio
 
 A pull request runs steps 1, 2 and 6. A newer push to the same branch cancels a run that is still in progress. Every run downloads Chromium for the browser tests, so nothing can be deployed while that download is down.
 
+## The Function and Its Database
+
+The site is static except for the Function at `/api/tally`, which logs events in a D1 database ([ADR 0005](./adr/0005-log-events-with-a-function-and-a-database.md)). Every other address is served without running it.
+
+**[wrangler.jsonc](../wrangler.jsonc) decides the settings of the Cloudflare Pages project**, such as its compatibility date and its database. Change them there: the dashboard only shows them once the file is deployed.
+
+- **Only production has the database.** A preview answers a valid event with 503, so it never writes to the real log.
+- **The database, `cantonese-md-events`, was made by hand**, once, in the Cloudflare dashboard, with the statements in [0001_events.sql](../migrations/0001_events.sql). No deploy creates or changes it, and a new event needs no change to its table.
+
 ## Checks After a Deploy
 
 A failure in either check fails the run, but the new version stays online.

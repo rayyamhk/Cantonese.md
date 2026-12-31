@@ -1,0 +1,18 @@
+// The settings of the Cloudflare Pages project: see docs/deployment.md
+{
+  "name": "cantonese-md",
+  "pages_build_output_dir": "./out",
+  "compatibility_date": "2026-12-16",
+  "env": {
+    // A preview has no database, so it can't write to the real log
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "EVENTS",
+          "database_name": "cantonese-md-events",
+          "database_id": "bc8edd6b-9d96-4adc-9257-ba18492e3f4c", // Not a secret
+        },
+      ],
+    },
+  },
+}
