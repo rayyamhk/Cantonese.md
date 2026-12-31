@@ -22,6 +22,10 @@ import {
   saveGame,
   watchOtherTabs,
 } from '@/features/games/lib/dailyGame';
+import {
+  type DailyGameTally,
+  tallyMove,
+} from '@/features/games/lib/dailyGameTally';
 import { getFirstDay } from '@/features/games/lib/dailySchedule';
 import type { SyllableDictionary } from '@/features/jyutping/lib/syllables';
 import { dataAddresses } from '@/lib/addresses';
@@ -84,6 +88,7 @@ export type DailyGameDefinition<
   shareText: (game: Game, prepared: Prepared) => string; // Once it is over
   nextDayMessage: string; // Once the next day's game is out
   missingMessage: string; // Where the schedule has no game for the day
+  tally?: DailyGameTally<Game>; // What to log as it starts and ends
   devHint?: (game: Game, prepared: Prepared) => string | undefined;
   Board: ComponentType<
     DailyGameBoardProps<Prepared, BoardState, Action, Target>
@@ -344,6 +349,7 @@ const DailyGamePlay = <
     if (!isKeptAlike(game, before, after)) {
       saveGame(game, after);
     }
+    tallyMove(game, before, after);
     if (move.announcement !== undefined) {
       onAnnounce(move.announcement);
     }

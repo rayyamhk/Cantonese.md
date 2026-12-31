@@ -46,7 +46,7 @@ Each game says what the bank knows a question by, its `idOf`. This decides which
 
 ## What is kept in the browser
 
-Nothing is sent anywhere. Each game has its own two keys in `localStorage` for its rounds:
+Nothing of a round is sent anywhere. Each game has its own two keys in `localStorage` for its rounds:
 
 | Game     | Best score            | Mistake bank        |
 | :------- | :-------------------- | :------------------ |
@@ -98,6 +98,17 @@ A daily game (粵拼Ladder, Jyutdle) is the same for everyone on a day, and play
 - Once the game is over it hands the board `ShareButton` and `NextDay`, with a countdown to the next day. In `pnpm dev` only, it also hands it `DevBar`, with a hint and a button to replay.
 
 A game gives `DailyGame` its rules, its moves, what it says of a game, and its `Board`. Its own folder holds those, such as `ladderGame.ts`.
+
+### What a daily game logs
+
+On cantonese.md only, a daily game logs that it was started and how it ended, with nothing about who played ([ADR 0005](../../../docs/adr/0005-log-events-with-a-function-and-a-database.md)). So far only Jyutdle does. `lib/dailyGameTally.ts` decides when, for every game:
+
+- **It starts** with the first move that changes what would be kept, so typing and a refused answer don't count. A browser logs one start a day.
+- **It ends** with the move that makes it over. Opening a finished game logs nothing.
+
+A game describes its own in the `tally` of its definition: `started` and `ended` each take the game as the move left it, and give an event with its fields. Give the game's own `day`, as a reader may play on past midnight. Whether the reader is new is added to a start. Every event and field must be on the list in `src/lib/tally/events.ts`.
+
+To log a start only once a day, `src/lib/tally/` keeps the day of the last one in `localStorage`, under `tally:event:jyutdle-started`.
 
 ### The daily schedule
 

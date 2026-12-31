@@ -356,6 +356,36 @@ test.describe('jyutdle', () => {
     expect(problems).toEqual([]);
   });
 
+  // The built site is the one that goes live, and may only log events there
+  test('should request nothing from the event log away from cantonese.md, as a whole game is played', async ({
+    page,
+    problems,
+  }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+    await serveJyutdle(page);
+    await open(page, addresses.jyutdle.path);
+
+    await page.keyboard.type('hoeng1');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('goeng1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('估中咗！用咗 2 次')).toBeVisible();
+
+    // Asked for by the test itself, to know that such a request would be seen,
+    // and that any the game had made came before it
+    await page.evaluate(() =>
+      fetch('/api/tally?by=test', { method: 'POST', keepalive: true }),
+    );
+    const isTally = (url: string) => new URL(url).pathname === '/api/tally';
+    await expect.poll(() => requested.filter(isTally)).toHaveLength(1);
+    expect(requested.filter(isTally)[0]).toMatch(/\?by=test$/);
+    // The browser itself reports that the built site has no Function
+    expect(problems.filter((problem) => !problem.includes('by=test'))).toEqual(
+      [],
+    );
+  });
+
   test('should show the loss panel, X/6 share text, and persist the loss across reload after six wrong guesses', async ({
     page,
     problems,

@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { mockLiveSite } from '@/testing/mocks/liveSite';
 import { act, render, screen } from '@/testing/test-utils';
 import {
   DailyGame,
@@ -156,7 +157,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   localStorage.clear();
   history.replaceState(null, '', '/');
 });
@@ -497,5 +500,105 @@ describe('DailyGame', () => {
     render(<DailyGame game={createGame('everyMove')} />);
 
     expect(await screen.findByText(shown)).toBeInTheDocument();
+  });
+
+  describe('on cantonese.md', () => {
+    // It logs as a Jyutdle, as every event is on the list of lib/tally
+    const tallyingGame: ReturnType<typeof createGame> = {
+      ...createGame('everyMove'),
+      tally: {
+        started: ({ day }) => ({
+          event: 'jyutdle-started',
+          fields: { day, question: '嘅 ge3' },
+        }),
+        ended: ({ day, count }) => ({
+          event: 'jyutdle-ended',
+          fields: {
+            day,
+            question: '嘅 ge3',
+            guesses: count,
+            result: 'solved',
+          },
+        }),
+      },
+    };
+    const started = {
+      event: 'jyutdle-started',
+      fields: { day: '2026-12-11', question: '嘅 ge3', reader: 'new' },
+    };
+    const ended = {
+      event: 'jyutdle-ended',
+      fields: {
+        day: '2026-12-11',
+        question: '嘅 ge3',
+        guesses: 2,
+        result: 'solved',
+      },
+    };
+
+    it('should log one start and one end, also after a reload, and nothing as a finished game opens', async () => {
+      const tallied = mockLiveSite();
+      const { unmount } = render(<DailyGame game={tallyingGame} />);
+      await screen.findByText('數到 0');
+
+      await press('寫低');
+      expect(tallied).toEqual([]);
+      await countUp(1);
+      expect(tallied).toEqual([started]);
+
+      unmount();
+      const second = render(<DailyGame game={tallyingGame} />);
+      await screen.findByText('數到 1');
+      expect(tallied).toEqual([started]);
+      await countUp(1);
+      expect(tallied).toEqual([started, ended]);
+
+      await visitAgain(second.unmount, tallyingGame);
+      expect(screen.getByText('之前數完')).toBeInTheDocument();
+      expect(tallied).toEqual([started, ended]);
+    });
+
+    it('should log both of two moves at once that start and end it', async () => {
+      const tallied = mockLiveSite();
+      render(<DailyGame game={tallyingGame} />);
+      await screen.findByText('數到 0');
+
+      await press('加兩次');
+
+      expect(tallied).toEqual([started, ended]);
+    });
+
+    it('should log no second start or end where another tab played on', async () => {
+      const tallied = mockLiveSite();
+      render(<DailyGame game={tallyingGame} />);
+      await screen.findByText('數到 0');
+
+      // As the other tab logged and kept them
+      localStorage.setItem(
+        'tally:event:jyutdle-started',
+        '{"lastDay":"2026-12-11"}',
+      );
+      keepInAnotherTab('counting:daily', '{"day":"2026-12-11","count":1}');
+      await press('寫低');
+      expect(tallied).toEqual([]);
+
+      keepInAnotherTab('counting:daily', '{"day":"2026-12-11","count":2}');
+      expect(screen.getByText('之前數完')).toBeInTheDocument();
+      expect(tallied).toEqual([]);
+    });
+
+    it('should play the same where every request to the log fails', async () => {
+      const tallied = mockLiveSite(() =>
+        Promise.reject(new TypeError('Failed to fetch')),
+      );
+      render(<DailyGame game={tallyingGame} />);
+      await screen.findByText('數到 0');
+
+      await countUp(2);
+
+      expect(tallied).toHaveLength(2);
+      expect(screen.getByText('啱啱數完')).toHaveFocus();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 });

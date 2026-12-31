@@ -99,6 +99,7 @@ Each of these is the only place that decides its concern, so a change there chan
 | The rules of Jyutdle                                                | `features/jyutdle/lib/jyutdle.ts`                       |
 | Day numbers, countdowns and daily schedule lookup                   | `features/games/lib/dailySchedule.ts`                   |
 | What a daily game keeps in the browser, and under which keys        | `features/games/lib/dailyGame.ts`                       |
+| When a daily game logs its start and its end                        | `features/games/lib/dailyGameTally.ts`                  |
 | Yearly schedule refresh and low-days warnings for daily games       | `scripts/dailyScheduleScript.ts`                        |
 | What 粵拼轉換器 makes of any text                                   | `features/jyutpingConverter/lib/jyutpingConversion.ts`  |
 | The parts of a Jyutping syllable                                    | `features/jyutping/lib/syllableParts.ts`                |

@@ -111,6 +111,21 @@ export const jyutdleGame: DailyGameDefinition<
   shareText: ({ day, state }) => getJyutdleShareText(day, state),
   nextDayMessage: '今日嘅Jyutdle出咗喇！',
   missingMessage: '搵唔到今日嘅題目，遲啲再試下。',
+  tally: {
+    started: ({ day, state }) => ({
+      event: 'jyutdle-started',
+      fields: { day, question: formatCharacterSyllable(state.target) },
+    }),
+    ended: ({ day, state }) => ({
+      event: 'jyutdle-ended',
+      fields: {
+        day,
+        question: formatCharacterSyllable(state.target),
+        guesses: state.guesses.length,
+        result: state.status === 'won' ? 'solved' : 'failed',
+      },
+    }),
+  },
   devHint: ({ state }) =>
     `開發模式・答案：${state.target.character} ${state.target.syllable}`,
   Board: JyutdleBoard,

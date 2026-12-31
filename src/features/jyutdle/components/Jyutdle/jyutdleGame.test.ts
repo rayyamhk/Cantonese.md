@@ -5,6 +5,7 @@ import {
   restoreGame,
   saveGame,
 } from '@/features/games/lib/dailyGame';
+import { tallyMove } from '@/features/games/lib/dailyGameTally';
 import {
   buildJyutdleDictionary,
   createJyutdle,
@@ -12,6 +13,7 @@ import {
   submitGuess,
 } from '@/features/jyutdle/lib/jyutdle';
 import type { JyutdleAction } from '@/features/jyutdle/lib/jyutdlePlay';
+import { mockLiveSite } from '@/testing/mocks/liveSite';
 import { jyutdleGame } from './jyutdleGame';
 
 const key = 'jyutdle:daily';
@@ -31,6 +33,7 @@ const getSaved = (day: string, fresh = target) =>
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
 });
 
@@ -141,13 +144,13 @@ describe("the day's Jyutdle as kept", () => {
   });
 });
 
+// Each letter or tone of a text as its own key
+const keys = (text: string): JyutdleAction[] =>
+  [...text].map((key) => ({ type: 'key', key }));
+const submit: JyutdleAction = { type: 'submit' };
+
 // The daily game module keeps a game as a move changes what serialize gives
 describe("the day's Jyutdle as played", () => {
-  // Each letter or tone of a text as its own key
-  const keys = (text: string): JyutdleAction[] =>
-    [...text].map((key) => ({ type: 'key', key }));
-  const submit: JyutdleAction = { type: 'submit' };
-
   // Plays every action in turn, and returns those that changed what is kept,
   // by where they come in the actions
   const getKeptAt = (actions: JyutdleAction[]) => {
@@ -185,5 +188,66 @@ describe("the day's Jyutdle as played", () => {
     ];
 
     expect(getKeptAt(actions)).toEqual([]);
+  });
+});
+
+describe("the day's Jyutdle as logged", () => {
+  // No guess is taken twice, so losing takes six
+  const wrong = ['saan1', 'saan2', 'saan3', 'saan4', 'saan5', 'saan6'];
+  const prepared = buildJyutdleDictionary(
+    Object.fromEntries(
+      ['caan1', ...wrong].map((syllable) => [
+        syllable,
+        { shown: '山', characters: '山' },
+      ]),
+    ),
+  );
+
+  // Plays every action in turn, and returns what is logged on cantonese.md
+  const getTallied = (actions: JyutdleAction[]) => {
+    const tallied = mockLiveSite();
+    let board = jyutdleGame.startBoard({
+      day: '2026-12-14',
+      state: createJyutdle(target),
+    });
+    for (const action of actions) {
+      const before = jyutdleGame.gameOf(board);
+      board = jyutdleGame.play(board, action, { prepared, time: 0 }).board;
+      tallyMove(jyutdleGame, before, jyutdleGame.gameOf(board));
+    }
+    return tallied;
+  };
+  const guess = (syllable: string) => [...keys(syllable), submit];
+
+  const started = {
+    event: 'jyutdle-started',
+    fields: { day: '2026-12-14', question: '餐 caan1', reader: 'new' },
+  };
+  const ended = (guesses: number, result: string) => ({
+    event: 'jyutdle-ended',
+    fields: { day: '2026-12-14', question: '餐 caan1', guesses, result },
+  });
+
+  it('should log a start and a solved end, both with the first guess if it is right', () => {
+    expect(getTallied(guess('caan1'))).toEqual([started, ended(1, 'solved')]);
+  });
+
+  it('should log a failed end after six wrong guesses', () => {
+    expect(getTallied(wrong.flatMap(guess))).toEqual([
+      started,
+      ended(6, 'failed'),
+    ]);
+  });
+
+  it('should log nothing of typing, the starter or a refused guess', () => {
+    const actions: JyutdleAction[] = [
+      { type: 'starter' },
+      { type: 'backspace', count: 5 },
+      submit,
+      ...guess('caan2'),
+      { type: 'ime' },
+    ];
+
+    expect(getTallied(actions)).toEqual([]);
   });
 });
